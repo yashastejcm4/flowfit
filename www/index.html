@@ -442,8 +442,8 @@ html.native .shade,html.native #shade{backdrop-filter:none!important;-webkit-bac
 @keyframes xf{0%,30%{opacity:0}48%,80%{opacity:1}98%,100%{opacity:0}}
 .mviewer img.broken{display:none}
 a.link{text-decoration:none}.ytrow{display:flex;gap:8px}.ytrow .btn:first-child{flex:1}.ytplay{flex:none;width:52px;padding:0;display:grid;place-items:center;color:var(--accent-fg)}.ytplay.on{color:var(--fg)}
-.reel-shade{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:rfade .22s ease-out}
-.reel{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,calc(74vh*9/16));animation:rin .26s cubic-bezier(.2,.8,.2,1)}
+.reel-shade{touch-action:none;overscroll-behavior:contain;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:rfade .22s ease-out}
+.reel{touch-action:none;overscroll-behavior:contain;position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,calc(74vh*9/16));animation:rin .26s cubic-bezier(.2,.8,.2,1)}
 .reel-box{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#0d0d0d;box-shadow:0 0 0 1px rgba(255,255,255,.09) inset}
 .reel-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s ease;pointer-events:none}
 .reel-box.shown iframe{opacity:1}
@@ -481,6 +481,7 @@ a.link{text-decoration:none}.ytrow{display:flex;gap:8px}.ytrow .btn:first-child{
 .reel-srcl{color:rgba(255,255,255,.5);font-weight:500}.reel-srcn{overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .reel-ok{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#111;flex:none}
 .reel-x{position:absolute;top:-52px;right:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
+html.reel-open,html.reel-open body,html.reel-open #sheetRoot .sheet{overflow:hidden!important;overscroll-behavior:none}
 #reelRoot.out .reel-shade,#reelRoot.out .reel{opacity:0;transition:opacity .2s ease}
 @keyframes rfade{from{opacity:0}to{opacity:1}}@keyframes rin{from{opacity:0;transform:translate(-50%,-48%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes rbar{from{left:-38%}to{left:100%}}@keyframes rpulse{0%,100%{opacity:.55}50%{opacity:1}}
@@ -1527,47 +1528,60 @@ const isReel=v=>v.sec>0&&v.sec<=REEL_MAX||v.isShort;
 const RPREF=()=>S.reelPref||(S.reelPref={});
 const chKey=ch=>String(ch||'').trim().toLowerCase();
 const prefOf=ch=>Math.max(-3,Math.min(3,RPREF()[chKey(ch)]||0));
-function reelOk(name,v,minCover){return isReel(v)&&!GIMMICK.test(v.title)&&reelCover(name,v.title)>=minCover}
-/* up to 3 reels: trusted coaches first (by tier + what you like), then views; different channels where possible */
+/* Only teaching reels: the title must say it teaches (how to / form / technique / mistakes / beginner…).
+   Someone just doing reps, PRs, heavy sets, pumps, "workout" clips are dropped. */
+const TUTOR=/\b(how to|how-to|howto|proper|properly|correct|correctly|form|technique|tutorial|guide|beginners?|mistakes?|cues?|tips?|fix|explained|step[- ]by[- ]step|set ?up|do it right|right way|wrong way|perfect|master|learn|stop doing|common errors?)\b/gi;
+const NOTUTOR=/\b(pr|1rm|max out|maxing|heavy|heaviest|insane|beast|pump|grind|ego|vlog|day in the life|full workout|workout routine|back day|chest day|arm day|push day|pull day|leg day|road to|natty|gymtok|lift with me|train with me|\d+\s?(?:kg|kgs|lb|lbs|pounds|plates?))\b/i;
+const titleWords=t=>String(t||'').replace(/#\w+/g,' ');
+function tutorScore(t){const hits=new Set((String(t||'').replace(/#/g,' ').match(TUTOR)||[]).map(x=>x.toLowerCase().replace(/[- ]/g,'')));return Math.min(3,hits.size)}
+function reelOk(name,v,minCover){
+  if(!isReel(v)||GIMMICK.test(v.title)||NOTUTOR.test(titleWords(v.title))) return false;
+  const tags=(String(v.title).match(/#\w+/g)||[]).length, tu=tutorScore(v.title);
+  if(!tu&&!(v.tier===1)) return false;            /* must teach; only top-tier science coaches get the benefit of the doubt */
+  if(tags>=5&&tu<2) return false;                  /* hashtag spam */
+  return reelCover(name,v.title)>=minCover}
+/* up to 3 reels: teaching quality + trusted coaches (tier) + what you like, then views; different channels where possible */
+const reelScore=v=>(v.tier?4-v.tier:0)+prefOf(v.ch)*0.8+(v.tu||0)*0.7;
 function rankReels(names,pool,trustedPool){
   const seen=new Set(), cand=[];
-  const add=(v,c)=>{if(seen.has(v.id))return;seen.add(v.id);cand.push({...v,c})};
+  const add=(v,c)=>{if(seen.has(v.id))return;seen.add(v.id);cand.push({...v,c,tu:tutorScore(v.title)})};
   pool.forEach(v=>{const c=Math.max(...names.map(n=>reelCover(n,v.title)));if(reelOk(names[0],v,0)&&c>=0.67)add(v,c)});
   (trustedPool||[]).forEach(v=>{const c=Math.max(...names.map(n=>reelCover(n,v.title)));if(v.tier&&reelOk(names[0],v,0)&&c>=0.5)add(v,c)});
-  const score=v=>(v.tier?4-v.tier:0)+prefOf(v.ch)*0.8;
-  cand.sort((a,b)=>score(b)-score(a)||b.c-a.c||b.views-a.views);
+  cand.sort((a,b)=>reelScore(b)-reelScore(a)||b.c-a.c||b.views-a.views);
   const out=[], used=new Set();
   for(const v of cand){if(out.length>=3)break;if(!used.has(chKey(v.ch))){out.push(v);used.add(chKey(v.ch))}}
   for(const v of cand){if(out.length>=3)break;if(!out.includes(v))out.push(v)}
-  return out.map(v=>({id:v.id,ch:v.ch||'',chId:v.chId||'',tier:v.tier||0,views:v.views||0}));
+  return out.map(v=>({id:v.id,ch:v.ch||'',chId:v.chId||'',tier:v.tier||0,views:v.views||0,tu:v.tu||0}));
 }
 function reelStage(name,t){if(ui.reel&&ui.reel.for===name&&ui.reel.state==='loading'){ui.reel.stage=t;const el=$('#reelStage');if(el)el.textContent=t}}
 function reelOrder(k,list){const fav=(REELS()[k]||{}).fav;const l=list.slice();
-  l.sort((a,b)=>(b.id===fav)-(a.id===fav)||((b.tier?4-b.tier:0)+prefOf(b.ch)*0.8)-((a.tier?4-a.tier:0)+prefOf(a.ch)*0.8));return l}
+  l.sort((a,b)=>(b.id===fav)-(a.id===fav)||reelScore(b)-reelScore(a));return l}
 async function findReels(name){
-  const k=mkey(name), have=REELS()[k]; if(have&&have.v3&&have.list.length&&Date.now()-(have.at||0)<60*864e5) return reelOrder(k,have.list);
+  const k=mkey(name), have=REELS()[k]; if(have&&have.v4&&have.list.length&&Date.now()-(have.at||0)<60*864e5) return reelOrder(k,have.list);
   const md=mediaFor(name), m=M()[k], names=[...new Set([name,aliasFor(name),md&&md.x.name,m&&m.gif&&m.gif.name].filter(Boolean))].slice(0,2);
   reelStage(name,'Searching reels…');
   let pool=[];
-  for(const n of names){pool.push(...await reelCandidates(`${n} form #shorts`));if(rankReels(names,pool).filter(v=>v.tier).length>=3)break}
+  for(const n of names){pool.push(...await reelCandidates(`how to ${n} proper form #shorts`));if(rankReels(names,pool).filter(v=>v.tier).length>=3)break}
+  if(rankReels(names,pool).length<3){reelStage(name,'Finding beginner tutorials…');pool.push(...await reelCandidates(`${names[0]} tutorial beginners #shorts`))}
   let list=rankReels(names,pool);
   if(list.filter(v=>v.tier).length<3){
     reelStage(name,'Checking trusted coaches…');
-    const per=await Promise.all(TRUST_TOP.map(c=>reelCandidates(`${names[0]} ${c} #shorts`,false).catch(()=>[])));
+    const per=await Promise.all(TRUST_TOP.map(c=>reelCandidates(`${names[0]} form ${c} #shorts`,false).catch(()=>[])));
     list=rankReels(names,pool,per.flat());
   }
-  if(list.length){REELS()[k]={list,at:Date.now(),v3:1,fav:have&&have.fav||null};save()}
+  if(list.length){REELS()[k]={list,at:Date.now(),v4:1,fav:have&&have.fav||null};save()}
   return list;
 }
 /* the player: YouTube with its own controls hidden; our timeline + mute on top; starts muted */
 const reelEmbed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${id}&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-const reelSearchUrl=name=>`https://www.youtube.com/results?search_query=${encodeURIComponent(name+' form #shorts')}`;
+const reelSearchUrl=name=>`https://www.youtube.com/results?search_query=${encodeURIComponent('how to '+name+' proper form #shorts')}`;
 const ICO_MUTE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
 const ICO_SOUND='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICO_YT='<svg width="30" height="21" viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" rx="5" fill="#FF0033"/><path d="M12 6v9l8-4.5z" fill="#fff"/></svg>';
 function ytCmd(func,args){const f=$('#reelRoot iframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
 const curReel=()=>{const st=ui.reel;return st&&st.list&&st.list[st.i]||null};
 function renderReel(dir){
+  document.documentElement.classList.toggle('reel-open',!!ui.reel);
   let r=$('#reelRoot'); if(!r){r=document.createElement('div');r.id='reelRoot';document.body.appendChild(r)}
   const st=ui.reel; if(!st){if(r.firstChild){r.classList.add('out');setTimeout(()=>{if(!ui.reel){r.innerHTML='';r.classList.remove('out')}},220)}return}
   r.classList.remove('out');
@@ -1622,7 +1636,7 @@ window.addEventListener('message',e=>{
   if(typeof i.currentTime==='number'&&st.dur){if(st.cur>st.dur*0.8&&i.currentTime<st.dur*0.2)st.loops++;st.cur=i.currentTime;if(!st.drag)tlPaint(Math.min(1,i.currentTime/st.dur),false)}
 });
 async function openReel(name){
-  const k=mkey(name), have=REELS()[k], fresh=have&&have.v3&&have.list&&have.list.length;
+  const k=mkey(name), have=REELS()[k], fresh=have&&have.v4&&have.list&&have.list.length;
   ui.reel={for:name,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Searching reels…',muted:true}; ovOpen(); renderReel(); buzz(8);
   if(fresh) return;
   const list=online()?await findReels(name):[];
@@ -3581,9 +3595,30 @@ document.addEventListener('focusout',e=>{if(e.target.matches('input[data-num],.s
 let G=null;
 const pt=e=>e.touches?e.touches[0]||e.changedTouches[0]:e;
 function scrolledInner(t,stop){for(let n=t;n&&n!==stop;n=n.parentElement){if(n.scrollHeight>n.clientHeight+2&&getComputedStyle(n).overflowY!=='visible'&&n.scrollTop>0)return true}return false}
-let RY=null,RX=0;document.addEventListener('touchstart',e=>{const t=e.target;RY=ui.reel&&t.closest('#reelRoot')&&!t.closest('.reel-tl')?e.touches[0].clientY:null;RX=RY==null?0:e.touches[0].clientX},{passive:true});
-document.addEventListener('touchend',e=>{if(RY!=null&&ui.reel){const p=e.changedTouches[0]||{},dy=p.clientY-RY,dx=p.clientX-RX;
-  if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3){ui.reel.swipedAt=Date.now();if(ui.reel.state==='ready'&&ui.reel.list&&ui.reel.list.length)reelGo(dy<0?1:-1);else if(dy>0)closeReel()}}RY=null},{passive:true});
+/* reel swipe: the reel follows your finger; the page behind never scrolls */
+let RY=null,RX=0,RT=0,RDY=0,RLOCK=null;
+const reelBoxEl=()=>$('#reelRoot .reel-box');
+document.addEventListener('touchstart',e=>{const t=e.target;RLOCK=null;RDY=0;
+  if(!ui.reel||!t.closest('#reelRoot')||t.closest('.reel-tl')||e.touches.length>1){RY=null;return}
+  RY=e.touches[0].clientY;RX=e.touches[0].clientX;RT=Date.now();const b=reelBoxEl();if(b)b.style.transition='none'},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!ui.reel) return;
+  if(e.target.closest&&e.target.closest('#reelRoot')&&e.cancelable) e.preventDefault();   /* keep the page still */
+  if(RY==null) return; const p=e.touches[0], dy=p.clientY-RY, dx=p.clientX-RX;
+  if(!RLOCK&&Math.hypot(dx,dy)>8) RLOCK=Math.abs(dy)>Math.abs(dx)?'y':'x';
+  if(RLOCK!=='y') return;
+  const st=ui.reel, n=st.list?st.list.length:0, edge=dy<0&&st.i>=n-1;
+  RDY=dy; const b=reelBoxEl(); if(b){const d=edge?dy*0.25:dy*0.55;b.style.transform=`translateY(${d}px)`;b.style.opacity=String(Math.max(.55,1-Math.abs(d)/600))}
+},{passive:false});
+document.addEventListener('touchend',e=>{
+  if(RY==null||!ui.reel){RY=null;return}
+  const b=reelBoxEl(), dy=RDY, fast=Date.now()-RT<280&&Math.abs(dy)>30; RY=null;
+  const snap=()=>{if(b){b.style.transition='transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease';b.style.transform='';b.style.opacity=''}};
+  if(RLOCK==='y'&&(Math.abs(dy)>70||fast)){ui.reel.swipedAt=Date.now();
+    if(ui.reel.state==='ready'&&ui.reel.list&&ui.reel.list.length){const st=ui.reel,n=st.list.length;if(dy<0&&st.i>=n-1){snap();reelGo(1);return}reelGo(dy<0?1:-1)}
+    else if(dy>0) closeReel(); else snap();
+  } else snap();
+  RLOCK=null;RDY=0},{passive:true});
 document.addEventListener('touchstart',e=>{
   if(e.touches.length>1){G=null;return}
   const p=e.touches[0], t=e.target;
