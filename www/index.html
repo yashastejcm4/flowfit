@@ -442,7 +442,7 @@ html.native .shade,html.native #shade{backdrop-filter:none!important;-webkit-bac
 @keyframes xf{0%,30%{opacity:0}48%,80%{opacity:1}98%,100%{opacity:0}}
 .mviewer img.broken{display:none}
 a.link{text-decoration:none}.ytrow{display:flex;gap:8px}.ytrow .btn:first-child{flex:1}.ytplay{flex:none;width:52px;padding:0;display:grid;place-items:center;color:var(--accent-fg)}.ytplay.on{color:var(--fg)}
-.reel-shade{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);animation:rfade .22s ease-out}
+.reel-shade{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:rfade .22s ease-out}
 .reel{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,calc(74vh*9/16));animation:rin .26s cubic-bezier(.2,.8,.2,1)}
 .reel-box{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#0d0d0d;box-shadow:0 0 0 1px rgba(255,255,255,.09) inset}
 .reel-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s ease;pointer-events:none}
@@ -457,23 +457,35 @@ a.link{text-decoration:none}.ytrow{display:flex;gap:8px}.ytrow .btn:first-child{
 .reel-paused{position:absolute;inset:0;z-index:1;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s ease}
 .reel-paused svg{width:64px;height:64px;padding:15px;border-radius:50%;background:rgba(0,0,0,.45)}
 .reel-box.paused .reel-paused{opacity:1}
-.reel-ui{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 12px 10px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.55));opacity:0;transition:opacity .35s ease}
+.reel-ui{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:56px 14px 12px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(transparent,rgba(0,0,0,.6));opacity:0;transition:opacity .35s ease}
 .reel-box.shown .reel-ui{opacity:1}
-.reel-mute{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.4)}
+.reel-ctl{display:flex;align-items:center;justify-content:space-between}
+.reel-mute{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.42)}
 .reel-yt{display:grid;place-items:center;padding:4px;opacity:.92}
-.reel-tl{position:absolute;left:0;right:0;bottom:0;height:14px;display:flex;align-items:flex-end;cursor:pointer}
-.reel-tl::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.22)}
-.reel-tl i{position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
+.reel-tl{position:relative;height:28px;display:flex;align-items:center;touch-action:none;cursor:pointer}
+.reel-track{position:relative;flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.25);transition:height .15s ease}
+.reel-track i{position:absolute;inset:0;border-radius:4px;background:#fff;transform-origin:left;transform:scaleX(0)}
+.reel-track b{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:scale(.7);transition:transform .15s ease}
+.reel-tl.drag .reel-track{height:6px}.reel-tl.drag .reel-track b{transform:scale(1.15)}
+.reel-time{position:absolute;right:0;bottom:26px;font-size:11.5px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .15s ease;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.reel-tl.drag .reel-time{opacity:1}
+.reel-dots{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.reel-dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4);transition:height .25s ease,background .25s ease}
+.reel-dots i.on{height:14px;border-radius:3px;background:#fff}
+.reel-box.in-up{animation:rup .32s cubic-bezier(.2,.8,.2,1)}.reel-box.in-down{animation:rdown .32s cubic-bezier(.2,.8,.2,1)}
+.reel-box.nudge{animation:rnudge .3s ease}
+@keyframes rup{from{opacity:.2;transform:translateY(28px)}to{opacity:1;transform:none}}@keyframes rdown{from{opacity:.2;transform:translateY(-28px)}to{opacity:1;transform:none}}
+@keyframes rnudge{30%{transform:translateY(-8px)}}
 .reel-box.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#ddd}.reel-box.empty p{margin:0;line-height:1.5}
-.reel-src{text-decoration:none;display:inline-flex;align-items:center;gap:6px;margin:12px auto 0;padding:6px 12px;border-radius:999px;color:rgba(255,255,255,.85);font-size:13.5px;font-weight:500;background:rgba(255,255,255,.08);max-width:100%;position:relative;left:50%;transform:translateX(-50%);white-space:nowrap}
-.reel-src span:first-child{overflow:hidden;text-overflow:ellipsis}
+.reel-src{text-decoration:none;display:inline-flex;align-items:center;gap:6px;margin:12px auto 0;padding:6px 12px;border-radius:999px;color:rgba(255,255,255,.9);font-size:13.5px;font-weight:500;background:#1c1c1c;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;max-width:100%;position:relative;left:50%;transform:translateX(-50%);white-space:nowrap}
+.reel-srcl{color:rgba(255,255,255,.5);font-weight:500}.reel-srcn{overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .reel-ok{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#111;flex:none}
 .reel-x{position:absolute;top:-52px;right:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
 #reelRoot.out .reel-shade,#reelRoot.out .reel{opacity:0;transition:opacity .2s ease}
 @keyframes rfade{from{opacity:0}to{opacity:1}}@keyframes rin{from{opacity:0;transform:translate(-50%,-48%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes rbar{from{left:-38%}to{left:100%}}@keyframes rpulse{0%,100%{opacity:.55}50%{opacity:1}}
 @keyframes ytsk{from{background-position:120% 0}to{background-position:-80% 0}}
-@media (prefers-reduced-motion:reduce){.reel,.reel-shade,.reel-sh,.reel-spark{animation:none}.reel-bar i{animation-duration:2.6s}}
+@media (prefers-reduced-motion:reduce){.reel,.reel-shade,.reel-sh,.reel-spark,.reel-box.in-up,.reel-box.in-down,.reel-box.nudge{animation:none}.reel-bar i{animation-duration:2.6s}}
 .clamp1{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.ytbox,.ytbox.skel::after{animation:none}}
 .msrc{position:absolute;right:8px;bottom:8px;font-size:10.5px;font-weight:600;color:#333;background:rgba(255,255,255,.85);border-radius:6px;padding:2px 6px}
@@ -1511,27 +1523,41 @@ async function reelCandidates(q,sortViews=true){
   return out.filter(v=>v&&/^[\w-]{11}$/.test(v.id)).map(v=>({...v,tier:trustTier(v.ch)}));
 }
 const isReel=v=>v.sec>0&&v.sec<=REEL_MAX||v.isShort;
-/* trusted coaches first (tier, then views); otherwise the most-viewed clean reel that names the exercise */
-function pickReel(name,list,minCover=0.67,trustedOnly=false){
-  const ok=list.filter(v=>isReel(v)&&!GIMMICK.test(v.title)&&(!trustedOnly||v.tier)).map(v=>({v,c:reelCover(name,v.title)})).filter(o=>o.c>=minCover);
-  if(!ok.length) return null;
-  const tr=ok.filter(o=>o.v.tier); if(tr.length) return tr.sort((a,b)=>a.v.tier-b.v.tier||b.c-a.c||b.v.views-a.v.views)[0].v;
-  if(trustedOnly) return null;
-  const top=Math.max(...ok.map(o=>o.c)); return ok.filter(o=>o.c>=top-0.01).sort((a,b)=>b.v.views-a.v.views)[0].v;
+/* channel preference learned from what you watch: +1 watched to the end, +0.5 unmuted or opened the channel, -1 swiped away in under 3 s */
+const RPREF=()=>S.reelPref||(S.reelPref={});
+const chKey=ch=>String(ch||'').trim().toLowerCase();
+const prefOf=ch=>Math.max(-3,Math.min(3,RPREF()[chKey(ch)]||0));
+function reelOk(name,v,minCover){return isReel(v)&&!GIMMICK.test(v.title)&&reelCover(name,v.title)>=minCover}
+/* up to 3 reels: trusted coaches first (by tier + what you like), then views; different channels where possible */
+function rankReels(names,pool,trustedPool){
+  const seen=new Set(), cand=[];
+  const add=(v,c)=>{if(seen.has(v.id))return;seen.add(v.id);cand.push({...v,c})};
+  pool.forEach(v=>{const c=Math.max(...names.map(n=>reelCover(n,v.title)));if(reelOk(names[0],v,0)&&c>=0.67)add(v,c)});
+  (trustedPool||[]).forEach(v=>{const c=Math.max(...names.map(n=>reelCover(n,v.title)));if(v.tier&&reelOk(names[0],v,0)&&c>=0.5)add(v,c)});
+  const score=v=>(v.tier?4-v.tier:0)+prefOf(v.ch)*0.8;
+  cand.sort((a,b)=>score(b)-score(a)||b.c-a.c||b.views-a.views);
+  const out=[], used=new Set();
+  for(const v of cand){if(out.length>=3)break;if(!used.has(chKey(v.ch))){out.push(v);used.add(chKey(v.ch))}}
+  for(const v of cand){if(out.length>=3)break;if(!out.includes(v))out.push(v)}
+  return out.map(v=>({id:v.id,ch:v.ch||'',chId:v.chId||'',tier:v.tier||0,views:v.views||0}));
 }
 function reelStage(name,t){if(ui.reel&&ui.reel.for===name&&ui.reel.state==='loading'){ui.reel.stage=t;const el=$('#reelStage');if(el)el.textContent=t}}
-async function findReel(name){
-  const k=mkey(name), have=REELS()[k]; if(have&&have.v2&&Date.now()-(have.at||0)<60*864e5) return have;
+function reelOrder(k,list){const fav=(REELS()[k]||{}).fav;const l=list.slice();
+  l.sort((a,b)=>(b.id===fav)-(a.id===fav)||((b.tier?4-b.tier:0)+prefOf(b.ch)*0.8)-((a.tier?4-a.tier:0)+prefOf(a.ch)*0.8));return l}
+async function findReels(name){
+  const k=mkey(name), have=REELS()[k]; if(have&&have.v3&&have.list.length&&Date.now()-(have.at||0)<60*864e5) return reelOrder(k,have.list);
   const md=mediaFor(name), m=M()[k], names=[...new Set([name,aliasFor(name),md&&md.x.name,m&&m.gif&&m.gif.name].filter(Boolean))].slice(0,2);
-  const keep=v=>{const o={id:v.id,ch:v.ch||'',chId:v.chId||'',tier:v.tier||0,views:v.views||0,at:Date.now(),v2:1};REELS()[k]=o;save();return o};
-  let pool=[];
   reelStage(name,'Searching reels…');
-  for(const n of names){const list=await reelCandidates(`${n} form #shorts`);pool.push(...list);const v=pickReel(n,list,0.67,true)||pickReel(name,list,0.67,true);if(v)return keep(v)}
-  reelStage(name,'Checking trusted coaches…');
-  const per=await Promise.all(TRUST_TOP.map(c=>reelCandidates(`${names[0]} ${c} #shorts`,false).catch(()=>[])));
-  const tl=per.flat(); const tv=pickReel(names[0],tl,0.5,true)||(names[1]&&pickReel(names[1],tl,0.5,true)); if(tv) return keep(tv);
-  const any=pickReel(names[0],pool)||(names[1]&&pickReel(names[1],pool)); if(any) return keep(any);
-  return null;
+  let pool=[];
+  for(const n of names){pool.push(...await reelCandidates(`${n} form #shorts`));if(rankReels(names,pool).filter(v=>v.tier).length>=3)break}
+  let list=rankReels(names,pool);
+  if(list.filter(v=>v.tier).length<3){
+    reelStage(name,'Checking trusted coaches…');
+    const per=await Promise.all(TRUST_TOP.map(c=>reelCandidates(`${names[0]} ${c} #shorts`,false).catch(()=>[])));
+    list=rankReels(names,pool,per.flat());
+  }
+  if(list.length){REELS()[k]={list,at:Date.now(),v3:1,fav:have&&have.fav||null};save()}
+  return list;
 }
 /* the player: YouTube with its own controls hidden; our timeline + mute on top; starts muted */
 const reelEmbed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${id}&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
@@ -1540,25 +1566,51 @@ const ICO_MUTE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stro
 const ICO_SOUND='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICO_YT='<svg width="30" height="21" viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" rx="5" fill="#FF0033"/><path d="M12 6v9l8-4.5z" fill="#fff"/></svg>';
 function ytCmd(func,args){const f=$('#reelRoot iframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
-function renderReel(){
+const curReel=()=>{const st=ui.reel;return st&&st.list&&st.list[st.i]||null};
+function renderReel(dir){
   let r=$('#reelRoot'); if(!r){r=document.createElement('div');r.id='reelRoot';document.body.appendChild(r)}
   const st=ui.reel; if(!st){if(r.firstChild){r.classList.add('out');setTimeout(()=>{if(!ui.reel){r.innerHTML='';r.classList.remove('out')}},220)}return}
   r.classList.remove('out');
-  const v=st.state==='ready'&&st.v;
+  const v=st.state==='ready'&&curReel(), n=st.list?st.list.length:0;
   const load=`<div class="reel-load"><div class="reel-sh"></div><div class="reel-ld"><span class="reel-spark">${I('coach',16)}</span><span id="reelStage">${esc(st.stage||'Searching reels…')}</span></div><div class="reel-bar"><i></i></div></div>`;
   const box=st.state==='loading'?`<div class="reel-box">${load}</div>`
-    :v?`<div class="reel-box${st.shown?' shown':''}"><iframe src="${esc(reelEmbed(v.id))}" title="${esc(st.for)} reel" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>${load}
-        <div class="reel-tap" data-a="reelTap"></div><div class="reel-paused" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></div>
-        <div class="reel-ui"><button class="reel-mute tap" data-a="reelMute" aria-label="${st.muted===false?'Mute':'Unmute'}">${st.muted===false?ICO_SOUND:ICO_MUTE}</button>
-          <a class="reel-yt" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener" aria-label="Open on YouTube">${ICO_YT}</a>
-          <div class="reel-tl" data-a="reelSeek"><i id="reelTl"></i></div></div></div>`
+    :v?`<div class="reel-box${dir?' in-'+dir:''}" data-i="${st.i}"><iframe src="${esc(reelEmbed(v.id))}" title="${esc(st.for)} reel" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>${load}
+        <div class="reel-tap" data-a="reelTap"></div><div class="reel-paused" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></div>
+        ${n>1?`<div class="reel-dots" aria-label="Reel ${st.i+1} of ${n}">${st.list.map((x,j)=>`<i class="${j===st.i?'on':''}"></i>`).join('')}</div>`:''}
+        <div class="reel-ui">
+          <div class="reel-tl" id="reelTlHit" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100"><div class="reel-track"><i id="reelTl"></i><b id="reelKnob"></b></div><span class="reel-time" id="reelTime"></span></div>
+          <div class="reel-ctl"><button class="reel-mute tap" data-a="reelMute" aria-label="${st.muted===false?'Mute':'Unmute'}">${st.muted===false?ICO_SOUND:ICO_MUTE}</button>
+          <a class="reel-yt" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener" aria-label="Open on YouTube">${ICO_YT}</a></div></div></div>`
     :`<div class="reel-box empty"><p>${online()?'Couldn’t load a reel for this one.':'You’re offline. Reels need internet.'}</p><a class="btn btn-primary tap" href="${esc(reelSearchUrl(st.for))}" target="_blank" rel="noopener">Open on YouTube</a></div>`;
-  const src=v&&v.ch?`<a class="reel-src tap" href="${esc(v.chId?`https://www.youtube.com/channel/${v.chId}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(v.ch)}`)}" target="_blank" rel="noopener"><span>${esc(v.ch)}</span>${v.tier?`<span class="reel-ok" title="Trusted coach">${I('check',12)}</span>`:''}</a>`:'';
+  const src=v&&v.ch?`<a class="reel-src tap" data-a="reelCh" href="${esc(v.chId?`https://www.youtube.com/channel/${v.chId}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(v.ch)}`)}" target="_blank" rel="noopener"><span class="reel-srcl">Source</span><span class="reel-srcn">${esc(v.ch)}</span>${v.tier?`<span class="reel-ok" title="Evidence-based coach">${I('check',11)}</span>`:''}</a>`:'';
   r.innerHTML=`<div class="reel-shade" data-a="reelClose"></div><div class="reel" role="dialog" aria-modal="true" aria-label="${esc(st.for)} reel">${box}${src}<button class="reel-x tap" data-a="reelClose" aria-label="Close">${I('x',18)}</button></div>`;
-  if(v){const f=r.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}});
-    clearTimeout(st.showT); st.showT=setTimeout(()=>reelShow(),7000)}
+  if(v){st.shown=false;st.dur=0;st.cur=0;st.seen=0;st.loops=0;st.unmuted=false;st.chTap=false;st.t0=0;
+    const f=r.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}});
+    clearTimeout(st.showT); st.showT=setTimeout(()=>reelShow(),7000); tlBind()}
 }
-function reelShow(){const st=ui.reel;if(!st||st.shown)return;st.shown=true;const b=$('#reelRoot .reel-box');if(b)b.classList.add('shown')}
+function reelShow(){const st=ui.reel;if(!st||st.shown)return;st.shown=true;st.t0=Date.now();const b=$('#reelRoot .reel-box');if(b)b.classList.add('shown')}
+function tlPaint(f,drag){const st=ui.reel;const t=$('#reelTl'),k=$('#reelKnob'),tm=$('#reelTime');if(t)t.style.transform=`scaleX(${f})`;if(k)k.style.left=(f*100)+'%';if(tm&&st&&st.dur)tm.textContent=`${mmss(f*st.dur*1000)} / ${mmss(st.dur*1000)}`;const h=$('#reelTlHit');if(h){h.classList.toggle('drag',!!drag);h.setAttribute('aria-valuenow',Math.round(f*100))}}
+function tlBind(){const h=$('#reelTlHit');if(!h)return;let on=false;
+  const frac=e=>{const r=h.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+  h.addEventListener('pointerdown',e=>{const st=ui.reel;if(!st||!st.dur)return;on=true;st.drag=true;try{h.setPointerCapture(e.pointerId)}catch(x){}tlPaint(frac(e),true);e.stopPropagation()});
+  h.addEventListener('pointermove',e=>{if(on)tlPaint(frac(e),true)});
+  const end=e=>{if(!on)return;on=false;const st=ui.reel;if(!st)return;const f=frac(e);st.drag=false;ytCmd('seekTo',[f*st.dur,true]);ytCmd('playVideo');tlPaint(f,false);buzz(6)};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
+/* how you watched this reel → channel preference + Events log */
+function reelLearn(how){
+  const st=ui.reel, v=curReel(); if(!st||!v||!st.shown) return;
+  const seen=st.viewed||(st.viewed=new Set()), again=seen.has(v.id); seen.add(v.id);
+  const sec=st.t0?(Date.now()-st.t0)/1000:0, full=st.loops>0||st.dur&&st.cur>=st.dur*0.9, skip=how==='next'&&sec<3&&!full&&!again;
+  if(again&&sec<3&&!full&&!st.unmuted&&!st.chTap) return;
+  let d=0; if(full)d+=1; if(st.unmuted)d+=0.5; if(st.chTap)d+=0.5; if(skip)d-=1;
+  if(d){const P=RPREF(),k=chKey(v.ch);P[k]=Math.max(-3,Math.min(3,(P[k]||0)+d))}
+  const R=REELS()[mkey(st.for)]; if(R&&(full||sec>=8)){const w=R.watch||(R.watch={});w[v.id]=(w[v.id]||0)+sec;R.fav=Object.keys(w).sort((a,b)=>w[b]-w[a])[0]}
+  ev('reel',`${st.for} · ${v.ch||'?'}${v.tier?' (trusted)':''} · watched ${Math.round(sec)}s${st.dur?' of '+Math.round(st.dur)+'s':''}${full?' · finished':''}${skip?' · skipped':''}${st.unmuted?' · unmuted':''}${st.chTap?' · opened channel':''} · reel ${st.i+1}/${st.list.length}`);
+  save();
+}
+function reelGo(step){const st=ui.reel;if(!st||!st.list)return;const j=st.i+step;
+  if(j<0){closeReel();return} if(j>=st.list.length){const b=$('#reelRoot .reel-box');if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}return}
+  reelLearn(step>0?'next':'prev'); st.i=j; st.muted=true; buzz(8); renderReel(step>0?'up':'down')}
 window.addEventListener('message',e=>{
   const st=ui.reel; if(!st||!/youtube(-nocookie)?\.com$/.test((e.origin.split('//')[1]||''))) return;
   let d; try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return} if(!d) return;
@@ -1567,16 +1619,16 @@ window.addEventListener('message',e=>{
   if(i.playerState===1) reelShow();
   if(typeof i.playerState==='number'){st.paused=i.playerState===2;const b=$('#reelRoot .reel-box');if(b)b.classList.toggle('paused',st.paused)}
   if(typeof i.duration==='number'&&i.duration>0) st.dur=i.duration;
-  if(typeof i.currentTime==='number'&&st.dur){st.cur=i.currentTime;const t=$('#reelTl');if(t)t.style.transform=`scaleX(${Math.min(1,i.currentTime/st.dur)})`}
+  if(typeof i.currentTime==='number'&&st.dur){if(st.cur>st.dur*0.8&&i.currentTime<st.dur*0.2)st.loops++;st.cur=i.currentTime;if(!st.drag)tlPaint(Math.min(1,i.currentTime/st.dur),false)}
 });
 async function openReel(name){
-  const have=REELS()[mkey(name)], fresh=have&&have.v2;
-  ui.reel={for:name,state:fresh?'ready':'loading',v:fresh?have:null,stage:fresh?'Loading…':'Searching reels…',muted:true}; ovOpen(); renderReel(); buzz(8);
+  const k=mkey(name), have=REELS()[k], fresh=have&&have.v3&&have.list&&have.list.length;
+  ui.reel={for:name,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Searching reels…',muted:true}; ovOpen(); renderReel(); buzz(8);
   if(fresh) return;
-  const v=online()?await findReel(name):null;
-  if(ui.reel&&ui.reel.for===name){ui.reel.state='ready';ui.reel.v=v;ui.reel.stage='Loading…';renderReel()}
+  const list=online()?await findReels(name):[];
+  if(ui.reel&&ui.reel.for===name){ui.reel.state='ready';ui.reel.list=list;ui.reel.i=0;ui.reel.stage='Loading…';renderReel()}
 }
-function closeReel(fromPop){if(!ui.reel)return;clearTimeout(ui.reel.showT);ui.reel=null;renderReel();if(!fromPop)ovClosed()}
+function closeReel(fromPop){if(!ui.reel)return;reelLearn('close');clearTimeout(ui.reel.showT);ui.reel=null;renderReel();if(!fromPop)ovClosed()}
 function mediaSheet(){
   const name=ui.mediaFor, k=mkey(name), m=M()[k], yt=`https://www.youtube.com/results?search_query=${encodeURIComponent(name+' exercise form')}`;
   const head=sheetHead('How to do it',esc(name));
@@ -3280,9 +3332,9 @@ const act={
   openMedia(d){openMediaFor(d.n)},
   reelOpen(){openReel(ui.mediaFor)},
   reelClose(){closeReel()},
-  reelMute(){const st=ui.reel;if(!st)return;st.muted=st.muted===false;ytCmd(st.muted?'mute':'unMute');if(!st.muted)ytCmd('setVolume',[100]);const b=$('#reelRoot .reel-mute');if(b){b.innerHTML=st.muted?ICO_MUTE:ICO_SOUND;b.setAttribute('aria-label',st.muted?'Unmute':'Mute')}buzz(6)},
-  reelSeek(d,el,e){const st=ui.reel;if(!st||!st.dur||!e)return;const r=el.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));ytCmd('seekTo',[f*st.dur,true]);const t=$('#reelTl');if(t)t.style.transform=`scaleX(${f})`},
-  reelTap(){const st=ui.reel;if(!st)return;ytCmd(st.paused?'playVideo':'pauseVideo');st.paused=!st.paused;const b=$('#reelRoot .reel-box');if(b)b.classList.toggle('paused',st.paused)},
+  reelMute(){const st=ui.reel;if(!st)return;st.muted=st.muted===false;if(!st.muted)st.unmuted=true;ytCmd(st.muted?'mute':'unMute');if(!st.muted)ytCmd('setVolume',[100]);const b=$('#reelRoot .reel-mute');if(b){b.innerHTML=st.muted?ICO_MUTE:ICO_SOUND;b.setAttribute('aria-label',st.muted?'Unmute':'Mute')}buzz(6)},
+  reelCh(){if(ui.reel)ui.reel.chTap=true},
+  reelTap(){const st=ui.reel;if(!st||Date.now()-(st.swipedAt||0)<450)return;ytCmd(st.paused?'playVideo':'pauseVideo');st.paused=!st.paused;const b=$('#reelRoot .reel-box');if(b)b.classList.toggle('paused',st.paused)},
   ytKeySave(){const v=($('#ytKeyIn')||{}).value||'';try{v.trim()?localStorage.setItem('flowfit.ytkey',v.trim()):localStorage.removeItem('flowfit.ytkey')}catch(e){}for(const k in REELS())if(!REELS()[k].pin)delete REELS()[k];toast(v.trim()?'YouTube key saved':'YouTube key removed');renderSheet()},
   openCredits(){openSheet('credits')},
   mediaPick(){ui.mediaPick=true;ui.mediaQ='';renderSheet();setTimeout(()=>{const i=$('#mediaQ');if(i){i.focus();i.select()}},80)},
@@ -3529,8 +3581,9 @@ document.addEventListener('focusout',e=>{if(e.target.matches('input[data-num],.s
 let G=null;
 const pt=e=>e.touches?e.touches[0]||e.changedTouches[0]:e;
 function scrolledInner(t,stop){for(let n=t;n&&n!==stop;n=n.parentElement){if(n.scrollHeight>n.clientHeight+2&&getComputedStyle(n).overflowY!=='visible'&&n.scrollTop>0)return true}return false}
-let RY=null;document.addEventListener('touchstart',e=>{RY=ui.reel&&e.target.closest('#reelRoot')?e.touches[0].clientY:null},{passive:true});
-document.addEventListener('touchend',e=>{if(RY!=null&&ui.reel){const dy=(e.changedTouches[0]||{}).clientY-RY;if(dy>90)closeReel()}RY=null},{passive:true});
+let RY=null,RX=0;document.addEventListener('touchstart',e=>{const t=e.target;RY=ui.reel&&t.closest('#reelRoot')&&!t.closest('.reel-tl')?e.touches[0].clientY:null;RX=RY==null?0:e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(RY!=null&&ui.reel){const p=e.changedTouches[0]||{},dy=p.clientY-RY,dx=p.clientX-RX;
+  if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3){ui.reel.swipedAt=Date.now();if(ui.reel.state==='ready'&&ui.reel.list&&ui.reel.list.length)reelGo(dy<0?1:-1);else if(dy>0)closeReel()}}RY=null},{passive:true});
 document.addEventListener('touchstart',e=>{
   if(e.touches.length>1){G=null;return}
   const p=e.touches[0], t=e.target;
