@@ -442,11 +442,17 @@ html.native .shade,html.native #shade{backdrop-filter:none!important;-webkit-bac
 @keyframes xf{0%,30%{opacity:0}48%,80%{opacity:1}98%,100%{opacity:0}}
 .mviewer img.broken{display:none}
 a.link{text-decoration:none}.ytrow{display:flex;gap:8px}.ytrow .btn:first-child{flex:1}.ytplay{flex:none;width:52px;padding:0;display:grid;place-items:center;color:var(--accent-fg)}.ytplay.on{color:var(--fg)}
-.ytbox{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;animation:ytin .3s ease-out}.ytbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.ytbox.skel{background:var(--surface-2)}.ytbox.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);background-size:200% 100%;animation:ytsk 1.4s linear infinite}
-@keyframes ytin{from{opacity:0}to{opacity:1}}@keyframes ytsk{from{background-position:120% 0}to{background-position:-80% 0}}
-.ytnone{padding:12px;border-radius:14px;background:var(--surface-2);line-height:1.5}
-.mrow img.yth{width:88px;height:50px;object-fit:cover;border-radius:8px;background:#000}
+.reel-shade{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);animation:rfade .22s ease-out}
+.reel{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,calc(78vh*9/16));animation:rin .26s cubic-bezier(.2,.8,.2,1)}
+.reel-box{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000}
+.reel-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.reel-box.skel{background:#141414}.reel-box.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);background-size:200% 100%;animation:ytsk 1.4s linear infinite}
+.reel-box.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#ddd;background:#141414}.reel-box.empty p{margin:0;line-height:1.5}
+.reel-x{position:absolute;top:-52px;right:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
+#reelRoot.out .reel-shade,#reelRoot.out .reel{opacity:0;transition:opacity .2s ease}
+@keyframes rfade{from{opacity:0}to{opacity:1}}@keyframes rin{from{opacity:0;transform:translate(-50%,-48%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes ytsk{from{background-position:120% 0}to{background-position:-80% 0}}
+@media (prefers-reduced-motion:reduce){.reel,.reel-shade,.reel-box.skel::after{animation:none}}
 .clamp1{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.ytbox,.ytbox.skel::after{animation:none}}
 .msrc{position:absolute;right:8px;bottom:8px;font-size:10.5px;font-weight:600;color:#333;background:rgba(255,255,255,.85);border-radius:6px;padding:2px 6px}
@@ -1452,45 +1458,64 @@ function mediaThumb(name,cls=''){
   const g=guidesOn()&&M()[mkey(name)]; if(g&&g.gif&&g.gif.url) return `<button class="ex-ic thumb tap ${cls}" data-a="openMedia" data-n="${esc(name)}" aria-label="How to do ${esc(name)}"><img class="xm" src="${esc(g.gif.url)}" alt="" loading="lazy"></button>`;
   return `<button class="ex-ic tap ${cls}" data-a="openMedia" data-n="${esc(name)}" aria-label="How to do ${esc(name)}">${I('dumbbell',20)}</button>`;
 }
-/* ---- In-app form videos. Free: your own pick first, then a few known-good videos, then keyless search (Invidious/Piped), then your own YouTube key if you added one ---- */
-const YT_PICKS={'lat pulldown':{id:'3PmWIGn0dwU',title:'Lat Pulldown: 9 Tips',ch:'Renaissance Periodization'}};
+/* ---- Form reels: found automatically. Search YouTube for short videos sorted by views, keep only reels whose title names the exercise, play the most-viewed one in a pop-up. Free: Invidious/Piped, or your own key ---- */
 const YT_INV=['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://yewtu.be','https://invidious.privacyredirect.com'];
 const YT_PIPED=['https://pipedapi.kavin.rocks','https://api.piped.private.coffee','https://pipedapi.adminforge.de'];
+const REEL_MAX=95;
 const ytKey=()=>{try{return localStorage.getItem('flowfit.ytkey')||''}catch(e){return ''}};
-const VID=()=>S.vid||(S.vid={});
-const ytQ=n=>`${n} exercise proper form`;
-const ytRes=new Map();
-function ytRank(name,list){const seen=new Set();return list.filter(v=>v&&/^[\w-]{11}$/.test(v.id)&&!seen.has(v.id)&&seen.add(v.id)).map(v=>{const A=mtok(name),B=mtok(v.title);let sc=A.length?A.filter(w=>B.includes(w)||w.length>=4&&B.some(b=>b.length>=4&&lev1(w,b))).length/A.length*2:0;const d=v.sec||0;if(d&&d<20)sc-=1;else if(d>=40&&d<=720)sc+=0.6;else if(d>1500)sc-=0.8;if(/how to|proper form|technique|tutorial/i.test(v.title))sc+=0.8;else if(/form|mistake|tips/i.test(v.title))sc+=0.4;if(/react|vlog|full workout|day in|#shorts/i.test(v.title))sc-=0.6;return [sc,v]}).sort((a,b)=>b[0]-a[0]).map(a=>a[1]).slice(0,8)}
-async function ytSearch(name){
-  const k=mkey(name); if(ytRes.has(k)) return ytRes.get(k);
-  const q=encodeURIComponent(ytQ(name)); let out=[];
-  const key=ytKey();
-  if(key){try{const r=await fetchT(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q=${q}&key=${encodeURIComponent(key)}`,8000);if(r.ok){const j=await r.json();out=(j.items||[]).map(x=>({id:x.id&&x.id.videoId,title:x.snippet&&x.snippet.title||'',ch:x.snippet&&x.snippet.channelTitle||''}))}}catch(e){}}
-  for(const b of YT_INV){if(out.length)break;try{const r=await fetchT(`${b}/api/v1/search?q=${q}&type=video&fields=videoId,title,author,lengthSeconds`,6000);if(!r.ok)continue;const j=await r.json();if(Array.isArray(j))out=j.map(x=>({id:x.videoId,title:x.title||'',ch:x.author||'',sec:x.lengthSeconds||0}))}catch(e){}}
-  for(const b of YT_PIPED){if(out.length)break;try{const r=await fetchT(`${b}/search?q=${q}&filter=videos`,6000);if(!r.ok)continue;const j=await r.json();out=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')).map(x=>({id:x.url.split('v=')[1].slice(0,11),title:x.title||'',ch:x.uploaderName||'',sec:x.duration||0}))}catch(e){}}
-  const ranked=ytRank(name,out); if(ranked.length) ytRes.set(k,ranked); return ranked;
+const REELS=()=>S.reels||(S.reels={});
+function reelCover(name,title){const A=mtok(name),B=mtok(title);return A.length?A.filter(w=>B.includes(w)||w.length>=4&&B.some(b=>b.length>=4&&lev1(w,b))).length/A.length:0}
+async function reelCandidates(q){
+  const enc=encodeURIComponent(q), key=ytKey(); let out=[];
+  if(key){try{
+    const r=await fetchT(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&videoEmbeddable=true&order=viewCount&maxResults=25&q=${enc}&key=${encodeURIComponent(key)}`,8000);
+    if(r.ok){const j=await r.json(), ids=(j.items||[]).map(x=>x.id&&x.id.videoId).filter(Boolean);
+      if(ids.length){const r2=await fetchT(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,statistics,snippet&id=${ids.join(',')}&key=${encodeURIComponent(key)}`,8000);
+        if(r2.ok){const j2=await r2.json();out=(j2.items||[]).map(x=>{const d=(x.contentDetails&&x.contentDetails.duration||'').match(/PT(?:(\d+)M)?(?:(\d+)S)?/)||[];return {id:x.id,title:x.snippet.title||'',sec:(+d[1]||0)*60+(+d[2]||0),views:+(x.statistics&&x.statistics.viewCount)||0}})}}}
+  }catch(e){}}
+  for(const b of YT_INV){if(out.length)break;try{const r=await fetchT(`${b}/api/v1/search?q=${enc}&type=video&duration=short&sort=views&fields=videoId,title,lengthSeconds,viewCount`,7000);if(!r.ok)continue;const j=await r.json();if(Array.isArray(j))out=j.map(x=>({id:x.videoId,title:x.title||'',sec:x.lengthSeconds||0,views:x.viewCount||0}))}catch(e){}}
+  for(const b of YT_PIPED){if(out.length)break;try{const r=await fetchT(`${b}/search?q=${enc}&filter=videos`,7000);if(!r.ok)continue;const j=await r.json();out=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')).map(x=>({id:x.url.split('v=')[1].slice(0,11),title:x.title||'',sec:x.duration||0,views:x.views||0,isShort:!!x.isShort}))}catch(e){}}
+  return out.filter(v=>v&&/^[\w-]{11}$/.test(v.id));
 }
-function ytFor(name){const k=mkey(name);return VID()[k]||YT_PICKS[mnorm(name)]||YT_PICKS[(aliasFor(name)||'').toLowerCase()]||(ytRes.get(k)||[])[0]||null}
-const ytEmbed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}`;
-const ytWatch=id=>`https://www.youtube.com/watch?v=${id}`;
-function ytBlock(name){
-  const st=ui.yt; if(!st||st.for!==name) return '';
-  if(st.state==='loading') return `<div class="ytbox skel" aria-label="Finding a video"></div>`;
-  const v=st.state==='ready'&&(st.sel||ytFor(name));
-  if(!v) return `<div class="ytnone muted sm">${online()?'Couldn’t find a video to play here right now.':'You’re offline. Videos need internet.'} Use the YouTube button below.</div>`;
-  const alts=st.alt?(ytRes.get(mkey(name))||[]).filter(x=>x.id!==v.id):[];
-  return `<div class="ytbox"><iframe src="${esc(ytEmbed(v.id))}" title="${esc(v.title||name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-    <div class="row spread" style="gap:10px"><div style="min-width:0"><b class="clamp1">${esc(v.title||name)}</b><span class="sm muted">${esc(v.ch||'YouTube')}</span></div><a class="link tap" href="${esc(ytWatch(v.id))}" target="_blank" rel="noopener" style="flex:none">Open in YouTube</a></div>
-    ${st.alt?`<div class="mlist">${alts.length?alts.map(x=>`<button class="mrow tap" data-a="ytChoose" data-id="${esc(x.id)}"><img class="xm yth" src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy"><span><b class="clamp2">${esc(x.title)}</b><span class="sm muted">${esc(x.ch)}${x.sec?' · '+Math.floor(x.sec/60)+':'+String(x.sec%60).padStart(2,'0'):''}</span></span></button>`).join(''):`<span class="muted sm">${st.altLoading?'Looking for other videos…':'No other videos found.'}</span>`}</div>`:`<button class="link tap" data-a="ytAlt" style="align-self:flex-start">Not the right video?</button>`}`;
+/* best reel: a short (≤95 s) whose title has the exercise's words; among those, the most viewed */
+function pickReel(name,list){
+  const ok=list.filter(v=>v.sec>0&&v.sec<=REEL_MAX||v.isShort).map(v=>({v,c:reelCover(name,v.title)}));
+  const top=Math.max(0,...ok.map(o=>o.c)); if(top<0.67) return null;
+  return ok.filter(o=>o.c>=top-0.01).sort((a,b)=>b.v.views-a.v.views)[0].v;
 }
+async function findReel(name){
+  const k=mkey(name), have=REELS()[k]; if(have&&Date.now()-(have.at||0)<60*864e5) return have;
+  const md=mediaFor(name), m=M()[k], names=[...new Set([name,aliasFor(name),md&&md.x.name,m&&m.gif&&m.gif.name].filter(Boolean))];
+  for(const n of names){const list=await reelCandidates(`${n} form #shorts`);const v=pickReel(n,list)||pickReel(name,list);
+    if(v){const o={id:v.id,at:Date.now(),views:v.views||0};REELS()[k]=o;save();return o}}
+  return null;
+}
+const reelEmbed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&loop=1&playlist=${id}&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}`;
+const reelSearchUrl=name=>`https://www.youtube.com/results?search_query=${encodeURIComponent(name+' form #shorts')}`;
+function renderReel(){
+  let r=$('#reelRoot'); if(!r){r=document.createElement('div');r.id='reelRoot';document.body.appendChild(r)}
+  const st=ui.reel; if(!st){if(r.firstChild){r.classList.add('out');setTimeout(()=>{if(!ui.reel){r.innerHTML='';r.classList.remove('out')}},220)}return}
+  r.classList.remove('out');
+  const body=st.state==='loading'?`<div class="reel-box skel" aria-label="Finding a reel"></div>`
+    :st.v?`<div class="reel-box"><iframe src="${esc(reelEmbed(st.v.id))}" title="${esc(st.for)} reel" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`
+    :`<div class="reel-box empty"><p>${online()?'Couldn’t load a reel for this one.':'You’re offline. Reels need internet.'}</p><a class="btn btn-primary tap" href="${esc(reelSearchUrl(st.for))}" target="_blank" rel="noopener">Open on YouTube</a></div>`;
+  r.innerHTML=`<div class="reel-shade" data-a="reelClose"></div><div class="reel" role="dialog" aria-modal="true" aria-label="${esc(st.for)} reel">${body}<button class="reel-x tap" data-a="reelClose" aria-label="Close">${I('x',18)}</button></div>`;
+}
+async function openReel(name){
+  const have=REELS()[mkey(name)];
+  ui.reel={for:name,state:have?'ready':'loading',v:have||null}; ovOpen(); renderReel(); buzz(8);
+  if(have) return;
+  const v=online()?await findReel(name):null;
+  if(ui.reel&&ui.reel.for===name){ui.reel.state='ready';ui.reel.v=v;renderReel()}
+}
+function closeReel(fromPop){if(!ui.reel)return;ui.reel=null;renderReel();if(!fromPop)ovClosed()}
 function mediaSheet(){
   const name=ui.mediaFor, k=mkey(name), m=M()[k], yt=`https://www.youtube.com/results?search_query=${encodeURIComponent(name+' exercise form')}`;
   const head=sheetHead('How to do it',esc(name));
-  const ytOn=ui.yt&&ui.yt.for===name, ytTop=ytOn?ytBlock(name):'';
-  const ytLink=`<div class="ytrow"><a class="btn btn-ghost tap" href="${yt}" target="_blank" rel="noopener">${I('chevR',18)} Watch on YouTube</a><button class="btn btn-ghost ytplay tap${ui.yt&&ui.yt.for===name?' on':''}" data-a="ytPlay" aria-label="Play a form video here">${ui.yt&&ui.yt.for===name?I('x',16):'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'}</button></div>`;
-  if(!guidesOn()) return head+`<div class="sheet-body">${ytTop}<p class="muted" style="margin:0">Exercise guides are turned off in Profile → Settings.</p>${ytLink}</div>`;
-  if(ui.mediaState==='loading'||!FEDB&&ui.mediaState!=='error') return head+`<div class="sheet-body">${ytTop}<div class="mviewer skel"></div>${skel(4)}</div>`;
-  if(!FEDB) return head+`<div class="sheet-body">${ytTop}<p class="muted" style="margin:0;line-height:1.5">${inFrame?'Exercise pictures load from free online libraries once the app runs on your phone. This web preview blocks other websites.':'Couldn’t reach the exercise library. Check your connection and try again.'}</p>${inFrame?'':`<button class="btn btn-primary btn-block tap" data-a="openMedia" data-n="${esc(name)}">Try again</button>`}${ytLink}</div>`;
+  const ytLink=`<div class="ytrow"><a class="btn btn-ghost tap" href="${yt}" target="_blank" rel="noopener">${I('chevR',18)} Watch on YouTube</a><button class="btn btn-ghost ytplay tap" data-a="reelOpen" aria-label="Play a form reel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>`;
+  if(!guidesOn()) return head+`<div class="sheet-body"><p class="muted" style="margin:0">Exercise guides are turned off in Profile → Settings.</p>${ytLink}</div>`;
+  if(ui.mediaState==='loading'||!FEDB&&ui.mediaState!=='error') return head+`<div class="sheet-body"><div class="mviewer skel"></div>${skel(4)}</div>`;
+  if(!FEDB) return head+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">${inFrame?'Exercise pictures load from free online libraries once the app runs on your phone. This web preview blocks other websites.':'Couldn’t reach the exercise library. Check your connection and try again.'}</p>${inFrame?'':`<button class="btn btn-primary btn-block tap" data-a="openMedia" data-n="${esc(name)}">Try again</button>`}${ytLink}</div>`;
   if(ui.mediaPick){
     const q=ui.mediaQ||name, res=mpickRes(q);
     return sheetHead('Pick the matching exercise',esc(name),'mediaBack')+`<div class="sheet-body"><input id="mediaQ" class="field" placeholder="Search ${edbCached()?'2,300+':'870+'} exercises" value="${esc(ui.mediaQ||name)}" autocomplete="off" aria-label="Search exercises">
@@ -1498,16 +1523,16 @@ function mediaSheet(){
       <button class="btn btn-ghost btn-block tap" data-a="mediaNone">No picture for this exercise</button></div>`;
   }
   const x=m&&m.fid&&FEDB.byId[m.fid];
-  if(!x&&m&&m.gif&&m.gif.url) return head+`<div class="sheet-body">${ytTop}
-    ${ytOn?'':`<div class="mviewer"><img class="xm gif" src="${esc(m.gif.url)}" alt="${esc(name)} demonstration"><span class="msrc">ExerciseDB</span></div>`}
+  if(!x&&m&&m.gif&&m.gif.url) return head+`<div class="sheet-body">
+    <div class="mviewer"><img class="xm gif" src="${esc(m.gif.url)}" alt="${esc(name)} demonstration"><span class="msrc">ExerciseDB</span></div>
     <div class="row spread"><div style="min-width:0"><div class="sm muted">Showing</div><b>${esc(m.gif.name||name)}</b></div><button class="link tap" data-a="mediaPick">Not right? Change</button></div>
     ${ytLink}
     ${(m.gif.target||[]).length?`<div class="row wrap" style="gap:6px">${m.gif.target.map(t=>`<span class="tk up">${esc(t)}</span>`).join('')}</div>`:''}</div>`;
-  if(!x) return head+`<div class="sheet-body">${ytTop}<p class="muted" style="margin:0">No match found in the free library yet.</p><button class="btn btn-primary btn-block tap" data-a="mediaPick">Search the library</button>${ytLink}</div>`;
+  if(!x) return head+`<div class="sheet-body"><p class="muted" style="margin:0">No match found in the free library yet.</p><button class="btn btn-primary btn-block tap" data-a="mediaPick">Search the library</button>${ytLink}</div>`;
   const gif=m.gif&&m.gif.url, pics=(x.images||[]).slice(0,2);
-  return head+`<div class="sheet-body">${ytTop}
-    ${ytOn?'':`<div class="mviewer">${gif?`<img class="xm gif" src="${esc(gif)}" alt="${esc(name)} demonstration">`:pics.length?pics.map((p,i)=>`<img class="xm f${i}" src="${esc(imgSrc(p))}" alt="${i?'End':'Start'} position">`).join(''):''}
-      <span class="msrc">${gif?'ExerciseDB':'free-exercise-db · start ↔ end'}</span></div>`}
+  return head+`<div class="sheet-body">
+    <div class="mviewer">${gif?`<img class="xm gif" src="${esc(gif)}" alt="${esc(name)} demonstration">`:pics.length?pics.map((p,i)=>`<img class="xm f${i}" src="${esc(imgSrc(p))}" alt="${i?'End':'Start'} position">`).join(''):''}
+      <span class="msrc">${gif?'ExerciseDB':'free-exercise-db · start ↔ end'}</span></div>
     <div class="row spread"><div style="min-width:0"><div class="sm muted">Showing</div><b>${esc(x.name)}</b></div><button class="link tap" data-a="mediaPick">Not right? Change</button></div>
     ${ytLink}
     <div class="row wrap" style="gap:6px">${(x.primaryMuscles||[]).map(t=>`<span class="tk up">${esc(t)}</span>`).join('')}${(x.secondaryMuscles||[]).map(t=>`<span class="tk">${esc(t)}</span>`).join('')}${x.equipment?`<span class="tk">${esc(x.equipment)}</span>`:''}${x.level?`<span class="tk">${esc(x.level)}</span>`:''}</div>
@@ -1525,7 +1550,7 @@ function mlistHTML(res){
   return res.map(x=>x.g?`<button class="mrow tap" data-a="mediaChoose" data-g="${esc(x.g)}" data-gn="${esc(x.name)}" data-gt="${esc(x.t||'')}"><img class="xm" src="${esc(edbGif(x.g))}" alt="" loading="lazy"><span><b>${esc(x.name)}</b><span class="sm muted">${esc(x.t||'')}${x.q?' · '+esc(x.q):''} · GIF</span></span></button>`:`<button class="mrow tap" data-a="mediaChoose" data-id="${esc(x.id)}">${x.images&&x.images[0]?`<img class="xm" src="${esc(imgSrc(x.images[0]))}" alt="" loading="lazy">`:'<span class="mph"></span>'}<span><b>${esc(x.name)}</b><span class="sm muted">${esc((x.primaryMuscles||[]).join(', '))}${x.equipment?' · '+esc(x.equipment):''}</span></span></button>`).join('');
 }
 async function openMediaFor(name){
-  ui.mediaFor=name; ui.mediaPick=false; ui.mediaQ=''; if(ui.yt&&ui.yt.for!==name)ui.yt=null;
+  ui.mediaFor=name; ui.mediaPick=false; ui.mediaQ='';
   ui.mediaState=FEDB?'ready':'loading'; openSheet('media');
   try{await loadFedb();ui.mediaState='ready';const k=mkey(name);if(!M()[k]){const x=autoMatch(name);M()[k]={fid:x?x.id:null,auto:true}}}
   catch(e){ui.mediaState='error'}
@@ -2637,7 +2662,7 @@ const SHEETS={
     <section class="grp">
      ${LI('free-exercise-db','873 exercises with start and end photos · public domain (Unlicense) · github.com/yuhonas/free-exercise-db')}
      ${LI('ExerciseDB','1,500 exercises with GIFs · ascendapi.com · '+(E?(E.done?`${E.list.length} saved on this phone`:`${E.list.length} saved so far`):'loads the first time you search'))}
-     ${LI('YouTube','Videos play through YouTube’s own player. Search uses free Invidious / Piped servers, or your key below.')}
+     ${LI('YouTube','Reels play in YouTube’s own player. The app picks the most-viewed short that names the exercise, using free Invidious / Piped search or your key below.')}
     </section>
     <label class="flabel" for="ytKeyIn">Your YouTube API key (optional)</label>
     <input id="ytKeyIn" class="field" type="password" autocomplete="off" placeholder="Only if the free search stops working" value="${esc(ytKey())}">
@@ -2728,7 +2753,8 @@ function ovClosed(){if(navDepth>0){navDepth--;ignorePop++;try{history.back()}cat
 window.addEventListener('popstate',()=>{
   if(ignorePop>0){ignorePop--;return}
   if(navDepth>0){navDepth--;
-    if(ui.sheet) closeSheet({fromPop:true});
+    if(ui.reel) closeReel(true);
+    else if(ui.sheet) closeSheet({fromPop:true});
     else if(dockTracked){dockTracked=false;ui.dockOpen=false;ui.finish=null;renderDock()}}
 });
 /* full export: the whole app state, every Coach Q&A included; the API key lives elsewhere and is never in here */
@@ -3184,12 +3210,9 @@ const act={
   openEx(d){const cur=isOpen({id:d.id});ui.openEx=cur?'__none':d.id;ui.whyOpen=null;buzz(6);render();if(!cur)setTimeout(()=>{const el=document.getElementById('ex-'+d.id);if(!el)return;const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)el.scrollIntoView({behavior:'smooth',block:'start'})},60)},
   toggleWhy(d){ui.whyOpen=ui.whyOpen===d.id?null:d.id;render()},
   openMedia(d){openMediaFor(d.n)},
-  async ytPlay(){const name=ui.mediaFor;if(ui.yt&&ui.yt.for===name){ui.yt=null;renderSheet();return}buzz(8);
-    if(ytFor(name)){ui.yt={for:name,state:'ready'};renderSheet();return}
-    ui.yt={for:name,state:'loading'};renderSheet();await ytSearch(name);if(ui.yt&&ui.yt.for===name){ui.yt.state='ready';renderSheet()}},
-  async ytAlt(){const name=ui.mediaFor;if(!ui.yt)return;ui.yt.alt=true;ui.yt.altLoading=true;renderSheet();await ytSearch(name);if(ui.yt&&ui.yt.for===name){ui.yt.altLoading=false;renderSheet()}},
-  ytChoose(d){const name=ui.mediaFor,v=(ytRes.get(mkey(name))||[]).find(x=>x.id===d.id);if(!v)return;VID()[mkey(name)]={id:v.id,title:v.title,ch:v.ch};save();ui.yt={for:name,state:'ready',sel:v};buzz(12);renderSheet();toast('Saved. This video plays next time.')},
-  ytKeySave(){const v=($('#ytKeyIn')||{}).value||'';try{v.trim()?localStorage.setItem('flowfit.ytkey',v.trim()):localStorage.removeItem('flowfit.ytkey')}catch(e){}ytRes.clear();toast(v.trim()?'YouTube key saved':'YouTube key removed');renderSheet()},
+  reelOpen(){openReel(ui.mediaFor)},
+  reelClose(){closeReel()},
+  ytKeySave(){const v=($('#ytKeyIn')||{}).value||'';try{v.trim()?localStorage.setItem('flowfit.ytkey',v.trim()):localStorage.removeItem('flowfit.ytkey')}catch(e){}for(const k in REELS())if(!REELS()[k].pin)delete REELS()[k];toast(v.trim()?'YouTube key saved':'YouTube key removed');renderSheet()},
   openCredits(){openSheet('credits')},
   mediaPick(){ui.mediaPick=true;ui.mediaQ='';renderSheet();setTimeout(()=>{const i=$('#mediaQ');if(i){i.focus();i.select()}},80)},
   mediaBack(){ui.mediaPick=false;renderSheet()},
@@ -3417,7 +3440,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=act[el.dataset.a];if(f)f(el.dataset,el,e)});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(el&&change[el.dataset.c])change[el.dataset.c](el.dataset,el)});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(ui.sheet)closeSheet();else if(ui.dockOpen||ui.finish){ui.dockOpen=false;ui.finish=null;renderDock()}}
+  if(e.key==='Escape'){if(ui.reel)closeReel();else if(ui.sheet)closeSheet();else if(ui.dockOpen||ui.finish){ui.dockOpen=false;ui.finish=null;renderDock()}}
   if(e.key==='Enter'&&e.target.matches('[data-c]'))e.target.blur();
   if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.closest('.sheet')){const b=$('#sheetRoot .btn-primary');if(b&&!b.disabled){e.preventDefault();b.click()}}
 });
@@ -3435,6 +3458,8 @@ document.addEventListener('focusout',e=>{if(e.target.matches('input[data-num],.s
 let G=null;
 const pt=e=>e.touches?e.touches[0]||e.changedTouches[0]:e;
 function scrolledInner(t,stop){for(let n=t;n&&n!==stop;n=n.parentElement){if(n.scrollHeight>n.clientHeight+2&&getComputedStyle(n).overflowY!=='visible'&&n.scrollTop>0)return true}return false}
+let RY=null;document.addEventListener('touchstart',e=>{RY=ui.reel&&e.target.closest('#reelRoot')?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchend',e=>{if(RY!=null&&ui.reel){const dy=(e.changedTouches[0]||{}).clientY-RY;if(dy>90)closeReel()}RY=null},{passive:true});
 document.addEventListener('touchstart',e=>{
   if(e.touches.length>1){G=null;return}
   const p=e.touches[0], t=e.target;
