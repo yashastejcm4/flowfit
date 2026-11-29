@@ -413,7 +413,16 @@ details.more summary::-webkit-details-marker{display:none}
 .why-pop{display:flex;flex-direction:column;gap:6px;margin-top:-6px;padding:2px 2px 0;animation:up .25s var(--ease)}
 .note{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--accent-fg);margin-top:-4px;animation:up .3s var(--ease)}
 .note.down{color:var(--danger)}
-.note.ai{color:var(--fg)}
+.note.ai{color:var(--fg);flex-direction:column;align-items:flex-start;gap:6px}
+.say{flex-direction:column;gap:6px}
+.ai-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--accent-fg,var(--accent))}
+.ai-spark{position:relative;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent-fg,var(--accent));overflow:hidden}
+.ai-spark svg{position:relative;z-index:1}
+.ai-tag.think .ai-spark::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 35%,color-mix(in srgb,var(--accent) 55%,transparent) 50%,transparent 65%);animation:aiSweep 1.8s ease-in-out infinite}
+.ai-tag.think .ai-lbl{background:linear-gradient(90deg,var(--muted) 0%,var(--accent) 45%,var(--muted) 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aiText 1.8s ease-in-out infinite}
+@keyframes aiSweep{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@keyframes aiText{0%{background-position:100% 0}100%{background-position:-20% 0}}
+@media (prefers-reduced-motion:reduce){.ai-tag.think .ai-spark::after,.ai-tag.think .ai-lbl{animation:none}.ai-tag.think .ai-lbl{color:var(--muted);background:none}}
 .ex-foot{justify-content:flex-start;gap:16px}
 .sheet,.dock{will-change:transform}
 html.native .shade,html.native #shade{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.72)}
@@ -428,9 +437,18 @@ html.native .shade,html.native #shade{backdrop-filter:none!important;-webkit-bac
 .mviewer{position:relative;aspect-ratio:4/3;max-width:100%;border-radius:20px;overflow:hidden;background:#fff}
 .mviewer.skel{background:var(--surface-2)}
 .mviewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.mviewer img.f1{animation:xf 2.4s ease-in-out infinite}
-@keyframes xf{0%,35%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
+.mviewer img.f1{animation:xf 2.6s cubic-bezier(.45,0,.55,1) infinite}
+@media (prefers-reduced-motion:reduce){.mviewer img.f1{animation:none;opacity:0}}
+@keyframes xf{0%,30%{opacity:0}48%,80%{opacity:1}98%,100%{opacity:0}}
 .mviewer img.broken{display:none}
+a.link{text-decoration:none}.ytrow{display:flex;gap:8px}.ytrow .btn:first-child{flex:1}.ytplay{flex:none;width:52px;padding:0;display:grid;place-items:center;color:var(--accent-fg)}.ytplay.on{color:var(--fg)}
+.ytbox{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;animation:ytin .3s ease-out}.ytbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytbox.skel{background:var(--surface-2)}.ytbox.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);background-size:200% 100%;animation:ytsk 1.4s linear infinite}
+@keyframes ytin{from{opacity:0}to{opacity:1}}@keyframes ytsk{from{background-position:120% 0}to{background-position:-80% 0}}
+.ytnone{padding:12px;border-radius:14px;background:var(--surface-2);line-height:1.5}
+.mrow img.yth{width:88px;height:50px;object-fit:cover;border-radius:8px;background:#000}
+.clamp1{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.ytbox,.ytbox.skel::after{animation:none}}
 .msrc{position:absolute;right:8px;bottom:8px;font-size:10.5px;font-weight:600;color:#333;background:rgba(255,255,255,.85);border-radius:6px;padding:2px 6px}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;line-height:1.5;font-size:14px}
 .steps li::marker{color:var(--accent-fg);font-weight:700}
@@ -1332,7 +1350,8 @@ const MODD=new Set(['ball','bosu','band','scapular','upright','kettlebell','alte
 const MATCH_V=2;
 const MALIAS={'pec deck':'Butterfly','pec fly':'Butterfly','machine fly':'Butterfly','lat pulldown':'Wide-Grip Lat Pulldown','pulldown':'Wide-Grip Lat Pulldown','seated cable row':'Seated Cable Rows','cable row':'Seated Cable Rows','leg press':'Leg Press','romanian deadlift':'Romanian Deadlift','rdl':'Romanian Deadlift','incline dumbbell press':'Incline Dumbbell Press','incline chest press':'Leverage Incline Chest Press','incline press machine':'Leverage Incline Chest Press','incline chest press machine':'Leverage Incline Chest Press','machine chest press':'Leverage Chest Press','rope pushdown':'Triceps Pushdown - Rope Attachment','triceps rope pushdown':'Triceps Pushdown - Rope Attachment','overhead triceps extension':'Cable Rope Overhead Triceps Extension','cable crunch':'Cable Crunch','ez bar curl':'EZ-Bar Curl','dumbbell curl':'Dumbbell Bicep Curl','bicep curl':'Dumbbell Bicep Curl','seated shoulder press':'Machine Shoulder (Military) Press','shoulder press':'Dumbbell Shoulder Press','face pull':'Face Pull','shrug':'Dumbbell Shrug','seated dip':'Dip Machine','dip machine':'Dip Machine','hack squat':'Hack Squat','goblet squat':'Goblet Squat','smith machine squat':'Smith Machine Squat','calf raise machine':'Standing Calf Raises','seated calf raise':'Seated Calf Raise','hip abduction':'Thigh Abductor','hip adduction':'Thigh Adductor','pull up':'Pullups','pullup':'Pullups','chin up':'Chin-Up','leg curl':'Lying Leg Curls','lying leg curl':'Lying Leg Curls','seated leg curl':'Seated Leg Curl','barbell row':'Bent Over Barbell Row','bent over row':'Bent Over Barbell Row','lateral raise':'Side Lateral Raise','dumbbell lateral raise':'Side Lateral Raise','deadlift':'Barbell Deadlift','push up':'Pushups','pushup':'Pushups','dip':'Dips - Triceps Version','dips':'Dips - Triceps Version','leg extension':'Leg Extensions','hip thrust':'Barbell Hip Thrust','plank':'Plank','squat':'Barbell Squat','bench press':'Barbell Bench Press - Medium Grip','overhead press':'Barbell Shoulder Press','military press':'Standing Military Press','tricep pushdown':'Triceps Pushdown','skull crusher':'EZ-Bar Skullcrusher','calf raise':'Standing Calf Raises','lunge':'Dumbbell Lunges','cable fly':'Cable Crossover','chest fly':'Dumbbell Flyes','dumbbell fly':'Dumbbell Flyes','rear delt fly':'Reverse Flyes','hammer curl':'Hammer Curls','preacher curl':'Preacher Curl','t bar row':'T-Bar Row with Handle','chest press machine':'Machine Bench Press','shoulder press machine':'Machine Shoulder (Military) Press'};
 const mtok=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!MSTOP.has(w)).map(w=>MSYN[w]||w).map(w=>w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w);
-function mscore(q,c){const A=new Set(mtok(q)),B=new Set(mtok(c));let i=0;A.forEach(w=>{if(B.has(w))i++});if(!i)return 0;const extra=[...B].filter(w=>!A.has(w));return i/(A.size+0.35*extra.length+0.6*extra.filter(w=>MODD.has(w)).length)}
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return d+(a.length-i)+(b.length-j)<=1}
+function mscore(q,c){const A=new Set(mtok(q)),B=new Set(mtok(c));let i=0;A.forEach(w=>{if(B.has(w))i++;else if(w.length>=4&&[...B].some(b=>b.length>=4&&lev1(w,b)))i+=0.8});if(!i)return 0;const extra=[...B].filter(w=>!A.has(w));return i/(A.size+0.35*extra.length+0.6*extra.filter(w=>MODD.has(w)).length)}
 const mkey=n=>String(n||'').toLowerCase().trim();
 const mnorm=n=>mtok(n).join(' ');
 async function fetchT(url,ms,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...(opt||{}),signal:c.signal})}finally{clearTimeout(t)}}
@@ -1344,6 +1363,44 @@ function loadFedb(){
     fedbP=null;throw new Error('unreachable')})();
   return fedbP;
 }
+/* ---- ExerciseDB free list (1,500 exercises with GIFs). Its search doesn't work, so the list is fetched once and kept on the phone ---- */
+const EDBK='flowfit.edb';
+let EDB=null, edbP=null;
+function edbCached(){if(EDB)return EDB;try{const o=JSON.parse(localStorage.getItem(EDBK)||'null');if(o&&Array.isArray(o.list)&&o.list.length){EDB=o;return EDB}}catch(e){}return null}
+function loadEdb(){
+  const c=edbCached(); if(c&&c.done&&Date.now()-c.at<30*864e5) return Promise.resolve(c);
+  if(edbP) return edbP; if(!online()) return Promise.resolve(c);
+  edbP=(async()=>{
+    const o=c&&!c.done?c:{list:[],after:null,at:Date.now(),done:false}, seen=new Set(o.list.map(x=>x.i)); let guard=0;
+    while(!o.done&&guard++<90){
+      const r=await fetchT(`${MEDIA_SRC.edb}/exercises?limit=25${o.after?`&after=${encodeURIComponent(o.after)}`:''}`,12000); if(!r.ok) throw new Error('edb '+r.status);
+      const j=await r.json(), arr=Array.isArray(j.data)?j.data:[];
+      arr.forEach(x=>{if(x&&x.exerciseId&&x.name&&!seen.has(x.exerciseId)){seen.add(x.exerciseId);o.list.push({i:x.exerciseId,n:x.name,t:(x.targetMuscles||[])[0]||'',b:(x.bodyParts||[])[0]||'',q:(x.equipments||[])[0]||''})}});
+      const m=j.meta||{}; if(!m.hasNextPage||!m.nextCursor||!arr.length)o.done=true; else o.after=m.nextCursor;
+      o.at=Date.now(); EDB=o; try{localStorage.setItem(EDBK,JSON.stringify(o))}catch(e){}
+      if(ui.sheet==='exercise'){const b=$('#exSug'),i=$('#exName');if(b&&i&&i.value.trim().length>=2)b.innerHTML=exSugHTML(i.value)}
+    }
+    edbP=null; return o;
+  })().catch(()=>{edbP=null;return edbCached()});
+  return edbP;
+}
+const edbGif=id=>`https://static.exercisedb.dev/media/${id}.gif`;
+const tcase=n=>String(n).replace(/\b[a-z]/g,c=>c.toUpperCase());
+/* which app muscle group an exercise belongs to, from its target muscle or body part */
+function emus(t,b){t=String(t||'').toLowerCase();b=String(b||'').toLowerCase();
+  if(/pector|chest|serratus/.test(t+b))return 'Chest'; if(/lat|upper back|trap|spine|erector|rhomb|back/.test(t))return 'Back'; if(/delt|shoulder/.test(t+b))return 'Shoulders';
+  if(/bicep|brachi|forearm/.test(t))return 'Biceps'; if(/tricep/.test(t))return 'Triceps'; if(/abs|abdom|oblique|core|waist/.test(t+b))return 'Core';
+  if(/quad|hamstring|glute|calv|adduct|abduct|legs|hip/.test(t+b))return 'Legs'; if(/back/.test(b))return 'Back'; if(/upper arms/.test(b))return 'Biceps'; return 'Other'}
+/* best guess of the muscle from a name you typed */
+function guessMus(n){n=String(n||'').toLowerCase();
+  if(/tricep|pushdown|push-down|skull|kickback|dip\b|dips\b|overhead extension|french press/.test(n))return 'Triceps';
+  if(/curl|bicep|preacher|hammer/.test(n)&&!/leg curl|hamstring/.test(n))return 'Biceps';
+  if(/lateral raise|shoulder|overhead press|military|arnold|rear delt|reverse pec|face pull|upright row|front raise|delt/.test(n))return 'Shoulders';
+  if(/bench|chest|pec|fly|flye|crossover|push-?up|incline press|decline/.test(n))return 'Chest';
+  if(/row|pulldown|pull-?up|chin|lat\b|lats|deadlift|shrug|back extension/.test(n))return 'Back';
+  if(/squat|leg|lunge|calf|glute|hip thrust|hamstring|quad|step-?up/.test(n))return 'Legs';
+  if(/crunch|plank|ab\b|abs|core|sit-?up|leg raise|russian twist/.test(n))return 'Core';
+  return null}
 const guidesOn=()=>S.settings.guides!==false;
 function M(){if(!S.media)S.media={};return S.media}
 function autoMatch(name){
@@ -1369,8 +1426,10 @@ function exSugHTML(q){
   const ownHits=q?own.map(n=>[mscore(q,n)+(mkey(n).startsWith(mkey(q))?1:0),n]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,4).map(a=>a[1]):own.slice(0,4);
   ownHits.forEach(n=>{seen.add(mkey(n));out.push({n,m:ownMus(n),own:true,x:mediaFor(n)&&mediaFor(n).x})});
   if(FEDB&&q.length>=2){const al=aliasFor(q),ax=al&&FEDB.list.find(x=>x.name===al);if(ax&&!seen.has(mkey(ax.name))){seen.add(mkey(ax.name));out.push({n:ax.name,m:FMUS[(ax.primaryMuscles||[])[0]]||'Other',x:ax})}const qq=mkey(q);FEDB.list.filter(x=>x.category==='strength'||x.category==='powerlifting').map(x=>[mscore(q,x.name)+(mkey(x.name).includes(qq)?0.8:0),x]).filter(a=>a[0]>0.15&&!seen.has(mkey(a[1].name))).sort((a,b)=>b[0]-a[0]).slice(0,8-out.length).forEach(([,x])=>out.push({n:x.name,m:FMUS[(x.primaryMuscles||[])[0]]||'Other',x}))}
-  if(!out.length) return q?`<p class="faint sm" style="margin:8px 4px 0">${FEDB?'No match in the library. Keep your own name, it works the same.':'Loading the exercise library…'}</p>`:'';
-  return `<div class="grp flat">${out.map(o=>`<button class="li tap" data-a="pickExName" data-n="${esc(o.n)}" data-m="${esc(o.m||'')}"><span class="ex-ic thumb sm ${o.x&&o.x.images&&o.x.images[0]?'':'nopic'}">${o.x&&o.x.images&&o.x.images[0]?`<img class="xm" src="${esc(imgSrc(o.x.images[0]))}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${esc(o.n)}</b><span>${esc(o.m||'')}${o.own?' · in your plan':o.x&&o.x.equipment?' · '+esc(o.x.equipment):''}</span></div></button>`).join('')}</div>`;
+  if(q.length>=2){const E=edbCached();if(E){const have=new Set(out.map(o=>mnorm(o.n)));E.list.map(x=>[mscore(q,x.n)+(mkey(x.n).startsWith(mkey(q))?0.6:0),x]).filter(a=>a[0]>=0.45).sort((a,b)=>b[0]-a[0]).filter(a=>{const k=mnorm(a[1].n);if(have.has(k)||seen.has(mkey(a[1].n)))return false;have.add(k);return true}).slice(0,6).forEach(([,x])=>out.push({n:tcase(x.n),m:emus(x.t,x.b),gif:x.i,eq:x.q}))}
+    if(!E||!E.done)loadEdb()}
+  if(!out.length) return q?`<p class="faint sm" style="margin:8px 4px 0">${FEDB?(edbP?'Searching more exercises…':'No match. Keep your own name: it works the same, and the muscle is filled in for you.'):'Loading the exercise library…'}</p>`:'';
+  return `<div class="grp flat">${out.map(o=>`<button class="li tap" data-a="pickExName" data-n="${esc(o.n)}" data-m="${esc(o.m||'')}"${o.gif?` data-g="${esc(o.gif)}"`:o.x&&o.x.id&&!o.own?` data-f="${esc(o.x.id)}"`:''}><span class="ex-ic thumb sm ${o.gif||o.x&&o.x.images&&o.x.images[0]?'':'nopic'}">${o.gif?`<img class="xm" src="${esc(edbGif(o.gif))}" alt="" loading="lazy">`:o.x&&o.x.images&&o.x.images[0]?`<img class="xm" src="${esc(imgSrc(o.x.images[0]))}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${esc(o.n)}</b><span>${esc(o.m||'')}${o.own?' · in your plan':o.eq?' · '+esc(o.eq):o.x&&o.x.equipment?' · '+esc(o.x.equipment):''}</span></div></button>`).join('')}</div>`;
 }
 async function ensureMatches(names){
   if(!guidesOn()||Date.now()-fedbFail<60000) return;
@@ -1379,54 +1438,94 @@ async function ensureMatches(names){
   let ch=!had; names.forEach(n=>{const k=mkey(n),m=M()[k];if(m&&!(m.auto&&m.v!==MATCH_V))return;const x=autoMatch(n);M()[k]={fid:x?x.id:null,auto:true,v:MATCH_V};ch=true});
   if(ch) rerender();
 }
+function edbBest(name,label){const E=edbCached();if(!E)return null;let best=null,bs=0;
+  for(const x of E.list){const sc=Math.max(mscore(name,x.n),label?mscore(label,x.n):0);if(sc>bs){bs=sc;best=x}}return bs>=0.5?best:null}
 async function edbLookup(name,label){
-  const k=mkey(name), m=M()[k]; if(!m||m.edbAt&&Date.now()-m.edbAt<7*864e5) return;
-  const q=encodeURIComponent(label||name);
-  for(const u of [`${MEDIA_SRC.edb}/exercises?search=${q}&limit=10`,`${MEDIA_SRC.edb}/exercises/search?q=${q}&limit=10`,`${MEDIA_SRC.edb}/exercises?name=${q}&limit=10`]){
-    try{const r=await fetchT(u,9000);if(!r.ok)continue;const j=await r.json();
-      const arr=Array.isArray(j)?j:Array.isArray(j.data)?j.data:j.data&&Array.isArray(j.data.exercises)?j.data.exercises:Array.isArray(j.exercises)?j.exercises:null;
-      if(!arr) continue;
-      let best=null,bs=0; arr.forEach(x=>{if(!x||!x.gifUrl)return;const sc=Math.max(mscore(name,x.name),label?mscore(label,x.name):0);if(sc>bs){bs=sc;best=x}});
-      m.edbAt=Date.now(); m.gif=best&&bs>=0.45&&/^https:\/\//.test(best.gifUrl)?{url:best.gifUrl,name:best.name,target:best.targetMuscles||[]}:null; save(); return;
-    }catch(e){}
-  }
+  const k=mkey(name), m=M()[k]; if(!m||m.gif&&m.gif.pick) return;
+  if(!edbCached()||!edbCached().done) await loadEdb();
+  const x=edbBest(name,label); const g=x?{id:x.i,url:edbGif(x.i),name:tcase(x.n),target:[x.t].filter(Boolean)}:null;
+  if(JSON.stringify(g)!==JSON.stringify(m.gif||null)){m.gif=g;save()}
 }
 function mediaThumb(name,cls=''){
   const md=guidesOn()&&mediaFor(name);
   if(md&&md.x.images&&md.x.images[0]) return `<button class="ex-ic thumb tap ${cls}" data-a="openMedia" data-n="${esc(name)}" aria-label="How to do ${esc(name)}"><img class="xm" src="${esc(imgSrc(md.x.images[0]))}" alt="" loading="lazy"></button>`;
+  const g=guidesOn()&&M()[mkey(name)]; if(g&&g.gif&&g.gif.url) return `<button class="ex-ic thumb tap ${cls}" data-a="openMedia" data-n="${esc(name)}" aria-label="How to do ${esc(name)}"><img class="xm" src="${esc(g.gif.url)}" alt="" loading="lazy"></button>`;
   return `<button class="ex-ic tap ${cls}" data-a="openMedia" data-n="${esc(name)}" aria-label="How to do ${esc(name)}">${I('dumbbell',20)}</button>`;
+}
+/* ---- In-app form videos. Free: your own pick first, then a few known-good videos, then keyless search (Invidious/Piped), then your own YouTube key if you added one ---- */
+const YT_PICKS={'lat pulldown':{id:'3PmWIGn0dwU',title:'Lat Pulldown: 9 Tips',ch:'Renaissance Periodization'}};
+const YT_INV=['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://yewtu.be','https://invidious.privacyredirect.com'];
+const YT_PIPED=['https://pipedapi.kavin.rocks','https://api.piped.private.coffee','https://pipedapi.adminforge.de'];
+const ytKey=()=>{try{return localStorage.getItem('flowfit.ytkey')||''}catch(e){return ''}};
+const VID=()=>S.vid||(S.vid={});
+const ytQ=n=>`${n} exercise proper form`;
+const ytRes=new Map();
+function ytRank(name,list){const seen=new Set();return list.filter(v=>v&&/^[\w-]{11}$/.test(v.id)&&!seen.has(v.id)&&seen.add(v.id)).map(v=>{const A=mtok(name),B=mtok(v.title);let sc=A.length?A.filter(w=>B.includes(w)||w.length>=4&&B.some(b=>b.length>=4&&lev1(w,b))).length/A.length*2:0;const d=v.sec||0;if(d&&d<20)sc-=1;else if(d>=40&&d<=720)sc+=0.6;else if(d>1500)sc-=0.8;if(/how to|proper form|technique|tutorial/i.test(v.title))sc+=0.8;else if(/form|mistake|tips/i.test(v.title))sc+=0.4;if(/react|vlog|full workout|day in|#shorts/i.test(v.title))sc-=0.6;return [sc,v]}).sort((a,b)=>b[0]-a[0]).map(a=>a[1]).slice(0,8)}
+async function ytSearch(name){
+  const k=mkey(name); if(ytRes.has(k)) return ytRes.get(k);
+  const q=encodeURIComponent(ytQ(name)); let out=[];
+  const key=ytKey();
+  if(key){try{const r=await fetchT(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q=${q}&key=${encodeURIComponent(key)}`,8000);if(r.ok){const j=await r.json();out=(j.items||[]).map(x=>({id:x.id&&x.id.videoId,title:x.snippet&&x.snippet.title||'',ch:x.snippet&&x.snippet.channelTitle||''}))}}catch(e){}}
+  for(const b of YT_INV){if(out.length)break;try{const r=await fetchT(`${b}/api/v1/search?q=${q}&type=video&fields=videoId,title,author,lengthSeconds`,6000);if(!r.ok)continue;const j=await r.json();if(Array.isArray(j))out=j.map(x=>({id:x.videoId,title:x.title||'',ch:x.author||'',sec:x.lengthSeconds||0}))}catch(e){}}
+  for(const b of YT_PIPED){if(out.length)break;try{const r=await fetchT(`${b}/search?q=${q}&filter=videos`,6000);if(!r.ok)continue;const j=await r.json();out=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')).map(x=>({id:x.url.split('v=')[1].slice(0,11),title:x.title||'',ch:x.uploaderName||'',sec:x.duration||0}))}catch(e){}}
+  const ranked=ytRank(name,out); if(ranked.length) ytRes.set(k,ranked); return ranked;
+}
+function ytFor(name){const k=mkey(name);return VID()[k]||YT_PICKS[mnorm(name)]||YT_PICKS[(aliasFor(name)||'').toLowerCase()]||(ytRes.get(k)||[])[0]||null}
+const ytEmbed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}`;
+const ytWatch=id=>`https://www.youtube.com/watch?v=${id}`;
+function ytBlock(name){
+  const st=ui.yt; if(!st||st.for!==name) return '';
+  if(st.state==='loading') return `<div class="ytbox skel" aria-label="Finding a video"></div>`;
+  const v=st.state==='ready'&&(st.sel||ytFor(name));
+  if(!v) return `<div class="ytnone muted sm">${online()?'Couldn’t find a video to play here right now.':'You’re offline. Videos need internet.'} Use the YouTube button below.</div>`;
+  const alts=st.alt?(ytRes.get(mkey(name))||[]).filter(x=>x.id!==v.id):[];
+  return `<div class="ytbox"><iframe src="${esc(ytEmbed(v.id))}" title="${esc(v.title||name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="row spread" style="gap:10px"><div style="min-width:0"><b class="clamp1">${esc(v.title||name)}</b><span class="sm muted">${esc(v.ch||'YouTube')}</span></div><a class="link tap" href="${esc(ytWatch(v.id))}" target="_blank" rel="noopener" style="flex:none">Open in YouTube</a></div>
+    ${st.alt?`<div class="mlist">${alts.length?alts.map(x=>`<button class="mrow tap" data-a="ytChoose" data-id="${esc(x.id)}"><img class="xm yth" src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy"><span><b class="clamp2">${esc(x.title)}</b><span class="sm muted">${esc(x.ch)}${x.sec?' · '+Math.floor(x.sec/60)+':'+String(x.sec%60).padStart(2,'0'):''}</span></span></button>`).join(''):`<span class="muted sm">${st.altLoading?'Looking for other videos…':'No other videos found.'}</span>`}</div>`:`<button class="link tap" data-a="ytAlt" style="align-self:flex-start">Not the right video?</button>`}`;
 }
 function mediaSheet(){
   const name=ui.mediaFor, k=mkey(name), m=M()[k], yt=`https://www.youtube.com/results?search_query=${encodeURIComponent(name+' exercise form')}`;
   const head=sheetHead('How to do it',esc(name));
-  const ytLink=`<a class="btn btn-ghost btn-block tap" href="${yt}" target="_blank" rel="noopener">${I('chevR',18)} Watch form videos on YouTube</a>`;
-  if(!guidesOn()) return head+`<div class="sheet-body"><p class="muted" style="margin:0">Exercise guides are turned off in Profile → Settings.</p>${ytLink}</div>`;
-  if(ui.mediaState==='loading'||!FEDB&&ui.mediaState!=='error') return head+`<div class="sheet-body"><div class="mviewer skel"></div>${skel(4)}</div>`;
-  if(!FEDB) return head+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">${inFrame?'Exercise pictures load from free online libraries once the app runs on your phone. This web preview blocks other websites.':'Couldn’t reach the exercise library. Check your connection and try again.'}</p>${inFrame?'':`<button class="btn btn-primary btn-block tap" data-a="openMedia" data-n="${esc(name)}">Try again</button>`}${ytLink}</div>`;
+  const ytOn=ui.yt&&ui.yt.for===name, ytTop=ytOn?ytBlock(name):'';
+  const ytLink=`<div class="ytrow"><a class="btn btn-ghost tap" href="${yt}" target="_blank" rel="noopener">${I('chevR',18)} Watch on YouTube</a><button class="btn btn-ghost ytplay tap${ui.yt&&ui.yt.for===name?' on':''}" data-a="ytPlay" aria-label="Play a form video here">${ui.yt&&ui.yt.for===name?I('x',16):'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'}</button></div>`;
+  if(!guidesOn()) return head+`<div class="sheet-body">${ytTop}<p class="muted" style="margin:0">Exercise guides are turned off in Profile → Settings.</p>${ytLink}</div>`;
+  if(ui.mediaState==='loading'||!FEDB&&ui.mediaState!=='error') return head+`<div class="sheet-body">${ytTop}<div class="mviewer skel"></div>${skel(4)}</div>`;
+  if(!FEDB) return head+`<div class="sheet-body">${ytTop}<p class="muted" style="margin:0;line-height:1.5">${inFrame?'Exercise pictures load from free online libraries once the app runs on your phone. This web preview blocks other websites.':'Couldn’t reach the exercise library. Check your connection and try again.'}</p>${inFrame?'':`<button class="btn btn-primary btn-block tap" data-a="openMedia" data-n="${esc(name)}">Try again</button>`}${ytLink}</div>`;
   if(ui.mediaPick){
-    const q=ui.mediaQ||name, res=FEDB.list.map(x=>[mscore(q,x.name),x]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,20).map(a=>a[1]);
-    return sheetHead('Pick the matching exercise',esc(name),'mediaBack')+`<div class="sheet-body"><input id="mediaQ" class="field" placeholder="Search 870+ exercises" value="${esc(ui.mediaQ||name)}" autocomplete="off" aria-label="Search exercises">
+    const q=ui.mediaQ||name, res=mpickRes(q);
+    return sheetHead('Pick the matching exercise',esc(name),'mediaBack')+`<div class="sheet-body"><input id="mediaQ" class="field" placeholder="Search ${edbCached()?'2,300+':'870+'} exercises" value="${esc(ui.mediaQ||name)}" autocomplete="off" aria-label="Search exercises">
       <div class="mlist" id="mlist">${mlistHTML(res)}</div>
       <button class="btn btn-ghost btn-block tap" data-a="mediaNone">No picture for this exercise</button></div>`;
   }
   const x=m&&m.fid&&FEDB.byId[m.fid];
-  if(!x) return head+`<div class="sheet-body"><p class="muted" style="margin:0">No match found in the free library yet.</p><button class="btn btn-primary btn-block tap" data-a="mediaPick">Search the library</button>${ytLink}</div>`;
+  if(!x&&m&&m.gif&&m.gif.url) return head+`<div class="sheet-body">${ytTop}
+    ${ytOn?'':`<div class="mviewer"><img class="xm gif" src="${esc(m.gif.url)}" alt="${esc(name)} demonstration"><span class="msrc">ExerciseDB</span></div>`}
+    <div class="row spread"><div style="min-width:0"><div class="sm muted">Showing</div><b>${esc(m.gif.name||name)}</b></div><button class="link tap" data-a="mediaPick">Not right? Change</button></div>
+    ${ytLink}
+    ${(m.gif.target||[]).length?`<div class="row wrap" style="gap:6px">${m.gif.target.map(t=>`<span class="tk up">${esc(t)}</span>`).join('')}</div>`:''}</div>`;
+  if(!x) return head+`<div class="sheet-body">${ytTop}<p class="muted" style="margin:0">No match found in the free library yet.</p><button class="btn btn-primary btn-block tap" data-a="mediaPick">Search the library</button>${ytLink}</div>`;
   const gif=m.gif&&m.gif.url, pics=(x.images||[]).slice(0,2);
-  return head+`<div class="sheet-body">
-    <div class="mviewer">${gif?`<img class="xm gif" src="${esc(gif)}" alt="${esc(name)} demonstration">`:pics.length?pics.map((p,i)=>`<img class="xm f${i}" src="${esc(imgSrc(p))}" alt="${i?'End':'Start'} position">`).join(''):''}
-      <span class="msrc">${gif?'ExerciseDB':'free-exercise-db · start ↔ end'}</span></div>
+  return head+`<div class="sheet-body">${ytTop}
+    ${ytOn?'':`<div class="mviewer">${gif?`<img class="xm gif" src="${esc(gif)}" alt="${esc(name)} demonstration">`:pics.length?pics.map((p,i)=>`<img class="xm f${i}" src="${esc(imgSrc(p))}" alt="${i?'End':'Start'} position">`).join(''):''}
+      <span class="msrc">${gif?'ExerciseDB':'free-exercise-db · start ↔ end'}</span></div>`}
     <div class="row spread"><div style="min-width:0"><div class="sm muted">Showing</div><b>${esc(x.name)}</b></div><button class="link tap" data-a="mediaPick">Not right? Change</button></div>
+    ${ytLink}
     <div class="row wrap" style="gap:6px">${(x.primaryMuscles||[]).map(t=>`<span class="tk up">${esc(t)}</span>`).join('')}${(x.secondaryMuscles||[]).map(t=>`<span class="tk">${esc(t)}</span>`).join('')}${x.equipment?`<span class="tk">${esc(x.equipment)}</span>`:''}${x.level?`<span class="tk">${esc(x.level)}</span>`:''}</div>
     ${(x.instructions||[]).length?`<ol class="steps">${x.instructions.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}
-    ${ytLink}
     <p class="faint" style="margin:0;font-size:11.5px;line-height:1.5">Pictures and steps load live from free-exercise-db (public domain)${gif?' and ExerciseDB':''}. Nothing is stored in the app except which picture goes with your exercise.</p></div>`;
+}
+function mpickRes(q){
+  const a=FEDB?FEDB.list.map(x=>[mscore(q,x.name),x]).filter(a=>a[0]>0):[], E=edbCached();
+  if(E) E.list.forEach(x=>{const sc=mscore(q,x.n);if(sc>0)a.push([sc-0.01,{g:x.i,name:tcase(x.n),t:x.t,q:x.q}])});
+  if(!E||!E.done) loadEdb();
+  return a.sort((p,q2)=>q2[0]-p[0]).slice(0,24).map(a=>a[1]);
 }
 function mlistHTML(res){
   if(!res.length) return `<span class="muted">No exercises match.</span>`;
-  return res.map(x=>`<button class="mrow tap" data-a="mediaChoose" data-id="${esc(x.id)}">${x.images&&x.images[0]?`<img class="xm" src="${esc(imgSrc(x.images[0]))}" alt="" loading="lazy">`:'<span class="mph"></span>'}<span><b>${esc(x.name)}</b><span class="sm muted">${esc((x.primaryMuscles||[]).join(', '))}${x.equipment?' · '+esc(x.equipment):''}</span></span></button>`).join('');
+  return res.map(x=>x.g?`<button class="mrow tap" data-a="mediaChoose" data-g="${esc(x.g)}" data-gn="${esc(x.name)}" data-gt="${esc(x.t||'')}"><img class="xm" src="${esc(edbGif(x.g))}" alt="" loading="lazy"><span><b>${esc(x.name)}</b><span class="sm muted">${esc(x.t||'')}${x.q?' · '+esc(x.q):''} · GIF</span></span></button>`:`<button class="mrow tap" data-a="mediaChoose" data-id="${esc(x.id)}">${x.images&&x.images[0]?`<img class="xm" src="${esc(imgSrc(x.images[0]))}" alt="" loading="lazy">`:'<span class="mph"></span>'}<span><b>${esc(x.name)}</b><span class="sm muted">${esc((x.primaryMuscles||[]).join(', '))}${x.equipment?' · '+esc(x.equipment):''}</span></span></button>`).join('');
 }
 async function openMediaFor(name){
-  ui.mediaFor=name; ui.mediaPick=false; ui.mediaQ='';
+  ui.mediaFor=name; ui.mediaPick=false; ui.mediaQ=''; if(ui.yt&&ui.yt.for!==name)ui.yt=null;
   ui.mediaState=FEDB?'ready':'loading'; openSheet('media');
   try{await loadFedb();ui.mediaState='ready';const k=mkey(name);if(!M()[k]){const x=autoMatch(name);M()[k]={fid:x?x.id:null,auto:true}}}
   catch(e){ui.mediaState='error'}
@@ -1462,9 +1561,9 @@ function exCard(e,i){
   const lp=lastPerf(e.name,todayISO()), c=curIdx(e), s=e.sets[c];
   const nx=e.sug?e.sets.findIndex((x,k)=>k>e.sug.from&&!x.done&&!x.drop):-1;
   let note='';
-  if(ui.busy['set:'+e.id]) note=`<div class="note ai"><span class="coach-ic sm">${I('coach',12)}</span>Coach is reading that set…</div>`;
-  else if(e.sug&&nx>=0&&(e.sug.src==='ai'||Math.abs(e.sug.w-e.sets[nx].w)>0.01||e.sug.reps&&e.sug.r!==e.sets[nx].r)) note=`<div class="note ${e.sug.src==='ai'?'ai':e.sug.dir}">${e.sug.src==='ai'?`<span class="coach-ic sm">${I('coach',12)}</span>`:''}<span>${esc(e.sug.src==='ai'&&ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000?ui.coachSay.text:e.sug.why)}</span></div>`;
-  else if(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000) note=`<div class="note ai"><span class="coach-ic sm">${I('coach',12)}</span><span>${esc(ui.coachSay.text)}</span></div>`;
+  if(ui.busy['set:'+e.id]) note=`<div class="note ai">${aiTag(true)}<span class="muted">Reading that set…</span></div>`;
+  else if(e.sug&&nx>=0&&(e.sug.src==='ai'||Math.abs(e.sug.w-e.sets[nx].w)>0.01||e.sug.reps&&e.sug.r!==e.sets[nx].r)) note=`<div class="note ${e.sug.src==='ai'?'ai':e.sug.dir}">${e.sug.src==='ai'?aiTag():''}<span>${esc(e.sug.src==='ai'&&ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000?ui.coachSay.text:e.sug.why)}</span></div>`;
+  else if(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000) note=`<div class="note ai">${aiTag()}<span>${esc(ui.coachSay.text)}</span></div>`;
   return `<section class="card ex ${all?'allDone':''}" id="ex-${e.id}">
    <div class="ex-head">${mediaThumb(e.name)}<button class="nm exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="true"><h3>${esc(e.name)}</h3><span class="mu">${mdot(e.muscle)}${esc(e.muscle)}${lp?` · last ${fmtW(lp.w)} × ${lp.sets.map(x=>x.r).join(',')}`:''}</span></button><div class="ex-acts">${e.sets.some(x=>x.done)||!nextOpenAfter(i)?'':`<button class="link plain tap" data-a="later" data-i="${i}" aria-label="Machine busy: do ${esc(e.name)} later">Later</button>`}<button class="link plain tap" data-a="skip" data-i="${i}">Skip</button></div></div>
    ${targetLine(e,i)}
@@ -1532,7 +1631,8 @@ function viewWorkout(){
   }
   return h;
 }
-function sayBubble(){const c=ui.coachSay;if(!c||Date.now()-c.t>150000)return '';if(c.eid&&S.active&&S.active.exercises.some(e=>e.id===c.eid&&isOpen(e)))return '';return `<div class="say"><span class="coach-ic sm">${I('coach',13)}</span><span>${esc(c.text)}</span></div>`}
+const aiTag=(busy)=>`<span class="ai-tag${busy?' think':''}"><span class="ai-spark">${I('coach',14)}</span><span class="ai-lbl">AI Coach</span></span>`;
+function sayBubble(){const c=ui.coachSay;if(!c||Date.now()-c.t>150000)return '';if(c.eid&&S.active&&S.active.exercises.some(e=>e.id===c.eid&&isOpen(e)))return '';return `<div class="say" key="say-${c.t}">${aiTag()}<span>${esc(c.text)}</span></div>`}
 function feelBar(a){
   const f=ui.feel; if(!f||ui.finish==='ready'||ui.finish==='discard') return '';
   const e=a.exercises.find(x=>x.id===f.eid), s=e&&e.sets[f.j]; if(!s||!s.done) return '';
@@ -2250,12 +2350,10 @@ function runNextSet(e,j){
     if(out.decision==='done'&&remaining>0&&s.r>=Math.max(1,((e.tg&&e.tg.lo)||s.r0||s.r)-1)&&!(s.read&&(s.read.pain||(s.read.drop||0)>=3))&&(s.strain==null||s.strain<85)){
       markUsed('trainer','no: stopped the exercise too early (set was on target)');return}
     if(out.decision==='done'){
-      e.coachDone=true; markUsed('trainer','yes: stopped this exercise');
-      const cut=e.sets.map((x,k)=>k>j&&!x.done&&!x.edited?k:-1).filter(k=>k>=0);
-      if(cut.length){const removed=cut.map(k=>e.sets[k]);e.sets=e.sets.filter((x,k)=>!cut.includes(k));delete e.sug;ui.openEx=null;
-        const id=e.id;setTimeout(()=>toast(`Coach: that’s enough ${e.name} today`,()=>{const ex=S.active&&S.active.exercises.find(x=>x.id===id);if(ex){ex.sets.push(...removed);render()}}),200)}
-      else if(ui.feel&&ui.feel.eid===e.id){/* last set: no extra, nothing to remove */}
-      coachSay(say||`Good work on ${e.name}. Moving on.`,e.id); return;
+      /* Coach only recommends: your sets stay, nothing closes. You decide. */
+      e.coachDone=true; markUsed('trainer','yes: recommended stopping (sets kept)');
+      const left=e.sets.filter((x,k)=>k>j&&!x.done).length;
+      coachSay(`${left?`That’s enough ${e.name} for today. `:''}${say||`Good work on ${e.name}.`}`,null); rerender(); return;
     }
     if(!ok){markUsed('trainer',`no: ${fmtW(out.weight)} ${U()} × ${out.reps} is outside the safe range`);if(remaining===0&&!e.sets.some((x,k)=>k>j))maybeBonus(e,j);return}
     markUsed('trainer','yes');
@@ -2360,6 +2458,7 @@ function viewProfile(){
    ${LI('Units','',SEG('unit',S.settings.unit,['kg','lb']))}
    ${LI('Appearance','',SEG('theme',S.settings.theme,['auto','dark','light']))}
    ${LI('Exercise pictures','Needs internet',SWITCH('guidesToggle',guidesOn(),'Exercise pictures'))}
+   ${LINK('openCredits','Videos and credits','Free exercise libraries, YouTube key')}
   </section>
 
   <div class="sec"><h2>Data</h2></div>
@@ -2479,7 +2578,7 @@ const SHEETS={
     const e=isNew?{name:'',muscle:'Chest',sets:3,reps:10,rest:S.settings.rest}:d.exercises[ui.editEx];
     return sheetHead(`Day ${ui.planDay+1} · ${esc(d.name)}`,isNew?'Add exercise':'Edit exercise')+`<div class="sheet-body">
      <div><label class="flabel" for="exName">Exercise name</label><div class="srch">${I('search',18)}<input id="exName" class="field" value="${esc(e.name)}" autocomplete="off" autocapitalize="words" placeholder="Search 870+ exercises, or type your own"></div><div id="exSug" class="exsug">${isNew?exSugHTML(''):''}</div></div>
-     <div><label class="flabel" for="exMuscle">Muscle group</label><select id="exMuscle" class="field">${MUSCLES.map(m=>`<option ${m===e.muscle?'selected':''}>${m}</option>`).join('')}</select></div>
+     <div><label class="flabel" for="exMuscle">Muscle group</label><select id="exMuscle" class="field" onchange="this.dataset.touched=1">${MUSCLES.map(m=>`<option ${m===e.muscle?'selected':''}>${m}</option>`).join('')}</select></div>
      <div class="form-grid"><div><label class="flabel" for="exSets">Sets</label><input id="exSets" class="field tn" inputmode="numeric" pattern="[0-9]*" data-num="int" value="${e.sets}"></div><div><label class="flabel" for="exReps">Reps</label><input id="exReps" class="field tn" inputmode="tel" value="${repsTxt(e)}"></div><div><label class="flabel" for="exRest">Rest (s)</label><input id="exRest" class="field tn" inputmode="numeric" pattern="[0-9]*" data-num="int" value="${e.rest||S.settings.rest}"></div></div>
      <div><label class="flabel" for="exInc">Weight jump (${U()})</label><input id="exInc" class="field tn" inputmode="decimal" data-num="dec" value="${e.name?stepFor(e.name):''}" placeholder="${U()==='lb'?'5':'2.5'} for dumbbells, 5 or 7 for many machines"><div class="faint" style="font-size:12px;margin-top:6px">The smallest step this machine or rack goes up by.</div></div>
      <p class="err" id="exErr" hidden></p>
@@ -2534,6 +2633,16 @@ const SHEETS={
     return sheetHead('Coach','Split review')+`<div class="sheet-body">${b}${errLine('review')}</div>`;
   },
   media(){return mediaSheet()},
+  credits(){const E=edbCached();return sheetHead('Exercise library','Videos and credits')+`<div class="sheet-body">
+    <section class="grp">
+     ${LI('free-exercise-db','873 exercises with start and end photos · public domain (Unlicense) · github.com/yuhonas/free-exercise-db')}
+     ${LI('ExerciseDB','1,500 exercises with GIFs · ascendapi.com · '+(E?(E.done?`${E.list.length} saved on this phone`:`${E.list.length} saved so far`):'loads the first time you search'))}
+     ${LI('YouTube','Videos play through YouTube’s own player. Search uses free Invidious / Piped servers, or your key below.')}
+    </section>
+    <label class="flabel" for="ytKeyIn">Your YouTube API key (optional)</label>
+    <input id="ytKeyIn" class="field" type="password" autocomplete="off" placeholder="Only if the free search stops working" value="${esc(ytKey())}">
+    <button class="btn btn-ghost btn-block tap" data-a="ytKeySave">Save key</button>
+    <p class="faint" style="margin:0;font-size:11.5px;line-height:1.5">The key stays on this phone and is not in backups or Google Sheets. Get one free from Google Cloud → YouTube Data API v3.</p></div>`},
   swap(){
     const a=S.active, e=a&&a.exercises[ui.swapI]; if(!e) return sheetHead('Swap','Exercise')+'<div class="sheet-body"></div>';
     const {own,lib}=swapOptions(e), sel=ui.swapSel;
@@ -3049,7 +3158,7 @@ const act={
     const ex=E.ex.map(e=>({...e,sets:e.sets.filter(x=>x.r>0)})).filter(e=>e.sets.length);
     if(!ex.length){S.sessions=S.sessions.filter(x=>x.id!==s.id);closeSheet();render();toast('Workout deleted');return}
     s.exercises=ex;s.edited=Date.now();delete s.recap;ev('workout-edited',`${s.dayName} ${s.date}`);ui.editSess=null;closeSheet();buzz(15);render();toast('Workout updated')},
-  pickExName(d){const i=$('#exName'),m=$('#exMuscle');if(i)i.value=d.n;if(m&&d.m)m.value=d.m;const b=$('#exSug');if(b)b.innerHTML='';buzz(8);const s=$('#exSets');if(s)s.focus()},
+  pickExName(d){const i=$('#exName'),m=$('#exMuscle');if(i)i.value=d.n;if(m&&d.m)m.value=d.m;const k=mkey(d.n);if(d.g)M()[k]={fid:(autoMatch(d.n)||{}).id||null,auto:false,gif:{id:d.g,url:edbGif(d.g),name:d.n,pick:true}};else if(d.f)M()[k]={fid:d.f,auto:false};const b=$('#exSug');if(b)b.innerHTML='';buzz(8);const s=$('#exSets');if(s)s.focus()},
   exMenu(d){ui.exMenu=+d.i;buzz(6);openSheet('exmenu')},
   exDo(d){const k=d.k;if(k==='editEx'){act.editEx({i:d.i});return}closeSheet();setTimeout(()=>act[k]({i:d.i,d:d.d}),180)},
   openPlanSet(){openSheet('planset')},
@@ -3075,9 +3184,16 @@ const act={
   openEx(d){const cur=isOpen({id:d.id});ui.openEx=cur?'__none':d.id;ui.whyOpen=null;buzz(6);render();if(!cur)setTimeout(()=>{const el=document.getElementById('ex-'+d.id);if(!el)return;const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)el.scrollIntoView({behavior:'smooth',block:'start'})},60)},
   toggleWhy(d){ui.whyOpen=ui.whyOpen===d.id?null:d.id;render()},
   openMedia(d){openMediaFor(d.n)},
+  async ytPlay(){const name=ui.mediaFor;if(ui.yt&&ui.yt.for===name){ui.yt=null;renderSheet();return}buzz(8);
+    if(ytFor(name)){ui.yt={for:name,state:'ready'};renderSheet();return}
+    ui.yt={for:name,state:'loading'};renderSheet();await ytSearch(name);if(ui.yt&&ui.yt.for===name){ui.yt.state='ready';renderSheet()}},
+  async ytAlt(){const name=ui.mediaFor;if(!ui.yt)return;ui.yt.alt=true;ui.yt.altLoading=true;renderSheet();await ytSearch(name);if(ui.yt&&ui.yt.for===name){ui.yt.altLoading=false;renderSheet()}},
+  ytChoose(d){const name=ui.mediaFor,v=(ytRes.get(mkey(name))||[]).find(x=>x.id===d.id);if(!v)return;VID()[mkey(name)]={id:v.id,title:v.title,ch:v.ch};save();ui.yt={for:name,state:'ready',sel:v};buzz(12);renderSheet();toast('Saved. This video plays next time.')},
+  ytKeySave(){const v=($('#ytKeyIn')||{}).value||'';try{v.trim()?localStorage.setItem('flowfit.ytkey',v.trim()):localStorage.removeItem('flowfit.ytkey')}catch(e){}ytRes.clear();toast(v.trim()?'YouTube key saved':'YouTube key removed');renderSheet()},
+  openCredits(){openSheet('credits')},
   mediaPick(){ui.mediaPick=true;ui.mediaQ='';renderSheet();setTimeout(()=>{const i=$('#mediaQ');if(i){i.focus();i.select()}},80)},
   mediaBack(){ui.mediaPick=false;renderSheet()},
-  mediaChoose(d){const k=mkey(ui.mediaFor);M()[k]={fid:d.id,auto:false};ui.mediaPick=false;buzz(12);rerender();openMediaFor(ui.mediaFor)},
+  mediaChoose(d){const k=mkey(ui.mediaFor);M()[k]=d.g?{fid:null,auto:false,gif:{id:d.g,url:edbGif(d.g),name:d.gn,target:[d.gt].filter(Boolean),pick:true}}:{fid:d.id,auto:false};ui.mediaPick=false;buzz(12);rerender();openMediaFor(ui.mediaFor)},
   mediaNone(){M()[mkey(ui.mediaFor)]={fid:null,auto:false};ui.mediaPick=false;rerender();toast('Picture removed for this exercise')},
   guidesToggle(){S.settings.guides=S.settings.guides===false;render()},
   setupOpen(){const t=S.profile.train||{},g=t.target||{};ui.setup={exp:t.exp||null,goal:t.goal||null,effort:t.effort||null,where:t.where||null,mins:t.mins?String(t.mins):null,protect:t.protect||'',goalDate:g.date||'',goalText:g.text||'',mode:prog().mode,prio:[...prog().priority]};openSheet('setup')},
@@ -3307,9 +3423,9 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('input',e=>{
   const es=e.target.dataset&&e.target.dataset.es;if(es&&ui.editSess){const x=ui.editSess.ex[+e.target.dataset.i].sets[+e.target.dataset.j],v=parseFloat(e.target.value.replace(',','.'));if(es==='w')x.w=isFinite(v)?fromDisp(v):0;else x.r=isFinite(v)?Math.round(v):0}
-  if(e.target.id==='exName'){const b=$('#exSug');if(b)b.innerHTML=exSugHTML(e.target.value);if(!FEDB)loadFedb().then(()=>{const b2=$('#exSug'),i=$('#exName');if(b2&&i)b2.innerHTML=exSugHTML(i.value)}).catch(()=>{})}
+  if(e.target.id==='exName'){const mu=$('#exMuscle'),gm=guessMus(e.target.value);const b=$('#exSug');if(b)b.innerHTML=exSugHTML(e.target.value);if(mu&&!mu.dataset.touched&&!ui.editEx){const f=b&&b.querySelector('[data-m]');const g2=gm||(f&&f.dataset.m);if(g2&&MUSCLES.includes(g2))mu.value=g2}if(!FEDB)loadFedb().then(()=>{const b2=$('#exSug'),i=$('#exName');if(b2&&i)b2.innerHTML=exSugHTML(i.value)}).catch(()=>{})}
   if(e.target.id==='impText'){ui.importText=e.target.value;const b=$('#parseBtn');if(b)b.disabled=!ui.importText.trim()}
-  if(e.target.id==='mediaQ'&&FEDB){ui.mediaQ=e.target.value;const q=ui.mediaQ.trim()||ui.mediaFor;const res=FEDB.list.map(x=>[mscore(q,x.name),x]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,20).map(a=>a[1]);$('#mlist').innerHTML=mlistHTML(res)}
+  if(e.target.id==='mediaQ'&&FEDB){ui.mediaQ=e.target.value;const q=ui.mediaQ.trim()||ui.mediaFor;$('#mlist').innerHTML=mlistHTML(mpickRes(q))}
 });
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.num;if(!k)return;let v=t.value.replace(',','.').replace(k==='int'?/[^0-9]/g:/[^0-9.]/g,'');if(k==='dec'){const i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'')}if(v!==t.value)t.value=v});
 document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches('input[data-num],.stp input'))return;document.body.classList.add('kb');setTimeout(()=>{try{t.select()}catch(_){}try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},60);setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},420)});
