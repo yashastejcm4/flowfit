@@ -1515,19 +1515,34 @@ const GIMMICK=/\b(fail|fails|funny|prank|pov|transformation|react|reaction|chall
 const ytKey=()=>{try{return localStorage.getItem('flowfit.ytkey')||''}catch(e){return ''}};
 const REELS=()=>S.reels||(S.reels={});
 function reelCover(name,title){const A=mtok(name),B=mtok(title);return A.length?A.filter(w=>B.includes(w)||w.length>=4&&B.some(b=>b.length>=4&&lev1(w,b))).length/A.length:0}
+/* native request from the phone (Capacitor 7 core HTTP) — lets us read YouTube's own results like the app does */
+const nHttp=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorHttp;
+async function nget(url,headers,ms){const H=nHttp();if(!H)return null;
+  try{const r=await Promise.race([H.get({url,headers:headers||{},responseType:'text',connectTimeout:ms,readTimeout:ms}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms+800))]);
+    if(!r||r.status!==200)return null;return typeof r.data==='string'?r.data:JSON.stringify(r.data)}catch(e){return null}}
+const YT_UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9','Cookie':'CONSENT=YES+1; SOCS=CAI'};
+/* YouTube's search page for the same words as the button; every Short there opens with reelWatchEndpoint, so we only take those, in YouTube's order */
+async function ytShorts(q){
+  const html=await nget(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&hl=en`,YT_UA,9000); if(!html) return [];
+  const ids=[], re=/"reelWatchEndpoint":\{[^{}]*?"videoId":"([\w-]{11})"/g; let m;
+  while((m=re.exec(html))&&ids.length<12){if(!ids.includes(m[1]))ids.push(m[1])}
+  const meta=await Promise.all(ids.slice(0,9).map(id=>nget(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/shorts/'+id)}&format=json`,YT_UA,6000).then(t=>{try{return JSON.parse(t||'{}')}catch(e){return {}}})));
+  return ids.slice(0,9).map((id,i)=>{const o=meta[i]||{};return {id,title:o.title||'',ch:o.author_name||'',chUrl:o.author_url||'',chId:'',sec:0,views:0,isShort:true,yt:true,pos:i,tier:trustTier(o.author_name)}});
+}
 async function reelCandidates(q,sortViews=true){
   const enc=encodeURIComponent(q), key=ytKey(); let out=[];
   if(key){try{
-    const r=await fetchT(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&videoEmbeddable=true${sortViews?'&order=viewCount':''}&maxResults=25&q=${enc}&key=${encodeURIComponent(key)}`,8000);
+    const r=await fetchT(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&videoEmbeddable=true${sortViews?'&order=viewCount':''}&maxResults=25&q=${encodeURIComponent(q+' #shorts')}&key=${encodeURIComponent(key)}`,8000);
     if(r.ok){const j=await r.json(), ids=(j.items||[]).map(x=>x.id&&x.id.videoId).filter(Boolean);
       if(ids.length){const r2=await fetchT(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,statistics,snippet&id=${ids.join(',')}&key=${encodeURIComponent(key)}`,8000);
         if(r2.ok){const j2=await r2.json();out=(j2.items||[]).map(x=>{const d=(x.contentDetails&&x.contentDetails.duration||'').match(/PT(?:(\d+)M)?(?:(\d+)S)?/)||[];return {id:x.id,title:x.snippet.title||'',ch:x.snippet.channelTitle||'',chId:x.snippet.channelId||'',sec:(+d[1]||0)*60+(+d[2]||0),views:+(x.statistics&&x.statistics.viewCount)||0}})}}}
   }catch(e){}}
-  for(const b of YT_INV){if(out.length)break;try{const r=await fetchT(`${b}/api/v1/search?q=${enc}&type=video&duration=short${sortViews?'&sort=views':''}&fields=videoId,title,author,authorId,lengthSeconds,viewCount`,7000);if(!r.ok)continue;const j=await r.json();if(Array.isArray(j))out=j.map(x=>({id:x.videoId,title:x.title||'',ch:x.author||'',chId:x.authorId||'',sec:x.lengthSeconds||0,views:x.viewCount||0}))}catch(e){}}
-  for(const b of YT_PIPED){if(out.length)break;try{const r=await fetchT(`${b}/search?q=${enc}&filter=videos`,7000);if(!r.ok)continue;const j=await r.json();out=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')).map(x=>({id:x.url.split('v=')[1].slice(0,11),title:x.title||'',ch:x.uploaderName||'',chId:String(x.uploaderUrl||'').split('/channel/')[1]||'',sec:x.duration||0,views:x.views||0,isShort:!!x.isShort}))}catch(e){}}
-  return out.filter(v=>v&&/^[\w-]{11}$/.test(v.id)).map(v=>({...v,tier:trustTier(v.ch)}));
+  for(const b of YT_PIPED){if(out.length)break;try{const r=await fetchT(`${b}/search?q=${enc}&filter=videos`,7000);if(!r.ok)continue;const j=await r.json();out=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')&&x.isShort).map(x=>({id:x.url.split('v=')[1].slice(0,11),title:x.title||'',ch:x.uploaderName||'',chId:String(x.uploaderUrl||'').split('/channel/')[1]||'',sec:x.duration||0,views:x.views||0,isShort:true}))}catch(e){}}
+  for(const b of YT_INV){if(out.length)break;try{const r=await fetchT(`${b}/api/v1/search?q=${enc}&type=video&duration=short${sortViews?'&sort=views':''}&fields=videoId,title,author,authorId,lengthSeconds,viewCount`,7000);if(!r.ok)continue;const j=await r.json();if(Array.isArray(j))out=j.filter(x=>(x.lengthSeconds||0)>0&&x.lengthSeconds<=60&&/#shorts?\b/i.test(x.title||'')).map(x=>({id:x.videoId,title:x.title||'',ch:x.author||'',chId:x.authorId||'',sec:x.lengthSeconds||0,views:x.viewCount||0,isShort:true}))}catch(e){}}
+  for(const b of YT_PIPED){if(out.length)break;try{const r=await fetchT(`${b}/search?q=${enc}&filter=videos`,7000);if(!r.ok)continue;const j=await r.json();out=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')&&x.isShort).map(x=>({id:x.url.split('v=')[1].slice(0,11),title:x.title||'',ch:x.uploaderName||'',chId:String(x.uploaderUrl||'').split('/channel/')[1]||'',sec:x.duration||0,views:x.views||0,isShort:true}))}catch(e){}}
+  return out.filter(v=>v&&/^[\w-]{11}$/.test(v.id)&&(v.isShort||v.sec>0&&v.sec<=60)).map(v=>({...v,isShort:true,tier:trustTier(v.ch)}));
 }
-const isReel=v=>v.sec>0&&v.sec<=REEL_MAX||v.isShort;
+const isReel=v=>!!v.isShort;   /* true vertical Shorts only */
 /* channel preference learned from what you watch: +1 watched to the end, +0.5 unmuted or opened the channel, -1 swiped away in under 3 s */
 const RPREF=()=>S.reelPref||(S.reelPref={});
 const chKey=ch=>String(ch||'').trim().toLowerCase();
@@ -1548,27 +1563,28 @@ const reelScore=v=>(v.pos!=null?3*(1-Math.min(v.pos,30)/30):0.6)+(v.tier?(4-v.ti
 function rankReels(names,pool,trustedPool){
   const seen=new Set(), cand=[];
   const add=(v,c)=>{if(seen.has(v.id))return;seen.add(v.id);cand.push({...v,c,tu:tutorScore(v.title)})};
-  pool.forEach(v=>{const c=Math.max(...names.map(n=>reelCover(n,v.title)));if(reelOk(names[0],v,0)&&c>=0.5)add(v,c)});
+  pool.forEach(v=>{const c=Math.max(...names.map(n=>reelCover(n,v.title)));if(reelOk(names[0],v,0)&&(v.yt||c>=0.5))add(v,c)});
   (trustedPool||[]).forEach(v=>{const c=Math.max(...names.map(n=>reelCover(n,v.title)));if(v.tier&&reelOk(names[0],v,0)&&c>=0.5)add({...v,pos:null},c)});
   cand.sort((a,b)=>reelScore(b)-reelScore(a));
-  return cand.slice(0,3).map(v=>({id:v.id,ch:v.ch||'',chId:v.chId||'',tier:v.tier||0,views:v.views||0,tu:v.tu||0,pos:v.pos}));
+  return cand.slice(0,3).map(v=>({id:v.id,ch:v.ch||'',chId:v.chId||'',chUrl:v.chUrl||'',tier:v.tier||0,views:v.views||0,tu:v.tu||0,pos:v.pos}));
 }
 function reelStage(name,t){if(ui.reel&&ui.reel.for===name&&ui.reel.state==='loading'){ui.reel.stage=t;const el=$('#reelStage');if(el)el.textContent=t}}
 function reelOrder(k,list){const fav=(REELS()[k]||{}).fav;const l=list.slice();
   l.sort((a,b)=>(b.id===fav)-(a.id===fav)||reelScore(b)-reelScore(a));return l}
 const ytQuery=name=>`${name} exercise form`;
 async function findReels(name){
-  const k=mkey(name), have=REELS()[k]; if(have&&have.v5&&have.list.length&&Date.now()-(have.at||0)<60*864e5) return reelOrder(k,have.list);
+  const k=mkey(name), have=REELS()[k]; if(have&&have.v6&&have.list.length&&Date.now()-(have.at||0)<60*864e5) return reelOrder(k,have.list);
   const md=mediaFor(name), m=M()[k], names=[...new Set([name,aliasFor(name),md&&md.x.name,m&&m.gif&&m.gif.name].filter(Boolean))].slice(0,2);
   const withPos=l=>l.map((v,i)=>({...v,pos:i}));
-  reelStage(name,'Searching YouTube…');
-  let pool=withPos(await reelCandidates(ytQuery(name),false));   /* same search as the "Search on YouTube" button, YouTube's order */
-  if(rankReels(names,pool).length<3){reelStage(name,'Looking for more…');for(const n of names){pool.push(...withPos(await reelCandidates(`${n} form #shorts`,false)).map(v=>({...v,pos:v.pos+10})));if(rankReels(names,pool).length>=3)break}}
+  reelStage(name,'Searching YouTube Shorts…');
+  let pool=await ytShorts(ytQuery(name));   /* YouTube's own Shorts for the same search as the button, in YouTube's order */
+  if(rankReels(names,pool).length<3){const more=await ytShorts(`${names[0]} form #shorts`);pool.push(...more.map(v=>({...v,pos:v.pos+10})))}
+  if(rankReels(names,pool).length<3){reelStage(name,'Looking for more…');pool.push(...withPos(await reelCandidates(ytQuery(name)+' #shorts',false)).map(v=>({...v,pos:v.pos+15})))}
   let list=rankReels(names,pool);
   if(list.length<3){reelStage(name,'Checking trusted coaches…');
     const per=await Promise.all(TRUST_TOP.map(c=>reelCandidates(`${names[0]} form ${c} #shorts`,false).catch(()=>[])));
     list=rankReels(names,pool,per.flat())}
-  if(list.length){REELS()[k]={list,at:Date.now(),v5:1,fav:have&&have.fav||null};save()}
+  if(list.length){REELS()[k]={list,at:Date.now(),v6:1,fav:have&&have.fav||null};save()}
   return list;
 }
 /* the player: YouTube with its own controls hidden; our timeline + mute on top; starts muted */
@@ -1588,7 +1604,7 @@ function reelBoxHTML(st,v,cls){return `<div class="reel-box ${cls||''}"><div cla
     <div class="reel-tl" id="reelTlHit" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100"><div class="reel-track"><i id="reelTl"></i><b id="reelKnob"></b></div><span class="reel-time" id="reelTime"></span></div>
     <div class="reel-ctl"><button class="reel-mute tap" data-a="reelMute" aria-label="Unmute">${ICO_MUTE}</button>
     <a class="reel-yt" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener" aria-label="Open on YouTube">${ICO_YT}</a></div></div>`}</div>`}
-function reelSrcHTML(v){return v&&v.ch?`<a class="reel-src tap" data-a="reelCh" href="${esc(v.chId?`https://www.youtube.com/channel/${v.chId}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(v.ch)}`)}" target="_blank" rel="noopener"><span class="reel-srcl">Source</span><span class="reel-srcn">${esc(v.ch)}</span>${v.tier?`<span class="reel-ok" title="Evidence-based coach">${I('check',11)}</span>`:''}</a>`:''}
+function reelSrcHTML(v){return v&&v.ch?`<a class="reel-src tap" data-a="reelCh" href="${esc(v.chUrl?v.chUrl:v.chId?`https://www.youtube.com/channel/${v.chId}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(v.ch)}`)}" target="_blank" rel="noopener"><span class="reel-srcl">Source</span><span class="reel-srcn">${esc(v.ch)}</span>${v.tier?`<span class="reel-ok" title="Evidence-based coach">${I('check',11)}</span>`:''}</a>`:''}
 function reelDotsHTML(st){const n=st.list?st.list.length:0;return n>1?st.list.map((x,j)=>`<i class="${j===st.i?'on':''}"></i>`).join(''):''}
 function renderReel(){
   document.documentElement.classList.toggle('reel-open',!!ui.reel);
@@ -1666,7 +1682,7 @@ window.addEventListener('message',e=>{
   if(typeof i.currentTime==='number'&&st.dur){if(st.cur>st.dur*0.8&&i.currentTime<st.dur*0.2)st.loops++;st.cur=i.currentTime;if(!st.drag)tlPaint(Math.min(1,i.currentTime/st.dur),false)}
 });
 async function openReel(name){
-  const k=mkey(name), have=REELS()[k], fresh=have&&have.v5&&have.list&&have.list.length;
+  const k=mkey(name), have=REELS()[k], fresh=have&&have.v6&&have.list&&have.list.length;
   ui.reel={for:name,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Searching reels…',muted:true}; ovOpen(); renderReel(); buzz(8);
   if(fresh) return;
   const list=online()?await findReels(name):[];
