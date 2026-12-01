@@ -1769,7 +1769,8 @@ function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0
 const mkey=n=>String(n||'').toLowerCase().trim();
 
 async function fetchT(url,ms,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...(opt||{}),signal:c.signal})}finally{clearTimeout(t)}}
-/* ===== LIBSTART ===== exercise library: RepDB (main: pictures + steps + tips), free-exercise-db (built in), wger (online search).
+/* ===== LIBSTART ===== exercise library: RepDB (main: pictures + steps + tips), free-exercise-db (built in), wger (online search),
+   Flowfit list (data/library.json, built in: 5000+ names only, for search; never used for pictures/how-to).
    One exercise = one entry from one library: its pictures, steps and muscles always come together. */
 const MEDIA_SRC={fedb:['https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/','https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/'],
   repdb:['https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/','https://raw.githubusercontent.com/RepDB/exercise-dataset/main/'],wger:'https://wger.de'};
@@ -1819,7 +1820,12 @@ function xmus(prim,body){const t=(prim||[]).join(' ').toLowerCase().replace(/_/g
   if(/\blats?\b|latissimus|trap|rhomb|back|erector|teres/.test(t))return 'Back';if(/quad|hamstring|glute|calf|calves|adduct|abduct|hip|soleus|gastro/.test(t))return 'Legs';if(/abdom|oblique|core|\babs\b|rectus|transvers/.test(t))return 'Core';
   return {chest:'Chest',shoulders:'Shoulders',back:'Back',upper_arms:'Biceps',upper_legs:'Legs',lower_legs:'Legs',waist:'Core',core:'Core'}[b]||'Other'}
 /* --- library --- */
-let LIB=null, libP=null, FEDB=null;
+let LIB=null, libP=null, FEDB=null, XLIST=null;
+const XL_EQ={'Bodyweight':'bodyweight','Barbell':'barbell','Trap Bar':'barbell','Resistance Band':'band','Dumbbell':'dumbbell','Machine':'machine','Sled':'machine','Cardio Machines':'machine','Kettlebell':'kettlebell','Cable':'cable','Smith Machine':'smith','EZ Bar':'ezbar','Partner & Assisted':'bodyweight'};
+function xlMus(g,n){if(g==='Arms')return /tricep|dip|kickback|pushdown|extension|skull|close.?grip (bench|press|push)|diamond|jm |tate press|french|press$/i.test(n)&&!/curl/i.test(n)?'Triceps':'Biceps';
+  return {Legs:'Legs','Calves & Shins':'Legs','Core & Abs':'Core',Back:'Back',Shoulders:'Shoulders',Chest:'Chest','Forearms & Grip':'Biceps'}[g]||'Other'}
+function fromList(g,eq,n,i){const cat=g==='Cardio'?'cardio':eq==='Mobility & Recovery'||/stretch|\bpose\b|yoga|asana|\btest\b|mobiliz|meditation|breathing|massage/i.test(n)?'stretching':'strength';
+  return xrec({k:'x:'+i,src:'x',name:n,eqc:XL_EQ[eq]||'other',eq:eq.toLowerCase(),mus:xlMus(g,n),prim:[],sec:[],lvl:'',steps:[],tips:[],imgs:[],cat})}
 const REPK='flowfit.repdb';
 function xrec(r){const P=xparse(r.name);r.tk={core:P.core,mods:P.mods,neq:P.eq,eqAll:new Set([...P.eq,r.eqc]),str:P.str};return r}
 function fromFedb(x,base){return xrec({k:'f:'+x.id,src:'f',name:x.name,eqc:xeqcat(x.equipment),eq:x.equipment||'',mus:xmus(x.primaryMuscles),prim:x.primaryMuscles||[],sec:x.secondaryMuscles||[],lvl:x.level||'',steps:x.instructions||[],tips:[],imgs:(x.images||[]).slice(0,2).map(p=>base+'exercises/'+p),cat:x.category||''})}
@@ -1833,6 +1839,7 @@ function buildLib(fedbList,rep){
   if(rep)rep.list.forEach(e=>{if(e&&e.n)list.push(fromRep(e,MEDIA_SRC.repdb[0]))});
   if(fedbList)fedbList.forEach(x=>{if(x&&x.name)list.push(fromFedb(x,MEDIA_SRC.fedb[0]))});
   Object.values(S.wgerLib||{}).forEach(w=>list.push(fromWger(w)));
+  if(XLIST){let i=0;XLIST.forEach(([g,eq,ns])=>ns.forEach(n=>list.push(fromList(g,eq,n,i++))))}
   const by={};list.forEach(r=>by[r.k]=r);
   const vocab=new Map();list.forEach(r=>r.tk.core.concat(Object.keys(r.tk.mods),[...r.tk.neq]).forEach(w=>vocab.set(w,(vocab.get(w)||0)+1)));
   XSLANG.forEach(([a])=>a.split(' ').forEach(w=>vocab.set(w,(vocab.get(w)||0)+1)));
@@ -1844,24 +1851,29 @@ function loadLib(){
   if(libP) return libP;
   libP=(async()=>{
     if(!FEDB){for(const src of ['data/exercises.json',...MEDIA_SRC.fedb.map(b=>b+'dist/exercises.json')]){try{const r=await fetchT(src,15000);if(!r.ok)continue;const j=await r.json();if(Array.isArray(j)&&j.length){FEDB={list:j,byId:Object.fromEntries(j.map(x=>[x.id,x]))};break}}catch(e){}}}
+    if(!XLIST){try{const r=await fetchT('data/library.json',15000);if(r.ok){const j=await r.json();if(j&&Array.isArray(j.groups))XLIST=j.groups}}catch(e){}}
     let rep=repCached();
     if(!rep&&online()&&Date.now()-repTry>60000){repTry=Date.now();
       const j=await getJSON(MEDIA_SRC.repdb.map(b=>b+'exercises.json'),20000);
       if(j&&Array.isArray(j.exercises)){rep={at:Date.now(),list:repCompact(j)};try{localStorage.setItem(REPK,JSON.stringify(rep))}catch(e){}}}
     else if(rep&&online()&&Date.now()-(rep.at||0)>30*864e5){getJSON(MEDIA_SRC.repdb.map(b=>b+'exercises.json'),20000).then(j=>{if(j&&Array.isArray(j.exercises)){try{localStorage.setItem(REPK,JSON.stringify({at:Date.now(),list:repCompact(j)}))}catch(e){}}})}
-    if(!FEDB&&!rep){libP=null;throw new Error('unreachable')}
+    if(!FEDB&&!rep&&!XLIST){libP=null;throw new Error('unreachable')}
     buildLib(FEDB&&FEDB.list,rep); libP=null; return LIB;
   })();
   return libP;
 }
 function libAdd(rec){if(!LIB)return;LIB.by[rec.k]=rec;if(!LIB.list.includes(rec))LIB.list.push(rec)}
 /* --- scoring --- */
+/* how well a typed word matches a library word (1 exact … 0 none) */
+function xword(w,c,last){if(c===w)return 1;if(last&&w.length>=2&&c.startsWith(w))return .92;const tl=xtol(w);if(tl&&Math.abs(c.length-w.length)<=tl&&xdl(w,c,tl)<=tl)return .82;if(w.length>=5&&c.length>=5&&(c.startsWith(w)||w.startsWith(c)))return .7;return 0}
+/* match each typed word against the vocabulary once, so scoring 6000+ entries stays fast */
+function xwordMaps(Q,prefix){if(!LIB)return;Q.wm=Q.core.map((w,i)=>{const last=prefix&&i===Q.core.length-1,m=new Map();for(const c of LIB.vocab.keys()){const s=xword(w,c,last);if(s)m.set(c,s)}return m})}
 function xscore(Q,r,prefix){
   const R=r.tk; if(!Q.core.length&&!Object.keys(Q.mods).length) return 0;
   let hit=0; const used=new Set();
   Q.core.forEach((w,i)=>{const last=prefix&&i===Q.core.length-1;let best=0,bj=-1;
-    R.core.forEach((c,j)=>{if(used.has(j))return;let s=0;
-      if(c===w)s=1;else if(last&&w.length>=2&&c.startsWith(w))s=.92;else{const tl=xtol(w);if(tl&&Math.abs(c.length-w.length)<=tl&&xdl(w,c,tl)<=tl)s=.82;else if(w.length>=5&&c.length>=5&&(c.startsWith(w)||w.startsWith(c)))s=.7}
+    const wm=Q.wm&&Q.wm[i];
+    R.core.forEach((c,j)=>{if(used.has(j))return;const s=wm?(wm.get(c)||0):xword(w,c,last);
       if(s>best){best=s;bj=j}});
     if(best){hit+=best;used.add(bj)}});
   const cov=Q.core.length?hit/Q.core.length:.6; if(Q.core.length&&cov<.34) return 0;
@@ -1889,8 +1901,8 @@ function xcorrect(q,prefix){
 /* search the whole library (dedupes the same exercise across libraries) */
 function searchLib(q,opt){
   opt=opt||{}; if(!LIB||!String(q||'').trim()) return {res:[],fixed:null};
-  const run=s=>{const Q=xparse(s);const seen=new Map();
-    for(const r of LIB.list){if(opt.mus&&r.mus!==opt.mus)continue;const sc=xscore(Q,r,opt.prefix);if(sc<(opt.min!=null?opt.min:.45))continue;const k=r.tk.str;const o=seen.get(k);if(!o||sc>o.sc)seen.set(k,{r,sc})}
+  const run=s=>{const Q=xparse(s);xwordMaps(Q,opt.prefix);const seen=new Map();
+    for(const r of LIB.list){if(opt.mus&&r.mus!==opt.mus||opt.media&&r.src==='x')continue;const sc=xscore(Q,r,opt.prefix);if(sc<(opt.min!=null?opt.min:.45))continue;const k=r.tk.str;const o=seen.get(k);if(!o||sc>o.sc)seen.set(k,{r,sc})}
     return [...seen.values()].sort((a,b)=>b.sc-a.sc||a.r.name.length-b.r.name.length).slice(0,opt.limit||12)};
   let res=run(q), fixed=null;
   if(!res.length||res[0].sc<.75){const c=xcorrect(q,opt.prefix);if(c){const r2=run(c);if(r2.length&&(!res.length||r2[0].sc>res[0].sc+.05)){res=r2;fixed=c}}}
@@ -1898,7 +1910,7 @@ function searchLib(q,opt){
 }
 /* the one library entry for an exercise name; unsure → up to 3 to choose from */
 function matchName(name){
-  const {res}=searchLib(name,{limit:4,min:.3}); const a=res[0],b=res[1];
+  const {res}=searchLib(name,{limit:4,min:.3,media:true}); const a=res[0],b=res[1];
   if(a&&(a.sc>=.8||a.sc>=.6&&(!b||a.sc-b.sc>=.15))) return {key:a.r.k,conf:+a.sc.toFixed(2)};
   return {key:null,ask:res.slice(0,3).map(x=>x.r.k),conf:a?+a.sc.toFixed(2):0};
 }
@@ -2244,7 +2256,7 @@ function mediaSheet(){
     <p class="faint" style="margin:0;font-size:12px;line-height:1.5">${credit} Pictures and steps come from the same exercise.</p></div>`;
 }
 function mpickRes(q){
-  if(!LIB) return []; const s=searchLib(q,{prefix:true,limit:24,min:.3}).res.map(x=>x.r);
+  if(!LIB) return []; const s=searchLib(q,{prefix:true,limit:24,min:.3,media:true}).res.map(x=>x.r);
   const w=(WG_RES.get(String(q).toLowerCase().trim())||[]).map(fromWger).filter(r=>!s.some(x=>x.tk.str===r.tk.str));
   return s.concat(w).slice(0,28);
 }
@@ -4474,7 +4486,7 @@ const act={
     const ex=E.ex.map(e=>({...e,sets:e.sets.filter(x=>x.r>0)})).filter(e=>e.sets.length);
     if(!ex.length){S.sessions=S.sessions.filter(x=>x.id!==s.id);closeSheet();render();toast('Workout deleted');return}
     s.exercises=ex;s.edited=Date.now();delete s.recap;ev('workout-edited',`${s.dayName} ${s.date}`);ui.editSess=null;closeSheet();buzz(15);render();toast('Workout updated')},
-  pickExName(d){const i=$('#exName'),m=$('#exMuscle');if(i)i.value=d.n;if(m&&d.m&&MUSCLES.includes(d.m)){m.value=d.m;m.dataset.touched=1}if(d.key){wgerKeep(d.key);M()[mkey(d.n)]={key:d.key,auto:false,v:LIB_V}}const b=$('#exSug');if(b)b.innerHTML='';buzz(8);const s=$('#exSets');if(s)s.focus()},
+  pickExName(d){const i=$('#exName'),m=$('#exMuscle');if(i)i.value=d.n;if(m&&d.m&&MUSCLES.includes(d.m)){m.value=d.m;m.dataset.touched=1}if(d.key&&!d.key.startsWith('x:')){wgerKeep(d.key);M()[mkey(d.n)]={key:d.key,auto:false,v:LIB_V}}const b=$('#exSug');if(b)b.innerHTML='';buzz(8);const s=$('#exSets');if(s)s.focus()},
   exMenu(d){ui.exMenu=+d.i;buzz(6);openSheet('exmenu')},
   exDo(d){const k=d.k;if(k==='editEx'){act.editEx({i:d.i});return}closeSheet();setTimeout(()=>act[k]({i:d.i,d:d.d}),180)},
   openPlanSet(){openSheet('planset')},
