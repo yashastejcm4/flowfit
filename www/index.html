@@ -1624,7 +1624,7 @@ function swapOptions(e){
   const own=[...new Set([...S.plan.flatMap(d=>d.exercises.filter(x=>x.muscle===e.muscle).map(x=>x.name)),...exerciseNames().filter(n=>{const ss=liftSessions(n);return ss.length&&sorted().some(s=>s.exercises.some(x=>x.name===n&&x.muscle===e.muscle))})])].filter(n=>mkey(n)!==mkey(e.name)&&!S.active.exercises.some(x=>mkey(x.name)===mkey(n))).slice(0,4);
   let lib=[];
   if(LIB){const eq=EQUIP2[(S.profile.train||{}).where||'gym'], Q=xparse(e.name), seen=new Set([Q.str,...own.map(n=>xparse(n).str)]);
-    lib=LIB.list.filter(r=>r.mus===e.muscle&&(!r.cat||/strength|powerlifting/.test(r.cat))&&!/expert|advanced/.test(r.lvl)&&(!eq||eq.includes(r.eqc))&&r.imgs.length)
+    lib=LIB.list.filter(r=>!r.hide&&r.mus===e.muscle&&(!r.cat||/strength|powerlifting/.test(r.cat))&&!/expert|advanced/.test(r.lvl)&&(!eq||eq.includes(r.eqc))&&r.imgs.length)
       .map(r=>({r,sc:Math.max(0,xscore(Q,r))*.5+(['barbell','dumbbell','machine','cable'].includes(r.eqc)?.35:0)+(r.lvl==='beginner'?.1:0)+(r.src==='r'?.1:0)-r.name.length/400}))
       .sort((a,b)=>b.sc-a.sc).filter(o=>{if(seen.has(o.r.tk.str))return false;seen.add(o.r.tk.str);return true}).slice(0,40);
     /* same movement first (a press for a press, a row for a row), then anything working the same main muscle */
@@ -1876,10 +1876,14 @@ function xmus(prim,body){const t=(prim||[]).join(' ').toLowerCase().replace(/_/g
   if(/\blats?\b|latissimus|trap|rhomb|back|erector|teres/.test(t))return 'Back';if(/quad|hamstring|glute|calf|calves|adduct|abduct|hip|soleus|gastro/.test(t))return 'Legs';if(/abdom|oblique|core|\babs\b|rectus|transvers/.test(t))return 'Core';
   return {chest:'Chest',shoulders:'Shoulders',back:'Back',upper_arms:'Biceps',upper_legs:'Legs',lower_legs:'Legs',waist:'Core',core:'Core'}[b]||'Other'}
 /* --- library --- */
-let LIB=null, libP=null, FEDB=null, XLIST=null;
+let LIB=null, libP=null, FEDB=null, XCUR=null;
 const XL_EQ={'Bodyweight':'bodyweight','Barbell':'barbell','Trap Bar':'barbell','Resistance Band':'band','Dumbbell':'dumbbell','Machine':'machine','Sled':'machine','Cardio Machines':'machine','Kettlebell':'kettlebell','Cable':'cable','Smith Machine':'smith','EZ Bar':'ezbar','Partner & Assisted':'bodyweight'};
 function xlMus(g,n){if(g==='Arms')return /tricep|dip|kickback|pushdown|extension|skull|close.?grip (bench|press|push)|diamond|jm |tate press|french|press$/i.test(n)&&!/curl/i.test(n)?'Triceps':'Biceps';
   return {Legs:'Legs','Calves & Shins':'Legs','Core & Abs':'Core',Back:'Back',Shoulders:'Shoulders',Chest:'Chest','Forearms & Grip':'Biceps'}[g]||'Other'}
+/* curated list (data/curated.json): [name, muscle, equipment, tier 1-4, picture key] — what people actually train */
+const XEQN={bodyweight:'bodyweight',barbell:'barbell',dumbbell:'dumbbell',machine:'machine',cable:'cable',smith:'smith machine',ezbar:'ez bar',kettlebell:'kettlebell',band:'band',other:''};
+function fromCur(row,i){const [n,m,q,t,pk]=row;const cat=/stretch|pose|cat cow|downward dog|thread the needle/i.test(n)?'stretching':'strength';
+  const r=xrec({k:'c:'+mkey(n),src:'c',name:n,eqc:q,eq:XEQN[q]||'',mus:m,prim:[],sec:[],lvl:'',steps:[],tips:[],imgs:[],cat,pk:pk||null});r.pop=[0,100,80,55,30][t||4]-i*.001;r.tier=t;return r}
 function fromList(g,eq,n,i){const cat=g==='Cardio'?'cardio':eq==='Mobility & Recovery'||/stretch|\bpose\b|yoga|asana|\btest\b|mobiliz|meditation|breathing|massage/i.test(n)?'stretching':'strength';
   return xrec({k:'x:'+i,src:'x',name:n,eqc:XL_EQ[eq]||'other',eq:eq.toLowerCase(),mus:xlMus(g,n),prim:[],sec:[],lvl:'',steps:[],tips:[],imgs:[],cat})}
 const REPK='flowfit.repdb';
@@ -1895,9 +1899,10 @@ function buildLib(fedbList,rep){
   if(rep)rep.list.forEach(e=>{if(e&&e.n)list.push(fromRep(e,MEDIA_SRC.repdb[0]))});
   if(fedbList)fedbList.forEach(x=>{if(x&&x.name)list.push(fromFedb(x,MEDIA_SRC.fedb[0]))});
   Object.values(S.wgerLib||{}).forEach(w=>list.push(fromWger(w)));
-  if(XLIST){let i=0;XLIST.forEach(([g,eq,ns])=>ns.forEach(n=>list.push(fromList(g,eq,n,i++))))}
-  list.forEach(r=>{r.hide=xHide(r);r.pop=xPop(r)});
+  if(XCUR)XCUR.forEach((row,i)=>list.push(fromCur(row,i)));
+  list.forEach(r=>{if(r.src==='c')return;r.hide=true;r.pop=xPop(r)});
   const by={};list.forEach(r=>by[r.k]=r);
+  list.forEach(r=>{if(r.src!=='c'||!r.pk)return;const x=by[r.pk];if(!x)return;r.imgs=x.imgs;r.steps=x.steps;r.tips=x.tips;r.prim=x.prim;r.sec=x.sec;r.lvl=x.lvl;r.from=x.src});
   const vocab=new Map();list.forEach(r=>r.tk.core.concat(Object.keys(r.tk.mods),[...r.tk.neq]).forEach(w=>vocab.set(w,(vocab.get(w)||0)+1)));
   XSLANG.forEach(([a])=>a.split(' ').forEach(w=>vocab.set(w,(vocab.get(w)||0)+1)));
   LIB={list,by,vocab,have:(rep?'r':'')+(fedbList?'f':'')};return LIB;
@@ -1908,13 +1913,13 @@ function loadLib(){
   if(libP) return libP;
   libP=(async()=>{
     if(!FEDB){for(const src of ['data/exercises.json',...MEDIA_SRC.fedb.map(b=>b+'dist/exercises.json')]){try{const r=await fetchT(src,15000);if(!r.ok)continue;const j=await r.json();if(Array.isArray(j)&&j.length){FEDB={list:j,byId:Object.fromEntries(j.map(x=>[x.id,x]))};break}}catch(e){}}}
-    if(!XLIST){try{const r=await fetchT('data/library.json',15000);if(r.ok){const j=await r.json();if(j&&Array.isArray(j.groups))XLIST=j.groups}}catch(e){}}
+    if(!XCUR){try{const r=await fetchT('data/curated.json',15000);if(r.ok){const j=await r.json();if(j&&Array.isArray(j.list))XCUR=j.list}}catch(e){}}
     let rep=repCached();
     if(!rep&&online()&&Date.now()-repTry>60000){repTry=Date.now();
       const j=await getJSON(MEDIA_SRC.repdb.map(b=>b+'exercises.json'),20000);
       if(j&&Array.isArray(j.exercises)){rep={at:Date.now(),list:repCompact(j)};try{localStorage.setItem(REPK,JSON.stringify(rep))}catch(e){}}}
     else if(rep&&online()&&Date.now()-(rep.at||0)>30*864e5){getJSON(MEDIA_SRC.repdb.map(b=>b+'exercises.json'),20000).then(j=>{if(j&&Array.isArray(j.exercises)){try{localStorage.setItem(REPK,JSON.stringify({at:Date.now(),list:repCompact(j)}))}catch(e){}}})}
-    if(!FEDB&&!rep&&!XLIST){libP=null;throw new Error('unreachable')}
+    if(!FEDB&&!rep&&!XCUR){libP=null;throw new Error('unreachable')}
     buildLib(FEDB&&FEDB.list,rep); libP=null; return LIB;
   })();
   return libP;
@@ -1959,7 +1964,7 @@ function xcorrect(q,prefix){
 function searchLib(q,opt){
   opt=opt||{}; if(!LIB||!String(q||'').trim()) return {res:[],fixed:null};
   const run=s=>{const Q=xparse(s);xwordMaps(Q,opt.prefix);const seen=new Map();
-    for(const r of LIB.list){if(opt.mus&&r.mus!==opt.mus||opt.media&&r.src==='x'||!opt.media&&r.hide)continue;const sc=xscore(Q,r,opt.prefix)+(opt.media?0:(r.pop||0)*.0012);if(sc<(opt.min!=null?opt.min:.45))continue;const k=r.tk.str;const o=seen.get(k);if(!o||sc>o.sc)seen.set(k,{r,sc})}
+    for(const r of LIB.list){if(opt.mus&&r.mus!==opt.mus||opt.media&&(r.src==='x'||r.src==='c')||!opt.media&&r.hide)continue;const sc=xscore(Q,r,opt.prefix)+(opt.media?0:(r.pop||0)*.0012);if(sc<(opt.min!=null?opt.min:.45))continue;const k=r.src==='c'?r.k:r.tk.str;const o=seen.get(k);if(!o||sc>o.sc)seen.set(k,{r,sc})}
     return [...seen.values()].sort((a,b)=>b.sc-a.sc||(b.r.pop||0)-(a.r.pop||0)||a.r.name.length-b.r.name.length).slice(0,opt.limit||12)};
   let res=run(q), fixed=null;
   if(!res.length||res[0].sc<.75){const c=xcorrect(q,opt.prefix);if(c){const r2=run(c);if(r2.length&&(!res.length||r2[0].sc>res[0].sc+.05)){res=r2;fixed=c}}}
@@ -2078,12 +2083,12 @@ function exSugHTML(q){
   q=(q||'').trim(); const own=exerciseNames(), out=[], seen=new Set();
   const ownMus=n=>{for(const d of S.plan)for(const e of d.exercises)if(mkey(e.name)===mkey(n))return e.muscle;return null};
   const QQ=q&&xparse(q),ownHits=q?own.map(n=>[xscore(QQ,xrec({name:n,eqc:'other',imgs:[1],src:'o'}),true)+(mkey(n).startsWith(mkey(q))?.5:0),n]).filter(a=>a[0]>=.7).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]):own.slice(0,4);
-  ownHits.forEach(n=>{seen.add(xparse(n).str);const md=mediaFor(n);out.push({n,m:ownMus(n),own:true,img:md&&md.x.imgs[0]})});
+  ownHits.forEach(n=>{seen.add(mkey(n));const md=mediaFor(n);out.push({n,m:ownMus(n),own:true,img:md&&md.x.imgs[0]})});
   let fixed=null;
   if(LIB&&q.length>=2){const s=searchLib(q,{prefix:true,limit:10,min:.55});fixed=s.fixed;
-    s.res.forEach(({r})=>{if(seen.has(r.tk.str)||out.length>=9)return;seen.add(r.tk.str);out.push({n:r.name,m:r.mus,key:r.k,img:r.imgs[0],eq:r.eq,src:r.src})})}
+    s.res.forEach(({r})=>{if(seen.has(mkey(r.name))||out.length>=9)return;seen.add(mkey(r.name));out.push({n:r.name,m:r.mus,key:r.k,img:r.imgs[0],eq:r.eq,src:r.src})})}
   if(exSugState.q===q){if(!fixed&&exSugState.fixed)fixed=exSugState.fixed;
-    exSugState.extra.forEach(x=>{const r=fromWger(x);if(seen.has(r.tk.str)||out.length>=10)return;seen.add(r.tk.str);out.push({n:x.name,m:x.mus,key:'w:'+x.id,img:x.img,eq:'',src:'w',w:x})})}
+    exSugState.extra.forEach(x=>{const r=fromWger(x);if(seen.has(mkey(r.name))||out.length>=10)return;seen.add(mkey(r.name));out.push({n:x.name,m:x.mus,key:'w:'+x.id,img:x.img,eq:'',src:'w',w:x})})}
   const head=fixed?`<div class="sug-fix">Showing results for <b>${esc(fixed)}</b></div>`:'';
   if(!out.length) return q?`${head}<p class="faint sm" style="margin:8px 4px 0">${!LIB?'Loading the exercise library…':exSugState.busy?'Searching online…':'No match. Keep your own name: it works the same, and the muscle is filled in for you.'}</p>`:'';
   return head+`<div class="grp flat exlist">${out.map(o=>`<button class="li tap" data-a="pickExName" data-n="${esc(o.n)}" data-m="${esc(o.m||'')}"${o.key?` data-key="${esc(o.key)}"`:''}><span class="ex-ic thumb sm ${o.img?'':'nopic'}">${o.img?`<img class="xm" src="${esc(o.img)}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${hl(o.n,fixed||q)}</b><span>${esc(o.m||'')}${o.own?' · in your plan':o.eq?' · '+esc(o.eq):''}${o.src==='w'?' · wger':''}</span></div></button>`).join('')}</div>`;
@@ -2341,9 +2346,9 @@ function mediaSheet(){
       <div class="mlist">${mlistHTML(opts,name)}</div><button class="btn btn-ghost btn-block tap" data-a="mediaPick">${I('search',16)} Search all exercises</button>${ytLink}</div>`}
   if(!x) return head+`<div class="sheet-body"><p class="muted" style="margin:0">${m&&m.none?'No picture for this exercise.':'No match found in the exercise library.'}</p><button class="btn btn-primary btn-block tap" data-a="mediaPick">Search the library</button>${ytLink}</div>`;
   const pics=x.imgs.slice(0,2), src=SRC_NAME[x.src];
-  const credit=x.src==='r'?`Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>.`:x.src==='w'?`From <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (CC-BY-SA 4.0).`:`From free-exercise-db (public domain).`;
+  const xs=x.from||x.src;const credit=xs==='r'?`Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>.`:xs==='w'?`From <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (CC-BY-SA 4.0).`:`From free-exercise-db (public domain).`;
   return head+`<div class="sheet-body">
-    <div class="mviewer${x.src==='r'?' rep':''}">${pics.length?pics.map((p,i)=>`<img class="xm f${i}" src="${esc(p)}" alt="${i?'End':'Start'} position">`).join(''):`<div class="mempty">${I('dumbbell',34)}</div>`}
+    <div class="mviewer${(x.from||x.src)==='r'?' rep':''}">${pics.length?pics.map((p,i)=>`<img class="xm f${i}" src="${esc(p)}" alt="${i?'End':'Start'} position">`).join(''):`<div class="mempty">${I('dumbbell',34)}</div>`}
       <span class="msrc">${pics.length>1?'Start and end position':''}</span></div>
     ${L&&x.name===L.name?'':`<div class="row spread"><div style="min-width:0"><div class="sm muted">Showing</div><b>${esc(x.name)}</b></div>${L?'':`<button class="link tap" data-a="mediaPick">Not right? Change</button>`}</div>`}
     ${L?libAddHTML(L):''}${ytLink}
@@ -2355,7 +2360,7 @@ function mediaSheet(){
 /* ---- Exercises tab: browse and search the whole library; tap one for pictures, steps, tips and reels ---- */
 const LIBB={};
 function libBrowse(mus){const key=(mus||'all')+':'+LIB.list.length;if(LIBB[key])return LIBB[key];
-  const seen=new Set(),out=[];LIB.list.filter(r=>!r.hide&&(!mus||r.mus===mus)).sort((a,b)=>(b.pop||0)-(a.pop||0)||b.imgs.length-a.imgs.length||a.name.length-b.name.length||a.name.localeCompare(b.name)).forEach(r=>{if(seen.has(r.tk.str))return;seen.add(r.tk.str);out.push(r)});
+  const seen=new Set(),out=[];LIB.list.filter(r=>!r.hide&&(!mus||r.mus===mus)).sort((a,b)=>(b.pop||0)-(a.pop||0)||b.imgs.length-a.imgs.length||a.name.length-b.name.length||a.name.localeCompare(b.name)).forEach(r=>{if(seen.has(r.k))return;seen.add(r.k);out.push(r)});
   return LIBB[key]=out}
 function libRow(r){return `<button class="li tap" data-a="libOpen" data-k="${esc(r.k)}"><span class="ex-ic thumb sm ${r.imgs[0]?'':'nopic'}">${r.imgs[0]?`<img class="xm" src="${esc(r.imgs[0])}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${esc(r.name)}</b><span>${mdot(r.mus)}${esc(r.mus)}${r.eq?' · '+esc(r.eq):''}</span></div></button>`}
 function libListHTML(){
@@ -4674,8 +4679,8 @@ const act={
       setTimeout(()=>{const e2=document.getElementById('ex-'+d.id);if(!e2)return;const r=e2.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)e2.scrollIntoView({behavior:'smooth',block:'start'})},reduce?60:200)}},
   toggleWhy(d){ui.whyOpen=ui.whyOpen===d.id?null:d.id;render()},
   openMedia(d){openMediaFor(d.n)},
-  libOpen(d){const r=LIB&&LIB.by[d.k];if(!r)return;let key=r.src==='x'?null:r.k;
-    if(!key){const mt=matchName(r.name);if(mt.key&&mt.conf>=.9)key=mt.key}
+  libOpen(d){const r=LIB&&LIB.by[d.k];if(!r)return;let key=r.src==='x'?null:r.src==='c'?(r.imgs.length?r.k:null):r.k;
+    if(!key&&r.src!=='c'){const mt=matchName(r.name);if(mt.key&&mt.conf>=.9)key=mt.key}
     ui.mediaFor=r.name;ui.mediaPick=false;ui.mediaQ='';ui.addOpen=false;ui.mediaLib=r;ui.mediaKey=key;ui.mediaState='ready';buzz(8);openSheet('media')},
   libMus(d){const v=d.v||null;if((ui.libMus||null)===v)return;ui.libMus=v;ui.libN=40;libSet();document.querySelectorAll('[data-a="libMus"]').forEach(b=>b.setAttribute('aria-selected',String((b.dataset.v||null)===v)))},
   libAddToggle(d,el){ui.addOpen=!ui.addOpen;buzz(8);const w=el.closest('.addp');if(!w)return;w.classList.toggle('open',ui.addOpen);el.setAttribute('aria-expanded',ui.addOpen);w.querySelector('.addp-drop').setAttribute('aria-hidden',!ui.addOpen)},
@@ -4684,7 +4689,7 @@ const act={
     const day=S.plan[i];if(!day||day.exercises.some(e=>mkey(e.name)===mkey(L.name)))return;
     const mus=L.mus!=='Other'&&MUSCLES.includes(L.mus)?L.mus:(guessMus(L.name)||'Other');
     const ex=mkEx(L.name,mus,3,8,90,12);day.exercises.push(ex);
-    if(ui.mediaKey&&!M()[mkey(L.name)])M()[mkey(L.name)]={key:ui.mediaKey,auto:false,v:LIB_V};
+    {const pin=L.pk||(ui.mediaKey&&!ui.mediaKey.startsWith('c:')?ui.mediaKey:null);if(pin&&!M()[mkey(L.name)])M()[mkey(L.name)]={key:pin,auto:false,v:LIB_V}}
     ev('added-from-library',`${L.name} → Day ${i+1}`);buzz(15);save();render();
     const list=$('.addp-list');if(list)list.innerHTML=libDaysHTML(L,i);
     toast(`Added to Day ${i+1} · ${day.name}`,()=>{day.exercises=day.exercises.filter(e=>e.id!==ex.id);save();render();const l=$('.addp-list');if(l&&ui.mediaLib===L)l.innerHTML=libDaysHTML(L)})},

@@ -1,0 +1,391 @@
+# name | muscle | equipment | tier (1 = most logged, 2 = very common, 3 = known accessory / underrated, 4 = niche but real, with tutorials)
+# Sources: StrengthLog most-logged exercises (millions of workouts), Jeff Nippard tier lists, Dr. Mike Israetel / Dr. Pak underrated & overrated, Hevy/Strong/StrengthLog library sizes.
+## Chest
+Barbell Bench Press|Chest|barbell|1
+Incline Dumbbell Press|Chest|dumbbell|1
+Dumbbell Bench Press|Chest|dumbbell|1
+Cable Fly|Chest|cable|1
+Push-Up|Chest|bodyweight|1
+Incline Barbell Bench Press|Chest|barbell|2
+Machine Chest Press|Chest|machine|2
+Incline Machine Chest Press|Chest|machine|2
+Pec Deck|Chest|machine|2
+Chest Dip|Chest|bodyweight|2
+Dumbbell Fly|Chest|dumbbell|2
+Cable Crossover|Chest|cable|2
+Smith Machine Bench Press|Chest|smith|2
+Smith Machine Incline Bench Press|Chest|smith|2
+Incline Push-Up|Chest|bodyweight|2
+Decline Barbell Bench Press|Chest|barbell|3
+Decline Dumbbell Press|Chest|dumbbell|3
+Incline Dumbbell Fly|Chest|dumbbell|3
+Low to High Cable Fly|Chest|cable|3
+High to Low Cable Fly|Chest|cable|3
+Seated Cable Fly|Chest|cable|3
+Incline Cable Fly|Chest|cable|3
+Cable Chest Press|Chest|cable|3
+Dumbbell Pullover|Chest|dumbbell|3
+Iso-Lateral Chest Press|Chest|machine|3
+Paused Bench Press|Chest|barbell|3
+Decline Push-Up|Chest|bodyweight|3
+Deficit Push-Up|Chest|bodyweight|3
+Wide Push-Up|Chest|bodyweight|3
+Knee Push-Up|Chest|bodyweight|3
+Weighted Dip|Chest|other|3
+Single Arm Cable Fly|Chest|cable|4
+Cable Press-Around|Chest|cable|4
+Decline Machine Chest Press|Chest|machine|4
+Floor Press|Chest|barbell|4
+Dumbbell Floor Press|Chest|dumbbell|4
+Dumbbell Guillotine Press|Chest|dumbbell|4
+Squeeze Press|Chest|dumbbell|4
+Neutral Grip Dumbbell Press|Chest|dumbbell|4
+Svend Press|Chest|other|4
+Spoto Press|Chest|barbell|4
+Larsen Press|Chest|barbell|4
+Reverse Grip Bench Press|Chest|barbell|4
+Archer Push-Up|Chest|bodyweight|4
+Plyometric Push-Up|Chest|bodyweight|4
+Clap Push-Up|Chest|bodyweight|4
+Pseudo Planche Push-Up|Chest|bodyweight|4
+Weighted Push-Up|Chest|other|4
+Banded Push-Up|Chest|band|4
+Ring Push-Up|Chest|other|4
+Ring Dip|Chest|other|4
+## Back
+Lat Pulldown|Back|cable|1
+Barbell Row|Back|barbell|1
+Pull-Up|Back|bodyweight|1
+Seated Cable Row|Back|cable|1
+Dumbbell Row|Back|dumbbell|1
+Deadlift|Back|barbell|1
+Chin-Up|Back|bodyweight|2
+Close-Grip Lat Pulldown|Back|cable|2
+Neutral Grip Lat Pulldown|Back|cable|2
+Chest Supported Machine Row|Back|machine|2
+Chest Supported Dumbbell Row|Back|dumbbell|2
+T-Bar Row|Back|barbell|2
+Seated Machine Row|Back|machine|2
+Assisted Pull-Up|Back|machine|2
+Straight Arm Pulldown|Back|cable|2
+Back Extension|Back|bodyweight|2
+Barbell Shrug|Back|barbell|2
+Dumbbell Shrug|Back|dumbbell|2
+Wide Grip Seated Cable Row|Back|cable|3
+Single Arm Lat Pulldown|Back|cable|3
+Reverse Grip Lat Pulldown|Back|cable|3
+Machine Pulldown|Back|machine|3
+Iso-Lateral Row|Back|machine|3
+Chest Supported T-Bar Row|Back|machine|3
+Pendlay Row|Back|barbell|3
+Meadows Row|Back|barbell|3
+Underhand Barbell Row|Back|barbell|3
+Single Arm Cable Row|Back|cable|3
+Cable Pullover|Back|cable|3
+Inverted Row|Back|bodyweight|3
+Neutral Grip Pull-Up|Back|bodyweight|3
+Wide Grip Pull-Up|Back|bodyweight|3
+Weighted Pull-Up|Back|other|3
+Negative Pull-Up|Back|bodyweight|3
+Band Assisted Pull-Up|Back|band|3
+Dead Hang|Back|bodyweight|3
+Rack Pull|Back|barbell|3
+Superman|Back|bodyweight|3
+Smith Machine Shrug|Back|smith|3
+Kroc Row|Back|dumbbell|4
+Seal Row|Back|barbell|4
+Landmine Row|Back|barbell|4
+Renegade Row|Back|dumbbell|4
+Weighted Chin-Up|Back|other|4
+Scapular Pull-Up|Back|bodyweight|4
+Archer Pull-Up|Back|bodyweight|4
+Muscle-Up|Back|bodyweight|4
+Deficit Deadlift|Back|barbell|4
+Snatch Grip Deadlift|Back|barbell|4
+Jefferson Curl|Back|barbell|4
+Trap Bar Shrug|Back|barbell|4
+Cable Shrug|Back|cable|4
+## Shoulders
+Overhead Press|Shoulders|barbell|1
+Dumbbell Lateral Raise|Shoulders|dumbbell|1
+Dumbbell Shoulder Press|Shoulders|dumbbell|1
+Face Pull|Shoulders|cable|1
+Cable Lateral Raise|Shoulders|cable|2
+Machine Shoulder Press|Shoulders|machine|2
+Reverse Pec Deck|Shoulders|machine|2
+Arnold Press|Shoulders|dumbbell|2
+Smith Machine Shoulder Press|Shoulders|smith|2
+Rear Delt Fly|Shoulders|dumbbell|2
+Seated Barbell Overhead Press|Shoulders|barbell|3
+Push Press|Shoulders|barbell|3
+Cable Rear Delt Fly|Shoulders|cable|3
+Upright Row|Shoulders|barbell|3
+Cable Upright Row|Shoulders|cable|3
+Dumbbell Front Raise|Shoulders|dumbbell|3
+Machine Lateral Raise|Shoulders|machine|3
+Leaning Single Arm Lateral Raise|Shoulders|dumbbell|3
+Cable Y-Raise|Shoulders|cable|3
+Seated Dumbbell Lateral Raise|Shoulders|dumbbell|3
+Landmine Press|Shoulders|barbell|3
+Pike Push-Up|Shoulders|bodyweight|3
+Cable External Rotation|Shoulders|cable|3
+Band Pull-Apart|Shoulders|band|3
+Dumbbell Upright Row|Shoulders|dumbbell|4
+Cable Front Raise|Shoulders|cable|4
+Plate Front Raise|Shoulders|other|4
+Dumbbell Y-Raise|Shoulders|dumbbell|4
+Behind the Back Cable Lateral Raise|Shoulders|cable|4
+Band Lateral Raise|Shoulders|band|4
+Z Press|Shoulders|barbell|4
+Behind the Neck Press|Shoulders|barbell|4
+Handstand Push-Up|Shoulders|bodyweight|4
+Kettlebell Press|Shoulders|kettlebell|4
+Cuban Press|Shoulders|dumbbell|4
+Dumbbell External Rotation|Shoulders|dumbbell|4
+Band External Rotation|Shoulders|band|4
+Dumbbell Rear Delt Row|Shoulders|dumbbell|4
+Lu Raise|Shoulders|dumbbell|4
+Band Face Pull|Shoulders|band|4
+Kettlebell Halo|Shoulders|kettlebell|4
+Wall Slide|Shoulders|bodyweight|4
+## Biceps & forearms
+Barbell Curl|Biceps|barbell|1
+Dumbbell Curl|Biceps|dumbbell|1
+Hammer Curl|Biceps|dumbbell|1
+EZ Bar Curl|Biceps|ezbar|2
+Preacher Curl|Biceps|ezbar|2
+Machine Preacher Curl|Biceps|machine|2
+Incline Dumbbell Curl|Biceps|dumbbell|2
+Cable Curl|Biceps|cable|2
+Alternating Dumbbell Curl|Biceps|dumbbell|2
+Dumbbell Preacher Curl|Biceps|dumbbell|3
+Bayesian Cable Curl|Biceps|cable|3
+Concentration Curl|Biceps|dumbbell|3
+Spider Curl|Biceps|dumbbell|3
+Rope Hammer Curl|Biceps|cable|3
+Cross Body Hammer Curl|Biceps|dumbbell|3
+Reverse Curl|Biceps|ezbar|3
+Zottman Curl|Biceps|dumbbell|3
+Machine Bicep Curl|Biceps|machine|3
+Seated Dumbbell Curl|Biceps|dumbbell|3
+Band Bicep Curl|Biceps|band|3
+Wrist Curl|Biceps|dumbbell|3
+Preacher Hammer Curl|Biceps|dumbbell|4
+Incline Hammer Curl|Biceps|dumbbell|4
+Drag Curl|Biceps|barbell|4
+Bicep Curl 21s|Biceps|barbell|4
+Overhead Cable Curl|Biceps|cable|4
+Cable Preacher Curl|Biceps|cable|4
+Single Arm Cable Curl|Biceps|cable|4
+Cheat Curl|Biceps|barbell|4
+Waiter Curl|Biceps|dumbbell|4
+Reverse Wrist Curl|Biceps|dumbbell|4
+Plate Pinch|Biceps|other|4
+Wrist Roller|Biceps|other|4
+## Triceps
+Tricep Pushdown|Triceps|cable|1
+Rope Pushdown|Triceps|cable|1
+Overhead Cable Tricep Extension|Triceps|cable|2
+Skull Crusher|Triceps|ezbar|2
+Close-Grip Bench Press|Triceps|barbell|2
+Overhead Dumbbell Tricep Extension|Triceps|dumbbell|2
+Tricep Dip|Triceps|bodyweight|2
+Bench Dip|Triceps|bodyweight|2
+Dumbbell Tricep Kickback|Triceps|dumbbell|2
+Diamond Push-Up|Triceps|bodyweight|2
+Single Arm Overhead Dumbbell Extension|Triceps|dumbbell|3
+Dumbbell Skull Crusher|Triceps|dumbbell|3
+Machine Dip|Triceps|machine|3
+Assisted Dip|Triceps|machine|3
+Cable Tricep Kickback|Triceps|cable|3
+Close-Grip Push-Up|Triceps|bodyweight|3
+Single Arm Cable Pushdown|Triceps|cable|3
+Reverse Grip Pushdown|Triceps|cable|3
+Machine Tricep Extension|Triceps|machine|3
+EZ Bar Overhead Tricep Extension|Triceps|ezbar|3
+JM Press|Triceps|barbell|4
+Smith Machine JM Press|Triceps|smith|4
+Smith Machine Close-Grip Bench Press|Triceps|smith|4
+Cross Body Cable Tricep Extension|Triceps|cable|4
+Tate Press|Triceps|dumbbell|4
+Band Tricep Pushdown|Triceps|band|4
+## Legs: quads, hamstrings, glutes, calves
+Barbell Squat|Legs|barbell|1
+Leg Press|Legs|machine|1
+Leg Extension|Legs|machine|1
+Romanian Deadlift|Legs|barbell|1
+Lying Leg Curl|Legs|machine|1
+Seated Leg Curl|Legs|machine|1
+Hip Thrust|Legs|barbell|1
+Bulgarian Split Squat|Legs|dumbbell|1
+Hip Abduction Machine|Legs|machine|1
+Hack Squat|Legs|machine|2
+Smith Machine Squat|Legs|smith|2
+Front Squat|Legs|barbell|2
+Goblet Squat|Legs|dumbbell|2
+Walking Lunge|Legs|dumbbell|2
+Dumbbell Lunge|Legs|dumbbell|2
+Reverse Lunge|Legs|dumbbell|2
+Lunge|Legs|bodyweight|2
+Hip Adduction Machine|Legs|machine|2
+Standing Calf Raise|Legs|machine|2
+Seated Calf Raise|Legs|machine|2
+Dumbbell Romanian Deadlift|Legs|dumbbell|2
+Stiff-Legged Deadlift|Legs|barbell|2
+Sumo Deadlift|Legs|barbell|2
+Trap Bar Deadlift|Legs|barbell|2
+Glute Bridge|Legs|bodyweight|2
+Cable Glute Kickback|Legs|cable|2
+Step-Up|Legs|dumbbell|2
+Kettlebell Swing|Legs|kettlebell|2
+Bodyweight Squat|Legs|bodyweight|2
+Calf Press on Leg Press|Legs|machine|3
+Machine Hip Thrust|Legs|machine|3
+Smith Machine Hip Thrust|Legs|smith|3
+Dumbbell Hip Thrust|Legs|dumbbell|3
+Single Leg Hip Thrust|Legs|bodyweight|3
+Barbell Glute Bridge|Legs|barbell|3
+Glute Kickback Machine|Legs|machine|3
+Cable Pull Through|Legs|cable|3
+Pendulum Squat|Legs|machine|3
+Belt Squat|Legs|machine|3
+Box Squat|Legs|barbell|3
+Sissy Squat|Legs|bodyweight|3
+Reverse Nordic|Legs|bodyweight|3
+Nordic Hamstring Curl|Legs|bodyweight|3
+Standing Leg Curl|Legs|machine|3
+Single Leg Romanian Deadlift|Legs|dumbbell|3
+Sumo Squat|Legs|dumbbell|3
+Curtsy Lunge|Legs|dumbbell|3
+Lateral Lunge|Legs|dumbbell|3
+Split Squat|Legs|dumbbell|3
+Barbell Lunge|Legs|barbell|3
+Smith Machine Lunge|Legs|smith|3
+Jump Squat|Legs|bodyweight|3
+Box Jump|Legs|bodyweight|3
+Wall Sit|Legs|bodyweight|3
+Seated Leg Press|Legs|machine|3
+Single Leg Press|Legs|machine|3
+Single Leg Calf Raise|Legs|dumbbell|3
+Smith Machine Calf Raise|Legs|smith|3
+Bodyweight Calf Raise|Legs|bodyweight|3
+Tibialis Raise|Legs|bodyweight|3
+Good Morning|Legs|barbell|3
+Dumbbell Deadlift|Legs|dumbbell|3
+Kettlebell Deadlift|Legs|kettlebell|3
+Donkey Kick|Legs|bodyweight|3
+Banded Lateral Walk|Legs|band|3
+Clamshell|Legs|band|3
+Cable Hip Abduction|Legs|cable|3
+Sled Push|Legs|other|3
+Pause Squat|Legs|barbell|4
+Zercher Squat|Legs|barbell|4
+Overhead Squat|Legs|barbell|4
+Landmine Squat|Legs|barbell|4
+Glute Ham Raise|Legs|machine|4
+Cossack Squat|Legs|bodyweight|4
+Pistol Squat|Legs|bodyweight|4
+Jumping Lunge|Legs|bodyweight|4
+Barbell Bulgarian Split Squat|Legs|barbell|4
+Smith Machine Bulgarian Split Squat|Legs|smith|4
+Front Foot Elevated Split Squat|Legs|dumbbell|4
+Heel Elevated Goblet Squat|Legs|dumbbell|4
+Smith Machine Romanian Deadlift|Legs|smith|4
+Kettlebell Sumo Deadlift|Legs|kettlebell|4
+Reverse Hyperextension|Legs|machine|4
+Donkey Calf Raise|Legs|machine|4
+Frog Pump|Legs|bodyweight|4
+Fire Hydrant|Legs|bodyweight|4
+Copenhagen Plank|Legs|bodyweight|4
+Spanish Squat|Legs|band|4
+## Core
+Plank|Core|bodyweight|1
+Crunch|Core|bodyweight|1
+Hanging Leg Raise|Core|bodyweight|2
+Cable Crunch|Core|cable|2
+Russian Twist|Core|bodyweight|2
+Sit-Up|Core|bodyweight|2
+Lying Leg Raise|Core|bodyweight|2
+Ab Wheel Rollout|Core|other|2
+Side Plank|Core|bodyweight|2
+Dead Bug|Core|bodyweight|2
+Bicycle Crunch|Core|bodyweight|2
+Mountain Climber|Core|bodyweight|2
+Hanging Knee Raise|Core|bodyweight|2
+Captain's Chair Leg Raise|Core|machine|3
+Decline Sit-Up|Core|bodyweight|3
+Machine Crunch|Core|machine|3
+Pallof Press|Core|cable|3
+Cable Woodchopper|Core|cable|3
+V-Up|Core|bodyweight|3
+Flutter Kicks|Core|bodyweight|3
+Reverse Crunch|Core|bodyweight|3
+Heel Touches|Core|bodyweight|3
+Hollow Body Hold|Core|bodyweight|3
+Bird Dog|Core|bodyweight|3
+Oblique Crunch|Core|bodyweight|3
+Dumbbell Side Bend|Core|dumbbell|3
+Plank Shoulder Taps|Core|bodyweight|3
+Toe Touches|Core|bodyweight|3
+Toes to Bar|Core|bodyweight|4
+L-Sit|Core|bodyweight|4
+Dragon Flag|Core|bodyweight|4
+Stomach Vacuum|Core|bodyweight|4
+Windshield Wipers|Core|bodyweight|4
+Suitcase Carry|Core|dumbbell|4
+Landmine Rotation|Core|barbell|4
+Jackknife Sit-Up|Core|bodyweight|4
+Stability Ball Crunch|Core|other|4
+Decline Crunch|Core|bodyweight|4
+Up-Down Plank|Core|bodyweight|4
+Hanging Oblique Knee Raise|Core|bodyweight|4
+## Cardio & full body
+Burpee|Other|bodyweight|2
+Jumping Jacks|Other|bodyweight|2
+Jump Rope|Other|other|2
+Treadmill Running|Other|machine|2
+Incline Treadmill Walk|Other|machine|2
+Stationary Bike|Other|machine|2
+Rowing Machine|Other|machine|2
+Elliptical|Other|machine|2
+Stair Climber|Other|machine|2
+Farmer's Walk|Other|dumbbell|2
+Assault Bike|Other|machine|3
+Battle Ropes|Other|other|3
+High Knees|Other|bodyweight|3
+Sprints|Other|bodyweight|3
+Walking|Other|bodyweight|3
+Running|Other|bodyweight|3
+Thruster|Other|barbell|3
+Dumbbell Thruster|Other|dumbbell|3
+Clean and Press|Other|barbell|3
+Power Clean|Other|barbell|3
+Medicine Ball Slam|Other|other|3
+Ski Erg|Other|machine|4
+Cycling|Other|other|4
+Butt Kicks|Other|bodyweight|4
+Bear Crawl|Other|bodyweight|4
+Shadow Boxing|Other|bodyweight|4
+Hang Clean|Other|barbell|4
+Snatch|Other|barbell|4
+Clean and Jerk|Other|barbell|4
+Kettlebell Clean and Press|Other|kettlebell|4
+Turkish Get-Up|Other|kettlebell|4
+Wall Ball|Other|other|4
+Tire Flip|Other|other|4
+## Stretches people actually do
+Cat Cow|Back|bodyweight|4
+Child's Pose|Back|bodyweight|4
+Thread the Needle|Back|bodyweight|4
+Downward Dog|Legs|bodyweight|4
+Cobra Stretch|Core|bodyweight|4
+Hip Flexor Stretch|Legs|bodyweight|4
+Pigeon Stretch|Legs|bodyweight|4
+Hamstring Stretch|Legs|bodyweight|4
+Quad Stretch|Legs|bodyweight|4
+Calf Stretch|Legs|bodyweight|4
+90/90 Hip Stretch|Legs|bodyweight|4
+World's Greatest Stretch|Legs|bodyweight|4
+Doorway Chest Stretch|Chest|bodyweight|4
+Cross Body Shoulder Stretch|Shoulders|bodyweight|4
+Tricep Stretch|Triceps|bodyweight|4
