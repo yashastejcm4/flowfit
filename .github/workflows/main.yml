@@ -34,6 +34,9 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Hide the WebView scrollbar (our MainActivity)
+        run: cp native/android-app/MainActivity.java android/app/src/main/java/com/yash/flowfit/MainActivity.java
+
       - name: App icon and splash from assets/
         run: npx capacitor-assets generate --android
 
