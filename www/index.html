@@ -1279,7 +1279,7 @@ function trimLogs(){try{const y=S.sync;if(!y||!y.last)return;
   if(Array.isArray(S.coachLog))S.coachLog.forEach(x=>{if(x.at<=(y.c||0)&&x.ask&&x.ask.length>600&&x.kind!=='chat')x.ask=x.ask.slice(0,600)+'…'});
   if(Array.isArray(S.reelLog)&&S.reelLog.length>200){S.reelLog=S.reelLog.filter((x,i,a)=>x.at>(y.r||0)||i>=a.length-200)}}catch(e){}}
 
-const VIEWS=['workout','plan','progress','profile'];
+const VIEWS=['library','workout','plan','progress','profile'];
 const ui={view:VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'workout',sel:todayISO(),dockOpen:false,curSet:{},planDay:0,progEx:null,query:'',finish:null,restEnd:0,restTotal:0,imp:'menu',importText:'',parsed:null,impErr:'',sheet:null,calMonth:null,confirm:null,editEx:null,resetArm:false,today:todayISO(),ptab:'strength',range:'3m',busy:{},cerr:{},showKey:false,keyStatus:null,chatCtl:null};
 
 /* ---------- units ---------- */
@@ -2238,8 +2238,11 @@ function mediaSheet(){
       <div class="mlist" id="mlist">${mlistHTML(mpickRes(q),q)}</div>
       <button class="btn btn-ghost btn-block tap" data-a="mediaNone">No picture for this exercise</button></div>`;
   }
-  const x=m&&m.key&&LIB.by[m.key];
-  if(!x&&m&&!m.none&&(m.ask||[]).length){const opts=m.ask.map(k=>LIB.by[k]).filter(Boolean);
+  const L=ui.mediaLib, x=L?(ui.mediaKey&&LIB.by[ui.mediaKey]):m&&m.key&&LIB.by[m.key];
+  if(L&&!x) return head+`<div class="sheet-body"><div class="mviewer"><div class="mempty">${I('dumbbell',34)}</div></div>
+    <div class="row wrap" style="gap:6px"><span class="tk up">${esc(L.mus)}</span>${L.eq?`<span class="tk">${esc(L.eq)}</span>`:''}${L.cat&&L.cat!=='strength'?`<span class="tk">${esc(L.cat)}</span>`:''}</div>
+    ${ytLink}<p class="muted" style="margin:0;line-height:1.5">No pictures or steps for this one yet. Play a reel to see the form.</p></div>`;
+  if(!L&&!x&&m&&!m.none&&(m.ask||[]).length){const opts=m.ask.map(k=>LIB.by[k]).filter(Boolean);
     return head+`<div class="sheet-body"><p style="margin:0;line-height:1.5"><b>Which one is it?</b><span class="muted"> Pick once and it’s remembered.</span></p>
       <div class="mlist">${mlistHTML(opts,name)}</div><button class="btn btn-ghost btn-block tap" data-a="mediaPick">${I('search',16)} Search all exercises</button>${ytLink}</div>`}
   if(!x) return head+`<div class="sheet-body"><p class="muted" style="margin:0">${m&&m.none?'No picture for this exercise.':'No match found in the exercise library.'}</p><button class="btn btn-primary btn-block tap" data-a="mediaPick">Search the library</button>${ytLink}</div>`;
@@ -2248,12 +2251,39 @@ function mediaSheet(){
   return head+`<div class="sheet-body">
     <div class="mviewer${x.src==='r'?' rep':''}">${pics.length?pics.map((p,i)=>`<img class="xm f${i}" src="${esc(p)}" alt="${i?'End':'Start'} position">`).join(''):`<div class="mempty">${I('dumbbell',34)}</div>`}
       <span class="msrc">${pics.length>1?'Start and end position':''}</span></div>
-    <div class="row spread"><div style="min-width:0"><div class="sm muted">Showing</div><b>${esc(x.name)}</b></div><button class="link tap" data-a="mediaPick">Not right? Change</button></div>
+    ${L&&x.name===L.name?'':`<div class="row spread"><div style="min-width:0"><div class="sm muted">Showing</div><b>${esc(x.name)}</b></div>${L?'':`<button class="link tap" data-a="mediaPick">Not right? Change</button>`}</div>`}
     ${ytLink}
     <div class="row wrap" style="gap:6px">${x.prim.map(t=>`<span class="tk up">${esc(t)}</span>`).join('')}${x.sec.slice(0,3).map(t=>`<span class="tk">${esc(t)}</span>`).join('')}${x.eq?`<span class="tk">${esc(x.eq)}</span>`:''}${x.lvl?`<span class="tk">${esc(x.lvl)}</span>`:''}</div>
     ${x.steps.length?`<ol class="steps">${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:x.src==='w'?skel(3):''}
     ${x.tips.length?`<div class="flabel" style="margin-bottom:-4px">Tips</div><ul class="tips">${x.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
     <p class="faint" style="margin:0;font-size:12px;line-height:1.5">${credit} Pictures and steps come from the same exercise.</p></div>`;
+}
+/* ---- Exercises tab: browse and search the whole library; tap one for pictures, steps, tips and reels ---- */
+const LIBB={};
+function libBrowse(mus){const key=(mus||'all')+':'+LIB.list.length;if(LIBB[key])return LIBB[key];
+  const rk=r=>(r.imgs.length?0:4)+(!r.cat||/strength|powerlifting|olympic/.test(r.cat)?0:2)+(r.src==='r'?0:r.src==='f'?.5:1);
+  const seen=new Set(),out=[];LIB.list.filter(r=>!mus||r.mus===mus).sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name)).forEach(r=>{if(seen.has(r.tk.str))return;seen.add(r.tk.str);out.push(r)});
+  return LIBB[key]=out}
+function libRow(r){return `<button class="li tap" data-a="libOpen" data-k="${esc(r.k)}"><span class="ex-ic thumb sm ${r.imgs[0]?'':'nopic'}">${r.imgs[0]?`<img class="xm" src="${esc(r.imgs[0])}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${esc(r.name)}</b><span>${mdot(r.mus)}${esc(r.mus)}${r.eq?' · '+esc(r.eq):''}</span></div></button>`}
+function libListHTML(){
+  if(!LIB) return `<p class="muted" style="margin:8px 4px">${libFail&&Date.now()-libFail<60000?'Couldn’t load the exercise library.':'Loading exercises…'}</p>`;
+  const q=(ui.libQ||'').trim(), mus=ui.libMus||null, n=ui.libN||40;
+  if(q){const s=searchLib(q,{prefix:true,limit:60,min:.5,mus});
+    if(!s.res.length) return `<p class="muted" style="margin:8px 4px">No exercise matches “${esc(q)}”.</p>`;
+    return `${s.fixed?`<div class="sug-fix">Showing results for <b>${esc(s.fixed)}</b></div>`:''}<section class="grp flat exlist">${s.res.map(x=>libRow(x.r)).join('')}</section>`}
+  let h='';
+  const own=exerciseNames().filter(nm=>!mus||(planEx(nm)||{}).muscle===mus).slice(0,8);
+  if(own.length&&!mus) h+=`<div class="flabel">Your exercises</div><section class="grp flat exlist">${own.map(nm=>{const md=mediaFor(nm),pe=planEx(nm);return `<button class="li tap" data-a="openMedia" data-n="${esc(nm)}"><span class="ex-ic thumb sm ${md&&md.x.imgs[0]?'':'nopic'}">${md&&md.x.imgs[0]?`<img class="xm" src="${esc(md.x.imgs[0])}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${esc(nm)}</b><span>${pe?mdot(pe.muscle)+esc(pe.muscle):'From your workouts'}</span></div></button>`}).join('')}</section><div class="flabel">All exercises</div>`;
+  const all=libBrowse(mus);
+  return h+`<section class="grp flat exlist">${all.slice(0,n).map(libRow).join('')}</section>${all.length>n?`<button class="btn btn-ghost btn-block tap" data-a="libMore">Show more</button>`:''}`;
+}
+function viewLibrary(){
+  if(!LIB&&!libP&&Date.now()-libFail>=60000) loadLib().then(()=>{if(ui.view==='library'){const l=$('#libList');if(l)l.innerHTML=libListHTML();else render()}}).catch(()=>{libFail=Date.now();if(ui.view==='library')render()});
+  const total=LIB?libBrowse(null).length:0;
+  return `<div class="page-head"><div><h1>Exercises</h1><p>${total?total.toLocaleString()+' exercises · tap one to see how':'Every exercise, with how-tos and reels'}</p></div></div>
+    <div class="srch">${I('search',18)}<input id="libQ" class="field" type="search" placeholder="Search exercises" value="${esc(ui.libQ||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"></div>
+    <div class="chips" role="tablist">${[null,...MUSCLES].map(m=>`<button class="chip tap" role="tab" aria-selected="${(ui.libMus||null)===m}" data-a="libMus" data-v="${m||''}">${m||'All'}</button>`).join('')}</div>
+    <div id="libList">${libListHTML()}</div>`;
 }
 function mpickRes(q){
   if(!LIB) return []; const s=searchLib(q,{prefix:true,limit:24,min:.3,media:true}).res.map(x=>x.r);
@@ -2269,7 +2299,7 @@ function wgerKeep(key){if(!key||!key.startsWith('w:')||LIB&&LIB.by[key]&&S.wgerL
   let w=null;for(const l of WG_RES.values()){w=l.find(x=>x.id===id);if(w)break} if(!w&&exSugState.extra)w=exSugState.extra.find(x=>x.id===id); if(!w)return;
   S.wgerLib=S.wgerLib||{};S.wgerLib[id]=w;libAdd(fromWger(w))}
 async function openMediaFor(name){
-  ui.mediaFor=name; ui.mediaPick=false; ui.mediaQ='';
+  ui.mediaFor=name; ui.mediaPick=false; ui.mediaQ=''; ui.mediaLib=null; ui.mediaKey=null;
   ui.mediaState=LIB?'ready':'loading'; openSheet('media');
   try{await loadLib();ui.mediaState='ready';await ensureMatches([name])}catch(e){ui.mediaState='error'}
   if(ui.sheet==='media'&&ui.mediaFor===name) renderSheet();
@@ -4128,9 +4158,10 @@ function applyTheme(){const t=S.settings.theme;if(t==='auto')document.documentEl
 /* keep the phone's status bar solid and out of the way, in the app's own colour, so content never scrolls under the clock */
 function statusBar(){try{const SB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.StatusBar;if(!SB||!isNative())return;const t=S.settings.theme,dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const c=dark?'#0a0a0a':'#f4f4f1';
   if(statusBar.c===c)return;statusBar.c=c;SB.setOverlaysWebView({overlay:false}).catch(()=>{});SB.setBackgroundColor({color:c}).catch(()=>{});SB.setStyle({style:dark?'DARK':'LIGHT'}).catch(()=>{});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}catch(e){}}
-const TABS=[['workout','home','Home'],['plan','layers','Plan'],['progress','chart','Progress'],['profile','user','Profile']];
+const TABS=[['library','dumbbell','Exercises'],['plan','layers','Plan'],['workout','home','Home'],['progress','chart','Progress'],['profile','user','Settings']];
 /* nav icons drawn for Flowfit: one stroke weight, rounded ends, no labels */
 const NAVI={
+  library:'<path d="M6.6 7.4v9.2M3.8 9.6v4.8M17.4 7.4v9.2M20.2 9.6v4.8M6.6 12h10.8"/>',
   workout:'<path d="M4 10.6 12 4.2l8 6.4v8.2a1.7 1.7 0 0 1-1.7 1.7H15v-5.3a1.2 1.2 0 0 0-1.2-1.2h-3.6A1.2 1.2 0 0 0 9 15.2v5.3H5.7A1.7 1.7 0 0 1 4 18.8z"/>',
   plan:'<rect x="4.5" y="4" width="15" height="16.5" rx="3.2"/><path d="M8.6 9.2h6.8M8.6 12.6h6.8M8.6 16h3.8"/>',
   progress:'<path d="M4.5 19.5h15"/><path d="m5.5 15.2 4.1-4.4 3.4 2.9 5.4-6.2"/><path d="M14.9 7.4h3.6V11"/>',
@@ -4257,6 +4288,7 @@ const OB_ACT=({
     if(S.profile.name)toast(`Welcome, ${S.profile.name.split(' ')[0]}`)}
 });
 const openImport=()=>act.openImport();
+document.addEventListener('input',e=>{if(e.target.id!=='libQ')return;ui.libQ=e.target.value;ui.libN=40;clearTimeout(ui.libT);ui.libT=setTimeout(()=>{const l=$('#libList');if(l)l.innerHTML=libListHTML()},60)});
 document.addEventListener('input',e=>{if(e.target.id==='resetTxt'){const b=$('#resetGo');if(b)b.disabled=e.target.value.trim().toUpperCase()!=='DELETE'}});
 document.addEventListener('input',e=>{if(!S.ob)return;const t=e.target;
   if(t.id==='obName'){S.ob.name=t.value;const b=$('#obNextBtn');if(b)b.disabled=!t.value.trim()}
@@ -4313,7 +4345,7 @@ function render(){
   sync(); applyTheme();
   if(obRender()){updateNav();return}
   if(guidesOn()&&!render.mq){render.mq=true;setTimeout(()=>{render.mq=false;const names=[...new Set([...(S.active?S.active.exercises.map(e=>e.name):[]),...S.plan.flatMap(d=>d.exercises.map(e=>e.name))])].filter(n=>{const m=M()[mkey(n)];return !LIB||needsMatch(m)});if(names.length)ensureMatches(names)},400)}
-  const V={workout:viewWorkout,plan:viewPlan,progress:viewProgress,profile:viewProfile};
+  const V={library:viewLibrary,workout:viewWorkout,plan:viewPlan,progress:viewProgress,profile:viewProfile};
   /* each tab keeps its own built screen. Switching tabs swaps the kept screen in and only updates what changed,
      so pictures (exercise photos, the 3D body) never reload and nothing is rebuilt from scratch */
   const main=$('#main'), html=V[ui.view]();
@@ -4531,6 +4563,11 @@ const act={
       setTimeout(()=>{const e2=document.getElementById('ex-'+d.id);if(!e2)return;const r=e2.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)e2.scrollIntoView({behavior:'smooth',block:'start'})},reduce?60:200)}},
   toggleWhy(d){ui.whyOpen=ui.whyOpen===d.id?null:d.id;render()},
   openMedia(d){openMediaFor(d.n)},
+  libOpen(d){const r=LIB&&LIB.by[d.k];if(!r)return;let key=r.src==='x'?null:r.k;
+    if(!key){const mt=matchName(r.name);if(mt.key&&mt.conf>=.9)key=mt.key}
+    ui.mediaFor=r.name;ui.mediaPick=false;ui.mediaQ='';ui.mediaLib=r;ui.mediaKey=key;ui.mediaState='ready';buzz(8);openSheet('media')},
+  libMus(d){const v=d.v||null;if((ui.libMus||null)===v)return;ui.libMus=v;ui.libN=40;const l=$('#libList');if(l)l.innerHTML=libListHTML();document.querySelectorAll('[data-a="libMus"]').forEach(b=>b.setAttribute('aria-selected',String((b.dataset.v||null)===v)))},
+  libMore(){ui.libN=(ui.libN||40)+60;const l=$('#libList');if(l)l.innerHTML=libListHTML()},
   reelOpen(){openReel(ui.mediaFor)},
   reelClose(){closeReel()},
   reelMute(){const st=ui.reel;if(!st)return;st.muted=st.muted===false;if(!st.muted)st.unmuted=true;ytCmd(st.muted?'mute':'unMute');if(!st.muted)ytCmd('setVolume',[100]);const b=$('#reelVp .reel-box.cur .reel-mute');if(b){b.innerHTML=st.muted?ICO_MUTE:ICO_SOUND;b.setAttribute('aria-label',st.muted?'Unmute':'Mute')}buzz(6)},
