@@ -1112,6 +1112,12 @@ body.drag-on .exlist .exr:active{opacity:1}
 @keyframes aimSway2{0%,100%{transform:rotateY(-28deg) rotateX(8deg) translateY(0)}50%{transform:rotateY(28deg) rotateX(-6deg) translateY(-4%)}}
 @keyframes aimBreath{0%,100%{opacity:0;transform:scale(.8)}50%{opacity:.55;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.aim[data-s=idle] .rig{animation:aimSway2 7s ease-in-out infinite!important}.aim[data-s=idle] .halo{animation:aimBreath 7s ease-in-out infinite!important}}
+
+/* reel ✓ / ✗: small, quiet, inside the video at the top left */
+.reel-vote{position:absolute;top:12px;left:12px;z-index:6;display:flex;gap:8px}
+.reel-vote button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);color:rgba(255,255,255,.88);transition:background-color .2s ease,color .2s ease,transform .12s ease}
+.reel-vote button:active{transform:scale(.9)}
+.reel-vote .rv-up.on{background:var(--lime);color:#111}
 </style>
 
 <div id="splash" aria-hidden="true"></div>
@@ -1979,33 +1985,44 @@ function reelOk(name,v,minCover){
   const tags=(String(v.title).match(/#\w+/g)||[]).length; if(tags>=5&&!tutorScore(v.title)) return false;
   return reelCover(name,v.title)>=minCover}
 /* YouTube's top results first (same order as "Search on YouTube"); small nudges for trusted coaches, channels you like and teaching titles */
-const reelScore=v=>(v.pos!=null?3*(1-Math.min(v.pos,30)/30):0.6)+(v.tier?(4-v.tier)*0.15:0)+prefOf(v.ch)*0.4+(v.tu||0)*0.2;
+/* what we learned about each video for each exercise: your own watching (on this phone) and everyone's ✓/✗ from the shared sheet */
+const RVID=()=>S.reelVid||(S.reelVid={});
+const myVid=(k,id)=>((RVID()[k]||{})[id])||{};
+const crowdOf=(k,id)=>{const c=S.reelCrowd&&S.reelCrowd.k&&S.reelCrowd.k[k];return c&&c[id]||null};
+function reelHidden(k,id){const m=myVid(k,id);if(m.vote==='down')return true;if(m.vote==='up')return false;const c=crowdOf(k,id);return !!(c&&c.d>=1&&c.d>c.u)}
+function reelExtra(k,v){if(!k)return 0;const m=myVid(k,v.id),c=crowdOf(k,v.id);let x=Math.max(-3,Math.min(3,m.s||0))*0.6;
+  if(m.vote==='up')x+=6;
+  if(c){x+=c.u*3-c.d*4;if(c.n)x+=Math.max(-1,Math.min(1,((c.w||0)-50)/50))*0.6}
+  return x}
+const reelScore=(v,k)=>(v.pos!=null?3*(1-Math.min(v.pos,30)/30):0.6)+(v.tier?(4-v.tier)*0.15:0)+prefOf(v.ch)*0.4+(v.tu||0)*0.2+reelExtra(k,v);
 function rankReels(names,pool,trustedPool){
   const seen=new Set(), cand=[];
   const add=(v,c)=>{if(seen.has(v.id))return;seen.add(v.id);cand.push({...v,c,tu:tutorScore(v.title)})};
   pool.forEach(v=>{const c=Math.max(...names.map(n=>reelCover(n,v.title)));if(reelOk(names[0],v,0)&&(v.yt||c>=0.5))add(v,c)});
   (trustedPool||[]).forEach(v=>{const c=Math.max(...names.map(n=>reelCover(n,v.title)));if(v.tier&&reelOk(names[0],v,0)&&c>=0.5)add({...v,pos:null},c)});
   cand.sort((a,b)=>reelScore(b)-reelScore(a));
-  return cand.slice(0,3).map(v=>({id:v.id,ch:v.ch||'',chId:v.chId||'',chUrl:v.chUrl||'',tier:v.tier||0,views:v.views||0,tu:v.tu||0,pos:v.pos}));
+  return cand.slice(0,12).map(v=>({id:v.id,ch:v.ch||'',chId:v.chId||'',chUrl:v.chUrl||'',tier:v.tier||0,views:v.views||0,tu:v.tu||0,pos:v.pos}));
 }
 function reelStage(name,t){if(ui.reel&&ui.reel.for===name&&ui.reel.state==='loading'){ui.reel.stage=t;const el=$('#reelStage');if(el)el.textContent=t}}
-function reelOrder(k,list){const fav=(REELS()[k]||{}).fav;const l=list.slice();
-  l.sort((a,b)=>(b.id===fav)-(a.id===fav)||reelScore(b)-reelScore(a));return l}
+function reelOrder(k,list){const l=list.filter(v=>!reelHidden(k,v.id));
+  /* a video someone confirmed for this exercise comes in even if this phone's search didn't find it */
+  const c=S.reelCrowd&&S.reelCrowd.k&&S.reelCrowd.k[k];if(c)Object.keys(c).forEach(id=>{const x=c[id];if(x.u>x.d&&x.u>=1&&!l.some(v=>v.id===id)&&!reelHidden(k,id))l.push({id,ch:x.ch||'',chId:'',chUrl:'',tier:trustTier(x.ch),views:0,tu:0,pos:null})});
+  l.sort((a,b)=>reelScore(b,k)-reelScore(a,k));return l}
 const ytQuery=name=>`${name} exercise form`;
 async function findReels(name){
-  const k=mkey(name), have=REELS()[k]; if(have&&have.v6&&have.list.length&&Date.now()-(have.at||0)<60*864e5) return reelOrder(k,have.list);
+  const k=mkey(name), have=REELS()[k]; if(have&&have.v7&&have.list.length&&Date.now()-(have.at||0)<60*864e5) return reelOrder(k,have.list);
   const md=mediaFor(name), m=M()[k], names=[...new Set([name,aliasFor(name),md&&md.x.name,m&&m.gif&&m.gif.name].filter(Boolean))].slice(0,2);
   const withPos=l=>l.map((v,i)=>({...v,pos:i}));
   reelStage(name,'Searching YouTube Shorts…');
   let pool=await ytShorts(ytQuery(name));   /* YouTube's own Shorts for the same search as the button, in YouTube's order */
-  if(rankReels(names,pool).length<3){const more=await ytShorts(`${names[0]} form #shorts`);pool.push(...more.map(v=>({...v,pos:v.pos+10})))}
+  if(rankReels(names,pool).length<8){const more=await ytShorts(`${names[0]} form #shorts`);pool.push(...more.map(v=>({...v,pos:v.pos+10})))}
   if(rankReels(names,pool).length<3){reelStage(name,'Looking for more…');pool.push(...withPos(await reelCandidates(ytQuery(name)+' #shorts',false)).map(v=>({...v,pos:v.pos+15})))}
   let list=rankReels(names,pool);
   if(list.length<3){reelStage(name,'Checking trusted coaches…');
     const per=await Promise.all(TRUST_TOP.map(c=>reelCandidates(`${names[0]} form ${c} #shorts`,false).catch(()=>[])));
     list=rankReels(names,pool,per.flat())}
-  if(list.length){REELS()[k]={list,at:Date.now(),v6:1,fav:have&&have.fav||null};save()}
-  return list;
+  if(list.length){REELS()[k]={list,at:Date.now(),v6:1,v7:1,fav:have&&have.fav||null};save()}
+  return reelOrder(k,list);
 }
 /* the player: YouTube with its own controls hidden; our timeline + mute on top; starts muted */
 const reelEmbed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${id}&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
@@ -2037,7 +2054,7 @@ function renderReel(){
     :`<div class="reel-box cur empty"><p>${online()?'Couldn’t load a reel for this one.':'You’re offline. Reels need internet.'}</p><a class="btn btn-primary tap" href="${esc(reelSearchUrl(st.for))}" target="_blank" rel="noopener">Search on YouTube</a></div>`;
   const shell=r.querySelector('.reel');
   if(!shell){
-    r.innerHTML=`<div class="reel-shade" data-a="reelClose"></div><div class="reel" role="dialog" aria-modal="true" aria-label="${esc(st.for)} reel"><div class="reel-vp" id="reelVp">${inner}<div class="reel-dots" id="reelDots">${reelDotsHTML(st)}</div><button class="reel-x tap" data-a="reelClose" aria-label="Close">${I('x',18)}</button></div><div class="reel-srcw" id="reelSrc">${reelSrcHTML(v)}</div></div>`;
+    r.innerHTML=`<div class="reel-shade" data-a="reelClose"></div><div class="reel" role="dialog" aria-modal="true" aria-label="${esc(st.for)} reel"><div class="reel-vp" id="reelVp">${inner}<div class="reel-dots" id="reelDots">${reelDotsHTML(st)}</div><button class="reel-x tap" data-a="reelClose" aria-label="Close">${I('x',18)}</button><div class="reel-vote" id="reelVote">${reelVoteHTML()}</div></div><div class="reel-srcw" id="reelSrc">${reelSrcHTML(v)}</div></div>`;
   } else {
     const vp=$('#reelVp'); vp.querySelectorAll('.reel-box').forEach(x=>x.remove()); vp.insertAdjacentHTML('afterbegin',inner);
     const nb=vp.querySelector('.reel-box.cur'); nb.classList.add('fadein');
@@ -2046,7 +2063,9 @@ function renderReel(){
   if(v) reelMount();
 }
 /* source chip + dots follow the current reel, with a soft crossfade */
-function reelChrome(){const st=ui.reel;if(!st)return;const d=$('#reelDots');if(d)d.innerHTML=reelDotsHTML(st);
+function reelVoteHTML(){const st=ui.reel,v=st&&st.state==='ready'&&curReel();if(!v)return '';const m=myVid(mkey(st.for),v.id);
+  return `<button class="tap rv-up ${m.vote==='up'?'on':''}" data-a="reelVote" data-v="up" aria-label="Right video for this exercise" aria-pressed="${m.vote==='up'}">${I('check',16)}</button><button class="tap rv-dn" data-a="reelVote" data-v="down" aria-label="Wrong video, show another">${I('x',16)}</button>`}
+function reelChrome(){const st=ui.reel;if(!st)return;const d=$('#reelDots');if(d)d.innerHTML=reelDotsHTML(st);const rv=$('#reelVote');if(rv)rv.innerHTML=reelVoteHTML();
   const w=$('#reelSrc'), v=st.state==='ready'&&curReel(); if(!w)return; const h=reelSrcHTML(v);
   if(w.dataset.k===(v&&v.id||''))return; w.dataset.k=v&&v.id||''; w.classList.add('swap'); setTimeout(()=>{w.innerHTML=h;w.classList.remove('swap')},140)}
 /* start the player in the current layer */
@@ -2063,6 +2082,11 @@ function tlBind(){const h=$('#reelTlHit');if(!h)return;let on=false;
   const end=e=>{if(!on)return;on=false;const st=ui.reel;if(!st)return;const f=frac(e);st.drag=false;ytCmd('seekTo',[f*st.dur,true]);ytCmd('playVideo');tlPaint(f,false);buzz(6)};
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
 /* how you watched this reel → channel preference + Events log */
+function reelRow(st,v,o){const at=Date.now(),K=mkey(st.for),m=myVid(K,v.id),pct=st.dur?Math.min(100,Math.round(o.sec/st.dur*100)):'';
+  const L=S.reelLog||(S.reelLog=[]);
+  const id=o.vote?`${K}:${v.id}:vote`:`${at}-${v.id}`; /* one vote row per phone per video: later votes replace it */
+  L.push({at,row:[id,todayISO(),hhmm(at),st.for,K,v.id,v.ch||'',v.tier?'yes':'',(st.i||0)+1,o.vote?'':Math.round(o.sec||0),st.dur?Math.round(st.dur):'',o.vote?'':pct,o.full?'yes':'',o.skip?'yes':'',st.unmuted?'yes':'',st.chTap?'yes':'',o.vote==='up'?'right':o.vote==='down'?'wrong':'',Math.round(reelScore(v,K)*100)/100,'https://youtube.com/shorts/'+v.id]});
+  if(L.length>1500)L.splice(0,L.length-1500);syncSoon(8000)}
 function reelLearn(how){
   const st=ui.reel, v=curReel(); if(!st||!v||!st.shown) return;
   const seen=st.viewed||(st.viewed=new Set()), again=seen.has(v.id); seen.add(v.id);
@@ -2070,6 +2094,9 @@ function reelLearn(how){
   if(again&&sec<3&&!full&&!st.unmuted&&!st.chTap) return;
   let d=0; if(full)d+=1; if(st.unmuted)d+=0.5; if(st.chTap)d+=0.5; if(skip)d-=1;
   if(d){const P=RPREF(),k=chKey(v.ch);P[k]=Math.max(-3,Math.min(3,(P[k]||0)+d))}
+  {const K=mkey(st.for),V=RVID()[K]||(RVID()[K]={}),m=V[v.id]||(V[v.id]={});let dv=0;if(full)dv+=1;else if(sec>=8)dv+=0.5;if(st.unmuted)dv+=0.3;if(st.chTap)dv+=0.3;if(skip)dv-=1;
+    m.s=Math.max(-3,Math.min(3,(m.s||0)+dv));m.w=(m.w||0)+sec;m.n=(m.n||0)+1;
+    reelRow(st,v,{sec,full,skip,how})}
   const R=REELS()[mkey(st.for)]; if(R&&(full||sec>=8)){const w=R.watch||(R.watch={});w[v.id]=(w[v.id]||0)+sec;R.fav=Object.keys(w).sort((a,b)=>w[b]-w[a])[0]}
   ev('reel',`${st.for} · ${v.ch||'?'}${v.tier?' (trusted)':''} · watched ${Math.round(sec)}s${st.dur?' of '+Math.round(st.dur)+'s':''}${full?' · finished':''}${skip?' · skipped':''}${st.unmuted?' · unmuted':''}${st.chTap?' · opened channel':''} · reel ${st.i+1}/${st.list.length}`);
   save();
@@ -2102,12 +2129,14 @@ window.addEventListener('message',e=>{
   if(typeof i.currentTime==='number'&&st.dur){if(st.cur>st.dur*0.8&&i.currentTime<st.dur*0.2)st.loops++;st.cur=i.currentTime;if(!st.drag)tlPaint(Math.min(1,i.currentTime/st.dur),false)}
 });
 async function openReel(name){
-  const k=mkey(name), have=REELS()[k], fresh=have&&have.v6&&have.list&&have.list.length;
-  ui.reel={for:name,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Searching reels…',muted:true}; ovOpen(); renderReel(); buzz(8);
+  const k=mkey(name), have=REELS()[k], fresh=have&&have.v7&&have.list&&have.list.length&&reelOrder(k,have.list).length; reelCrowdSoon();
+  ui.reel={for:name,k,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Searching reels…',muted:true}; ovOpen(); renderReel(); buzz(8);
   if(fresh) return;
   const list=online()?await findReels(name):[];
   if(ui.reel&&ui.reel.for===name){ui.reel.state='ready';ui.reel.list=list;ui.reel.i=0;ui.reel.stage='Loading…';renderReel()}
 }
+async function reelCrowdSoon(force){const u=sheetUrl()||SHEET_BUILTIN,c=S.reelCrowd;if(!online()||!force&&c&&Date.now()-(c.at||0)<6*36e5)return;
+  try{const r=await fetchT(u+'?a=reels',9000);const j=await r.json();if(j&&j.ok&&j.k){S.reelCrowd={at:Date.now(),k:j.k};save()}}catch(e){}}
 function closeReel(fromPop){if(!ui.reel)return;reelLearn('close');clearTimeout(ui.reel.showT);ui.reel=null;renderReel();if(!fromPop)ovClosed()}
 function mediaSheet(){
   const name=ui.mediaFor, k=mkey(name), m=M()[k], yt=`https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery(name))}`;
@@ -3422,7 +3451,8 @@ function profSettings(sec){
 
   <div class="sec"><h2>Data</h2></div>
   <section class="grp">
-   ${sheetLine()}
+   ${LI('Send my data to the Flowfit sheet','Workouts, sets and video picks, to help the app learn',SWITCH('trackToggle',trackOn(),'Send my data to the Flowfit sheet'))}
+   ${trackOn()?sheetLine():''}
    ${updLine()}
    ${LINK('openDataSet','Backup and restore','Everything except your API key')}
   </section>`;
@@ -3763,7 +3793,13 @@ function updLine(){
 function nextOpenAfter(i){const a=S.active;if(!a)return 0;for(let k=i+1;k<a.exercises.length;k++){const x=a.exercises[k];if(!x.skipped&&x.sets.some(s=>!s.done))return k}return 0}
 /* ---- Google Sheets sync: everything goes to the user's own sheet through a small Apps Script link ---- */
 const SHK='flowfit.sheetUrl';
-const sheetUrl=()=>{try{return localStorage.getItem(SHK)||''}catch(e){return ''}};
+/* Flowfit's shared sheet is built in, so every phone with the app sends its data there unless tracking is turned off */
+const SHEET_BUILTIN='https://script.google.com/macros/s/AKfycbwoGkkjhIZiBDef0mI6MLCeKFaQ4J-3c2PBLOKxVsEkdFSl7ibHDaiXEVosPqSVx7uV7w/exec';
+const ownSheet=()=>{try{return localStorage.getItem(SHK)||''}catch(e){return ''}};
+const trackOn=()=>!(S.settings&&S.settings.noTrack);
+const sheetUrl=()=>trackOn()?(ownSheet()||SHEET_BUILTIN):'';
+const installId=()=>S.installId||(S.installId=uid());
+const whoTag=()=>((S.profile.name||'').trim()||'Someone')+' · '+installId().slice(0,4);
 function SY(){if(!S.sync||typeof S.sync!=='object')S.sync={};const y=S.sync;y.s=y.s||{};y.b=y.b||{};y.c=y.c||0;return y}
 const hsh=x=>{const t=JSON.stringify(x);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
 const cell=v=>{if(v==null)return '';if(typeof v==='number')return isFinite(v)?Math.round(v*100)/100:'';if(typeof v==='boolean')return v?'yes':'';let t=typeof v==='string'?v:JSON.stringify(v);if(/^[=+\-@]/.test(t))t="'"+t;return t.slice(0,45000)};
@@ -3780,6 +3816,8 @@ const SHEET_TABS={
   Model:['ID','Type','Name','Sessions','First','Last','Best set','Est. max now (kg)','Est. max 4 wks ago','Change %','Change % per week','Avg reps lost per set','Median rest (s)','Median sec per rep','Weight step','Targets hit / sets per week','Avg days between','Status','Updated','Best rest (learned, s)','Confidence data'],
   Scorecard:['ID','Week of','Set decisions','AI answered','Agree %','App reps off (avg)','AI reps off (avg)','Followed app %','Followed AI %','Your edits','Coach errors','Coach answers rejected','App errors','AI not needed (app confident)','Pain flags']
 };
+SHEET_TABS.Reels=['ID','Date','Time','Exercise','Exercise key','Video','Channel','Trusted coach','Place in list','Watched (s)','Length (s)','Watched %','Finished','Quick skip','Unmuted','Opened channel','Vote','Score now','Link'];
+Object.values(SHEET_TABS).forEach(h=>{if(h[h.length-1]!=='User')h.push('User')});
 const COACH_KIND={chat:'You asked',trainer:'Next set',session:'Workout plan',targets:'Today’s targets',report:'Coach report',recap:'Workout recap',checkin:'Weekly check-in',fix:'Fix for a lift',review:'Split review',why:'Why this target'};
 const shortAsk=t=>{t=String(t||'');const m=t.match(/^(.*?[.?!])(\s|$)/);return (m?m[1]:t).slice(0,200)};
 function answerTxt(kind,o){
@@ -3882,7 +3920,7 @@ function decRow(d){const sc=decScore(d),a=d.app||{},ai=d.ai||{},did=d.did||{},s=
   return [d.id,d.date,hhmm(d.at),d.ex,d.setNo,s.w,s.r,s.tr||'',s.rir!=null?s.rir:'',s.feel||'',s.strain!=null?s.strain:'',s.rest!=null?s.rest:'',s.setSec!=null?s.setSec:'',s.min!=null?s.min:'',s.ready||'',s.block||'',
     say(a),a.w!=null?a.w:'',a.r!=null?a.r:'',a.why||'',say(ai),ai.w!=null?ai.w:'',ai.r!=null?ai.r:'',ai.rest!=null?ai.rest:'',ai.say||'',
     did.action==='stopped'?'Stopped':did.action==='drop'?'Drop set':did.action==='extra'?'Extra set':did.action?'Next set':'',did.w!=null?did.w:'',did.r!=null?did.r:'',sc.agree==null?'':sc.agree?'yes':'no',sc.appErr!=null?sc.appErr:'',sc.aiErr!=null?sc.aiErr:'',sc.followedApp==null?'':sc.followedApp?'yes':'no',sc.followedAi==null?'':sc.followedAi?'yes':'no',s.read||'',d.aiRead||'',a.pred!=null?a.pred:'',a.conf||'']}
-const SYNC_V=4; /* bump when sheet columns change: everything is re-sent once */
+const SYNC_V=5; /* bump when sheet columns change: everything is re-sent once */
 function pendingRows(all){
   const y=SY(); all=all||y.v!==SYNC_V; y.d=y.d||{}; y.e=y.e||0; const out={Workouts:[],Sets:[],Targets:[],Coach:[],Body:[],Decisions:[],Events:[],Model:[],Scorecard:[]}, mark={s:{},b:{},c:y.c,d:{},e:y.e,m:null,sc:null};
   S.sessions.filter(s=>!s.demo).forEach(s=>{const h=hsh(s);if(!all&&y.s[s.id]===h)return;const r=sessionRows(s);Object.keys(r).forEach(k=>out[k].push(...r[k]));mark.s[s.id]=h});
@@ -3890,6 +3928,7 @@ function pendingRows(all){
     out.Coach.push([`${x.at}-${x.kind}`,x.date||todayISO(),hhmm(x.at),COACH_KIND[x.kind]||x.kind,x.kind==='chat'?x.ask||'':shortAsk(x.ask),x.error?'':answerTxt(x.kind,x.answer),x.used||'',x.error?`${x.error.msg||''}${x.error.detail?' | '+x.error.detail:''}`:'',x.provider||'',x.model||'',x.kind==='chat'?'':x.ask||'',x.answer&&typeof x.answer==='object'?x.answer:'']);mark.c=Math.max(mark.c,x.at)});
   (S.profile.weights||[]).filter(w=>!w.demo).forEach(w=>{if(!all&&y.b[w.date]===w.kg)return;out.Body.push([w.date,w.date,w.kg]);mark.b[w.date]=w.kg});
   DEC().filter(d=>d.did).forEach(d=>{const r=decRow(d),h=hsh(r);if(!all&&y.d[d.id]===h)return;out.Decisions.push(r);mark.d[d.id]=h});
+  out.Reels=[];(S.reelLog||[]).forEach(x=>{if(!all&&x.at<=(y.r||0))return;out.Reels.push(x.row);mark.r=Math.max(mark.r||0,x.at)});
   (S.events||[]).forEach(x=>{if(!all&&x.at<=y.e)return;out.Events.push([`${x.at}-${x.type}`,x.date,hhmm(x.at),x.type,x.detail,x.build]);mark.e=Math.max(mark.e,x.at)});
   const n0=Object.values(out).reduce((a,r)=>a+r.length,0);
   /* learned numbers and the scorecard are recomputed; send only when something else changed or they did */
@@ -3906,10 +3945,11 @@ async function syncSheets(all,manual){
   const {out,mark,n}=pendingRows(all); if(!n){if(manual)toast('Everything is already in your sheet');ui.syncErr=null;return}
   ui.syncing=true; if(manual)render();
   try{
-    const tabs=Object.keys(out).filter(k=>out[k].length).map(k=>({name:k,header:SHEET_TABS[k],rows:out[k].map(r=>r.map(cell))}));
+    const mine=!!ownSheet(), who=whoTag(), pre=mine?'':installId().slice(0,6)+':';
+    const tabs=Object.keys(out).filter(k=>out[k].length).map(k=>{const H=SHEET_TABS[k],W=H.length-1;return {name:k,header:H,rows:out[k].map(r=>{const a=r.map(cell).slice(0,W);while(a.length<W)a.push('');a[0]=pre+a[0];a.push(who);return a})}});
     const res=await fetchT(url,30000,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'Flowfit',build:myBuild(),sentAt:new Date().toISOString(),tabs})});
     const j=await res.json(); if(!j||!j.ok)throw new Error(j&&j.error||'The sheet didn’t accept the data');
-    const y=SY(); Object.assign(y.s,mark.s); Object.assign(y.b,mark.b); y.d=y.d||{}; Object.assign(y.d,mark.d); y.c=Math.max(y.c,mark.c); y.e=Math.max(y.e||0,mark.e); if(mark.m)y.m=mark.m; if(mark.sc)y.sc=mark.sc; y.last=Date.now(); y.v=SYNC_V; ui.syncErr=null; save();
+    const y=SY(); Object.assign(y.s,mark.s); Object.assign(y.b,mark.b); y.d=y.d||{}; Object.assign(y.d,mark.d); y.c=Math.max(y.c,mark.c); y.e=Math.max(y.e||0,mark.e); if(mark.r)y.r=Math.max(y.r||0,mark.r); if(mark.m)y.m=mark.m; if(mark.sc)y.sc=mark.sc; y.last=Date.now(); y.v=SYNC_V; ui.syncErr=null; save();
     if(manual)toast(`Sent ${n} row${n>1?'s':''} to Google Sheets`);
   }catch(e){ui.syncErr=String(e&&e.message||e).slice(0,160);if(manual)toast('Couldn’t reach your sheet. Check the link');}
   finally{ui.syncing=false;render()}
@@ -4205,6 +4245,7 @@ if(window.ResizeObserver){const ro=new ResizeObserver(()=>padForDock());const wa
 /* ---------- actions ---------- */
 const act={
   homeName(){const v=(($('#homeName')||{}).value||'').trim();if(!v){const i=$('#homeName');if(i)i.focus();return}S.profile.name=v;S.nameAsked=true;render();toast(`Nice to meet you, ${v.split(' ')[0]}`)},
+  trackToggle(){S.settings.noTrack=trackOn();buzz(8);render();toast(trackOn()?'Sending to the Flowfit sheet again':'Stopped. Nothing is sent now');if(trackOn())syncSoon(2000)},
   homeNameSkip(){S.nameAsked=true;render()},
   nav(d){if(ui.view===d.v){window.scrollTo({top:0,behavior:'smooth'});return}ui.view=d.v;updateNav();ui.dockOpen=false;ui.finish=null;ui.confirm=null;ui.resetArm=false;try{history.replaceState(null,'','#'+d.v)}catch(e){}
     /* paint the tab highlight on this frame, build the screen on the next, so the tap answers instantly */
@@ -4389,6 +4430,13 @@ const act={
   reelClose(){closeReel()},
   reelMute(){const st=ui.reel;if(!st)return;st.muted=st.muted===false;if(!st.muted)st.unmuted=true;ytCmd(st.muted?'mute':'unMute');if(!st.muted)ytCmd('setVolume',[100]);const b=$('#reelVp .reel-box.cur .reel-mute');if(b){b.innerHTML=st.muted?ICO_MUTE:ICO_SOUND;b.setAttribute('aria-label',st.muted?'Unmute':'Mute')}buzz(6)},
   reelCh(){if(ui.reel)ui.reel.chTap=true},
+  reelVote(d){const st=ui.reel,v=curReel();if(!st||!v||st.sliding)return;const K=mkey(st.for),V=RVID()[K]||(RVID()[K]={}),m=V[v.id]||(V[v.id]={});
+    if(d.v==='up'){const was=m.vote==='up';m.vote=was?null:'up';buzz(was?6:15);reelRow(st,v,{vote:was?'clear':'up'});if(!was){const R=REELS()[K];if(R)R.fav=v.id;toast('Saved as the right video for '+st.for)}save();reelChrome();return}
+    /* wrong: remember it, drop it, and bring in the next best one */
+    reelLearn('wrong');m.vote='down';m.s=-3;reelRow(st,v,{vote:'down'});buzz(12);save();
+    const b=$('#reelVp .reel-box.cur');st.list.splice(st.i,1);if(st.i>=st.list.length)st.i=Math.max(0,st.list.length-1);
+    const go=()=>{if(ui.reel!==st)return;if(!st.list.length){st.state='ready';renderReel();toast('No more videos for this one yet');return}renderReel();toast('Thanks. Showing another one')};
+    if(b){const f=b.querySelector('iframe');b.style.transition='opacity .22s ease,transform .22s ease';b.style.opacity='0';b.style.transform='scale(.96)';setTimeout(()=>{if(f)f.src='about:blank';go()},220)}else go()},
   reelTap(){const st=ui.reel;if(!st||Date.now()-(st.swipedAt||0)<450)return;ytCmd(st.paused?'playVideo':'pauseVideo');st.paused=!st.paused;const b=$('#reelVp .reel-box.cur');if(b)b.classList.toggle('paused',st.paused)},
   ytKeySave(){const v=($('#ytKeyIn')||{}).value||'';try{v.trim()?localStorage.setItem('flowfit.ytkey',v.trim()):localStorage.removeItem('flowfit.ytkey')}catch(e){}for(const k in REELS())if(!REELS()[k].pin)delete REELS()[k];toast(v.trim()?'YouTube key saved':'YouTube key removed');renderSheet()},
   openCredits(){openSheet('credits')},
@@ -4650,7 +4698,7 @@ function reelSnap(){const b=reelCur(),p=$('#reelVp .reel-box.peek'),tr=`transfor
   if(b){b.style.transition=tr;b.style.transform=''}
   if(p){const dir=RDY<0?1:-1;p.style.transition=tr;p.style.transform=`translateY(${dir*100}%)`;setTimeout(()=>{if(p.isConnected&&!p.classList.contains('cur'))p.remove()},330)}}
 document.addEventListener('touchstart',e=>{const t=e.target;RLOCK=null;RDY=0;
-  if(!ui.reel||ui.reel.sliding||!t.closest('#reelRoot .reel-vp')||t.closest('.reel-tl,.reel-mute,.reel-yt,.reel-x')||e.touches.length>1){RY=null;return}
+  if(!ui.reel||ui.reel.sliding||!t.closest('#reelRoot .reel-vp')||t.closest('.reel-tl,.reel-mute,.reel-yt,.reel-x,.reel-vote')||e.touches.length>1){RY=null;return}
   RY=e.touches[0].clientY;RX=e.touches[0].clientX;RT=Date.now();const b=reelCur();if(b)b.style.transition='none'},{passive:true});
 document.addEventListener('touchmove',e=>{
   if(!ui.reel) return;
