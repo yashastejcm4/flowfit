@@ -54,7 +54,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .tap{position:relative;overflow:hidden;transition:transform .35s var(--spring),background-color .25s var(--ease),color .2s,border-color .25s,opacity .2s;transform:translateZ(0)}
 .tap:active{transform:scale(.97);transition-duration:.08s}
 button.li.tap:active{transform:none}
-.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.22;pointer-events:none;transform:scale(0);animation:rip .55s var(--ease) forwards}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.14;pointer-events:none;transform:scale(0);animation:rip .3s cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes rip{to{transform:scale(1);opacity:0}}
 /* headings */
 .hello{display:flex;align-items:center;gap:16px;padding:6px 0 4px}
@@ -140,7 +140,7 @@ button.li.tap:active{transform:none}
 .live{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--accent-fg)}
 .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.dock-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.dock-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s var(--out,var(--ease))}
 .dock.open .dock-more{grid-template-rows:1fr}
 .dock-more>div{overflow:hidden;min-height:0}
 .dock-more .inner{display:flex;flex-direction:column;gap:12px;padding:14px 8px 6px 0}
@@ -176,7 +176,7 @@ button.li.tap:active{background:transparent;opacity:.7}
 .hero h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
 .prog{height:8px;border-radius:8px;background:var(--surface-3);overflow:hidden}
 .prog i{display:block;height:100%;border-radius:8px;background:var(--accent);transition:width .6s var(--spring)}
-.ex{gap:16px;transition:border-color .4s var(--ease),opacity .3s}
+.ex{gap:16px;transition:border-color .2s var(--ease),opacity .18s}
 .ex.allDone{border-color:var(--accent-line)}
 .ex.skipped{opacity:.5}
 .ex-head{display:flex;align-items:center;gap:12px}
@@ -807,7 +807,7 @@ h1,h2,h3{letter-spacing:-.02em}
 .mfig{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .mstage{position:relative;width:100%;aspect-ratio:1/2;cursor:grab;touch-action:pan-y}
 .b3clip{position:absolute;inset:0 -4%;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent)}
-.b3zoom{position:absolute;inset:0 4%;transform-origin:50% 50%;transition:transform .7s cubic-bezier(.22,1,.36,1);will-change:transform}
+.b3zoom{position:absolute;inset:0 4%;transform-origin:50% 50%;transition:transform .45s cubic-bezier(.22,1,.36,1);will-change:transform}
 .b3out{position:absolute;top:2px;left:-2px;width:32px;height:32px;display:grid;place-items:center;border-radius:99px;background:var(--surface-2);color:var(--fg);border:1px solid var(--line);opacity:0;pointer-events:none;transform:scale(.8);transition:opacity .3s,transform .3s var(--spring,ease);z-index:2}
 .mstage.zoomed .b3out{opacity:.95;pointer-events:auto;transform:none}.mstage.zoomed .mfloor{opacity:0}
 .mstage canvas,.b3vec,.b3svg{position:absolute;inset:0;width:100%;height:100%}.mstage canvas{opacity:0;pointer-events:none}.mstage.moving canvas{opacity:1}
@@ -1266,7 +1266,18 @@ function defaultState(){
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1){S=defaultState();S.plan=[];S.override=null;S.profile.name='';S.ob={step:'about'};window.__fresh=true}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.__onSave&&window.__onSave()}catch(e){}try{if(typeof syncSoon==='function')syncSoon(S.active&&S.active.started?15000:4000)}catch(e){}};
+/* Saving writes the whole app data to the phone (it grows to a few MB). Doing that on every tap made taps feel slow,
+   so saves are batched: written ~0.4 s after the last change, when the phone is idle, and straight away when the app goes to the background. */
+let saveT=0;
+function saveNow(){clearTimeout(saveT);saveT=0;try{trimLogs();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.__onSave&&window.__onSave()}catch(e){}}
+const save=()=>{if(!saveT)saveT=setTimeout(()=>{saveT=0;(window.requestIdleCallback||(f=>f()))(saveNow,{timeout:1200})},400);try{if(typeof syncSoon==='function')syncSoon(S.active&&S.active.started?15000:4000)}catch(e){}};
+addEventListener('pagehide',()=>saveNow());addEventListener('beforeunload',()=>saveNow());
+/* logs that are already in the Google Sheet don't need to stay on the phone in full */
+function trimLogs(){try{const y=S.sync;if(!y||!y.last)return;
+  if(Array.isArray(S.events)&&S.events.length>800){const keep=S.events.filter(x=>x.at>(y.e||0));const old=S.events.filter(x=>x.at<=(y.e||0)).slice(-600);S.events=old.concat(keep)}
+  if(Array.isArray(S.coachLog)&&S.coachLog.length>80){S.coachLog=S.coachLog.filter((x,i,a)=>x.at>(y.c||0)||i>=a.length-80)}
+  if(Array.isArray(S.coachLog))S.coachLog.forEach(x=>{if(x.at<=(y.c||0)&&x.ask&&x.ask.length>600&&x.kind!=='chat')x.ask=x.ask.slice(0,600)+'…'});
+  if(Array.isArray(S.reelLog)&&S.reelLog.length>200){S.reelLog=S.reelLog.filter((x,i,a)=>x.at>(y.r||0)||i>=a.length-200)}}catch(e){}}
 
 const VIEWS=['workout','plan','progress','profile'];
 const ui={view:VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'workout',sel:todayISO(),dockOpen:false,curSet:{},planDay:0,progEx:null,query:'',finish:null,restEnd:0,restTotal:0,imp:'menu',importText:'',parsed:null,impErr:'',sheet:null,calMonth:null,confirm:null,editEx:null,resetArm:false,today:todayISO(),ptab:'strength',range:'3m',busy:{},cerr:{},showKey:false,keyStatus:null,chatCtl:null};
@@ -4457,15 +4468,15 @@ const act={
     /* only the part under the top row moves: the old card's details fold away, the new card's details unfold */
     const prev=document.querySelector('#main .exc.open'), pb=prev&&prev.querySelector('.ex-body'), ghost=pb&&pb.cloneNode(true), pid=prev&&prev.id;
     ui.openEx=cur?'__none':d.id;ui.whyOpen=null;buzz(6);render();
-    const ease='cubic-bezier(.2,.8,.2,1)', reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ease='cubic-bezier(.2,.9,.3,1)', reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(ghost&&!reduce){const pc=document.getElementById(pid);if(pc&&!pc.classList.contains('open')){ghost.classList.add('ex-ghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;pc.appendChild(ghost);
-      const h=ghost.getBoundingClientRect().height;ghost.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:220,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}}
+      const h=ghost.getBoundingClientRect().height;ghost.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:160,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}}
     if(!cur){const el=document.getElementById('ex-'+d.id),b=el&&el.querySelector('.ex-body');
       if(b&&!reduce){const h=b.getBoundingClientRect().height;b.style.overflow='hidden';
-        const an=b.animate([{height:'0px'},{height:h+'px'}],{duration:260,easing:ease});
-        const inn=b.firstElementChild;if(inn)inn.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,delay:40,easing:ease,fill:'backwards'});
+        const an=b.animate([{height:'0px'},{height:h+'px'}],{duration:190,easing:ease});
+        const inn=b.firstElementChild;if(inn)inn.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:150,delay:0,easing:ease,fill:'backwards'});
         an.onfinish=()=>{b.style.overflow=''}}
-      setTimeout(()=>{const e2=document.getElementById('ex-'+d.id);if(!e2)return;const r=e2.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)e2.scrollIntoView({behavior:'smooth',block:'start'})},reduce?60:270)}},
+      setTimeout(()=>{const e2=document.getElementById('ex-'+d.id);if(!e2)return;const r=e2.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)e2.scrollIntoView({behavior:'smooth',block:'start'})},reduce?60:200)}},
   toggleWhy(d){ui.whyOpen=ui.whyOpen===d.id?null:d.id;render()},
   openMedia(d){openMediaFor(d.n)},
   reelOpen(){openReel(ui.mediaFor)},
@@ -4706,7 +4717,7 @@ document.addEventListener('pointerdown',e=>{
   const host=e.target.closest('.tap')||b;
   const r=host.getBoundingClientRect(), d=Math.max(r.width,r.height)*2.2, s=document.createElement('span');
   s.className='rip'; s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
-  host.appendChild(s); s.addEventListener('animationend',()=>s.remove()); setTimeout(()=>s.remove(),800);
+  host.appendChild(s); s.addEventListener('animationend',()=>s.remove()); setTimeout(()=>s.remove(),450);
   buzz(5);
 },{passive:true});
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList.contains('xm')){t.classList.add('broken');const b=t.closest('.thumb');if(b)b.classList.add('nopic')}},true);
@@ -4822,7 +4833,7 @@ setTimeout(()=>{const u=updInfo();if(isNative()&&myBuild()&&online()&&(!u||Date.
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==ui.view){ui.view=v;render()}});
 document.addEventListener('visibilitychange',()=>{
   const a=S.active, live=a&&a.started, w=live&&win(), now=Date.now();
-  if(document.visibilityState==='hidden'){if(w&&!w.hiddenAt)w.hiddenAt=now;save();return}
+  if(document.visibilityState==='hidden'){if(w&&!w.hiddenAt)w.hiddenAt=now;saveNow();return}
   if(w&&w.hiddenAt){const away=now-w.hiddenAt;w.off+=away;w.hiddenAt=null;
     const over=ui.restEnd?now-ui.restEnd:0;
     if(over>30000&&away>20000){const e=a.exercises.find(x=>x.id===focusId()),nx=e&&e.sets.find(x=>!x.done);
