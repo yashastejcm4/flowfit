@@ -1118,6 +1118,24 @@ body.drag-on .exlist .exr:active{opacity:1}
 .reel-vote button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);color:rgba(255,255,255,.88);transition:background-color .2s ease,color .2s ease,transform .12s ease}
 .reel-vote button:active{transform:scale(.9)}
 .reel-vote .rv-up.on{background:var(--lime);color:#111}
+
+/* ===== Spacing v10: every box has room inside it, every tap target is big enough ===== */
+.grp>.li:first-child,.grp>button.li:first-child,.grp>a.li:first-child,.grp>div.li:first-child{padding-top:14px}
+.grp>.li.col:first-child{padding-top:16px}
+.grp>.li:last-child{padding-bottom:14px}
+.grp.flat{padding-top:0;padding-bottom:0}
+.grp.flat>.li:first-child{padding-top:12px}
+.tchip{height:40px}
+.mchips .chip,.chip{min-height:40px}
+.seg button{min-height:36px}
+.link.tap,.link{min-height:40px;display:inline-flex;align-items:center}
+.stp-l .link.stp-inc{min-height:28px;padding:4px 10px}
+.exr .lt{min-width:0;flex:1}
+.exr .lt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link svg{flex:none}.link{gap:6px}
+.seg2 button{min-height:36px}
+.mside .tap{min-height:34px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.stp-l .stp-inc{min-height:32px!important;padding:6px 10px!important}
 </style>
 
 <div id="splash" aria-hidden="true"></div>
