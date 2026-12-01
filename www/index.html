@@ -848,8 +848,8 @@ h1,h2,h3{letter-spacing:-.02em}
 .md-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.md-g{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--surface-3);vertical-align:2px}.md-n{font-size:16px}.md-t .tn{font-size:14px}
 .mdetail p{margin:0;font-size:14px;line-height:1.45}.mdetail .link{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:14px}
 .mlegend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:12px;color:var(--muted)}
-.mlegend span{display:inline-flex;align-items:center;gap:8px}.mlegend .sw{width:10px;height:10px;border-radius:8px}
-.sw.bmM0{background:linear-gradient(135deg,var(--bm-m0a),var(--bm-m0b))}.sw.bmM1{background:linear-gradient(135deg,var(--bm-m1a),var(--bm-m1b))}.sw.bmM2{background:linear-gradient(135deg,var(--bm-m2a),var(--bm-m2b))}.sw.bmM3{background:linear-gradient(135deg,var(--bm-m3a),var(--bm-m3b))}.sw.bmR0{background:linear-gradient(135deg,var(--bm-r0a),var(--bm-r0b))}.sw.bmR1{background:linear-gradient(135deg,var(--bm-r1a),var(--bm-r1b))}
+.mlegend span{display:inline-flex;align-items:center;gap:8px}.mlegend .lgd{width:10px;height:10px;border-radius:50%;flex:none}
+.lgd.bmM0{background:linear-gradient(135deg,var(--bm-m0a),var(--bm-m0b))}.lgd.bmM1{background:linear-gradient(135deg,var(--bm-m1a),var(--bm-m1b))}.lgd.bmM2{background:linear-gradient(135deg,var(--bm-m2a),var(--bm-m2b))}.lgd.bmM3{background:linear-gradient(135deg,var(--bm-m3a),var(--bm-m3b))}.lgd.bmR0{background:linear-gradient(135deg,var(--bm-r0a),var(--bm-r0b))}.lgd.bmR1{background:linear-gradient(135deg,var(--bm-r1a),var(--bm-r1b))}
 @media (prefers-reduced-motion:reduce){.b3zoom,.mdetail,.b3load::after{transition:none!important;animation:none}}
 .bm-t{fill:var(--muted);font-size:40px;font-weight:500;font-family:var(--font);letter-spacing:.5px}
 .legend i.bm-h0{background:linear-gradient(135deg,var(--bm-m0a),var(--bm-m0b))!important}.legend i.bm-h1{background:linear-gradient(135deg,var(--bm-m1a),var(--bm-m1b))!important}.legend i.bm-h2{background:linear-gradient(135deg,var(--bm-m2a),var(--bm-m2b))!important}.legend i.bm-h3{background:linear-gradient(135deg,var(--bm-m3a),var(--bm-m3b))!important}
@@ -1004,10 +1004,46 @@ button.li:active,.li[data-a]:active,.exlist .exr:active{transform:none;opacity:.
 
 .feelrow{display:flex;align-items:center;gap:8px;padding:4px 4px 2px 16px;animation:setIn .3s var(--ease)}.feelrow span{flex:1;font-size:14px;color:var(--muted)}
 .feelrow button{height:40px;min-width:64px;padding:0 12px;border-radius:999px;background:var(--surface-3);font-size:14px;font-weight:600;color:var(--fg)}
+
+/* ===== Smooth v6: no blur, almost no shadows, a solid floor under the bottom bars, lime only for the one main action ===== */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#shade{background:rgba(0,0,0,.62)}:root[data-theme="light"] #shade{background:rgba(20,20,18,.36)}
+#sheetRoot .shade{background:rgba(0,0,0,.62)}
+#main *:not(.sw),.dock,.navbar,.navbar button{box-shadow:none!important}
+.navbar{background:var(--surface)!important;background-image:none!important;border:1px solid var(--line)!important}
+.navbar button{transition:transform .12s var(--ease)!important;-webkit-tap-highlight-color:transparent}
+.navbar button:active{transform:scale(.96)}
+.navbar button:not([aria-current="page"]):hover{background:transparent}
+.navbar button[aria-current="page"] svg{animation:none!important}
+.dock{background-image:none!important;border:1px solid var(--line)!important}
+#floor{position:fixed;left:0;right:0;bottom:0;z-index:24;pointer-events:none;height:120px;background:linear-gradient(to bottom,transparent 0,var(--bg) 22px)}
+body.ob-on #floor,body.kb #floor{display:none}
+.vsec.enter{animation:fadeIn .16s var(--ease)}
+.vsec{display:flex;flex-direction:column;gap:inherit}
+/* selected chips, day strip and tabs: a quiet light pill instead of lime */
+.chip[aria-selected="true"],.chip[aria-pressed="true"],.day.sel,.seg button[aria-pressed="true"],.tabs3 button[aria-selected="true"]{background:var(--fg)!important;background-image:none!important;color:var(--bg)!important;box-shadow:none!important}
+.day.sel *{color:var(--bg)!important}
+.avatar,.avatar-l{background:var(--surface-3)!important;color:var(--fg)!important;box-shadow:none!important}
+/* exercise pictures: every tile looks the same, photo or not */
+.ex-ic:not(.thumb),.ex-ic.thumb.nopic{background:#e8eae3!important;color:#4d5048!important}
+.ex-row .ex-ic:not(.thumb){width:40px;height:40px}
+.link[disabled],.link:disabled{opacity:.32;pointer-events:none}
+.add-ex{height:52px;margin-top:4px}
+.page-head .ask-c{gap:6px;flex:none}
+.name-ask{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px}
+.name-ask label{font-weight:600;font-size:16px;padding-right:36px}
+.name-ask .row{gap:8px}.name-ask .field{flex:1;min-width:0;height:44px}
+.name-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.feelrow span{white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.feelrow button{min-width:56px;flex:none}
+.msg.ai p{margin:0 0 8px}.msg.ai p:last-child{margin-bottom:0}
+.msg.ai ul{margin:4px 0 8px;padding-left:18px;display:flex;flex-direction:column;gap:4px}.msg.ai ul:last-child{margin-bottom:0}
+.msg.ai b{font-weight:700}
+.exc-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 </style>
 
 <div id="splash" aria-hidden="true"></div>
-<div id="app"><main id="main"></main></div>
+<div id="app"><main id="main"></main></div><div id="floor" aria-hidden="true"></div>
 <div id="ob" aria-live="polite"></div>
 <div id="shade" data-a="dockClose"></div>
 <div id="dock"></div>
@@ -2052,12 +2088,19 @@ function targetLine(e,i){
 }
 function focusId(){const a=S.active;if(!a)return null;const e=a.exercises.find(x=>!x.skipped&&x.sets.some(s=>!s.done));return e?e.id:null}
 function isOpen(e){return ui.openEx?ui.openEx===e.id:e.id===focusId()}
-function dots(e){return `<span class="dots" aria-label="${e.sets.filter(x=>x.done).length} of ${e.sets.length} sets done">${e.sets.map(x=>`<i class="${x.done?'on':''}"></i>`).join('')}</span>`}
+function mdLite(t){const out=[];let ul=null;
+  String(t||'').trim().split(/\n+/).forEach(line=>{const l=line.trim();if(!l)return;
+    const b=l.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/), fmt=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*/,'');
+    if(b){if(!ul){ul=[];out.push(ul)}ul.push(`<li>${fmt(b[1])}</li>`)}else{ul=null;out.push(`<p>${fmt(l)}</p>`)}});
+  return out.map(x=>Array.isArray(x)?`<ul>${x.join('')}</ul>`:x).join('')}
+function nSets(n){return `${n} set${n===1?'':'s'}`}
+function dots(e){return ''}
+function dotsOld(e){return `<span class="dots" aria-label="${e.sets.filter(x=>x.done).length} of ${e.sets.length} sets done">${e.sets.map(x=>`<i class="${x.done?'on':''}"></i>`).join('')}</span>`}
 function exCard(e,i){
   const all=e.sets.every(x=>x.done), dn=e.sets.filter(x=>x.done);
   if(!isOpen(e)||e.skipped){
     const md=mainSets(dn), top=md.length?md.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a):null, nd=dn.length-md.length;
-    const sub=e.skipped?'Skipped':all&&top?`${md.length} sets · best ${fmtW(top.w)} ${U()} × ${top.r}${nd?` · ${nd} drop${nd>1?'s':''}`:''}`:`${e.later&&!all?'Later · ':''}${targetText(e)} · ${e.sets.length} sets`;
+    const sub=e.skipped?'Skipped':all&&top?`${nSets(md.length)} · best ${fmtW(top.w)} ${U()} × ${top.r}${nd?` · ${nd} drop${nd>1?'s':''}`:''}`:dn.length?`${dn.length} of ${nSets(e.sets.length)} done · ${targetText(e)}`:`${e.later&&!all?'Later · ':''}${targetText(e)} · ${nSets(e.sets.length)}`;
     const dropLink=all&&!e.skipped&&S.active.lastDone===e.id?`<button class="link tap" style="flex:none" data-a="addDrop" data-i="${i}">+ Drop</button>`:'';
     return `<section class="card exc ${all?'done':''} ${e.skipped?'skipped':''}" id="ex-${e.id}"><div class="exc-row">${mediaThumb(e.name,'sm')}
       <button class="exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="false"><span class="exc-n">${esc(e.name)}</span><span class="exc-s tn">${all?`<span class="c-lime">${I('check',13)}</span> `:''}${esc(sub)}</span></button>
@@ -2070,7 +2113,7 @@ function exCard(e,i){
   else if(e.sug&&nx>=0&&(e.sug.src==='ai'||Math.abs(e.sug.w-e.sets[nx].w)>0.01||e.sug.reps&&e.sug.r!==e.sets[nx].r)) note=`<div class="note ${e.sug.src==='ai'?'ai':e.sug.dir}">${e.sug.src==='ai'?aiTag():''}<span>${esc(e.sug.src==='ai'&&ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000?ui.coachSay.text:e.sug.why)}</span></div>`;
   else if(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000) note=`<div class="note ai">${aiTag()}<span>${esc(ui.coachSay.text)}</span></div>`;
   return `<section class="card ex ${all?'allDone':''}" id="ex-${e.id}">
-   <div class="ex-head">${mediaThumb(e.name)}<button class="nm exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="true"><h3>${esc(e.name)}</h3><span class="mu">${mdot(e.muscle)}${esc(e.muscle)}</span>${lp?`<span class="mu last">Last time ${fmtW(lp.w)} ${U()} × ${lp.sets.map(x=>x.r).join(', ')}</span>`:''}</button><div class="ex-acts">${e.sets.some(x=>x.done)||!nextOpenAfter(i)?'':`<button class="link plain tap" data-a="later" data-i="${i}" aria-label="Machine busy: do ${esc(e.name)} later">Later</button>`}<button class="link plain tap" data-a="skip" data-i="${i}">Skip</button></div></div>
+   <div class="ex-head">${mediaThumb(e.name)}<button class="nm exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="true"><h3>${esc(e.name)}</h3><span class="mu">${mdot(e.muscle)}${esc(e.muscle)}</span>${lp?`<span class="mu last">Last time ${fmtW(lp.w)} ${U()} × ${(r=>r.length>4?r.slice(0,4).join(', ')+` +${r.length-4} more`:r.join(', '))(lp.sets.map(x=>x.r))}</span>`:''}</button><div class="ex-acts"><button class="link plain tap" data-a="later" data-i="${i}" ${e.sets.some(x=>x.done)||!nextOpenAfter(i)?'disabled':''} aria-label="Machine busy: do ${esc(e.name)} later">Later</button><button class="link plain tap" data-a="skip" data-i="${i}">Skip</button></div></div>
    ${targetLine(e,i)}
    <div class="steppers">
     <div><div class="stp-l">Weight (${U()}) <button class="link plain tap stp-inc" data-a="openInc" data-i="${i}" data-n="${esc(e.name)}" aria-label="Weight jump for ${esc(e.name)}: ${stepFor(e.name)} ${U()}${!hasInc(e.name)&&learnedStep(e.name)?', learned from your logs':''}. Change">${stepFor(e.name)} ${U()} steps${e.machine?` · machine ${e.machine}`:''}</button></div><div class="stp" id="sw-${e.id}"><button class="tap" data-a="stepW" data-i="${i}" data-d="-1" aria-label="Less weight">${I('minus',18)}</button><input id="w-${e.id}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-num="dec" data-c="setW" data-i="${i}" value="${toDisp(s.w).toFixed(1)}" aria-label="Weight for set ${c+1}"><button class="tap" data-a="stepW" data-i="${i}" data-d="1" aria-label="More weight">${I('plus',18)}</button></div></div>
@@ -2119,6 +2162,7 @@ function viewWorkout(){
   let h=`<header class="hello"><div class="who"><h1>${greet}${first?', '+esc(first):''}</h1></div><button class="icon-round tap" data-a="openCal" aria-label="Open calendar">${I('calendar',21)}</button></header>
    <div class="row spread"><span class="sm muted">${MONTHS[sd.getMonth()]} ${sd.getFullYear()}</span>${sel!==t?`<button class="link tap" data-a="sel" data-d="${t}">Back to today</button>`:''}</div>
    ${weekStrip()}`;
+  if(!S.profile.name&&!S.nameAsked)h+=`<section class="card name-ask"><label for="homeName">What should we call you?</label><div class="row"><input id="homeName" class="field" maxlength="24" autocomplete="given-name" placeholder="Your name"><button class="btn btn-primary btn-sm tap" data-a="homeName">Save</button></div><button class="name-x tap" data-a="homeNameSkip" aria-label="Not now">${I('x',16)}</button></section>`;
   const done=S.sessions.filter(s=>s.date===sel);
   if(!S.plan.length&&!done.length&&sel===t){
     return h+`<section class="card empty"><div class="brand-hero sm">${logoMark(48)}</div><span class="badge">No plan yet</span><h3>Set up your split</h3><p>Paste your plan or build your days by hand. Today's workout shows up here once you have one.</p><div class="row wrap"><button class="btn btn-primary btn-sm tap" data-a="openImport">${I('download',18)} Import plan</button><button class="btn btn-ghost btn-sm tap" data-a="nav" data-v="plan">Build by hand</button></div></section>`;
@@ -2212,6 +2256,7 @@ function viewPlan(){
     <div class="row wrap" style="gap:14px">${dayMuscles(d).map(m=>`<span class="sm" style="display:flex;align-items:center;gap:6px">${mdot(m)}${m}</span>`).join('')}</div>`:'<p class="muted" style="margin:0">No exercises yet. Tap Add Exercise below.</p>'}</section>`;
   if(d.exercises.length>1&&!S.seenDrag) h+=`<p class="hint">Press and hold an exercise to drag it into a new order.</p>`;
   h+=`<section class="grp exlist">${d.exercises.map((e,i)=>`<div class="li exr" id="pe-${e.id}">${mediaThumb(e.name,'pthumb')}<button class="lt tap" data-a="editEx" data-i="${i}" aria-label="Edit ${esc(e.name)}"><b>${esc(e.name)}${e.star?` <span class="c-lime">${I('star',13)}</span>`:''}</b><span>${mdot(e.muscle)}${esc(e.muscle)} · ${e.sets}×${repsTxt(e)} · ${e.rest||S.settings.rest}s</span></button><button class="more tap" data-a="exMenu" data-i="${i}" aria-label="More for ${esc(e.name)}">${I('dots',20)}</button></div>`).join('')}</section>`;
+  h+=`<button class="btn btn-primary btn-block tap add-ex" data-a="addEx">${I('plus',20)} Add exercise</button>`;
   if(coachReady()&&S.plan.some(hasEx)) h+=`<button class="btn btn-line btn-block tap" data-a="openReview">${aiMark(20)} Review my split</button>`;
   return h;
 }
@@ -2333,11 +2378,7 @@ function b3Load(){if(B3.p)return B3.p;B3.p=(async()=>{
   x.drawImage(a,0,0);const da=x.getImageData(0,0,a.width,a.height).data;x.clearRect(0,0,a.width,a.height);x.drawImage(b,0,0);const db=x.getImageData(0,0,a.width,a.height).data;
   const n=a.width*a.height;B3.lum=new Uint8Array(n);B3.al=new Uint8Array(n);B3.ids=new Uint8Array(n);
   for(let i=0;i<n;i++){B3.lum[i]=da[i*4];B3.al[i]=da[i*4+3];B3.ids[i]=db[i*4]}
-  B3.SW=a.width;const W=a.width,id=B3.ids;
-  for(let pass=0;pass<2;pass++){const src=id.slice();for(let i=W+1;i<n-W-1;i++){if(!B3.al[i])continue;const c=src[i];
-    const nb=[src[i-1],src[i+1],src[i-W],src[i+W],src[i-W-1],src[i-W+1],src[i+W-1],src[i+W+1]];let best=c,bn=0;
-    for(const v of nb){if(v===255)continue;let k=0;for(const u of nb)if(u===v)k++;if(k>bn){bn=k;best=v}}
-    if(best!==c&&bn>=5)id[i]=best}}
+  B3.SW=a.width; /* the muscle map ships already smoothed, so the phone does no per-pixel clean-up */
   B3.ready=true;})().catch(()=>{B3.failed=true});return B3.p}
 function cssRGB(v){const t=getComputedStyle(document.documentElement).getPropertyValue(v).trim();const m=t.match(/^#([0-9a-f]{6})$/i);
   if(m){const n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255]}const r=t.match(/\d+(\.\d+)?/g);return r?r.slice(0,3).map(Number):[128,128,128]}
@@ -2606,17 +2647,16 @@ function muscleCard(){
     ${pl||ui.bmPart&&b3Sub()[ui.bmPart]&&b3Sub()[ui.bmPart].g===sel?(()=>{const ps=partStats(ui.bmPart),top=ps.list.filter(o=>o.role==='main').slice(0,2).map(o=>esc(o.name));
       return `${top.length?`<p class="md-by">Worked by ${top.join(', ')}${ps.list.length>top.length?` +${ps.list.length-top.length} more`:''}</p>`:''}<button class="link tap" data-a="partSheet" data-p="${ui.bmPart}">What trained your ${esc((PARTS[ui.bmPart]||[ui.bmPart])[0].toLowerCase())} ${I('chevR',14)}</button>`})()
       :`<button class="link tap" data-a="mapPick" data-m="${sel}">Exercises this week ${I('chevR',14)}</button>`}</div>
-   <div class="mlegend">${legend.map(([id,l])=>`<span><i class="sw ${id}"></i>${l}</span>`).join('')}</div>
+   <div class="mlegend">${legend.map(([id,l])=>`<span><i class="lgd ${id}"></i>${l}</span>`).join('')}</div>
   </section>`;
 }
 /* ---------- views: progress (plain language) ---------- */
 function viewProgress(){
   if(!['strength','overview','history'].includes(ui.ptab)) ui.ptab='strength';
   const tabs=[['strength','Strength'],['overview','Coach'],['history','History']];
-  const h=`<div class="page-head"><div><h1>Progress</h1><p>${ui.ptab==='strength'?'Are you getting stronger?':ui.ptab==='overview'?'What your coach sees':'Every workout you’ve done'}</p></div></div>
+  const h=`<div class="page-head"><div><h1>Progress</h1><p>${ui.ptab==='strength'?'Are you getting stronger?':ui.ptab==='overview'?'What your coach sees':'Every workout you’ve done'}</p></div>${coachReady()?`<button class="btn btn-line btn-sm tap ask-c" data-a="openChat">${aiMark(18)} Ask</button>`:''}</div>
    <div class="tabs3" role="tablist">${tabs.map(([k,l])=>`<button class="tap" role="tab" aria-selected="${ui.ptab===k}" data-a="ptab" data-v="${k}">${l}</button>`).join('')}</div>`;
-  const fab=coachReady()?`<button class="fab tap" data-a="openChat" aria-label="Ask Coach">${I('chat',24)}</button>`:'';
-  return h+({strength:pStrength,overview:pOverview,history:pHistory}[ui.ptab])()+fab;
+  return h+({strength:pStrength,overview:pOverview,history:pHistory}[ui.ptab])();
 }
 /* ---- Strength: muscles this week, are lifts going up, new bests ---- */
 const STATUS_TXT={progressing:'Going up',stalled:'Stuck',dropping:'Slipping',new:'New'};
@@ -3225,7 +3265,7 @@ function profSettings(sec){
   const all=`  <div class="sec"><h2>Training</h2></div>
   <section class="grp">
    ${LINK('setupOpen','About you',esc(about)+(tr&&tr.protect?`<br>Protect: ${esc(tr.protect)}`:''),tr?'':'Set up')}
-   ${LI('Workouts per week','Sets your weekly targets',stepper('freq','freq',p.freq,'×',1,'workouts per week'))}
+   ${LI('Workouts per week','Sets your weekly targets',stepper('freq','freq',p.freq,'days',1,'workouts per week'))}
    ${LINK('openPlanSet','Plan',esc(phaseShort(ph)))}
    <div class="li col"><div class="lt"><b>Muscles to grow most</b><span>${pg.priority.length?`${esc(pg.priority.join(' and '))} ${pg.priority.length>1?'go':'goes'} first and ${pg.priority.length>1?'get':'gets'} extra sets`:'Pick up to 2, or none to train evenly'}</span></div><div class="mchips">${VGROUPS.map(m=>`<button class="chip tap" aria-pressed="${pg.priority.includes(m)}" data-a="progPrio" data-m="${m}">${m}</button>`).join('')}</div></div>
    ${LI('Rest between sets','Starting point. Flowfit learns each exercise',stepper('restDef','rest',S.settings.rest,'s',15,'rest in seconds'))}
@@ -3428,7 +3468,7 @@ const SHEETS={
     const sugg=[lift?`Why is my ${lift} stuck?`:'What should I focus on this week?','Is my split balanced?','Should I train 4 days a week?'];
     if(!coachReady()) return sheetHead('Coach','Ask Coach')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">Coach answers questions about your training once it has a free Groq or Claude key. It takes about a minute to set up.</p><button class="btn btn-primary btn-block tap" data-a="coachSetup">Set up Coach</button></div>`;
     return sheetHead('Coach','Ask Coach')+`<div class="sheet-body">
-     <div class="msgs" id="msgs">${msgs.length?msgs.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'ai'} ${m.err?'bad':''}" ${m.pending?'id="msg-live"':''}>${m.pending&&!m.content?'<span class="typing"><i></i><i></i><i></i></span>':esc(m.content)}${m.err&&i===msgs.length-1&&!ui.busy.chat?` <button class="link tap" data-a="chatRetry">Try again</button>`:''}</div>`).join('')
+     <div class="msgs" id="msgs">${msgs.length?msgs.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'ai'} ${m.err?'bad':''}" ${m.pending?'id="msg-live"':''}>${m.pending&&!m.content?'<span class="typing"><i></i><i></i><i></i></span>':m.role==='user'||m.err||m.pending?esc(m.content):mdLite(m.content)}${m.err&&i===msgs.length-1&&!ui.busy.chat?` <button class="link tap" data-a="chatRetry">Try again</button>`:''}</div>`).join('')
        :`<div class="empty-chat"><span class="sm muted">Ask about your training. Coach sees your last 6 weeks.</span>${sugg.map(q=>`<button class="chip tap" data-a="chatSuggest" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}</div>
      <div class="chatbar"><input id="chatIn" class="field grow" placeholder="${online()?'Ask a question':'Offline'}" autocomplete="off" ${online()?'':'disabled'}>${ui.busy.chat?`<button class="sq tap" data-a="chatStop" aria-label="Stop">${I('x',18)}</button>`:`<button class="btn btn-primary tap" style="width:54px;padding:0" data-a="chatSend" aria-label="Send" ${online()?'':'disabled'}>${I('send',18)}</button>`}</div>
      ${msgs.length&&!ui.busy.chat?`<div><button class="link plain tap" data-a="chatClear">Clear chat</button></div>`:''}</div>`;
@@ -3807,7 +3847,7 @@ function statusBar(){try{const SB=window.Capacitor&&Capacitor.Plugins&&Capacitor
 const TABS=[['workout','home','Home'],['plan','layers','Plan'],['progress','chart','Progress'],['profile','user','Profile']];
 function buildNav(){$('#nav').innerHTML=`<div class="navbar">${TABS.map(([v,ic,l])=>`<button class="tap" data-a="nav" data-v="${v}" aria-label="${l}">${I(ic,22)}<span>${l}</span></button>`).join('')}</div>`}
 function updateNav(){document.querySelectorAll('.navbar button').forEach(b=>{if(b.dataset.v===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-let lastView=null;
+let lastView=null; const VSEC={};
 const LIVE_SHEETS=['settings','planset','coachset','dataset','lift','report','muscle'];
 
 /* ================= first-run setup ================= */
@@ -3978,12 +4018,18 @@ function render(){
   if(obRender()){updateNav();return}
   if(guidesOn()&&!render.mq){render.mq=true;setTimeout(()=>{render.mq=false;const names=[...new Set([...(S.active?S.active.exercises.map(e=>e.name):[]),...S.plan.flatMap(d=>d.exercises.map(e=>e.name))])].filter(n=>{const m=M()[mkey(n)];return !LIB||needsMatch(m)});if(names.length)ensureMatches(names)},400)}
   const V={workout:viewWorkout,plan:viewPlan,progress:viewProgress,profile:viewProfile};
+  /* each tab keeps its own built screen. Switching tabs swaps the kept screen in and only updates what changed,
+     so pictures (exercise photos, the 3D body) never reload and nothing is rebuilt from scratch */
   const main=$('#main'), html=V[ui.view]();
-  if(lastView!==ui.view){
-    main.innerHTML=html; main.classList.remove('enter'); void main.offsetWidth;
-    main.classList.add('enter'); clearTimeout(render.t); render.t=setTimeout(()=>main.classList.remove('enter'),1300);
-    lastView=ui.view;
-  } else patch(main,html);
+  if(lastView===null){for(const k in VSEC)delete VSEC[k]}
+  let sec=VSEC[ui.view];
+  if(!sec){sec=document.createElement('section');sec.className='vsec';sec.dataset.v=ui.view;sec.innerHTML=html;VSEC[ui.view]=sec}
+  else if(lastView!==ui.view||sec.parentNode!==main)patch(sec,html);
+  if(sec.parentNode!==main){
+    main.replaceChildren(sec); sec.classList.remove('enter'); void sec.offsetWidth;
+    sec.classList.add('enter'); clearTimeout(render.t); render.t=setTimeout(()=>sec.classList.remove('enter'),1300);
+  } else if(lastView===ui.view)patch(sec,html);
+  lastView=ui.view;
   updateNav(); renderDock(); save();
   if(ui.sheet&&LIVE_SHEETS.includes(ui.sheet)){const sh=$('#sheetRoot .sheet');if(sh)patch(sh,SHEETS[ui.sheet]())}
   if(ui.view==='progress'&&ui.ptab==='overview'&&coachReady()&&online()){const l=latestSession();if(l&&!reportFor()&&!ui.busy.report&&!ui.cerr.report&&ui.reportTried!==l.id){ui.reportTried=l.id;setTimeout(runReport,60)}}
@@ -3993,7 +4039,6 @@ function renderDock(){
   const nowOpen=ui.view==='workout'&&!!S.active&&(ui.dockOpen||!!ui.finish);
   if(nowOpen&&!dockTracked){dockTracked=true;ovOpen()} else if(!nowOpen&&dockTracked){dockTracked=false;ovClosed()}
   if(ui.view==='workout'&&S.active){h=dockWorkout();shade=ui.dockOpen||!!ui.finish}
-  else if(ui.view==='plan'&&S.plan.length) h=`<div class="dock-btn" style="max-width:430px;margin:0 auto"><button class="btn btn-primary btn-block tap" style="height:58px;font-size:16px" data-a="addEx">${I('plus',20)} Add Exercise</button></div>`;
   const kind=h?(h.startsWith('<div class="dock-btn')?'btn':'w'):'';
   if(dock.dataset.kind!==kind){dock.innerHTML=h;dock.dataset.kind=kind}else if(h)patch(dock,h);
   $('#shade').classList.toggle('on',shade);
@@ -4002,12 +4047,17 @@ function renderDock(){
 /* leave room for the whole bottom panel (rest timer, Coach note…) so the last exercise can always scroll above it */
 function padForDock(){const el=$('#dock').firstElementChild, open=ui.view==='workout'&&(ui.dockOpen||!!ui.finish);
   let h=el?el.offsetHeight:0; if(open)h=Math.min(h,ui.dockPad||h); else ui.dockPad=h;
-  $('#app').style.paddingBottom=(h+130)+'px'}
+  $('#app').style.paddingBottom=(h+130)+'px';
+  const fl=$('#floor'),nv=document.querySelector('.navbar');if(fl&&nv){const top=(!open&&el&&el.getBoundingClientRect().height)?el.getBoundingClientRect().top:nv.getBoundingClientRect().top;fl.style.height=Math.max(0,innerHeight-top+22)+'px'}}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>padForDock());const watch=()=>{const el=$('#dock').firstElementChild;if(el&&el!==watch.el){if(watch.el)ro.unobserve(watch.el);ro.observe(el);watch.el=el}};new MutationObserver(watch).observe($('#dock'),{childList:true});watch()}
 
 /* ---------- actions ---------- */
 const act={
-  nav(d){if(ui.view===d.v){window.scrollTo({top:0,behavior:'smooth'});return}ui.view=d.v;ui.dockOpen=false;ui.finish=null;ui.confirm=null;ui.resetArm=false;try{history.replaceState(null,'','#'+d.v)}catch(e){}window.scrollTo(0,0);render()},
+  homeName(){const v=(($('#homeName')||{}).value||'').trim();if(!v){const i=$('#homeName');if(i)i.focus();return}S.profile.name=v;S.nameAsked=true;render();toast(`Nice to meet you, ${v.split(' ')[0]}`)},
+  homeNameSkip(){S.nameAsked=true;render()},
+  nav(d){if(ui.view===d.v){window.scrollTo({top:0,behavior:'smooth'});return}ui.view=d.v;updateNav();ui.dockOpen=false;ui.finish=null;ui.confirm=null;ui.resetArm=false;try{history.replaceState(null,'','#'+d.v)}catch(e){}
+    /* paint the tab highlight on this frame, build the screen on the next, so the tap answers instantly */
+    cancelAnimationFrame(act.navRaf);act.navRaf=requestAnimationFrame(()=>{act.navRaf=requestAnimationFrame(()=>{window.scrollTo(0,0);render()})})},
   sel(d){ui.sel=d.d;ui.confirm=null;render()},
   openCal(){ui.calMonth=ui.sel.slice(0,7);openSheet('calendar')},
   calMove(d){const [y,m]=ui.calMonth.split('-').map(Number);ui.calMonth=iso(new Date(y,m-1+(+d.d),1)).slice(0,7);renderSheet()},
@@ -4243,8 +4293,12 @@ const act={
     const c=C();c.chat.push({role:'user',content:q.slice(0,800),at:Date.now()});const last={role:'assistant',content:'',pending:true};c.chat.push(last);
     inp.value='';ui.busy.chat=true;ui.chatCtl=new AbortController();renderSheet();scrollChat();
     const hist=c.chat.filter(m=>!m.pending&&!m.err).slice(-10).map(({role,content})=>({role,content}));
-    const msgs=[{role:'system',content:SYS+'\nAnswer the lifter in under 120 words unless they ask for more. Use the DATA block for anything about their training.\n\nDATA:\n'+JSON.stringify(coachData())},...hist];
-    coachStream(msgs,t=>{last.content=t;const el=document.getElementById('msg-live');if(el){el.textContent=t;scrollChat()}},ui.chatCtl.signal)
+    const msgs=[{role:'system',content:SYS+'\nAnswer the lifter in under 90 words unless they ask for more: one short sentence first, then at most 4 short bullet points starting with "- ". No headings, no tables. Use the DATA block for anything about their training.\n\nDATA:\n'+JSON.stringify(coachData())},...hist];
+    const onT=t=>{last.content=t;const el=document.getElementById('msg-live');if(el){el.textContent=t;scrollChat()}}, sig=ui.chatCtl.signal;
+    coachStream(msgs,onT,sig).catch(e=>{ /* one quiet retry with a smaller data block before showing an error */
+        if(['cancel','auth','rate'].includes(e.code)||sig.aborted)throw e;
+        const small=[{role:'system',content:msgs[0].content.split('\n\nDATA:\n')[0]+'\n\nDATA:\n'+JSON.stringify(coachData({weeks:3,limit:3}))},...hist.slice(-4)];
+        return new Promise(r=>setTimeout(r,900)).then(()=>coachStream(small,onT,sig))})
       .then(t=>{last.content=t||'Stopped.';last.at=Date.now();clog({kind:'chat',ask:q,answer:last.content})})
       .catch(e=>{last.content=e.message||'Coach couldn’t answer this time.';last.err=true;last.at=Date.now();if(e.detail)last.detail=String(e.detail).slice(0,400);if(e.code!=='cancel')clog({kind:'chat',ask:q,error:errObj(e)})})
       .finally(()=>{delete last.pending;ui.busy.chat=false;ui.chatCtl=null;if(c.chat.length>200)c.chat.splice(0,c.chat.length-200);save();if(ui.sheet==='chat'){renderSheet();scrollChat()}buzz(10)});
@@ -4478,7 +4532,7 @@ document.addEventListener('touchmove',e=>{
     else if(G.k==='dock'){if(G.main||(!G.inner&&dy>0))G.on=true;else{G=null;return}}
   }
   if(G.k==='sheet'){e.preventDefault();const d=dy>0?dy:dy/4,g=G;if(!g.h)g.h=g.el.offsetHeight||1;g.d=d;if(!g.raf)g.raf=requestAnimationFrame(()=>{g.raf=0;g.el.style.transform=`translate3d(0,${g.d}px,0)`;if(g.shade)g.shade.style.opacity=String(Math.max(0,1-Math.max(0,g.d)/g.h))})}
-  else if(G.k==='dock'){e.preventDefault();const open=ui.dockOpen||!!ui.finish;const d=open?Math.max(-30,dy):Math.min(30,dy);G.el.style.transform=`translateY(${(open?Math.max(0,d):Math.min(0,d))*0.5}px)`;G.el.style.transition='none'}
+  else if(G.k==='dock'){e.preventDefault();const open=ui.dockOpen||!!ui.finish,g=G;g.d=open?clamp(dy,0,140):clamp(dy,-140,0);if(!g.raf)g.raf=requestAnimationFrame(()=>{g.raf=0;g.el.style.transition='none';g.el.style.transform=`translate3d(0,${(g.d*0.45).toFixed(1)}px,0)`})}
 },{passive:false});
 document.addEventListener('touchend',e=>{
   const g=G; G=null; if(!g||!g.on) return; if(g.raf){cancelAnimationFrame(g.raf);g.raf=0}
@@ -4536,6 +4590,9 @@ setInterval(()=>{
 
 (()=>{const sp=$('#splash');if(!sp)return;sp.innerHTML=logoMark(120);setTimeout(()=>sp.classList.add('out'),450);setTimeout(()=>sp.remove(),850)})();
 buildNav(); render();
+/* get the 3D body ready while the phone is idle, so Progress never shows an empty shape */
+setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>{try{b3Load()}catch(e){}},{timeout:2500})},900);
+addEventListener('resize',()=>requestAnimationFrame(padForDock));
 if(!S.profile.train&&!S.profile.trainSkip)setTimeout(()=>act.setupOpen(),600);
 </script>
 
