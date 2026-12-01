@@ -3,3 +3,6 @@ by hpfrei (https://github.com/hpfrei/body-anatomy-3d-viewer), based on Z-Anatomy
 Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/
 Changes: head replaced by a smooth shape, one-sided muscles mirrored, rendered from 24 angles, muscle groups coded.
 These two images are shared under the same licence (CC BY-SA 4.0).
+
+The head is the "Infinite, 3D Head Scan" by Lee Perry-Smith (Infinite-Realities, http://www.ir-ltd.net/),
+licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Changes: textures removed, scaled onto the body, rendered in grey.
