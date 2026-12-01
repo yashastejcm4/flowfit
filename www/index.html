@@ -1084,6 +1084,34 @@ body.drag-on .exlist .exr:active{opacity:1}
 .ex-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .ex-foot .grow{flex:1 1 auto}
 .ex-ic.thumb.ext{background:#fff}
+
+/* ===== Recap v2: plain words, today vs last time ===== */
+.recap2{gap:10px}
+.recap2 .rc-since{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rc-head{margin:0;font-size:16px;font-weight:600;line-height:1.4}
+.rc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rc-list li{display:flex;gap:10px;align-items:flex-start}
+.rc-ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:700;background:var(--surface-3);color:var(--muted);margin-top:1px}
+.rc-up .rc-ic{background:var(--accent-soft);color:var(--accent-fg)}
+.rc-down .rc-ic{background:rgba(255,140,90,.14);color:#ff9a6a}
+.rc-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rc-t b{font-size:14px;font-weight:600}
+.rc-s{font-size:14px}
+.rc-say{font-size:14px;color:var(--muted)}
+.rc-up .rc-say{color:var(--accent-fg)}
+.rc-next{margin:0;font-size:14px;line-height:1.5}
+.sum-d summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.sum-d summary::-webkit-details-marker{display:none}
+.sum-d summary svg{margin-left:auto;transition:transform .2s var(--ease)}
+.sum-d[open] summary svg{transform:rotate(180deg)}
+.sum-d .sum-list{padding-top:4px}
+/* AI mark: a gentle living motion that you can actually notice, still calm */
+.aim[data-s=idle] .rig{animation:aimSway2 4.8s ease-in-out infinite}
+.aim[data-s=idle] .mini{animation:aimTwinkle 4.8s ease-in-out infinite}
+.aim[data-s=idle] .halo{animation:aimBreath 4.8s ease-in-out infinite}
+@keyframes aimSway2{0%,100%{transform:rotateY(-28deg) rotateX(8deg) translateY(0)}50%{transform:rotateY(28deg) rotateX(-6deg) translateY(-4%)}}
+@keyframes aimBreath{0%,100%{opacity:0;transform:scale(.8)}50%{opacity:.55;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.aim[data-s=idle] .rig{animation:aimSway2 7s ease-in-out infinite!important}.aim[data-s=idle] .halo{animation:aimBreath 7s ease-in-out infinite!important}}
 </style>
 
 <div id="splash" aria-hidden="true"></div>
@@ -2196,18 +2224,59 @@ function sessionCard(s){
     <div class="kv"><div class="k"><span>${I('dumbbell',14)}</span>Exercises</div><div class="v">${s.exercises.filter(e=>e.sets.some(x=>x.done!==false)).length}</div></div>
     <div class="kv"><div class="k"><span class="c-teal">${I('clock',14)}</span>Time</div><div class="v">${mins}m</div></div></div>
    ${recapBlock(s)}
-   <ul class="sum-list">${s.exercises.map(e=>`<li><span style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}</span><span class="tn">${e.sets.map(x=>`${fmtW(x.w)}×${x.r}`).join('  ')}</span></li>`).join('')}</ul>
+   <details class="sum-d"><summary class="tap">All sets <span class="muted">· ${s.exercises.length} exercise${s.exercises.length===1?'':'s'}</span>${I('chevD',16)}</summary><ul class="sum-list">${s.exercises.map(e=>`<li><span style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}</span><span class="tn">${e.sets.map(x=>`${fmtW(x.w)}×${x.r}`).join('  ')}</span></li>`).join('')}</ul></details>
    ${conf?`<div class="row"><button class="btn btn-sm tap" style="background:var(--danger);color:#fff" data-a="delSession" data-id="${s.id}">Delete workout</button><button class="btn btn-ghost btn-sm tap" data-a="cancelConfirm">Keep</button></div>`
         :`<div class="row spread"><div class="row" style="gap:16px"><button class="link tap" data-a="editSess" data-id="${s.id}">${I('pencil',15)} Edit</button>${S.reopen&&S.reopen.sid===s.id&&s.date===todayISO()?`<button class="link tap" data-a="reopen" data-id="${s.id}">Continue workout</button>`:''}</div><button class="link plain tap" data-a="askDel" data-id="${s.id}">Delete</button></div>`}
   </section>`;
 }
+/* Recap in plain words: today against the last time you did this same workout (usually last week).
+   Every number comes from your logs, so it is always right and needs no Coach key. */
+function recapData(s){
+  const all=sorted(), at=all.findIndex(x=>x.id===s.id), before=all.slice(0,at<0?all.length:at).filter(x=>x.date<=s.date&&x.id!==s.id);
+  const same=n=>x=>x.name.toLowerCase()===n.toLowerCase();
+  const prev=[...before].reverse().find(x=>x.dayId&&x.dayId===s.dayId)||null;
+  const best=ms=>ms.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a);
+  const pl=n=>(k,w)=>`${k} ${w}${k===1?'':'s'}`;
+  const rows=s.exercises.map(e=>{const ms=mainSets(e.sets);if(!ms.length)return null;const t=best(ms);
+    let pe=prev&&prev.exercises.find(same(e.name));
+    if(!pe||!mainSets(pe.sets).length){const p2=[...before].reverse().find(x=>x.exercises.some(y=>same(e.name)(y)&&mainSets(y.sets).length));pe=p2&&p2.exercises.find(same(e.name))}
+    if(!pe)return {e,t,n:ms.length,dir:'new',say:'New, nothing to compare yet'};
+    const pm=mainSets(pe.sets),pt=best(pm),dw=t.w-pt.w,dr=t.r-pt.r,ds=ms.length-pm.length,u=U();
+    let dir='same',say='Same as last time';
+    if(dw>0.01){dir='up';say=`${fmtW(dw)} ${u} more`}
+    else if(dw<-0.01){dir='down';say=`${fmtW(-dw)} ${u} lighter`}
+    else if(dr>0){dir='up';say=pl()(dr,'more rep')}
+    else if(dr<0){dir='down';say=`${-dr} fewer rep${dr===-1?'':'s'}`}
+    else if(ds>0){dir='up';say=ds===1?'One extra set':`${ds} extra sets`}
+    else if(ds<0){dir='down';say=ds===-1?'One set fewer':`${-ds} fewer sets`}
+    return {e,t,pt,n:ms.length,pn:pm.length,dir,say}}).filter(Boolean);
+  const cmp=rows.filter(r=>r.dir!=='new'),up=cmp.filter(r=>r.dir==='up').length,dn=cmp.filter(r=>r.dir==='down').length;
+  let head;
+  if(!cmp.length)head=prev?'Nothing to compare yet.':'This is your starting point. Next time you’ll see how you compare.';
+  else if(up===cmp.length)head=cmp.length===1?'Better than last time.':'Better than last time on every exercise.';
+  else if(up)head=`Better than last time on ${up} of ${cmp.length} exercises.`;
+  else if(dn===cmp.length)head='A lighter day than last time. That’s normal now and then.';
+  else if(dn)head='Mostly the same as last time, a little lighter on some.';
+  else head='Same as last time. Holding steady counts.';
+  const sets=sessSets(s),mins=Math.max(1,Math.round((s.end-s.start)/60000));
+  const tot=prev?{sets:sessSets(prev),mins:Math.max(1,Math.round((prev.end-prev.start)/60000))}:null;
+  /* next time: one small target on the heaviest lift */
+  let next='';const main=[...rows].sort((a,b)=>b.t.w-a.t.w)[0];
+  if(main){const pe=S.plan.flatMap(d=>d.exercises).find(same(main.e.name)),hi=(pe&&(pe.repsHi||pe.reps))||12,last=mainSets(main.e.sets).at(-1);
+    const nm=esc(main.e.name);
+    next=main.t.r>=hi?`Try ${fmtW(main.t.w+fromDisp(stepFor(main.e.name)))} ${U()} on ${nm}. You hit the top of your rep range.`
+      :last&&last.r<main.t.r?`On ${nm}, get ${main.t.r} reps on your last set too (today ${last.r}).`
+      :`On ${nm}, aim for ${main.t.r+1} reps at ${fmtW(main.t.w)} ${U()}.`}
+  return {prev,rows,head,sets,mins,tot,next}}
 function recapBlock(s){
-  const k='recap:'+s.id;
-  if(ui.busy[k]) return `<div class="fix"><span class="sm muted">Coach is writing a recap…</span>${skel(2)}</div>`;
-  if(s.recap) return `<div class="fix"><div class="row" style="gap:8px">${aiMark(20)}<b>Coach recap</b></div>${s.recap.improved?`<p class="coach-sum">${esc(s.recap.improved)}</p>`:''}${s.recap.next?`<p class="coach-sum"><b>Next time:</b> ${esc(s.recap.next)}</p>`:''}</div>`;
-  if(ui.cerr[k]) return errLine(k);
-  if(coachReady()&&s.date===todayISO()&&!s.demo) return `<div><button class="link tap" data-a="coachRetry" data-k="${k}" ${offBtn()}>${aiMark(18)} Get a Coach recap</button></div>`;
-  return '';
+  const R=recapData(s);if(!R.rows.length)return '';
+  const ic={up:'↑',down:'↓',same:'=',new:'•'};
+  const since=R.prev?`vs ${esc(R.prev.dayName||'last time')}, ${fmtD(R.prev.date)}`:'';
+  return `<div class="fix recap2"><div class="row" style="gap:8px">${aiMark(20)}<b>Recap</b>${since?`<span class="sm muted rc-since">${since}</span>`:''}</div>
+    <p class="rc-head">${esc(R.head)}</p>
+    <ul class="rc-list">${R.rows.map(r=>`<li class="rc-${r.dir}"><span class="rc-ic" aria-hidden="true">${ic[r.dir]}</span><span class="rc-t"><b>${esc(r.e.name)}</b><span class="rc-s">${fmtW(r.t.w)} ${U()} × ${r.t.r}${r.pt?` <span class="muted">(last time ${fmtW(r.pt.w)} × ${r.pt.r})</span>`:''}</span><span class="rc-say">${esc(r.say)}</span></span></li>`).join('')}</ul>
+    <p class="sm muted">${nSets(R.sets)} in ${R.mins} min${R.tot?` · last time ${nSets(R.tot.sets)} in ${R.tot.mins} min`:''}</p>
+    ${R.next?`<p class="rc-next"><b>Next time:</b> ${R.next}</p>`:''}</div>`;
 }
 function weekStrip(){
   const t=todayISO(), ws=weekStart(ui.sel);
@@ -2247,7 +2316,7 @@ function viewWorkout(){
 const aiSpark=(cx,cy,R,k=.17,lean=-.14)=>{const c=R*k,P=(x,y)=>`${(cx+x+(-y)*lean).toFixed(2)} ${(cy+y).toFixed(2)}`;
   return `M${P(0,-R)}C${P(c,-c)} ${P(c,-c)} ${P(R,0)}C${P(c,c)} ${P(c,c)} ${P(0,R)}C${P(-c,c)} ${P(-c,c)} ${P(-R,0)}C${P(-c,-c)} ${P(-c,-c)} ${P(0,-R)}Z`};
 let aimN=0;const AIM_CORE=aiSpark(50,50,48),AIM_MINI=aiSpark(50,50,46,.2);
-function aiMark(z=20,st='idle'){const id='aim'+(++aimN),depth=Math.max(2,Math.min(18,Math.round(z/9))),dz=z*.075/depth,small=z<20;
+function aiMark(z=20,st='idle'){const id='aim'+z+st,depth=Math.max(2,Math.min(18,Math.round(z/9))),dz=z*.075/depth,small=z<20;
   const grad=`<linearGradient id="${id}g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ecffc4"/><stop offset=".45" stop-color="#c6f46f"/><stop offset="1" stop-color="#94c62e"/></linearGradient>`;
   const svg=(inner,style='',cls='')=>`<svg viewBox="0 0 100 100" class="${cls}" style="${style}" aria-hidden="true">${inner}</svg>`;
   let L='';for(let i=depth;i>=1;i--){const t=i/depth;L+=svg(`<path d="${AIM_CORE}" fill="rgb(${Math.round(70+40*(1-t))},${Math.round(104+50*(1-t))},${Math.round(14+16*(1-t))})"/>`,`transform:translateZ(${(-i*dz).toFixed(2)}px)`)}
@@ -4157,7 +4226,7 @@ const act={
   reopen(d){const r=S.reopen;if(!r||r.sid!==d.id)return;if(S.active&&S.active.started){toast('Finish or discard the current workout first');return}
     S.sessions=S.sessions.filter(x=>x.id!==d.id);S.active={...r.a,sid:d.id};S.reopen=null;ev('reopen',S.active.dayName);Object.assign(ui,{finish:null,dockOpen:false,curSet:{},restEnd:0,sel:todayISO(),view:'workout'});try{history.replaceState(null,'','#workout')}catch(e){}wakeOn();buzz(15);render();toast('Workout reopened')},
   discard(){S.active=null;ui.curSet={};ui.feel=null;if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();render();toast('Workout discarded')},
-  saveWorkout(){ui.curSet={};ui.feel=null;if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}const snap=JSON.parse(JSON.stringify(S.active)),s=commit(S.active);if(s)setTimeout(()=>runRecoveryAI(s),1500);if(s)S.reopen={sid:s.id,date:s.date,a:snap};S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();buzz([30,60,30,60,60]);render();window.scrollTo({top:0,behavior:'smooth'});if(s){toast(`Saved · ${sessSets(s)} sets · ${fmtVol(sessVol(s))} ${U()}`,()=>act.reopen({id:s.id}));if(coachReady()){if(online()){runRecap(s.id);if(aiMode())setTimeout(planAhead,4000)}else{pend('recap:'+s.id);if(aiMode())pend('ahead')}}}},
+  saveWorkout(){ui.curSet={};ui.feel=null;if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}const snap=JSON.parse(JSON.stringify(S.active)),s=commit(S.active);if(s)setTimeout(()=>runRecoveryAI(s),1500);if(s)S.reopen={sid:s.id,date:s.date,a:snap};S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();buzz([30,60,30,60,60]);render();window.scrollTo({top:0,behavior:'smooth'});if(s){toast(`Saved · ${sessSets(s)} sets · ${fmtVol(sessVol(s))} ${U()}`,()=>act.reopen({id:s.id}));if(coachReady()){if(online()){/* the recap is now built from your logs, no Coach call needed */if(aiMode())setTimeout(planAhead,4000)}else{pend('recap:'+s.id);if(aiMode())pend('ahead')}}}},
   stepW(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];const v=stepFrom(e.name,r1(toDisp(s.w)),+d.d>0?1:-1);setW(e,c,fromDisp(v));bump('sw-'+e.id)},
   stepR(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];if(s.pr==null&&!s.done)s.pr=s.r;s.r=clamp(s.r+(+d.d),1,100);if(!s.done)s.edited=true;propR(e,c);render();bump('sr-'+e.id)},
   pickSet(d){const e=S.active.exercises[d.i];ui.curSet[e.id]=+d.j;render()},
