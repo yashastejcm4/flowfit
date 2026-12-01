@@ -1190,6 +1190,19 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 .addp-row.just .addp-ic svg{animation:addck .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes addck{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.addp-drop,.addp-in,.addp-l,.addp-btn{transition:none}.lib-sent i,.addp-row.just .addp-ic svg{animation:none}}
+/* search icon → play button morph */
+.srch-play{position:absolute;left:8px;top:50%;width:40px;height:40px;margin-top:-20px;display:grid;place-items:center;border-radius:50%;color:var(--muted);z-index:1;pointer-events:none;-webkit-tap-highlight-color:transparent}
+.srch.ready .srch-play{pointer-events:auto}
+.srch-play svg{overflow:visible}
+.srch-play .sp-c{cx:11px;cy:11px;r:7px;fill:var(--accent);fill-opacity:0;stroke:currentColor;stroke-width:2;transition:cx .38s cubic-bezier(.2,.8,.2,1) .06s,cy .38s cubic-bezier(.2,.8,.2,1) .06s,r .38s cubic-bezier(.2,.8,.2,1) .06s,fill-opacity .3s ease .1s,stroke .3s ease}
+.srch-play .sp-h{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .22s ease .22s,opacity .1s linear .3s}
+.srch-play .sp-t{fill:var(--accent-ink);opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
+.srch.ready .srch-play{color:var(--accent)}
+.srch.ready .sp-c{cx:12px;cy:12px;r:10.5px;fill-opacity:1;transition:cx .38s cubic-bezier(.2,.8,.2,1) .08s,cy .38s cubic-bezier(.2,.8,.2,1) .08s,r .38s cubic-bezier(.2,.8,.2,1) .08s,fill-opacity .3s ease .12s,stroke .3s ease}
+.srch.ready .sp-h{stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .2s ease,opacity .1s linear .15s}
+.srch.ready .sp-t{opacity:1;transform:none;transition:opacity .2s ease .3s,transform .32s cubic-bezier(.2,.8,.2,1) .28s}
+.srch.ready .srch-play:active{transform:scale(.92);transition:transform .08s}
+@media (prefers-reduced-motion:reduce){.srch-play *{transition:none!important}}
 </style>
 
 <div id="splash" aria-hidden="true"></div>
@@ -2309,12 +2322,17 @@ function libMore(){if(!LIB||(ui.libQ||'').trim())return;const all=libBrowse(ui.l
   sec.insertAdjacentHTML('beforeend',all.slice(n,n+40).map(libRow).join(''));ui.libN=n+40;if(ui.libN>=all.length){const t=$('#libSent');if(t)t.remove()}}
 function libObserve(){const t=$('#libSent');if(libObserve.t===t)return;if(libObserve.o)libObserve.o.disconnect();libObserve.t=t;if(!t||!('IntersectionObserver' in window))return;
   libObserve.o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))requestAnimationFrame(()=>{libMore();libObserve.t=null;libObserve()})},{rootMargin:'0px 0px 700px 0px'});libObserve.o.observe(t)}
-function libSet(){const l=$('#libList');if(l)l.innerHTML=libListHTML();libObserve()}
+function libSet(){const l=$('#libList');if(l)l.innerHTML=libListHTML();libObserve();libPlaySync()}
+/* when what you typed is clearly one exercise, the search icon turns into a play button for its form reel */
+const SRCH_PLAY=`<button class="srch-play tap" data-a="libPlay" aria-label="Play a form reel" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle class="sp-c"/><path class="sp-h" d="M16.2 16.2 20.5 20.5" pathLength="1"/><path class="sp-t" d="M10.3 8.6v6.8l5.6-3.4z"/></svg></button>`;
+function libPlayFor(q){q=String(q||'').trim();if(!LIB||q.length<3)return null;const s=searchLib(q,{prefix:true,limit:1,min:.5}),t=s.res[0];if(!t)return null;
+  const words=xnorm(q).length;if(t.sc>=1.2)return t.r.name;if(words>=2&&t.sc>=.75)return s.fixed||q.replace(/\b\w/g,c=>c.toUpperCase());return null}
+function libPlaySync(){const w=$('#libSrch');if(!w)return;const n=libPlayFor(ui.libQ);ui.libPlayN=n;w.classList.toggle('ready',!!n);const b=w.querySelector('.srch-play');if(b){b.tabIndex=n?0:-1;b.setAttribute('aria-label',n?`Play a form reel: ${n}`:'Search')}}
 function viewLibrary(){
   if(!LIB&&!libP&&Date.now()-libFail>=60000) loadLib().then(()=>{if(ui.view==='library'){if($('#libList'))libSet();else render()}}).catch(()=>{libFail=Date.now();if(ui.view==='library')render()});
   const total=LIB?libBrowse(null).length:0;
   return `<div class="page-head"><div><h1>Exercises</h1><p>${total?total.toLocaleString()+' exercises · tap one to see how':'Every exercise, with how-tos and reels'}</p></div></div>
-    <div class="srch">${I('search',18)}<input id="libQ" class="field" type="search" placeholder="Search exercises" value="${esc(ui.libQ||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"></div>
+    <div class="srch${libPlayFor(ui.libQ)?' ready':''}" id="libSrch">${SRCH_PLAY}<input id="libQ" class="field" type="search" placeholder="Search exercises" value="${esc(ui.libQ||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"></div>
     <div class="chips" role="tablist">${[null,...MUSCLES].map(m=>`<button class="chip tap" role="tab" aria-selected="${(ui.libMus||null)===m}" data-a="libMus" data-v="${m||''}">${m||'All'}</button>`).join('')}</div>
     <div id="libList">${libListHTML()}</div>`;
 }
@@ -4618,6 +4636,7 @@ const act={
     const list=$('.addp-list');if(list)list.innerHTML=libDaysHTML(L,i);
     toast(`Added to Day ${i+1} · ${day.name}`,()=>{day.exercises=day.exercises.filter(e=>e.id!==ex.id);save();render();const l=$('.addp-list');if(l&&ui.mediaLib===L)l.innerHTML=libDaysHTML(L)})},
   libMore(){libMore()},
+  libPlay(){const n=ui.libPlayN;if(!n){const q=$('#libQ');if(q)q.focus();return}ev('reel-from-search',n);openReel(n)},
   reelOpen(){openReel(ui.mediaFor)},
   reelClose(){closeReel()},
   reelMute(){const st=ui.reel;if(!st)return;st.muted=st.muted===false;if(!st.muted)st.unmuted=true;ytCmd(st.muted?'mute':'unMute');if(!st.muted)ytCmd('setVolume',[100]);const b=$('#reelVp .reel-box.cur .reel-mute');if(b){b.innerHTML=st.muted?ICO_MUTE:ICO_SOUND;b.setAttribute('aria-label',st.muted?'Unmute':'Mute')}buzz(6)},
