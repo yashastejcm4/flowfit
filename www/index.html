@@ -1067,6 +1067,23 @@ body.drag-on .exlist .exr:active{opacity:1}
 .navbar.nav6 .nvw{display:grid;place-items:center;width:64px;height:44px;border-radius:999px;transition:background-color .2s var(--ease)}
 .navbar.nav6 button[aria-current="page"] .nvw{background:var(--lime)}
 .navbar.nav6 button:active .nvw{transform:scale(.94)}
+
+.card .badge,.card>.badge{align-self:flex-start;justify-self:start;width:auto!important;max-width:100%}
+.badge.muted-b{background:var(--surface-3);color:var(--muted)}
+
+/* ===== Exercise cards v9: one top row for open and closed; only the details below unfold ===== */
+.card.exc{padding:14px!important;gap:0!important}
+.exc-row{display:flex;align-items:center;gap:14px;min-height:56px}
+.ex-ic.ext{width:56px!important;height:56px!important;border-radius:max(10px,calc(var(--r-lg) - 6px))!important;flex:none}
+.ex-ic.ext.thumb img{transform:scale(1.16);transform-origin:50% 45%}
+.exc-row .exc-main{gap:4px}
+.ex-body{min-width:0}
+.ex-in{display:flex;flex-direction:column;gap:12px;padding-top:14px}
+.ex-ghost{overflow:hidden;pointer-events:none}
+.ex-last{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.ex-foot .grow{flex:1 1 auto}
+.ex-ic.thumb.ext{background:#fff}
 </style>
 
 <div id="splash" aria-hidden="true"></div>
@@ -1264,6 +1281,21 @@ function plannedDayId(){
   return nextDayAfter(last?last.dayId:null);
 }
 const upcomingId=()=>S.active?nextDayAfter(S.active.dayId):plannedDayId();
+/* Which weekdays are rest days for a given number of workouts a week (0 = Sunday). Spread so training days don't bunch up. */
+const REST_WD={7:[],6:[0],5:[6,0],4:[3,6,0],3:[2,4,6,0],2:[2,3,5,6,0],1:[2,3,4,5,6,0]};
+const isRestWD=wd=>(REST_WD[clamp(S.profile.freq||S.plan.length||3,1,7)]||[]).includes(wd);
+/* What a future date will hold if you keep training on your planned days: the rotation continues from your next workout.
+   Skipping a day just pushes everything along, because the projection always starts from today. */
+function projectDay(target){
+  const t=todayISO(); if(target<=t||!S.plan.some(hasEx))return null;
+  const doneToday=S.sessions.some(x=>x.date===t)||!!S.active;
+  let id=upcomingId(), d=parseISO(t);
+  if(doneToday||isRestWD(d.getDay())){} else id=nextDayAfter(id);   /* today's slot takes the upcoming workout */
+  for(let k=1;k<=400;k++){d.setDate(d.getDate()+1);const di=iso(d);
+    if(isRestWD(d.getDay())){if(di===target){return {rest:true,nextId:id}}continue}
+    if(di===target)return {rest:false,id};
+    id=nextDayAfter(id)}
+  return null}
 function lastPerf(name,before){
   const n=name.toLowerCase(), all=sorted();
   for(let i=all.length-1;i>=0;i--){
@@ -2124,23 +2156,23 @@ function nSets(n){return `${n} set${n===1?'':'s'}`}
 function dots(e){return ''}
 function dotsOld(e){return `<span class="dots" aria-label="${e.sets.filter(x=>x.done).length} of ${e.sets.length} sets done">${e.sets.map(x=>`<i class="${x.done?'on':''}"></i>`).join('')}</span>`}
 function exCard(e,i){
-  const all=e.sets.every(x=>x.done), dn=e.sets.filter(x=>x.done);
-  if(!isOpen(e)||e.skipped){
-    const md=mainSets(dn), top=md.length?md.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a):null, nd=dn.length-md.length;
-    const sub=e.skipped?'Skipped':all&&top?`${nSets(md.length)} · best ${fmtW(top.w)} ${U()} × ${top.r}${nd?` · ${nd} drop${nd>1?'s':''}`:''}`:dn.length?`${dn.length} of ${nSets(e.sets.length)} done · ${targetText(e)}`:`${e.later&&!all?'Later · ':''}${targetText(e)} · ${nSets(e.sets.length)}`;
-    const dropLink=all&&!e.skipped&&S.active.lastDone===e.id?`<button class="link tap" style="flex:none" data-a="addDrop" data-i="${i}">+ Drop</button>`:'';
-    return `<section class="card exc ${all?'done':''} ${e.skipped?'skipped':''}" id="ex-${e.id}"><div class="exc-row">${mediaThumb(e.name,'sm')}
-      <button class="exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="false"><span class="exc-n">${esc(e.name)}</span><span class="exc-s tn">${all?`<span class="c-lime">${I('check',13)}</span> `:''}${esc(sub)}</span></button>
-      ${e.skipped?`<button class="link tap" data-a="skip" data-i="${i}">Undo</button>`:dropLink||dots(e)}</div></section>`;
-  }
+  const all=e.sets.every(x=>x.done), dn=e.sets.filter(x=>x.done), open=isOpen(e)&&!e.skipped;
+  const md=mainSets(dn), top=md.length?md.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a):null, nd=dn.length-md.length;
+  const sub=e.skipped?'Skipped':all&&top?`${nSets(md.length)} · best ${fmtW(top.w)} ${U()} × ${top.r}${nd?` · ${nd} drop${nd>1?'s':''}`:''}`:dn.length?`${dn.length} of ${nSets(e.sets.length)} done · ${targetText(e)}`:`${e.later&&!all?'Later · ':''}${targetText(e)} · ${nSets(e.sets.length)}`;
+  /* the top row is identical open or closed, so opening a card never moves its picture or name */
+  const dropLink=!open&&all&&!e.skipped&&S.active.lastDone===e.id?`<button class="link tap" style="flex:none" data-a="addDrop" data-i="${i}">+ Drop</button>`:'';
+  const head=`<div class="exc-row">${mediaThumb(e.name,'ext')}
+      <button class="exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="${open}"><span class="exc-n">${esc(e.name)}</span><span class="exc-s tn">${all?`<span class="c-lime">${I('check',13)}</span> `:''}${esc(sub)}</span></button>
+      ${e.skipped?`<button class="link tap" data-a="skip" data-i="${i}">Undo</button>`:dropLink}</div>`;
+  if(!open) return `<section class="card exc ${all?'done':''} ${e.skipped?'skipped':''}" id="ex-${e.id}">${head}</section>`;
   const lp=lastPerf(e.name,todayISO()), c=curIdx(e), s=e.sets[c];
   const nx=e.sug?e.sets.findIndex((x,k)=>k>e.sug.from&&!x.done&&!x.drop):-1;
   let note='';
   if(ui.busy['set:'+e.id]) note=`<div class="note ai">${aiTag(true)}<span class="muted">Reading that set…</span></div>`;
   else if(e.sug&&nx>=0&&(e.sug.src==='ai'||Math.abs(e.sug.w-e.sets[nx].w)>0.01||e.sug.reps&&e.sug.r!==e.sets[nx].r)) note=`<div class="note ${e.sug.src==='ai'?'ai':e.sug.dir}">${e.sug.src==='ai'?aiTag():''}<span>${esc(e.sug.src==='ai'&&ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000?ui.coachSay.text:e.sug.why)}</span></div>`;
   else if(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000) note=`<div class="note ai">${aiTag()}<span>${esc(ui.coachSay.text)}</span></div>`;
-  return `<section class="card ex ${all?'allDone':''}" id="ex-${e.id}">
-   <div class="ex-head">${mediaThumb(e.name)}<button class="nm exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="true"><h3>${esc(e.name)}</h3><span class="mu">${mdot(e.muscle)}${esc(e.muscle)}</span>${lp?`<span class="mu last">Last time ${fmtW(lp.w)} ${U()} × ${(r=>r.length>4?r.slice(0,4).join(', ')+` +${r.length-4} more`:r.join(', '))(lp.sets.map(x=>x.r))}</span>`:''}</button><div class="ex-acts"><button class="link plain tap" data-a="later" data-i="${i}" ${e.sets.some(x=>x.done)||!nextOpenAfter(i)?'disabled':''} aria-label="Machine busy: do ${esc(e.name)} later">Later</button><button class="link plain tap" data-a="skip" data-i="${i}">Skip</button></div></div>
+  return `<section class="card exc ex open ${all?'allDone':''}" id="ex-${e.id}">${head}<div class="ex-body"><div class="ex-in">
+   ${lp?`<div class="ex-last">Last time ${fmtW(lp.w)} ${U()} × ${(r=>r.length>4?r.slice(0,4).join(', ')+` +${r.length-4} more`:r.join(', '))(lp.sets.map(x=>x.r))}</div>`:''}
    ${targetLine(e,i)}
    <div class="steppers">
     <div><div class="stp-l">Weight (${U()}) <button class="link plain tap stp-inc" data-a="openInc" data-i="${i}" data-n="${esc(e.name)}" aria-label="Weight jump for ${esc(e.name)}: ${stepFor(e.name)} ${U()}${!hasInc(e.name)&&learnedStep(e.name)?', learned from your logs':''}. Change">${stepFor(e.name)} ${U()} steps${e.machine?` · machine ${e.machine}`:''}</button></div><div class="stp" id="sw-${e.id}"><button class="tap" data-a="stepW" data-i="${i}" data-d="-1" aria-label="Less weight">${I('minus',18)}</button><input id="w-${e.id}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-num="dec" data-c="setW" data-i="${i}" value="${toDisp(s.w).toFixed(1)}" aria-label="Weight for set ${c+1}"><button class="tap" data-a="stepW" data-i="${i}" data-d="1" aria-label="More weight">${I('plus',18)}</button></div></div>
@@ -2151,8 +2183,8 @@ function exCard(e,i){
      ${j===nx&&(Math.abs(e.sug.w-x.w)>0.01||(e.sug.src==='ai'||e.sug.reps)&&e.sug.r!==x.r)?`<button class="sug ${e.sug.src==='ai'?'ai':e.sug.dir==='same'?'up':e.sug.dir} tap" data-a="useSug" data-i="${i}" aria-label="Use ${fmtW(e.sug.w)} ${U()} × ${e.sug.r||x.r} for the remaining sets">${e.sug.src==='ai'?'★':e.sug.dir==='up'?'↑':e.sug.dir==='same'?'=':'↓'} ${fmtW(e.sug.w)}${e.sug.src==='ai'||e.sug.reps?` × ${e.sug.r}`:''}</button>`:'<span></span>'}
      <button class="check tap" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${x.done}" aria-label="Mark set ${j+1} done">${I('check',18)}</button></div>${x.done&&!x.feel&&ui.feel&&ui.feel.eid===e.id&&ui.feel.j===j?`<div class="feelrow" role="group" aria-label="How did set ${j+1} feel? Optional"><span>How did it feel?</span>${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,l])=>`<button class="tap" data-a="feel" data-i="${i}" data-j="${j}" data-v="${v}">${l}</button>`).join('')}</div>`:''}${x.drop?'</div>':''}`).join('')}</div>
    ${note}
-   <div class="ex-foot"><button class="link tap" data-a="addSet" data-i="${i}">+ Add set</button>${e.sets.some(x=>x.done)&&!e.sets.some(x=>x.drop&&!x.done)?`<button class="link tap" data-a="addDrop" data-i="${i}">+ Drop</button>`:''}${e.sets.some(x=>x.done)?'':`<button class="link plain tap" data-a="openSwap" data-i="${i}">Swap</button>`}${e.sets.length>1&&!e.sets.at(-1).done?`<button class="link plain tap" data-a="rmSet" data-i="${i}">Remove last</button>`:''}</div>
-  </section>`;
+   <div class="ex-foot"><button class="link tap" data-a="addSet" data-i="${i}">+ Add set</button>${e.sets.some(x=>x.done)&&!e.sets.some(x=>x.drop&&!x.done)?`<button class="link tap" data-a="addDrop" data-i="${i}">+ Drop</button>`:''}${e.sets.some(x=>x.done)?'':`<button class="link plain tap" data-a="openSwap" data-i="${i}">Swap</button>`}${e.sets.length>1&&!e.sets.at(-1).done?`<button class="link plain tap" data-a="rmSet" data-i="${i}">Remove last</button>`:''}<span class="grow"></span><button class="link plain tap" data-a="later" data-i="${i}" ${e.sets.some(x=>x.done)||!nextOpenAfter(i)?'disabled':''} aria-label="Machine busy: do ${esc(e.name)} later">Later</button><button class="link plain tap" data-a="skip" data-i="${i}">Skip</button></div>
+  </div></div></section>`;
 }
 function sessionCard(s){
   const mins=Math.max(1,Math.round((s.end-s.start)/60000)), conf=ui.confirm==='del:'+s.id;
@@ -2203,7 +2235,10 @@ function viewWorkout(){
   if(sel===t&&!S.active&&done.length) h+=`<button class="btn btn-line btn-block tap" data-a="another">${I('plus',18)} Start another workout</button>`;
   if(!done.length&&!(sel===t&&S.active)){
     if(sel<t) h+=`<section class="card empty"><span class="sm muted">${WD[sd.getDay()]} · ${fmtD(sel)}</span><h3>Rest day</h3><p>Nothing logged on this day.</p></section>`;
-    else if(sel>t){const nd=S.plan.find(d=>d.id===upcomingId());h+=`<section class="card empty"><span class="badge">Up next</span><h3>${nd?esc(nd.name):'Nothing planned'}</h3><p>${nd?`Your next workout after today: ${dayMuscles(nd).join(', ')}, ${daySets(nd)} sets. The plan moves to the next day each time you save a workout.`:'Add exercises to your plan to see what comes next.'}</p></section>`}
+    else if(sel>t){const pj=projectDay(sel),nd=pj&&S.plan.find(d=>d.id===(pj.rest?pj.nextId:pj.id)),wd=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][sd.getDay()];
+      if(!nd)h+=`<section class="card empty"><span class="badge">Planned</span><h3>Nothing planned</h3><p>Add exercises to your plan to see what comes next.</p></section>`;
+      else if(pj.rest)h+=`<section class="card empty"><span class="badge muted-b">Rest day</span><h3>Rest</h3><p>${wd} is a rest day. Next up after it: ${esc(nd.name)}.</p></section>`;
+      else h+=`<section class="card empty"><span class="badge">Planned · ${wd}</span><h3>${esc(nd.name)}</h3><p>${dayMuscles(nd).join(', ')} · ${nSets(daySets(nd))}. If you miss a day, the rotation just moves along.</p></section>`}
     else if(S.plan.length) h+=`<section class="card empty"><span class="badge">Nothing to train</span><h3>Your days have no exercises yet</h3><p>Add exercises to at least one day and today's workout will show up here.</p><div><button class="btn btn-primary btn-sm tap" data-a="nav" data-v="plan">Open plan</button></div></section>`;
   }
   return h;
@@ -4266,7 +4301,19 @@ const act={
   bmZoomOut(){ui.bmZoom=null;buzz(4);b3Focus()},
   bmMode(d){if((ui.bmMode||'week')===d.v)return;ui.bmMode=d.v;ui.bmSel=null;ui.bmZoom=null;ui.bmPart=null;buzz(6);render()},
   bmView(d){flipTo(d.s);buzz(6)},
-  openEx(d){const cur=isOpen({id:d.id});ui.openEx=cur?'__none':d.id;ui.whyOpen=null;buzz(6);render();if(!cur)setTimeout(()=>{const el=document.getElementById('ex-'+d.id);if(!el)return;const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)el.scrollIntoView({behavior:'smooth',block:'start'})},60)},
+  openEx(d){const cur=isOpen({id:d.id});
+    /* only the part under the top row moves: the old card's details fold away, the new card's details unfold */
+    const prev=document.querySelector('#main .exc.open'), pb=prev&&prev.querySelector('.ex-body'), ghost=pb&&pb.cloneNode(true), pid=prev&&prev.id;
+    ui.openEx=cur?'__none':d.id;ui.whyOpen=null;buzz(6);render();
+    const ease='cubic-bezier(.2,.8,.2,1)', reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(ghost&&!reduce){const pc=document.getElementById(pid);if(pc&&!pc.classList.contains('open')){ghost.classList.add('ex-ghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;pc.appendChild(ghost);
+      const h=ghost.getBoundingClientRect().height;ghost.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:220,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}}
+    if(!cur){const el=document.getElementById('ex-'+d.id),b=el&&el.querySelector('.ex-body');
+      if(b&&!reduce){const h=b.getBoundingClientRect().height;b.style.overflow='hidden';
+        const an=b.animate([{height:'0px'},{height:h+'px'}],{duration:260,easing:ease});
+        const inn=b.firstElementChild;if(inn)inn.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,delay:40,easing:ease,fill:'backwards'});
+        an.onfinish=()=>{b.style.overflow=''}}
+      setTimeout(()=>{const e2=document.getElementById('ex-'+d.id);if(!e2)return;const r=e2.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)e2.scrollIntoView({behavior:'smooth',block:'start'})},reduce?60:270)}},
   toggleWhy(d){ui.whyOpen=ui.whyOpen===d.id?null:d.id;render()},
   openMedia(d){openMediaFor(d.n)},
   reelOpen(){openReel(ui.mediaFor)},
