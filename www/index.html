@@ -1880,6 +1880,7 @@ function buildLib(fedbList,rep){
   if(fedbList)fedbList.forEach(x=>{if(x&&x.name)list.push(fromFedb(x,MEDIA_SRC.fedb[0]))});
   Object.values(S.wgerLib||{}).forEach(w=>list.push(fromWger(w)));
   if(XLIST){let i=0;XLIST.forEach(([g,eq,ns])=>ns.forEach(n=>list.push(fromList(g,eq,n,i++))))}
+  list.forEach(r=>{r.hide=xHide(r);r.pop=xPop(r)});
   const by={};list.forEach(r=>by[r.k]=r);
   const vocab=new Map();list.forEach(r=>r.tk.core.concat(Object.keys(r.tk.mods),[...r.tk.neq]).forEach(w=>vocab.set(w,(vocab.get(w)||0)+1)));
   XSLANG.forEach(([a])=>a.split(' ').forEach(w=>vocab.set(w,(vocab.get(w)||0)+1)));
@@ -1902,7 +1903,7 @@ function loadLib(){
   })();
   return libP;
 }
-function libAdd(rec){if(!LIB)return;LIB.by[rec.k]=rec;if(!LIB.list.includes(rec))LIB.list.push(rec)}
+function libAdd(rec){if(!LIB)return;rec.hide=xHide(rec);rec.pop=xPop(rec);LIB.by[rec.k]=rec;if(!LIB.list.includes(rec))LIB.list.push(rec)}
 /* --- scoring --- */
 /* how well a typed word matches a library word (1 exact … 0 none) */
 function xword(w,c,last){if(c===w)return 1;if(last&&w.length>=2&&c.startsWith(w))return .92;const tl=xtol(w);if(tl&&Math.abs(c.length-w.length)<=tl&&xdl(w,c,tl)<=tl)return .82;if(w.length>=5&&c.length>=5&&(c.startsWith(w)||w.startsWith(c)))return .7;return 0}
@@ -1942,8 +1943,8 @@ function xcorrect(q,prefix){
 function searchLib(q,opt){
   opt=opt||{}; if(!LIB||!String(q||'').trim()) return {res:[],fixed:null};
   const run=s=>{const Q=xparse(s);xwordMaps(Q,opt.prefix);const seen=new Map();
-    for(const r of LIB.list){if(opt.mus&&r.mus!==opt.mus||opt.media&&r.src==='x')continue;const sc=xscore(Q,r,opt.prefix);if(sc<(opt.min!=null?opt.min:.45))continue;const k=r.tk.str;const o=seen.get(k);if(!o||sc>o.sc)seen.set(k,{r,sc})}
-    return [...seen.values()].sort((a,b)=>b.sc-a.sc||a.r.name.length-b.r.name.length).slice(0,opt.limit||12)};
+    for(const r of LIB.list){if(opt.mus&&r.mus!==opt.mus||opt.media&&r.src==='x'||!opt.media&&r.hide)continue;const sc=xscore(Q,r,opt.prefix)+(opt.media?0:(r.pop||0)*.0012);if(sc<(opt.min!=null?opt.min:.45))continue;const k=r.tk.str;const o=seen.get(k);if(!o||sc>o.sc)seen.set(k,{r,sc})}
+    return [...seen.values()].sort((a,b)=>b.sc-a.sc||(b.r.pop||0)-(a.r.pop||0)||a.r.name.length-b.r.name.length).slice(0,opt.limit||12)};
   let res=run(q), fixed=null;
   if(!res.length||res[0].sc<.75){const c=xcorrect(q,opt.prefix);if(c){const r2=run(c);if(r2.length&&(!res.length||r2[0].sc>res[0].sc+.05)){res=r2;fixed=c}}}
   return {res,fixed};
@@ -1954,6 +1955,43 @@ function matchName(name){
   if(a&&(a.sc>=.8||a.sc>=.6&&(!b||a.sc-b.sc>=.15))) return {key:a.r.k,conf:+a.sc.toFixed(2)};
   return {key:null,ask:res.slice(0,3).map(x=>x.r.k),conf:a?+a.sc.toFixed(2):0};
 }
+/* ===== POPSTART ===== which exercises to show, and how popular each one is (for ordering lists) */
+const XHIDE=new RegExp([
+ '\\btests?\\b','static position','default pose','pose (front|side) view','^quads$','warming up in','^(squat|deadlift|bent over row) (back|hips)$','squats? knees? (end |middle )?position',
+ 'chest bench press (arms|butt|elbows|grip width|shoulders|forearms)','^barbell chest bench press forearms$','^barbell squat (hips|knees end position)$','push up (start|end) position',
+ '^(lateral raise|biceps curl|concentration curl|dumbbell chest fly) arms','arms body$','^preacher curl wrists$','^lunge thighs$','\\(back view\\)',
+ 'kickboxing','with partner','\\bpartner\\b','^assisted .*stretch','^assisted (lying|sitting|pulling|straight|trunk|oblique|prone|seated|standing chest|side)','assisted .*throw down','^stick assisted','behind head chest stretch',
+ 'vibrate plate','hydrotherapy','aquabike','machine outdoor','pilates machine','wave machine','^strongman (fingal|hood|iceland|mas wrestling|circle|hercules|apollon|power stairs|timber|shield|keg|car flip|weight for height|truck|wheelbarrow|loading|crucifix|front hold|iron block)','steel mace','^bottle (weighted|hammer)',
+ '^roll\\b','^roller\\b','roll ball','rollball','tiger tail','self massage','self anterior','foam roll','nerve','\\bfloss\\b','mobiliz','^seated patella',
+ '\\bfingers?\\b','\\bthumb\\b','handboard','separation','^explosive fingers','hands position','gripper',
+ 'yoga','asana\\b','\\bpose\\b','meditation','breathing','savasana','vinyasa','sun salutation',
+ '^(shoulder|hip|knee|elbow|wrist|ankle|spine|forearm|neck)( \\(lumbar\\))? (abduction|adduction|extension|flexion|transverse|lateral|medial|dorsal|plantar|rotation|pronation|supination|circles?)\\b','^(lateral|medial) rotation','^ankle (dorsal|plantar)','^(hip|shoulder) (lateral|medial) rotation','^forearm (pronation|supination)$','^plantar flexion','^(dorsal|plantar) flexion',
+ '\\bdrill\\b','^figure run$','^celebratory','^basketball','^cone ','^balloon','^swing 360$','^wheel run$',
+ '^suspender ','bed sheet','with towels?\\b','\\btowels?\\)','on towel','under table','in doorway','wall bars','stall bar','^one arm against wall$',
+ '\\bfront machine\\b','^back machine$','maltese','^elevator$','^butt walking$','^boomerang$','^cocoons$','^seal$','^saw$','^mermaid$','^corkscrew$','^control balance$','^rocker with open legs$','^rolling back$','^leg pull( side| front supported| in flat bench)?$','^swan dive$','^rocking$','^hundred$','^teaser$','^swimming all fours$',
+ '^machine push up','^inverse leg curl','^chair leg extended','^armless','^body extension$','^quick feet$','^place jog$','^prancing$','^push to run$','^run \\(equipment\\)$','^walk \\(equipment\\)$','^short stride run$','^quickly ','^repeated small jumps$','^elastic bed','^square hop$',
+ 'with mag grip','with arm blaster','hanging band technique','band suspended','\\(turned torso\\)','\\(knees at 90 degrees\\)','_','^isometric wipers$','^wipers','^half wipers','^lean planche$','^skin the cat$','^impossible dips$','^korean dips$','^stalder press$','^body-up$','^london bridge$','^strongman arm over arm$',
+ '^weighted (round arm|kneeling step|reduction|stone|lunge with swing|backpack)','^power push aways$','^push and pull bodyweight$','^diagonal reach on chair$','^twist turn lift$','^crawl to crab$','^frogger$','^headbanger$','^sitting uppercut','^seated rotating boxing','^stationary arms throw$','^overhead clap$','^backhand raise$','^arm crossover$','^circles arm$','^quickly swing arms',
+ 'depressor|retractor|protractor|deviator|everter|inverter|elevator and','(knee|toe|plantar|trunk|neck) (flexor|extensor)','bowling motion','^rack delivery$','back slaps','to lower arms','^static glutes','^static quadriceps',
+ 'boxing (jab|left|right|block)','^left hook','^boxing right hook$','^diagonal punch$','^punch step','^alternate punching$','single leg balance cross punch','cross body punch','^v sit cross punch$'
+].join('|'),'i');
+const XKEEPNAMES=/^(child pose|downward facing dog|cobra yoga pose|cat cow stretch|bird dog|dead bug|plank|side plank|superman)$/i;
+function xHide(r){const n=r.name;if(XKEEPNAMES.test(n))return false;return XHIDE.test(n)}
+/* popularity: the classic gym lifts first, then common accessories, then everything else */
+const XPOP=[
+ [100,/^(barbell )?bench press$|^barbell bench press( - medium grip)?$|^barbell squat$|^(barbell )?back squat$|^(barbell )?deadlift$|^barbell deadlift$|^lat pulldown$|^cable (wide grip )?lat pulldown$|^pull ?-?ups?$|^dumbbell bench press$|^incline dumbbell press$|^dumbbell incline bench press$|^leg press$|^machine (seated )?leg press$|^sled 45.? leg press$|^(seated )?cable row$|^cable seated row$|^(barbell )?overhead press$|^barbell standing military press$|^dumbbell (seated )?shoulder press$|^dumbbell lateral raise$|^lateral raises?$|^(dumbbell )?biceps? curls?$|^dumbbell biceps curl$|^hammer curls?$|^dumbbell hammer curl$|^(cable )?triceps? pushdown( - (rope|v-bar) attachment)?$|^cable pushdown( \(with rope attachment\))?$|^push ?-?ups?$|^romanian deadlift$|^barbell romanian deadlift$|^(barbell )?hip thrusts?$|^barbell hip thrust$|^leg extensions?$|^machine leg extension$|^(lying |seated )?leg curls?$|^machine (lying|seated) leg curl$|^(barbell )?bent over row$|^barbell bent over row$|^dumbbell (one arm |single arm )?(bent over )?row$|^chin ?-?ups?$|^plank$|^front plank$/],
+ [85,/^incline (barbell )?bench press$|^barbell incline bench press$|^dumbbell (fly|flyes?)$|^pec deck|^machine pec deck|^cable (standing )?crossover|^cable (standing )?fly$|^machine chest press$|^machine shoulder press$|^machine seated shoulder press$|^face pulls?$|^cable (standing )?face pull|^(dumbbell )?bulgarian split squat|^goblet squat$|^dumbbell goblet squat$|^hack squat$|^machine hack squat$|^sled hack squat$|^front squat$|^barbell front squat$|^(standing |seated )?calf raises?$|^machine (standing|seated) calf raise$|^dips?$|^(chest|triceps?) dips?$|^skull ?crushers?$|^barbell lying triceps extension|^ez bar lying triceps extension$|^preacher curls?$|^(barbell|ez bar|dumbbell) preacher curl$|^ez bar curl$|^barbell curl$|^(cable )?overhead triceps extension|^dumbbell (seated |standing )?triceps extension$|^(dumbbell |barbell )?shrugs?$|^dumbbell shrug$|^barbell shrug$|^(dumbbell )?(walking )?lunges?$|^dumbbell lunge$|^barbell lunge$|^(dumbbell )?rear delt fly$|^reverse fly$|^machine seated reverse fly$|^t-?bar row$|^machine t bar row$|^arnold press$|^dumbbell arnold press$|^close-?grip bench press$|^barbell close-grip bench press$|^crunch(es)?$|^crunch floor$|^hanging leg raises?$|^cable crunch$|^cable kneeling crunch$|^russian twist$|^sit-?ups?$|^mountain climbers?$|^burpees?$|^jumping jacks?$|^glute bridge|^sumo deadlift$|^barbell sumo deadlift$|^smith (machine )?(squat|bench press)$|^chest supported row|^dumbbell chest supported row$|^cable (one arm )?lateral raise$|^dumbbell front raise$|^front raises?$|^(barbell |dumbbell |cable )?upright row$|^incline (dumbbell )?curl$|^dumbbell incline (biceps )?curl$|^concentration curls?$|^dumbbell concentration curl$|^cable curl$|^(dumbbell )?kickbacks?$|^dumbbell kickback$|^machine (hip|seated hip) (abduction|adduction)$|^hip (abduction|adduction) machine$|^back extensions?$|^hyperextensions?$|^kettlebell swings?$|^farmers? (walk|carry)$|^step ?-?ups?$|^dumbbell step ?-?up$|^leg raises?$|^lying leg raise$|^pendlay row$|^barbell pendlay row$|^good mornings?$|^barbell good morning$|^nordic hamstring curl$|^(ab )?wheel roll ?-?out|^ab wheel rollout$|^wheel rollerout$|^dumbbell pullover$|^machine seated row$|^cable straight arm pulldown$|^straight arm pulldown$|^cable kickback$|^cable (hip|glute) kickback|^treadmill|^run on treadmill$|^rowing|^stationary bike|^jump rope$|^battling ropes$|^side plank$|^dead bug$|^bird dog$|^superman$|^wall sit|^sit \(wall\)$|^bodyweight squat$|^air squat$|^squat$|^jump squats?$|^box jumps?$|^jump box$|^inverted row$|^diamond push-?up$|^incline push-?up$|^decline push-?up$|^wide hand push up$|^cable rope (seated )?row$|^dumbbell (seated )?(zottman )?curl$|^reverse curl$|^barbell reverse curl$|^(dumbbell )?wrist curls?$|^barbell wrist curl$/],
+];
+const XPOPW=[[/\b(bench press|squat|deadlift|pulldown|pull ?-?up|chin ?-?up|row|leg press|shoulder press|military press|overhead press|lateral raise|curl|pushdown|push ?-?up|hip thrust|leg extension|leg curl|lunge|split squat|dip|fly|crossover|face pull|shrug|calf raise|crunch|plank|leg raise|kickback|extension|press|raise|swing|thruster|clean|snatch|burpee|step ?-?up|bridge)\b/i,30]];
+const XEQW={barbell:12,dumbbell:12,machine:10,cable:10,bodyweight:7,smith:6,ezbar:6,kettlebell:4,band:1,other:0};
+const XVAR=/\b(single|one|alternat\w*|pause[d]?|tempo|chains?|bands?|banded|deficit|blocks?|isometric|hold|kneeling|half|quarter|partials?|pulse|bosu|stability|exercise ball|suspension|ring|landmine|sandbag|plate|weighted|twist(ing)?|rotation(al)?|lying|side|reverse|wide|narrow|close|staggered|elevated|decline|jump(ing)?|plyo|explosive|static|eccentric|negative|assisted|unilateral|contralateral|ipsilateral|crossover|cross|behind|overhead|zercher|jefferson|anderson|spider|drag|waiter)\b/gi;
+function xPop(r){const n=r.name.toLowerCase().replace(/\s+/g,' ').trim();
+  for(const [w,re] of XPOP)if(re.test(n))return w+(r.imgs.length?3:0);
+  let p=0;for(const [re,w] of XPOPW)if(re.test(n)){p+=w;break}
+  p+=XEQW[r.eqc]||0;const words=n.split(' ').length;p-=Math.max(0,words-3)*4;p-=((n.match(XVAR)||[]).length)*5;if(/\(/.test(n))p-=6;
+  if(r.cat&&!/strength|powerlifting|olympic/.test(r.cat))p-=18;if(r.imgs.length)p+=6;if(r.src==='r')p+=2;
+  return Math.max(-40,Math.min(70,p))}
+/* ===== POPEND ===== */
 /* ===== LIBEND ===== */
 
 
@@ -2301,8 +2339,7 @@ function mediaSheet(){
 /* ---- Exercises tab: browse and search the whole library; tap one for pictures, steps, tips and reels ---- */
 const LIBB={};
 function libBrowse(mus){const key=(mus||'all')+':'+LIB.list.length;if(LIBB[key])return LIBB[key];
-  const rk=r=>(r.imgs.length?0:4)+(!r.cat||/strength|powerlifting|olympic/.test(r.cat)?0:2)+(r.src==='r'?0:r.src==='f'?.5:1);
-  const seen=new Set(),out=[];LIB.list.filter(r=>!mus||r.mus===mus).sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name)).forEach(r=>{if(seen.has(r.tk.str))return;seen.add(r.tk.str);out.push(r)});
+  const seen=new Set(),out=[];LIB.list.filter(r=>!r.hide&&(!mus||r.mus===mus)).sort((a,b)=>(b.pop||0)-(a.pop||0)||b.imgs.length-a.imgs.length||a.name.length-b.name.length||a.name.localeCompare(b.name)).forEach(r=>{if(seen.has(r.tk.str))return;seen.add(r.tk.str);out.push(r)});
   return LIBB[key]=out}
 function libRow(r){return `<button class="li tap" data-a="libOpen" data-k="${esc(r.k)}"><span class="ex-ic thumb sm ${r.imgs[0]?'':'nopic'}">${r.imgs[0]?`<img class="xm" src="${esc(r.imgs[0])}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${esc(r.name)}</b><span>${mdot(r.mus)}${esc(r.mus)}${r.eq?' · '+esc(r.eq):''}</span></div></button>`}
 function libListHTML(){
@@ -2322,7 +2359,7 @@ function libMore(){if(!LIB||(ui.libQ||'').trim())return;const all=libBrowse(ui.l
   sec.insertAdjacentHTML('beforeend',all.slice(n,n+40).map(libRow).join(''));ui.libN=n+40;if(ui.libN>=all.length){const t=$('#libSent');if(t)t.remove()}}
 function libObserve(){const t=$('#libSent');if(libObserve.t===t)return;if(libObserve.o)libObserve.o.disconnect();libObserve.t=t;if(!t||!('IntersectionObserver' in window))return;
   libObserve.o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))requestAnimationFrame(()=>{libMore();libObserve.t=null;libObserve()})},{rootMargin:'0px 0px 700px 0px'});libObserve.o.observe(t)}
-function libSet(){const l=$('#libList');if(l)l.innerHTML=libListHTML();libObserve();libPlaySync()}
+function libSet(){const l=$('#libList');if(l)l.innerHTML=libListHTML();libObserve();libPlaySync();const h=$('.vsec[data-v="library"] .page-head p');if(h&&LIB)h.textContent=libBrowse(null).length.toLocaleString()+' exercises · tap one to see how'}
 /* when what you typed is clearly one exercise, the search icon turns into a play button for its form reel */
 const SRCH_PLAY=`<button class="srch-play tap" data-a="libPlay" aria-label="Play a form reel" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle class="sp-c"/><path class="sp-h" d="M16.2 16.2 20.5 20.5" pathLength="1"/><path class="sp-t" d="M10.3 8.6v6.8l5.6-3.4z"/></svg></button>`;
 function libPlayFor(q){q=String(q||'').trim();if(!LIB||q.length<3)return null;const s=searchLib(q,{prefix:true,limit:1,min:.5}),t=s.res[0];if(!t)return null;
