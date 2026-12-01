@@ -1059,6 +1059,14 @@ body.ob-on #floor,body.kb #floor{display:none}
 #main .exlist .exr.shifting{transition:transform .2s var(--ease)}
 #main .exlist .exr{animation:none!important} /* a leftover list fade-in with fill:both was pinning every row's transform, so dragged rows never moved on screen */
 body.drag-on .exlist .exr:active{opacity:1}
+
+/* ===== Nav v8: full-width bar, roomy slots; the current tab gets a lime pill centred in its slot ===== */
+.navbar.nav6{max-width:430px!important;width:100%;height:68px;padding:8px!important;gap:0!important;justify-content:stretch!important;align-items:stretch!important}
+.navbar.nav6 button{flex:1 1 0;height:auto!important;min-width:0;border-radius:999px!important;background:transparent!important}
+.navbar.nav6 button[aria-current="page"]{background:transparent!important;color:var(--accent-ink)!important}
+.navbar.nav6 .nvw{display:grid;place-items:center;width:64px;height:44px;border-radius:999px;transition:background-color .2s var(--ease)}
+.navbar.nav6 button[aria-current="page"] .nvw{background:var(--lime)}
+.navbar.nav6 button:active .nvw{transform:scale(.94)}
 </style>
 
 <div id="splash" aria-hidden="true"></div>
@@ -3884,7 +3892,7 @@ const NAVI={
   plan:'<rect x="4.5" y="4" width="15" height="16.5" rx="3.2"/><path d="M8.6 9.2h6.8M8.6 12.6h6.8M8.6 16h3.8"/>',
   progress:'<path d="M4.5 19.5h15"/><path d="m5.5 15.2 4.1-4.4 3.4 2.9 5.4-6.2"/><path d="M14.9 7.4h3.6V11"/>',
   profile:'<circle cx="12" cy="8.6" r="3.7"/><path d="M5.2 20c.8-3.5 3.5-5.4 6.8-5.4s6 1.9 6.8 5.4"/>'};
-function buildNav(){$('#nav').innerHTML=`<div class="navbar nav6">${TABS.map(([v,ic,l])=>`<button class="tap" data-a="nav" data-v="${v}" aria-label="${l}"><svg class="nvi" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[v]}</svg></button>`).join('')}</div>`}
+function buildNav(){$('#nav').innerHTML=`<div class="navbar nav6">${TABS.map(([v,ic,l])=>`<button class="tap" data-a="nav" data-v="${v}" aria-label="${l}"><i class="nvw"><svg class="nvi" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[v]}</svg></i></button>`).join('')}</div>`}
 function updateNav(){document.querySelectorAll('.navbar button').forEach(b=>{if(b.dataset.v===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 let lastView=null; const VSEC={};
 const LIVE_SHEETS=['settings','planset','coachset','dataset','lift','report','muscle'];
