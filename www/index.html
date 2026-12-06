@@ -1642,6 +1642,8 @@ function doSwap(inPlan){
   ui.openEx=e.id; closeSheet(); render(); ensureMatches([n]); buzz([10,30,10]);
   toast(inPlan?`${n} is now in your plan`:`Swapped for today: ${n}`);
 }
+/* reps over the goal needed before going up: fewer if you usually go heavier than suggested, more if you usually go lighter */
+function upNeed(name,base){const t=traineeFor(name);return t&&t.heavier?Math.max(1,base-1):t&&t.lighter?base+1:base}
 /* live adjustment (app rules): compares reps and feel with the set's goal */
 function adjustNext(e,j){
   const s=e.sets[j], tg=e.tg, nx=e.sets.findIndex((x,k)=>k>j&&!x.done&&!x.drop);
@@ -1659,7 +1661,7 @@ function adjustNext(e,j){
   if(s.r<lo||(felt!=null&&felt<=-1.5&&s.r<lo+1)){dir='down';why=s.feel==='hard'?`That felt hard and you got ${s.r} reps (your range starts at ${lo})`:`You got ${s.r} reps, below your ${lo}–${tg.hi||goal} range`}
   else if(s.r<goal&&(()=>{const fa=fatigueFor(e.name);return fa&&s.r-fa.avg<lo-1&&cur>0&&st/cur<0.25})()){const fa=fatigueFor(e.name);dir='down';why=`${s.r} reps and yours usually drop about ${fa.avg} per set, so one step lighter keeps the next set in your ${lo}–${tg.hi||goal} range`}
   else if(s.r<goal){e.sug={w:s.w,r:Math.max(lo,s.r),dir:'same',from:j,why:`${s.r} reps is inside your ${lo}–${tg.hi||goal} range: same weight, aim for ${Math.max(lo,s.r)}`,src:'app',reps:true};return}
-  else if(ph!=='deload'&&s.feel!=='hard'&&(rd!=='tired'||s.r-goal>=4)&&(s.r-goal>=(rd==='fresh'||late?1:2)||(felt!=null&&felt>=1.5&&s.r>=goal))){dir='up';why=s.r-goal>=1?`You beat the target by ${s.r-goal} rep${s.r-goal>1?'s':''}`:`That felt easy for a “${rirText(want)}” set`}
+  else if(ph!=='deload'&&s.feel!=='hard'&&(rd!=='tired'||s.r-goal>=4)&&(s.r-goal>=upNeed(e.name,rd==='fresh'||late?1:2)||(felt!=null&&felt>=1.5&&s.r>=goal))){dir='up';why=s.r-goal>=1?`You beat the target by ${s.r-goal} rep${s.r-goal>1?'s':''}`:`That felt easy for a “${rirText(want)}” set`}
   }
   if(!dir){const fa=fatigueFor(e.name),pr=fa?s.r-fa.avg:null;
     if(pr!=null&&pr<lo-1&&cur>0&&st/cur<0.25){const nw=stepFrom(e.name,cur,-1);e.sug={w:fromDisp(nw),dir:'down',from:j,why:`Your reps usually drop about ${fa.avg} per set here, so one step lighter keeps the next set in your ${lo}–${tg.hi||goal} range`,src:'app'};return}
@@ -3173,7 +3175,7 @@ function sayMatches(say,w){const m=[...String(say).matchAll(/(\d+(?:\.\d+)?)\s*(
 /* record whether the app actually used the last Coach answer of this kind */
 function markUsed(kind,v){if(String(v).startsWith('no'))ev('ai-rejected',`${kind}: ${v}`);const L=S.coachLog||[];for(let i=L.length-1;i>=0&&i>=L.length-6;i--)if(L[i].kind===kind&&L[i].used==null){L[i].used=v;save();return}}
 const errObj=e=>({code:e&&e.code||'other',msg:e&&e.message||String(e),detail:e&&e.detail||null});
-function coachJSON(name,schema,messages,{effort='medium'}={}){
+function coachJSON(name,schema,messages,{effort='medium',temp=0.4}={}){
   return queued(async()=>{
     let lastErr=null;
     for(let attempt=0;attempt<3;attempt++){
@@ -3185,7 +3187,7 @@ function coachJSON(name,schema,messages,{effort='medium'}={}){
           const j=await res.json(), t=(j.content||[]).find(b=>b.type==='tool_use');
           if(!t) throw new SyntaxError('no tool output'); out=t.input;
         }else if(attempt<2){
-          const {res}=await groqFetch('/chat/completions',{model:model(),messages,temperature:0.4,max_completion_tokens:2500,reasoning_effort:C().model==='fast'?'low':effort,include_reasoning:false,
+          const {res}=await groqFetch('/chat/completions',{model:model(),messages,temperature:temp,max_completion_tokens:2500,reasoning_effort:C().model==='fast'?'low':effort,include_reasoning:false,
             response_format:{type:'json_schema',json_schema:{name,strict:true,schema}}});
           const j=await res.json(); out=JSON.parse(j?.choices?.[0]?.message?.content||'');
         }else{
@@ -3431,7 +3433,7 @@ function runWhy(e){
   });
 }
 /* Coach mode: ai = AI decides every set; hybrid = the app decides, AI only for unusual sets; builtin = no AI during workouts */
-const coachMode=()=>S.settings.coachMode||'ai';
+const coachMode=()=>{if(S.settings.coachMode==='hybrid'&&!S.settings.coachV3){S.settings.coachMode='ai';S.settings.coachV3=1;try{ev('coach-mode','hybrid → ai (AI coaches every set)')}catch(e){}}return S.settings.coachMode||'ai'};
 const aiMode=()=>coachReady()&&coachMode()!=='builtin';
 /* how sure the app's own logic is about the next call */
 function confidence(e,j){const s=e.sets[j],r=s&&s.read||{},L=liftSessions(e.name).length;let c=0;
@@ -3444,7 +3446,10 @@ function phaseCtx(){const ph=phaseNow(),p=prog();return {phase:ph.key==='block'?
   recovery:recovCtx(),nutrition:nutriCtx()}}
 function recovCtx(){const r=recov().filter(x=>diffDays(x.date,todayISO())<=7);if(!r.length)return null;const last=r.at(-1);return {lastCheck:last.date,sleep:last.sleep||null,energy:last.energy||null,jointPain:r.some(x=>x.joint),soreness:Object.fromEntries(r.filter(x=>x.m).map(x=>[x.m,x.sore]))}}
 /* ---------- AI trainer: plans the session and decides every set ---------- */
-const TRAINER=`\nSignals per set (measured by the app): restTakenSec vs restPlannedSec, restOverrunSec (late start), offAppSec (seconds outside the app during that rest, usually on their phone), inAppTaps, userWeightChange (they changed the suggested weight themselves), strain 0-100 (app estimate: under 30 easy, 30-55 working, 55-78 hard, 78+ struggling), pctOfBest (this set vs their best ever on this lift). setSec and secPerRep: how long the set took and seconds per rep (compare with earlier sets: much slower means grinding). appReading: the app's own interpretation of the set (long rest while away from the app = probably talking or on the phone; feel vs numbers mismatch; pain). whyChanged: why the lifter changed the suggested weight. pain: true means never add weight to this exercise today. Before deciding, write "read": one or two plain sentences on WHY this set went the way it did, using these numbers (rest, time away, pace, reps vs target, feel). A long rest caused mostly by phone time is distraction, not fatigue: keep the plan and, if it keeps happening, gently ask them to keep rest on time. A long rest with little phone time, rising strain, or falling reps means real fatigue: hold or reduce. Session signals show how the whole workout is going.\nYou are standing next to the lifter as their personal trainer during this workout. Decide every set: weight, reps, reps in reserve ("effort", 0 = failure) and rest in seconds. Talk like a calm, experienced trainer: short, direct, encouraging, specific. Effort feel: easy ≈ 3+ reps left, good ≈ 2, hard ≈ 0-1. Respect the phase guidance, the lifter's profile, today's feeling and their chosen focus. Only use effort 0 when failureAllowed is true. Never more than one weight step up from the last set and never more than 15% down. For a first-time exercise pick a conservative starting weight from the profile and similar lifts, then adjust from how the set went.`;
+const TRAINER=`\nSignals per set (measured by the app): restTakenSec vs restPlannedSec, restOverrunSec (late start), offAppSec (seconds outside the app during that rest, usually on their phone), inAppTaps, userWeightChange (they changed the suggested weight themselves), strain 0-100 (app estimate: under 30 easy, 30-55 working, 55-78 hard, 78+ struggling), pctOfBest (this set vs their best ever on this lift). setSec and secPerRep: how long the set took and seconds per rep (compare with earlier sets: much slower means grinding). appReading: the app's own interpretation of the set (long rest while away from the app = probably talking or on the phone; feel vs numbers mismatch; pain). whyChanged: why the lifter changed the suggested weight. pain: true means never add weight to this exercise today. Before deciding, write "read": one or two plain sentences on WHY this set went the way it did, using these numbers (rest, time away, pace, reps vs target, feel). A long rest caused mostly by phone time is distraction, not fatigue: keep the plan and, if it keeps happening, gently ask them to keep rest on time. A long rest with little phone time, rising strain, or falling reps means real fatigue: hold or reduce. Session signals show how the whole workout is going.\nYou are standing next to the lifter as their personal trainer during this workout. Decide every set: weight, reps, reps in reserve ("effort", 0 = failure) and rest in seconds. Talk like a calm, experienced trainer: short, direct, encouraging, specific. Effort feel: easy ≈ 3+ reps left, good ≈ 2, hard ≈ 0-1. Respect the phase guidance, the lifter's profile, today's feeling and their chosen focus. Only use effort 0 when failureAllowed is true. Never more than one weight step up from the last set and never more than 15% down. For a first-time exercise pick a conservative starting weight from the profile and similar lifts, then adjust from how the set went.
+Rules, in this order: 1) Pain: "done", or one weight step lighter. 2) Reps inside the rep range: keep the weight. 3) Reps 2+ above the top of the range, or felt easy at or above the top: one weight step up. 4) Reps below the bottom of the range: one step down, but if one step is more than a quarter of the weight, keep the weight and aim for the bottom of the range. 5) Predict reps from today's sets and DATA.exercise.habits.repDropPerSet (they usually lose that many reps per set at the same weight). 6) DATA.exercise.coachNotes are learned from what this lifter actually did after earlier suggestions: follow them (for example, if they usually do more sets than planned, don't stop them early; if they usually do more reps than you predict, predict more). 7) Same situation, same answer: be consistent.
+"reason": the one main reason for your decision, as a code: on_track (in range, keep going), reps_above_range, reps_below_range, big_rep_drop, felt_easy, felt_hard, struggling, distracted_rest, short_rest, pain, first_time, usual_extra_set (they usually do one more), enough_for_today, habit (following coachNotes).`;
+const REASONS=['on_track','reps_above_range','reps_below_range','big_rep_drop','felt_easy','felt_hard','struggling','distracted_rest','short_rest','pain','first_time','usual_extra_set','enough_for_today','habit'];
 function sessionSignals(){
   const a=S.active; if(!a) return null;
   const done=a.exercises.flatMap(e=>e.sets.filter(x=>x.done)), st=done.map(x=>x.strain).filter(v=>v!=null);
@@ -3518,40 +3523,57 @@ function applyPre(){
 function pend(k){const c=C();if(!c.pending)c.pending=[];if(!c.pending.includes(k))c.pending.push(k);save()}
 function flushPending(){const c=C();if(!online()||!coachReady()||!c.pending||!c.pending.length)return;const l=c.pending.splice(0);save();l.forEach((k,i)=>setTimeout(()=>k==='ahead'?planAhead():runByKey(k),i*1500))}
 function coachSay(text,eid){ui.coachSay={text:text.slice(0,200),eid,t:Date.now()};buzz(8)}
+/* The AI answers every set. Answers you can still use are shown; the rest (an earlier set you ticked together with
+   later ones, or Hybrid mode when the app is sure) are asked in the background and only logged, so the built-in
+   coach can be compared with the AI on every set. Asks run one at a time, so nothing is dropped. */
 function queueAiSet(e,j){
   if(!aiMode()||!online()) return;
-  if(coachMode()==='hybrid'&&confidence(e,j)!=='low'){ev('ai-not-needed',`${e.name} set ${j+1}: app confident`);return}
-  if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}
-  ui.aiPend={eid:e.id,j,t:setTimeout(()=>{ui.aiPend=null;runNextSet(e,j)},5000)};
+  const bg=coachMode()==='hybrid'&&confidence(e,j)!=='low';
+  if(bg)ev('ai-background',`${e.name} set ${j+1}: app confident, AI asked in the background`);
+  const q=ui.aiQ||(ui.aiQ=[]);
+  aiFlush();
+  ui.aiPend={eid:e.id,j,bg,a:S.active,t:setTimeout(()=>{const p=ui.aiPend;if(!p)return;ui.aiPend=null;q.push(p);aiPump()},5000)};
+  aiPump();
 }
-function runNextSet(e,j){
-  const a=S.active; if(!a||!aiMode()) return;
+/* a waiting ask is moved to the background queue (another set was ticked, or the workout was saved) */
+function aiFlush(){if(!ui.aiPend)return;clearTimeout(ui.aiPend.t);const p=ui.aiPend;ui.aiPend=null;(ui.aiQ||(ui.aiQ=[])).push({...p,bg:true});aiPump()}
+function aiPump(){
+  if(ui.aiBusy) return; const q=ui.aiQ||[]; if(!q.length) return;
+  const it=q.shift(), a=it.a||S.active, e=a&&a.exercises.find(x=>x.id===it.eid); if(!e){aiPump();return}
+  ui.aiBusy=true;
+  Promise.resolve().then(()=>runNextSet(e,it.j,{bg:it.bg||S.active!==a,a})).catch(()=>{}).finally(()=>{ui.aiBusy=false;setTimeout(aiPump,1200)});
+}
+function runNextSet(e,j,opt={}){
+  const a=opt.a||S.active; if(!a||!aiMode()) return;
   const s=e.sets[j]; if(!s||!s.done) return;
-  const remaining=e.sets.filter((x,k)=>k>j&&!x.done).length, extras=e.sets.filter(x=>x.bonus).length;
-  if(remaining===0&&e.coachDone) return; /* Coach already said that's enough */
+  /* background ask: a later set is already done, so the AI sees only what was known after this set and its answer is only logged */
+  const bg=!!opt.bg||S.active!==a||e.sets.some((x,k)=>k>j&&x.done&&!x.drop);
+  const remaining=bg?e.sets.filter((x,k)=>k>j&&!x.drop&&!x.bonus).length:e.sets.filter((x,k)=>k>j&&!x.done).length, extras=e.sets.filter((x,k)=>x.bonus&&(!bg||k<=j)).length;
+  if(!bg&&remaining===0&&e.coachDone) return; /* Coach already said that's enough */
   const snap=`${s.w}|${s.r}|${s.feel||''}`, t0=s.doneAt||Date.now(), key='set:'+e.id;
   /* one answer per set: asking again for the same set (same weight, reps and feel) reuses it */
   const ask1=`${j}|${snap}|${e.sets.length}`;if(e.aiAsked===ask1)return;e.aiAsked=ask1;
-  ui.busy[key]=true; rerender();
-  const L=liftSessions(e.name);
-  const data={...sessCtx(),exercise:{name:e.name,muscle:e.muscle,step:stepFor(e.name),failureAllowed:failureOK(e.name),repRange:e.tg?[e.tg.lo,e.tg.hi]:null,plannedSetsLeft:remaining,extraSetsSoFar:extras,firstTime:!L.length,habits:habitsFor(e.name)},
-    today:e.sets.filter(x=>x.done).map((x,k)=>({set:k+1,weight:r1(toDisp(x.w)),reps:x.r,targetReps:x.r0||null,plannedEffort:x.rir,feel:x.feel||null,strain:x.strain??null,pctOfBest:x.pctBest??null,appReading:x.read?x.read.text:null,pain:!!x.pain,whyChanged:x.why?WHY_TXT[x.why]:null,...(x.sig||{})})),
+  if(!bg){ui.busy[key]=true; rerender()}
+  const L=liftSessions(e.name).filter(x=>S.active===a||x.date!==a.date);
+  const data={...sessCtx(),exercise:{name:e.name,muscle:e.muscle,step:stepFor(e.name),failureAllowed:failureOK(e.name),repRange:e.tg?[e.tg.lo,e.tg.hi]:null,plannedSetsLeft:remaining,extraSetsSoFar:extras,firstTime:!L.length,habits:habitsFor(e.name),coachNotes:coachNotes(e.name)},
+    today:e.sets.filter((x,k)=>x.done&&(!bg||k<=j)).map((x,k)=>({set:k+1,weight:r1(toDisp(x.w)),reps:x.r,targetReps:x.r0||null,plannedEffort:x.rir,feel:x.feel||null,strain:x.strain??null,pctOfBest:x.pctBest??null,appReading:x.read?x.read.text:null,pain:!!x.pain,whyChanged:x.why?WHY_TXT[x.why]:null,...(x.sig||{})})),
     session:sessionSignals(),
     history:L.slice(-5).map(x=>({date:x.date,sets:x.sets.map(z=>z.f?[r1(toDisp(z.w)),z.r,z.f]:[r1(toDisp(z.w)),z.r])}))};
   const instr=remaining>0
     ?`Set ${j+1} of "${e.name}" is done. Decide: "continue" with the next set (weight, reps, effort, rest), or "done" to stop this exercise now if more sets would not help (e.g. form breaking down, big rep drop). "say" = what you tell the lifter now, under 22 words, mention the next weight and reps if continuing.`
     :`That was the last planned set of "${e.name}". DATA.exercise.habits says how many sets they usually do, their usual rest and how many reps they usually lose per set; don't stop them before their usual number of sets unless there is pain or a big rep drop. Decide: "extra" for one more set if they clearly have more in the tank and it helps their goal (extraSetsSoFar must stay under 2), otherwise "done". If "extra", give weight, reps, effort and rest. "say" = what you tell the lifter now, under 22 words.`;
-  coachJSON('trainer',{type:'object',additionalProperties:false,required:['decision','weight','reps','effort','rest','say','read'],properties:{read:{type:'string'},decision:{type:'string',enum:['continue','extra','done']},weight:{type:'number'},reps:{type:'integer'},effort:{type:'integer'},rest:{type:'integer'},say:{type:'string'}}},
-    [{role:'system',content:SYS+TRAINER},{role:'user',content:instr+'\n\nDATA:\n'+JSON.stringify(data)}],{effort:'low'})
+  return coachJSON('trainer',{type:'object',additionalProperties:false,required:['decision','weight','reps','effort','rest','say','read','reason'],properties:{read:{type:'string'},decision:{type:'string',enum:['continue','extra','done']},weight:{type:'number'},reps:{type:'integer'},effort:{type:'integer'},rest:{type:'integer'},say:{type:'string'},reason:{type:'string',enum:REASONS}}},
+    [{role:'system',content:SYS+TRAINER},{role:'user',content:instr+'\n\nDATA:\n'+JSON.stringify(data)}],{effort:'low',temp:0.2})
   .then(out=>{
-    if(S.active!==a||!s.done||`${s.w}|${s.r}|${s.feel||''}`!==snap) return;
+    if((!bg&&S.active!==a)||!s.done||`${s.w}|${s.r}|${s.feel||''}`!==snap) return;
     {const cur=r1(toDisp(s.w)),st=stepFor(e.name);if(typeof out.weight==='number'&&isFinite(out.weight)){out.weight=snapW(e.name,out.weight,cur);if(out.weight>cur+st+0.06)out.weight=cur+st;if(out.weight<cur-st-0.06)out.weight=Math.max(0,cur-st);out.weight=snapW(e.name,out.weight,cur)}}
     /* the words are built from the numbers, so they can never disagree; Coach's own words are kept only as a short cue without numbers */
     const cue=typeof out.say==='string'?out.say.replace(/[“”"]/g,'').split(/(?<=[.!?])\s+/).filter(x=>!/\d/.test(x)).join(' ').trim().slice(0,90):'';
     const rs=Number.isInteger(out.rest)?clamp(out.rest,30,300):null;
     let say=out.decision==='done'?(cue||''):`${out.decision==='extra'?'One more set':'Next set'}: ${fmtW(out.weight)} ${U()} × ${out.reps}${rs?`, rest ${rs>=120?`${Math.round(rs/30)/2} min`:rs+' s'}`:''}.${cue?' '+cue:''}`;
-    if(say)s.say=say.slice(0,200);
-    decAi(e,j,out,say);
+    if(!bg&&say)s.say=say.slice(0,200);
+    decAi(e,j,out,say,bg,a);
+    if(bg) return; /* logged for learning only */
     const ok=planCheck(e.name,out.weight,out.reps,r1(toDisp(s.w)))&&Number.isInteger(out.effort)&&out.effort>=0&&out.effort<=5&&(out.effort>0||failureOK(e.name));
     const rest=Number.isInteger(out.rest)?clamp(out.rest,30,300):null;
     const setRest=()=>{if(rest){e.rest=rest;const end=t0+rest*1000;if(end>Date.now()&&ui.restEnd){ui.restTotal=rest*1000;ui.restEnd=end;if(S.active.win)S.active.win.plan=rest*1000}}};
@@ -3578,8 +3600,8 @@ function runNextSet(e,j){
     if(fresh){e.sets.forEach((x,k)=>{if(k>=nn&&!x.done&&!x.edited){x.w=w;x.r=out.reps;x.r0=out.reps}});nxt.rir=out.effort}
     setRest(); if(say) coachSay(say,e.id);
   })
-  .catch(()=>{if(S.active===a&&remaining===0)maybeBonus(e,j);ui.cerr['set']={msg:'Coach unavailable for that set. Using the app’s suggestion.',code:'soft'};setTimeout(()=>{delete ui.cerr.set;rerender()},4000)})
-  .finally(()=>{delete ui.busy[key];rerender()});
+  .catch(()=>{if(bg)return;if(S.active===a&&remaining===0)maybeBonus(e,j);ui.cerr['set']={msg:'Coach unavailable for that set. Using the app’s suggestion.',code:'soft'};setTimeout(()=>{delete ui.cerr.set;rerender()},4000)})
+  .finally(()=>{if(!bg){delete ui.busy[key];rerender()}});
 }
 /* ---------- coach report after each workout ---------- */
 SCH.report={type:'object',additionalProperties:false,required:['headline','summary','wins','watch','nextWeek','focusOptions'],properties:{headline:{type:'string'},summary:{type:'string'},
@@ -4043,12 +4065,15 @@ const SHEET_TABS={
   Targets:['ID','Date','Week of','Exercise','Target','Type','Why','Rule used','Last time','Rep range','Weight step','Reps before next jump','Lift status','Block week','Coach changed it from','Best set done','Hit target','App target','AI target','Hit app target','Hit AI target'],
   Coach:['ID','Date','Time','Kind','Question / task','Answer','Used by app','Error','Provider','Model','Full prompt','Raw answer'],
   Body:['ID','Date','Weight (kg)'],
-  Decisions:['ID','Date','Time','Exercise','Set','Weight','Reps','Target reps','Reps left (aim)','Felt','Strain','Rest taken (s)','Set time (s)','Min into workout','Ready','Block week','App says','App weight','App reps','App why','AI says','AI weight','AI reps','AI rest (s)','AI message','You did','Your weight','Your reps','App and AI agree','App reps off by','AI reps off by','Followed app','Followed AI','App read','AI read','App predicted reps','App confidence'],
+  Decisions:['ID','Date','Time','Exercise','Set','Weight','Reps','Target reps','Reps left (aim)','Felt','Strain','Rest taken (s)','Set time (s)','Min into workout','Ready','Block week','App says','App weight','App reps','App why','AI says','AI weight','AI reps','AI rest (s)','AI message','You did','Your weight','Your reps','App and AI agree','App reps off by','AI reps off by','Followed app','Followed AI','App read','AI read','App predicted reps','App confidence','App reason','AI reason','AI in background'],
   Events:['ID','Date','Time','Type','Detail','App build'],
   Model:['ID','Type','Name','Sessions','First','Last','Best set','Est. max now (kg)','Est. max 4 wks ago','Change %','Change % per week','Avg reps lost per set','Median rest (s)','Median sec per rep','Weight step','Targets hit / sets per week','Avg days between','Status','Updated','Best rest (learned, s)','Confidence data'],
   Scorecard:['ID','Week of','Set decisions','AI answered','Agree %','App reps off (avg)','AI reps off (avg)','Followed app %','Followed AI %','Your edits','Coach errors','Coach answers rejected','App errors','AI not needed (app confident)','Pain flags']
 };
 SHEET_TABS.Insights=['ID','Exercise','Times done','Usual sets','Usual rest (s)','Reps lost per set','Best set','Set calls','App within 1 rep %','AI within 1 rep %','App reps off (avg)','AI reps off (avg)','Closer','You followed app %','You followed AI %','Updated'];
+SHEET_TABS.Notes=['ID','Exercise','What the AI is told','Reps correction','Goes heavier','Goes lighter','Keeps going after stop','Extra set rate','Trainee matches AI %','Pairs','Updated'];
+const PERSON_TABS=['Scorecard','Insights','Model','Notes'];
+const personTab=()=>((S.profile.name||'').replace(/[^A-Za-z ]/g,'').trim().slice(0,18))||'Someone';
 SHEET_TABS.Reels=['ID','Date','Time','Exercise','Exercise key','Video','Channel','Trusted coach','Place in list','Watched (s)','Length (s)','Watched %','Finished','Quick skip','Unmuted','Opened channel','Vote','Score now','Link'];
 Object.values(SHEET_TABS).forEach(h=>{if(h[h.length-1]!=='User')h.push('User')});
 const COACH_KIND={chat:'You asked',trainer:'Next set',session:'Workout plan',targets:'Today’s targets',report:'Coach report',recap:'Workout recap',checkin:'Weekly check-in',fix:'Fix for a lift',review:'Split review',why:'Why this target'};
@@ -4082,14 +4107,17 @@ function ev(type,detail){try{if(!Array.isArray(S.events))S.events=[];S.events.pu
 window.addEventListener('error',e=>{ev('js-error',`${e.message||''} @${(e.filename||'').split('/').pop()}:${e.lineno||''}`);try{save()}catch(_){}});
 window.addEventListener('unhandledrejection',e=>{ev('js-error',`promise: ${String(e.reason&&e.reason.message||e.reason).slice(0,300)}`)});
 function DEC(){if(!Array.isArray(S.decisions))S.decisions=[];return S.decisions}
-const decFind=(e,j)=>{const a=S.active;return DEC().find(d=>d.key===(a&&a.started)&&d.eid===e.id&&d.j===j)};
+const decFind=(e,j,a=S.active)=>{return DEC().find(d=>d.key===(a&&a.started)&&d.eid===e.id&&d.j===j)};
 function decLog(e,j){try{
   const a=S.active, s=e.sets[j], nx=e.sets.findIndex((x,k)=>k>j&&!x.done&&!x.drop), g=e.sug&&e.sug.src!=='ai'&&e.sug.from===j?e.sug:null, ph=phaseNow();
-  const app=nx<0?{action:'done',why:'Planned sets finished'}:{action:'continue',w:r1(toDisp(g?g.w:e.sets[nx].w)),r:g&&g.reps?g.r:e.sets[nx].r,why:g?g.why:'Keep the plan'};
+  const tr=traineeFor(e.name), fa=fatigueFor(e.name), lo=e.tg&&e.tg.lo||s.r0||s.r, extrasSoFar=e.sets.filter((x,k)=>k<=j&&x.bonus).length;
+  let app=nx<0?{action:'done',why:'Planned sets finished',code:'enough_for_today'}:{action:'continue',w:r1(toDisp(g?g.w:e.sets[nx].w)),r:g&&g.reps?g.r:e.sets[nx].r,why:g?g.why:'Keep the plan',code:appCode(g,s)};
+  /* learned: if you usually do one more set here (or keep going after "stop"), the trainee suggests it too */
+  if(nx<0&&tr&&(tr.extra>=0.5||tr.pushOn)&&extrasSoFar<2&&!s.pain&&!(s.read&&(s.read.drop||0)>=3)&&s.r>=lo-1)
+    app={action:'extra',w:r1(toDisp(s.w)),r:Math.max(lo,s.r-Math.round(fa?fa.avg:1)),why:'You usually do one more set here',code:'usual_extra_set'};
   if(g&&g.w!=null&&nx>=0&&!g.reps)app.r=e.sets[nx].r;
-  const fa=fatigueFor(e.name);
-  if(nx>=0&&app.w!=null){const same=Math.abs(fromDisp(app.w)-s.w)<0.01,base=same?s.r:repsAt(r1(toDisp(s.w)),s.r,app.w);
-    if(base!=null&&isFinite(base))app.pred=Math.max(1,Math.round(base-(fa?fa.avg:1)-(s.read&&s.read.shortRest?1:0)))}
+  if(app.w!=null){const same=Math.abs(fromDisp(app.w)-s.w)<0.01,base=same?s.r:repsAt(r1(toDisp(s.w)),s.r,app.w);
+    if(base!=null&&isFinite(base))app.pred=Math.max(1,Math.round(base-(fa?fa.avg:1)-(s.read&&s.read.shortRest?1:0)+(tr&&tr.bias||0)))}
   app.conf=confidence(e,j);
   const prevD=decFind(e,j);if(prevD)DEC().splice(DEC().indexOf(prevD),1); /* re-ticking a set replaces its row (same ID, so the sheet updates it) */
   DEC().push({id:prevD?prevD.id:uid(),key:a.started,at:Date.now(),date:todayISO(),eid:e.id,ex:e.name,j,setNo:e.sets.slice(0,j+1).filter(x=>!x.drop).length,
@@ -4098,7 +4126,51 @@ function decLog(e,j){try{
   if(DEC().length>4000)DEC().splice(0,DEC().length-4000);
 }catch(err){ev('js-error','decLog: '+err.message)}}
 function decApp(e,j,app){const d=decFind(e,j);if(d)d.app=app}
-function decAi(e,j,out,say){const d=decFind(e,j);if(!d)return;d.aiRead=typeof out.read==='string'?out.read.slice(0,400):'';d.ai={action:out.decision,w:out.decision==='done'?null:out.weight,r:out.decision==='done'?null:out.reps,rest:out.rest,effort:out.effort,say:say||out.say||''}}
+/* the built-in coach's reason, as the same codes the AI uses */
+function appCode(g,s){if(!g)return s&&s.read&&s.read.away?'distracted_rest':'on_track';const w=String(g.why||'');
+  if(/pain/i.test(w))return 'pain';if(/short rest/i.test(w))return 'short_rest';if(/struggle/i.test(w))return 'struggling';
+  if(g.dir==='up')return /easy/i.test(w)?'felt_easy':'reps_above_range';
+  if(g.dir==='down')return /drop/i.test(w)?'big_rep_drop':/hard/i.test(w)?'felt_hard':'reps_below_range';
+  return /inside your/i.test(w)?'on_track':/easy|beat/i.test(w)?'reps_above_range':'on_track'}
+/* ======== the trainee: the built-in coach learns after every workout from what you did and what the AI said ======== */
+function traineeFor(name){const T=S.trainee;return T&&T.ex&&T.ex[mkey(name)]||null}
+function learnTrainee(){try{
+  const by={}, avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  DEC().filter(d=>d.did).forEach(d=>{const k=mkey(d.ex);(by[k]=by[k]||[]).push(d)});
+  const names={};S.sessions.filter(x=>!x.demo).slice(-30).forEach(x=>x.exercises.forEach(e=>{const k=mkey(e.name);names[k]=e.name;by[k]=by[k]||[]}));
+  const ex={};
+  Object.entries(by).forEach(([k,D])=>{
+    /* reps: how far off its rep guesses were, when you used its weight (+ = you did more than it guessed) */
+    const errs=D.filter(d=>d.app&&d.app.pred!=null&&d.app.w!=null&&d.did.w!=null&&d.did.action!=='stopped'&&d.did.action!=='drop'&&Math.abs(d.did.w-d.app.w)<0.01).map(d=>d.did.r-d.app.pred);
+    const bias=errs.length>=2?clamp(Math.round(avg(errs)*2)/2,-3,3):0;
+    /* weight: did you go heavier or lighter than what was suggested to you (the AI's call when it answered) */
+    let n=0,up=0,down=0;D.forEach(d=>{const c=d.ai&&d.ai.w!=null&&!d.ai.bg?d.ai:d.app;if(!c||c.w==null||d.did.w==null||d.did.action==='stopped'||d.did.action==='drop')return;n++;if(d.did.w>c.w+0.01)up++;else if(d.did.w<c.w-0.01)down++});
+    /* stopping: when it said "stop", did you keep going? */
+    const st=D.filter(d=>d.app&&d.app.action==='done'),kept=st.filter(d=>d.did.action!=='stopped').length;
+    /* extra sets: how often you did more sets than planned */
+    const ses=S.sessions.filter(x=>!x.demo&&x.exercises.some(e=>mkey(e.name)===k)).slice(-6),xs=ses.filter(x=>x.exercises.some(e=>mkey(e.name)===k&&e.sets.some(z=>z.x))).length;
+    /* how often the AI and the trainee agreed (the trainee's goal) */
+    const both=D.filter(d=>d.ai&&d.app),agree=both.filter(d=>decScore(d).agree).length;
+    ex[k]={name:D[0]?D[0].ex:names[k],bias,biasN:errs.length,n,heavier:n>=3&&up/n>=0.4,lighter:n>=3&&down/n>=0.4,pushOn:st.length>=3&&kept/st.length>=0.5,stops:st.length,stopsIgnored:kept,
+      extra:ses.length>=2?Math.round(xs/ses.length*100)/100:0,sessions:ses.length,matchAI:both.length?Math.round(agree/both.length*100):null,pairs:both.length};
+  });
+  const before=JSON.stringify(S.trainee&&S.trainee.ex||{});S.trainee={v:1,at:Date.now(),ex};
+  if(before!==JSON.stringify(ex))ev('trainee-learned',Object.values(ex).filter(x=>x.bias||x.heavier||x.lighter||x.pushOn||x.extra>=0.5).map(x=>`${x.name}: ${[x.bias?`reps ${x.bias>0?'+':''}${x.bias}`:'',x.heavier?'goes heavier':'',x.lighter?'goes lighter':'',x.pushOn?'keeps going after stop':'',x.extra>=0.5?'usually one more set':''].filter(Boolean).join(', ')}`).join('; ')||'nothing new');
+}catch(err){ev('js-error','learnTrainee: '+err.message)}}
+/* notes the AI reads before every set, learned from what you actually did (numbers only, never made up) */
+function coachNotes(name){try{
+  const k=mkey(name), t=traineeFor(name), D=DEC().filter(d=>d.did&&mkey(d.ex)===k), out=[];
+  if(t&&t.stops>=3&&t.pushOn)out.push(`After a "stop" they kept going ${t.stopsIgnored} of ${t.stops} times: don't stop them early unless reps drop a lot or there is pain.`);
+  if(t&&t.extra>=0.5)out.push(`They did more sets than planned in ${Math.round(t.extra*t.sessions)} of their last ${t.sessions} workouts on this exercise.`);
+  if(t&&t.heavier)out.push('They often chose a heavier weight than suggested: suggestions here have been too light.');
+  if(t&&t.lighter)out.push('They often chose a lighter weight than suggested: suggestions here have been too heavy.');
+  const ai=D.filter(d=>d.ai&&d.ai.action!=='done'&&d.ai.w!=null&&d.did.w!=null&&d.did.action!=='stopped'&&Math.abs(d.did.w-d.ai.w)<0.01).map(d=>d.did.r-d.ai.r);
+  if(ai.length>=2){const b=Math.round(ai.reduce((x,y)=>x+y,0)/ai.length*2)/2;if(Math.abs(b)>=1)out.push(`At the weight you suggested they did ${Math.abs(b)} rep${Math.abs(b)===1?'':'s'} ${b>0?'more':'fewer'} than you predicted, on average (${ai.length} sets).`)}
+  const L=liftSessions(name).slice(-3).flatMap(x=>x.sets.map(z=>z.r)).filter(r=>r>0).sort((a,b)=>a-b);
+  if(L.length>=4)out.push(`Their recent sets here were ${L[0]}–${L[L.length-1]} reps.`);
+  return out.slice(0,5);
+}catch(err){return []}}
+function decAi(e,j,out,say,bg,a){const d=decFind(e,j,a);if(!d)return;d.aiRead=typeof out.read==='string'?out.read.slice(0,400):'';d.ai={action:out.decision,w:out.decision==='done'?null:out.weight,r:out.decision==='done'?null:out.reps,rest:out.rest,effort:out.effort,say:say||out.say||'',code:REASONS.includes(out.reason)?out.reason:'',bg:!!bg}}
 /* when a set is ticked, it's what you "did" after the previous set's decision */
 function decFill(e,j){try{
   const s=e.sets[j]; let k=j-1; while(k>=0&&!e.sets[k].done)k--; if(k<0)return;
@@ -4106,6 +4178,7 @@ function decFill(e,j){try{
 }catch(err){}}
 function decClose(a,sess){
   DEC().forEach(d=>{if(d.key!==a.started)return;d.sid=sess.id;const e=a.exercises.find(x=>x.id===d.eid),s=e&&e.sets[d.j];if(s){d.sit.feel=s.feel||'';if(s.strain!=null)d.sit.strain=s.strain;if(s.read)d.sit.read=s.read.text}if(!d.did)d.did={action:'stopped'}});
+  setTimeout(learnTrainee,50); /* after the workout is in your history */
 }
 /* how well did a call predict what you did? (reps off, when you used that weight) */
 function insightRows(){const by={};DEC().filter(d=>d.did).forEach(d=>{(by[d.ex]=by[d.ex]||[]).push({d,sc:decScore(d)})});
@@ -4118,7 +4191,7 @@ function insightRows(){const by={};DEC().filter(d=>d.did).forEach(d=>{(by[d.ex]=
 function decScore(d){
   const did=d.did||{}, sc={};
   const err=c=>c&&c.action==='continue'&&did.action&&did.w!=null&&c.w!=null&&Math.abs(did.w-c.w)<0.01?Math.abs(did.r-(c.pred!=null?c.pred:c.r)):null;
-  sc.appErr=err(d.app); sc.aiErr=d.ai?err({...d.ai,action:d.ai.action==='extra'?'continue':d.ai.action}):null;
+  sc.appErr=err(d.app&&{...d.app,action:d.app.action==='extra'?'continue':d.app.action}); sc.aiErr=d.ai?err({...d.ai,action:d.ai.action==='extra'?'continue':d.ai.action}):null;
   const same=(c)=>c&&(c.action==='done'?did.action==='stopped':did.action&&did.action!=='stopped'&&c.w!=null&&Math.abs(did.w-c.w)<0.01);
   sc.followedApp=d.app?!!same(d.app):null; sc.followedAi=d.ai?!!same(d.ai):null;
   sc.agree=d.ai?(d.app.action==='done')===(d.ai.action==='done')&&(d.app.action==='done'||(d.ai.w!=null&&Math.abs(d.app.w-d.ai.w)<0.01&&Math.abs(d.app.r-d.ai.r)<=1)):null;
@@ -4148,6 +4221,8 @@ function modelRows(){
     rows.push(['mu:'+m,'Muscle',m,ss.length,ss[0],ss.at(-1),'','','','','','','','','',`target ${volTarget(m)??''} sets/wk, doing ${Math.round(wk*10)/10}`,gaps.length?Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length*10)/10:'','',t,'',''])});
   return rows;
 }
+function noteRows(){if(!S.trainee)learnTrainee();const ex=(S.trainee&&S.trainee.ex)||{},t=todayISO();
+  return Object.values(ex).map(x=>['note:'+mkey(x.name),x.name,coachNotes(x.name).join(' ')||'(nothing learned yet)',x.bias?`${x.bias>0?'+':''}${x.bias} reps (${x.biasN} sets)`:'',x.heavier?'yes':'',x.lighter?'yes':'',x.pushOn?`yes (${x.stopsIgnored} of ${x.stops})`:'',x.sessions?`${Math.round(x.extra*100)}% of ${x.sessions} workouts`:'',x.matchAI!=null?x.matchAI:'',x.pairs,t])}
 function scoreRows(){
   const by={}; DEC().filter(d=>d.did).forEach(d=>{const w=weekStart(d.date);(by[w]=by[w]||[]).push(d)});
   const evs=S.events||[];
@@ -4162,10 +4237,10 @@ function decRow(d){const sc=decScore(d),a=d.app||{},ai=d.ai||{},did=d.did||{},s=
   const say=c=>!c||!c.action?'':c.action==='done'?'Stop':c.action==='extra'?'Extra set':c.action==='continue'?'Next set':c.action;
   return [d.id,d.date,hhmm(d.at),d.ex,d.setNo,s.w,s.r,s.tr||'',s.rir!=null?s.rir:'',s.feel||'',s.strain!=null?s.strain:'',s.rest!=null?s.rest:'',s.setSec!=null?s.setSec:'',s.min!=null?s.min:'',s.ready||'',s.block||'',
     say(a),a.w!=null?a.w:'',a.r!=null?a.r:'',a.why||'',say(ai),ai.w!=null?ai.w:'',ai.r!=null?ai.r:'',ai.rest!=null?ai.rest:'',ai.say||'',
-    did.action==='stopped'?'Stopped':did.action==='drop'?'Drop set':did.action==='extra'?'Extra set':did.action?'Next set':'',did.w!=null?did.w:'',did.r!=null?did.r:'',sc.agree==null?'':sc.agree?'yes':'no',sc.appErr!=null?sc.appErr:'',sc.aiErr!=null?sc.aiErr:'',sc.followedApp==null?'':sc.followedApp?'yes':'no',sc.followedAi==null?'':sc.followedAi?'yes':'no',s.read||'',d.aiRead||'',a.pred!=null?a.pred:'',a.conf||'']}
-const SYNC_V=5; /* bump when sheet columns change: everything is re-sent once */
+    did.action==='stopped'?'Stopped':did.action==='drop'?'Drop set':did.action==='extra'?'Extra set':did.action?'Next set':'',did.w!=null?did.w:'',did.r!=null?did.r:'',sc.agree==null?'':sc.agree?'yes':'no',sc.appErr!=null?sc.appErr:'',sc.aiErr!=null?sc.aiErr:'',sc.followedApp==null?'':sc.followedApp?'yes':'no',sc.followedAi==null?'':sc.followedAi?'yes':'no',s.read||'',d.aiRead||'',a.pred!=null?a.pred:'',a.conf||'',a.code||'',ai.code||'',d.ai?(ai.bg?'yes':'no'):'']}
+const SYNC_V=6; /* bump when sheet columns change: everything is re-sent once */
 function pendingRows(all){
-  const y=SY(); all=all||y.v!==SYNC_V; y.d=y.d||{}; y.e=y.e||0; const out={Workouts:[],Sets:[],Targets:[],Coach:[],Body:[],Decisions:[],Events:[],Model:[],Scorecard:[],Insights:[]}, mark={s:{},b:{},c:y.c,d:{},e:y.e,m:null,sc:null};
+  const y=SY(); all=all||y.v!==SYNC_V; y.d=y.d||{}; y.e=y.e||0; const out={Workouts:[],Sets:[],Targets:[],Coach:[],Body:[],Decisions:[],Events:[],Model:[],Scorecard:[],Insights:[],Notes:[]}, mark={s:{},b:{},c:y.c,d:{},e:y.e,m:null,sc:null};
   S.sessions.filter(s=>!s.demo).forEach(s=>{const h=hsh(s);if(!all&&y.s[s.id]===h)return;const r=sessionRows(s);Object.keys(r).forEach(k=>out[k].push(...r[k]));mark.s[s.id]=h});
   (S.coachLog||[]).forEach(x=>{if(!all&&x.at<=y.c)return;const d=new Date(x.at);
     out.Coach.push([`${x.at}-${x.kind}`,x.date||todayISO(),hhmm(x.at),COACH_KIND[x.kind]||x.kind,x.kind==='chat'?x.ask||'':shortAsk(x.ask),x.error?'':answerTxt(x.kind,x.answer),x.used||'',x.error?`${x.error.msg||''}${x.error.detail?' | '+x.error.detail:''}`:'',x.provider||'',x.model||'',x.kind==='chat'?'':x.ask||'',x.answer&&typeof x.answer==='object'?x.answer:'']);mark.c=Math.max(mark.c,x.at)});
@@ -4176,11 +4251,12 @@ function pendingRows(all){
   (S.events||[]).forEach(x=>{if(!all&&x.at<=y.e)return;out.Events.push([`${x.at}-${x.type}`,x.date,hhmm(x.at),x.type,x.detail,x.build]);mark.e=Math.max(mark.e,x.at)});
   const n0=Object.values(out).reduce((a,r)=>a+r.length,0);
   /* learned numbers and the scorecard are recomputed; send only when something else changed or they did */
-  const M=modelRows(), SC=scoreRows(), IN=insightRows(), mh=hsh(M.map(r=>r.slice(0,-1))), sh=hsh(SC), ih=hsh(IN.map(r=>r.slice(0,-1)));
+  const M=modelRows(), SC=scoreRows(), IN=insightRows(), NO=noteRows(), mh=hsh(M.map(r=>r.slice(0,-1))), sh=hsh(SC), ih=hsh(IN.map(r=>r.slice(0,-1))), nh=hsh(NO.map(r=>r.slice(0,-1)));
+  out.Notes=[];if(all||n0||y.no!==nh){out.Notes=NO;mark.no=nh}
   out.Insights=[];if(all||n0||y.ins!==ih){out.Insights=IN;mark.ins=ih}
   if(all||n0||y.m!==mh){out.Model=M;mark.m=mh} if(all||n0||y.sc!==sh){out.Scorecard=SC;mark.sc=sh}
   const n=Object.values(out).reduce((a,r)=>a+r.length,0);
-  return {out,mark,n:n0||((y.m!==mh||y.sc!==sh||y.ins!==ih)?out.Model.length+out.Scorecard.length+out.Insights.length:0)};
+  return {out,mark,n:n0||((y.m!==mh||y.sc!==sh||y.ins!==ih||y.no!==nh)?out.Model.length+out.Scorecard.length+out.Insights.length+out.Notes.length:0)};
 }
 let syncTimer=null;
 function syncSoon(ms=4000){if(!sheetUrl())return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncSheets(false),ms)}
@@ -4191,10 +4267,10 @@ async function syncSheets(all,manual){
   ui.syncing=true; if(manual)render();
   try{
     const mine=!!ownSheet(), who=whoTag(), pre=mine?'':installId().slice(0,6)+':';
-    const tabs=Object.keys(out).filter(k=>out[k].length).map(k=>{const H=SHEET_TABS[k],W=H.length-1;return {name:k,header:H,rows:out[k].map(r=>{const a=r.map(cell).slice(0,W);while(a.length<W)a.push('');a[0]=pre+a[0];a.push(who);return a})}});
+    const tabs=Object.keys(out).filter(k=>out[k].length).map(k=>{const H=SHEET_TABS[k],W=H.length-1;return {name:PERSON_TABS.includes(k)?`${k} ${personTab()}`:k,header:H,rows:out[k].map(r=>{const a=r.map(cell).slice(0,W);while(a.length<W)a.push('');a[0]=pre+a[0];a.push(who);return a})}});
     const res=await fetchT(url,30000,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'Flowfit',build:myBuild(),sentAt:new Date().toISOString(),tabs})});
     const j=await res.json(); if(!j||!j.ok)throw new Error(j&&j.error||'The sheet didn’t accept the data');
-    const y=SY(); Object.assign(y.s,mark.s); Object.assign(y.b,mark.b); y.d=y.d||{}; Object.assign(y.d,mark.d); y.c=Math.max(y.c,mark.c); y.e=Math.max(y.e||0,mark.e); if(mark.r)y.r=Math.max(y.r||0,mark.r); if(mark.del)y.del=Math.max(y.del||0,mark.del); if(mark.ins)y.ins=mark.ins; if(mark.m)y.m=mark.m; if(mark.sc)y.sc=mark.sc; y.last=Date.now(); y.v=SYNC_V; ui.syncErr=null; save();
+    const y=SY(); Object.assign(y.s,mark.s); Object.assign(y.b,mark.b); y.d=y.d||{}; Object.assign(y.d,mark.d); y.c=Math.max(y.c,mark.c); y.e=Math.max(y.e||0,mark.e); if(mark.r)y.r=Math.max(y.r||0,mark.r); if(mark.del)y.del=Math.max(y.del||0,mark.del); if(mark.ins)y.ins=mark.ins; if(mark.no)y.no=mark.no; if(mark.m)y.m=mark.m; if(mark.sc)y.sc=mark.sc; y.last=Date.now(); y.v=SYNC_V; ui.syncErr=null; save();
     if(manual)toast(`Sent ${n} row${n>1?'s':''} to Google Sheets`);
   }catch(e){ui.syncErr=String(e&&e.message||e).slice(0,160);if(manual)toast('Couldn’t reach your sheet. Check the link');}
   finally{ui.syncing=false;render()}
@@ -4519,8 +4595,8 @@ const act={
   /* bring a saved workout back so you can keep logging or fix a set (same ID, so the sheet row is updated, not duplicated) */
   reopen(d){const r=S.reopen;if(!r||r.sid!==d.id)return;if(S.active&&S.active.started){toast('Finish or discard the current workout first');return}
     S.sessions=S.sessions.filter(x=>x.id!==d.id);S.active={...r.a,sid:d.id};S.reopen=null;ev('reopen',S.active.dayName);Object.assign(ui,{finish:null,dockOpen:false,curSet:{},restEnd:0,sel:todayISO(),view:'workout'});try{history.replaceState(null,'','#workout')}catch(e){}wakeOn();buzz(15);render();toast('Workout reopened')},
-  discard(){S.active=null;ui.curSet={};ui.feel=null;if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();render();toast('Workout discarded')},
-  saveWorkout(){ui.curSet={};ui.feel=null;if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}const snap=JSON.parse(JSON.stringify(S.active)),s=commit(S.active);if(s)setTimeout(()=>runRecoveryAI(s),1500);if(s)S.reopen={sid:s.id,date:s.date,a:snap};S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();buzz([30,60,30,60,60]);render();window.scrollTo({top:0,behavior:'smooth'});if(s){toast(`Saved · ${sessSets(s)} sets · ${fmtVol(sessVol(s))} ${U()}`,()=>act.reopen({id:s.id}));if(coachReady()){if(online()){/* the recap is now built from your logs, no Coach call needed */if(aiMode())setTimeout(planAhead,4000)}else{pend('recap:'+s.id);if(aiMode())pend('ahead')}}}},
+  discard(){S.active=null;ui.curSet={};ui.feel=null;if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}ui.aiQ=[];ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();render();toast('Workout discarded')},
+  saveWorkout(){ui.curSet={};ui.feel=null;aiFlush();const snap=JSON.parse(JSON.stringify(S.active)),s=commit(S.active);if(s)setTimeout(()=>runRecoveryAI(s),1500);if(s)S.reopen={sid:s.id,date:s.date,a:snap};S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();buzz([30,60,30,60,60]);render();window.scrollTo({top:0,behavior:'smooth'});if(s){toast(`Saved · ${sessSets(s)} sets · ${fmtVol(sessVol(s))} ${U()}`,()=>act.reopen({id:s.id}));if(coachReady()){if(online()){/* the recap is now built from your logs, no Coach call needed */if(aiMode())setTimeout(planAhead,4000)}else{pend('recap:'+s.id);if(aiMode())pend('ahead')}}}},
   stepW(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];const v=stepFrom(e.name,r1(toDisp(s.w)),+d.d>0?1:-1);setW(e,c,fromDisp(v));bump('sw-'+e.id)},
   stepR(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];if(s.pr==null&&!s.done)s.pr=s.r;s.r=clamp(s.r+(+d.d),1,100);if(!s.done)s.edited=true;propR(e,c);render();bump('sr-'+e.id)},
   pickSet(d){const e=S.active.exercises[d.i];ui.curSet[e.id]=+d.j;render()},
@@ -4738,7 +4814,7 @@ const act={
   feel(d){const e=S.active.exercises[+d.i],s=e&&e.sets[+d.j];if(!s||!s.done)return;s.feel=d.v;computeStrain(e,+d.j);buzz(10);
     if(!(aiMode()&&online())&&maybeBonus(e,+d.j)){render();return}
     if(!(e.sug&&e.sug.src==='ai'))adjustNext(e,+d.j);
-    if(ui.aiPend&&ui.aiPend.eid===e.id&&ui.aiPend.j===+d.j){clearTimeout(ui.aiPend.t);ui.aiPend=null;runNextSet(e,+d.j)}
+    if(ui.aiPend&&ui.aiPend.eid===e.id&&ui.aiPend.j===+d.j){const p=ui.aiPend;clearTimeout(p.t);ui.aiPend=null;(ui.aiQ||(ui.aiQ=[])).unshift(p);aiPump()}
     setTimeout(()=>{if(ui.feel&&ui.feel.eid===e.id&&ui.feel.j===+d.j){ui.feel=null;renderDock()}},700);render()},
   useSug(d){const e=S.active.exercises[+d.i];if(!e||!e.sug)return;const g=e.sug;ev('used-suggestion',`${e.name}: ${fmtW(g.w)} × ${g.r||''} (${g.src||'app'})`);e.sets.forEach((x,k)=>{if(!x.done&&!x.drop){x.w=g.w;if(g.reps){x.r=g.r;x.r0=g.r}if(g.src==='ai'){x.r=g.r;x.r0=g.r;if(k===e.sets.findIndex(y=>!y.done&&!y.drop))x.rir=g.rir}}});delete e.sug;buzz(15);render();bump('sw-'+e.id)},
   whyTarget(d){const e=S.active&&S.active.exercises[+d.i];if(e&&e.tg&&e.tg.kind!=='new')runWhy(e)},
@@ -4825,7 +4901,7 @@ function maybeBonus(e,j){
   decApp(e,j,{action:'extra',w:r1(toDisp(w)),r:rr,why:'Felt easy: one more set'});
   e.bonus=(e.bonus||0)+1; delete e.sug; ui.openEx=e.id; ui.feel=null;
   if(ui.finish==='confirm'){ui.finish=null;ui.dockOpen=false}
-  if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}
+  aiFlush();
   const id=e.id; buzz(20);
   setTimeout(()=>toast(`Easy? One more set ${failureOK(e.name)?'to failure':'with 1 rep left'}`,()=>{const ex=S.active&&S.active.exercises.find(x=>x.id===id);if(ex&&ex.sets.at(-1).bonus&&!ex.sets.at(-1).done){ex.sets.pop();ex.bonus--;render()}}),260);
   return true;
