@@ -1,0 +1,14 @@
+/* ===== Exercise cards v9: one top row for open and closed; only the details below unfold ===== */
+.card.exc{padding:14px!important;gap:0!important}
+.exc-row{display:flex;align-items:center;gap:14px;min-height:56px}
+.ex-ic.ext{width:56px!important;height:56px!important;border-radius:max(10px,calc(var(--r-lg) - 6px))!important;flex:none}
+.ex-ic.ext.thumb img{transform:scale(1.16);transform-origin:50% 45%}
+.exc-row .exc-main{gap:4px}
+.ex-body{min-width:0}
+.ex-in{display:flex;flex-direction:column;gap:12px;padding-top:14px}
+.ex-ghost{overflow:hidden;pointer-events:none}
+.ex-last{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.ex-foot .grow{flex:1 1 auto}
+.ex-ic.thumb.ext{background:#fff}
+

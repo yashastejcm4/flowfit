@@ -1,0 +1,27 @@
+/* ===== Spacing system (the app's guideline: every gap comes from this scale) =====
+   4 · 8 · 12 · 16 · 24 · 32. Page sides 16. Between cards 12. Section title: 24 above, 12 below.
+   Inside a card or list: 16 all round. List rows: 14 top and bottom, 16 sides, dividers inset to the text.
+   Icons: 16 inline with small text, 20 in rows and buttons, 24 in the nav. Every tap target at least 44. */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px}
+#app{padding-left:max(var(--s4),env(safe-area-inset-left,0px));padding-right:max(var(--s4),env(safe-area-inset-right,0px));padding-top:var(--s4)}
+#main{gap:var(--s3)}
+.sec{margin-top:var(--s3);min-height:28px}
+.card{padding:var(--s4);gap:var(--s3)}
+.grp{padding:var(--s1) var(--s4)}
+.grp.flat{padding:0 var(--s4)}
+.li{min-height:60px;padding:14px 0;gap:var(--s3)}
+.li.col{padding:var(--s4) 0;gap:var(--s3)}
+.li .lt{gap:4px}
+.li .lt b{font-size:16px;line-height:1.3}
+.li .lt span{font-size:14px;line-height:1.4}
+.li .lv{gap:var(--s1)}
+.stats3,.body4{gap:var(--s2)}
+.stat{padding:var(--s3)}
+.kv-grid{padding:var(--s3) var(--s4);gap:var(--s3)}
+.row{gap:var(--s2)}
+.mchips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.mode-opts{gap:var(--s2)}
+.mode-opts button{min-height:76px;padding:var(--s3)}
+.sheet-body{gap:var(--s4)}
+.legend{gap:var(--s3)}
+html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40;pointer-events:none}

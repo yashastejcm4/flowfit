@@ -1,0 +1,205 @@
+/* ---------- views: workout ---------- */
+function curIdx(e){const c=ui.curSet[e.id];if(c!=null&&c<e.sets.length)return c;const u=e.sets.findIndex(s=>!s.done);return u<0?e.sets.length-1:u}
+const TG_IC={up:'↑',hold:'→',down:'↓',new:'+',coach:'★',ai:'★'};
+const TG_W={up:'Go up',hold:'Same as last time',down:'Go lighter',new:'',coach:'Coach',ai:'Coach'};
+function targetText(e){const tg=e.tg;if(!tg)return '';const reps=tg.lo===tg.hi?`${tg.lo}`:`${tg.lo}–${tg.hi}`;return tg.kind==='new'?`Find your weight · ${reps} reps`:`${fmtW(tg.w)} ${U()} × ${tg.r}`}
+function targetLine(e,i){
+  const tg=e.tg; if(!tg) return '';
+  const k='why:'+e.name, w=C().why&&C().why[e.name], wv=w&&w.date===todayISO()&&Math.abs(w.w-tg.w)<0.01&&w.r===tg.r, showWhy=ui.whyOpen===e.id;
+  return `<div class="tl"><button class="tchip k-${tg.kind} tap" data-a="toggleWhy" data-id="${e.id}" aria-expanded="${showWhy}"><span class="tic" aria-hidden="true">${TG_IC[tg.kind]}</span><b class="tn">${targetText(e)}</b>${TG_W[tg.kind]?`<span class="tw">${TG_W[tg.kind]}</span>`:''}<span class="chev ${showWhy?'up':''}">${I('chevD',14)}</span></button>
+    ${ui.busy.plan&&!e.sets.some(x=>x.done)?`<span class="sm c-lime">Coach is planning…</span>`:''}</div>
+    ${showWhy?`<div class="why-pop"><span class="sm muted">${esc(tg.why)}</span>${ui.busy[k]?skel(2):wv?`<div class="why-ai">${aiMark(18)}<span>${esc(w.text)}</span></div>`:coachReady()&&tg.kind!=='new'?`<button class="link tap" data-a="whyTarget" data-i="${i}" ${offBtn()}>Ask Coach why</button>`:''}${errLine(k)}</div>`:''}`;
+}
+function focusId(){const a=S.active;if(!a)return null;const e=a.exercises.find(x=>!x.skipped&&x.sets.some(s=>!s.done));return e?e.id:null}
+function isOpen(e){return ui.openEx?ui.openEx===e.id:e.id===focusId()}
+function mdLite(t){const out=[];let ul=null;
+  String(t||'').trim().split(/\n+/).forEach(line=>{const l=line.trim();if(!l)return;
+    const b=l.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/), fmt=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*/,'');
+    if(b){if(!ul){ul=[];out.push(ul)}ul.push(`<li>${fmt(b[1])}</li>`)}else{ul=null;out.push(`<p>${fmt(l)}</p>`)}});
+  return out.map(x=>Array.isArray(x)?`<ul>${x.join('')}</ul>`:x).join('')}
+function nSets(n){return `${n} set${n===1?'':'s'}`}
+function dots(e){return ''}
+
+function exCard(e,i){
+  const all=e.sets.every(x=>x.done), dn=e.sets.filter(x=>x.done), open=isOpen(e)&&!e.skipped;
+  const md=mainSets(dn), top=md.length?md.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a):null, nd=dn.length-md.length;
+  const sub=e.skipped?'Skipped':all&&top?`${nSets(md.length)} · best ${fmtW(top.w)} ${U()} × ${top.r}${nd?` · ${nd} drop${nd>1?'s':''}`:''}`:dn.length?`${dn.length} of ${nSets(e.sets.length)} done · ${targetText(e)}`:`${e.later&&!all?'Later · ':''}${targetText(e)} · ${nSets(e.sets.length)}`;
+  /* the top row is identical open or closed, so opening a card never moves its picture or name */
+  const dropLink=!open&&all&&!e.skipped&&S.active.lastDone===e.id?`<button class="link tap" style="flex:none" data-a="addDrop" data-i="${i}">+ Drop</button>`:'';
+  const head=`<div class="exc-row">${mediaThumb(e.name,'ext')}
+      <button class="exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="${open}"><span class="exc-n">${esc(e.name)}</span><span class="exc-s tn">${all?`<span class="c-lime">${I('check',13)}</span> `:''}${esc(sub)}</span></button>
+      ${e.skipped?`<button class="link tap" data-a="skip" data-i="${i}">Undo</button>`:dropLink}</div>`;
+  if(!open) return `<section class="card exc ${all?'done':''} ${e.skipped?'skipped':''}" id="ex-${e.id}">${head}</section>`;
+  const lp=lastPerf(e.name,todayISO()), c=curIdx(e), s=e.sets[c];
+  const nx=e.sug?e.sets.findIndex((x,k)=>k>e.sug.from&&!x.done&&!x.drop):-1;
+  let note='';
+  if(ui.busy['set:'+e.id]) note=`<div class="note ai">${aiTag(true)}<span class="muted">Reading that set…</span></div>`;
+  else if(e.sug&&nx>=0&&(e.sug.src==='ai'||Math.abs(e.sug.w-e.sets[nx].w)>0.01||e.sug.reps&&e.sug.r!==e.sets[nx].r)) note=`<div class="note ${e.sug.src==='ai'?'ai':e.sug.dir}">${e.sug.src==='ai'?aiTag():''}<span>${esc(e.sug.src==='ai'&&ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000?ui.coachSay.text:e.sug.why)}</span></div>`;
+  else if(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000) note=`<div class="note ai">${aiTag()}<span>${esc(ui.coachSay.text)}</span></div>`;
+  return `<section class="card exc ex open ${all?'allDone':''}" id="ex-${e.id}">${head}<div class="ex-body"><div class="ex-in">
+   ${lp?`<div class="ex-last">Last time ${fmtW(lp.w)} ${U()} × ${(r=>r.length>4?r.slice(0,4).join(', ')+` +${r.length-4} more`:r.join(', '))(lp.sets.map(x=>x.r))}</div>`:''}
+   ${targetLine(e,i)}
+   <div class="steppers">
+    <div><div class="stp-l">Weight (${U()}) <button class="link plain tap stp-inc" data-a="openInc" data-i="${i}" data-n="${esc(e.name)}" aria-label="Weight jump for ${esc(e.name)}: ${stepFor(e.name)} ${U()}${!hasInc(e.name)&&learnedStep(e.name)?', learned from your logs':''}. Change">${stepFor(e.name)} ${U()} steps${e.machine?` · machine ${e.machine}`:''}</button></div><div class="stp" id="sw-${e.id}"><button class="tap" data-a="stepW" data-i="${i}" data-d="-1" aria-label="Less weight">${I('minus',18)}</button><input id="w-${e.id}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-num="dec" data-c="setW" data-i="${i}" value="${toDisp(s.w).toFixed(1)}" aria-label="Weight for set ${c+1}"><button class="tap" data-a="stepW" data-i="${i}" data-d="1" aria-label="More weight">${I('plus',18)}</button></div></div>
+    <div><div class="stp-l">Reps</div><div class="stp" id="sr-${e.id}"><button class="tap" data-a="stepR" data-i="${i}" data-d="-1" aria-label="Fewer reps">${I('minus',18)}</button><input id="r-${e.id}" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" data-num="int" data-c="setR" data-i="${i}" value="${s.r}" aria-label="Reps for set ${c+1}"><button class="tap" data-a="stepR" data-i="${i}" data-d="1" aria-label="More reps">${I('plus',18)}</button></div></div>
+   </div>
+   <div class="sets">${e.sets.map((x,j)=>`${x.drop?'<div class="dropw">':''}<div class="set ${j===c?'cur':''} ${x.done?'done':''}${x.drop?' drop':''}" data-a="pickSet" data-i="${i}" data-j="${j}">
+     <span class="n">${x.drop?'Drop':x.bonus?'Extra':'Set '+(j+1-e.sets.slice(0,j).filter(y=>y.drop).length)}</span><span class="w">${fmtW(x.w)} ${U()} × ${x.r}${x.done?(x.feel?` <span class="feelt">${{easy:'Easy',good:'Good',hard:'Hard'}[x.feel]}</span>`:''):x.rir!=null?` <span class="rir ${x.rir===0?'fail':''}">${rirText(x.rir)}</span>`:''}</span>
+     ${j===nx&&(Math.abs(e.sug.w-x.w)>0.01||(e.sug.src==='ai'||e.sug.reps)&&e.sug.r!==x.r)?`<button class="sug ${e.sug.src==='ai'?'ai':e.sug.dir==='same'?'up':e.sug.dir} tap" data-a="useSug" data-i="${i}" aria-label="Use ${fmtW(e.sug.w)} ${U()} × ${e.sug.r||x.r} for the remaining sets">${e.sug.src==='ai'?'★':e.sug.dir==='up'?'↑':e.sug.dir==='same'?'=':'↓'} ${fmtW(e.sug.w)}${e.sug.src==='ai'||e.sug.reps?` × ${e.sug.r}`:''}</button>`:'<span></span>'}
+     <button class="check tap" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${x.done}" aria-label="Mark set ${j+1} done">${I('check',18)}</button></div>${x.done&&!x.feel&&ui.feel&&ui.feel.eid===e.id&&ui.feel.j===j?`<div class="feelrow" role="group" aria-label="How did set ${j+1} feel? Optional"><span>How did it feel?</span>${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,l])=>`<button class="tap" data-a="feel" data-i="${i}" data-j="${j}" data-v="${v}">${l}</button>`).join('')}</div>`:''}${x.drop?'</div>':''}`).join('')}</div>
+   ${note}
+   <div class="ex-foot"><button class="link tap" data-a="addSet" data-i="${i}">+ Add set</button>${e.sets.some(x=>x.done)&&!e.sets.some(x=>x.drop&&!x.done)?`<button class="link tap" data-a="addDrop" data-i="${i}">+ Drop</button>`:''}${e.sets.some(x=>x.done)?'':`<button class="link plain tap" data-a="openSwap" data-i="${i}">Swap</button>`}${e.sets.length>1&&!e.sets.at(-1).done?`<button class="link plain tap" data-a="rmSet" data-i="${i}">Remove last</button>`:''}<span class="grow"></span><button class="link plain tap" data-a="later" data-i="${i}" ${e.sets.some(x=>x.done)||!nextOpenAfter(i)?'disabled':''} aria-label="Machine busy: do ${esc(e.name)} later">Later</button><button class="link plain tap" data-a="skip" data-i="${i}">Skip</button></div>
+  </div></div></section>`;
+}
+function sessionCard(s){
+  const mins=Math.max(1,Math.round((s.end-s.start)/60000)), conf=ui.confirm==='del:'+s.id;
+  return `<section class="card" id="s-${s.id}">
+   <div class="card-top"><span class="badge">Completed${s.demo?' · sample':''}</span><span class="sm muted">${fmtD(s.date)}</span></div>
+   <h2 style="font-size:20px;font-weight:700">${esc(s.dayName)}</h2>
+   <div class="kv-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kv"><div class="k"><span class="c-orange">${I('layers',14)}</span>Sets</div><div class="v">${sessSets(s)}</div></div>
+    <div class="kv"><div class="k"><span>${I('dumbbell',14)}</span>Exercises</div><div class="v">${s.exercises.filter(e=>e.sets.some(x=>x.done!==false)).length}</div></div>
+    <div class="kv"><div class="k"><span class="c-teal">${I('clock',14)}</span>Time</div><div class="v">${mins}m</div></div></div>
+   ${recapBlock(s)}
+   <details class="sum-d"><summary class="tap">All sets <span class="muted">· ${s.exercises.length} exercise${s.exercises.length===1?'':'s'}</span>${I('chevD',16)}</summary><ul class="sum-list">${s.exercises.map(e=>`<li><span style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}</span><span class="tn">${e.sets.map(x=>`${fmtW(x.w)}×${x.r}`).join('  ')}</span></li>`).join('')}</ul></details>
+   ${conf?`<div class="row"><button class="btn btn-sm tap" style="background:var(--danger);color:#fff" data-a="delSession" data-id="${s.id}">Delete workout</button><button class="btn btn-ghost btn-sm tap" data-a="cancelConfirm">Keep</button></div>`
+        :`<div class="row spread"><div class="row" style="gap:16px"><button class="link tap" data-a="editSess" data-id="${s.id}">${I('pencil',15)} Edit</button>${S.reopen&&S.reopen.sid===s.id&&s.date===todayISO()?`<button class="link tap" data-a="reopen" data-id="${s.id}">Continue workout</button>`:''}</div><button class="link plain tap" data-a="askDel" data-id="${s.id}">Delete</button></div>`}
+  </section>`;
+}
+/* Recap in plain words: today against the last time you did this same workout (usually last week).
+   Every number comes from your logs, so it is always right and needs no Coach key. */
+function recapData(s){
+  const all=sorted(), at=all.findIndex(x=>x.id===s.id), before=all.slice(0,at<0?all.length:at).filter(x=>x.date<=s.date&&x.id!==s.id);
+  const same=n=>x=>x.name.toLowerCase()===n.toLowerCase();
+  const prev=[...before].reverse().find(x=>x.dayId&&x.dayId===s.dayId)||null;
+  const best=ms=>ms.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a);
+  const pl=n=>(k,w)=>`${k} ${w}${k===1?'':'s'}`;
+  const rows=s.exercises.map(e=>{const ms=mainSets(e.sets);if(!ms.length)return null;const t=best(ms);
+    let pe=prev&&prev.exercises.find(same(e.name));
+    if(!pe||!mainSets(pe.sets).length){const p2=[...before].reverse().find(x=>x.exercises.some(y=>same(e.name)(y)&&mainSets(y.sets).length));pe=p2&&p2.exercises.find(same(e.name))}
+    if(!pe)return {e,t,n:ms.length,dir:'new',say:'New, nothing to compare yet'};
+    const pm=mainSets(pe.sets),pt=best(pm),dw=t.w-pt.w,dr=t.r-pt.r,ds=ms.length-pm.length,u=U();
+    let dir='same',say='Same as last time';
+    if(dw>0.01){dir='up';say=`${fmtW(dw)} ${u} more`}
+    else if(dw<-0.01){dir='down';say=`${fmtW(-dw)} ${u} lighter`}
+    else if(dr>0){dir='up';say=pl()(dr,'more rep')}
+    else if(dr<0){dir='down';say=`${-dr} fewer rep${dr===-1?'':'s'}`}
+    else if(ds>0){dir='up';say=ds===1?'One extra set':`${ds} extra sets`}
+    else if(ds<0){dir='down';say=ds===-1?'One set fewer':`${-ds} fewer sets`}
+    return {e,t,pt,n:ms.length,pn:pm.length,dir,say}}).filter(Boolean);
+  const cmp=rows.filter(r=>r.dir!=='new'),up=cmp.filter(r=>r.dir==='up').length,dn=cmp.filter(r=>r.dir==='down').length;
+  let head;
+  if(!cmp.length)head=prev?'Nothing to compare yet.':'This is your starting point. Next time you’ll see how you compare.';
+  else if(up===cmp.length)head=cmp.length===1?'Better than last time.':'Better than last time on every exercise.';
+  else if(up)head=`Better than last time on ${up} of ${cmp.length} exercises.`;
+  else if(dn===cmp.length)head='A lighter day than last time. That’s normal now and then.';
+  else if(dn)head='Mostly the same as last time, a little lighter on some.';
+  else head='Same as last time. Holding steady counts.';
+  const sets=sessSets(s),mins=Math.max(1,Math.round((s.end-s.start)/60000));
+  const tot=prev?{sets:sessSets(prev),mins:Math.max(1,Math.round((prev.end-prev.start)/60000))}:null;
+  /* next time: one small target on the heaviest lift */
+  let next='';const main=[...rows].sort((a,b)=>b.t.w-a.t.w)[0];
+  if(main){const pe=S.plan.flatMap(d=>d.exercises).find(same(main.e.name)),hi=(pe&&(pe.repsHi||pe.reps))||12,last=mainSets(main.e.sets).at(-1);
+    const nm=esc(main.e.name);
+    next=main.t.r>=hi?`Try ${fmtW(main.t.w+fromDisp(stepFor(main.e.name)))} ${U()} on ${nm}. You hit the top of your rep range.`
+      :last&&last.r<main.t.r?`On ${nm}, get ${main.t.r} reps on your last set too (today ${last.r}).`
+      :`On ${nm}, aim for ${main.t.r+1} reps at ${fmtW(main.t.w)} ${U()}.`}
+  return {prev,rows,head,sets,mins,tot,next}}
+function recapBlock(s){
+  const R=recapData(s);if(!R.rows.length)return '';
+  const ic={up:'↑',down:'↓',same:'=',new:'•'};
+  const since=R.prev?`vs ${esc(R.prev.dayName||'last time')}, ${fmtD(R.prev.date)}`:'';
+  return `<div class="fix recap2"><div class="row" style="gap:8px">${aiMark(20)}<b>Recap</b>${since?`<span class="sm muted rc-since">${since}</span>`:''}</div>
+    <p class="rc-head">${esc(R.head)}</p>
+    <ul class="rc-list">${R.rows.map(r=>`<li class="rc-${r.dir}"><span class="rc-ic" aria-hidden="true">${ic[r.dir]}</span><span class="rc-t"><b>${esc(r.e.name)}</b><span class="rc-s">${fmtW(r.t.w)} ${U()} × ${r.t.r}${r.pt?` <span class="muted">(last time ${fmtW(r.pt.w)} × ${r.pt.r})</span>`:''}</span><span class="rc-say">${esc(r.say)}</span></span></li>`).join('')}</ul>
+    <p class="sm muted">${nSets(R.sets)} in ${R.mins} min${R.tot?` · last time ${nSets(R.tot.sets)} in ${R.tot.mins} min`:''}</p>
+    ${R.next?`<p class="rc-next"><b>Next time:</b> ${R.next}</p>`:''}</div>`;
+}
+function weekStrip(){
+  const t=todayISO(), ws=weekStart(ui.sel);
+  return `<div class="week" id="week">${[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k),dt=parseISO(d),has=S.sessions.some(s=>s.date===d);
+    return `<button class="day tap ${d===ui.sel?'sel':''} ${d===t?'today':''}" data-a="sel" data-d="${d}" aria-label="${fmtD(d)}" aria-pressed="${d===ui.sel}">${WD[dt.getDay()]}<b>${dt.getDate()}</b><i class="${has?'on':''}"></i></button>`}).join('')}</div>`;
+}
+function viewWorkout(){
+  const t=todayISO(), sel=ui.sel, sd=parseISO(sel), hr=new Date().getHours();
+  const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  const first=(S.profile.name||'').trim().split(/\s+/)[0];
+  let h=`<header class="hello"><div class="who"><h1>${greet}${first?', '+esc(first):''}</h1></div><button class="icon-round tap" data-a="openCal" aria-label="Open calendar">${I('calendar',21)}</button></header>
+   <div class="row spread"><span class="sm muted">${MONTHS[sd.getMonth()]} ${sd.getFullYear()}</span>${sel!==t?`<button class="link tap" data-a="sel" data-d="${t}">Back to today</button>`:''}</div>
+   ${weekStrip()}`;
+  if(!S.profile.name&&!S.nameAsked)h+=`<section class="card name-ask"><label for="homeName">What should we call you?</label><div class="row"><input id="homeName" class="field" maxlength="24" autocomplete="given-name" placeholder="Your name"><button class="btn btn-primary btn-sm tap" data-a="homeName">Save</button></div><button class="name-x tap" data-a="homeNameSkip" aria-label="Not now">${I('x',16)}</button></section>`;
+  const done=S.sessions.filter(s=>s.date===sel);
+  if(!S.plan.length&&!done.length&&sel===t){
+    return h+`<section class="card empty"><div class="brand-hero sm">${logoMark(48)}</div><span class="badge">No plan yet</span><h3>Set up your split</h3><p>Paste your plan or build your days by hand. Today's workout shows up here once you have one.</p><div class="row wrap"><button class="btn btn-primary btn-sm tap" data-a="openImport">${I('download',18)} Import plan</button><button class="btn btn-ghost btn-sm tap" data-a="nav" data-v="plan">Build by hand</button></div></section>`;
+  }
+  if(sel===t&&S.active){
+    const a=S.active, live=a.exercises.filter(e=>!e.skipped);
+    h+=`<div class="sec"><h2>Today's exercises</h2><span class="sm muted">${live.length} exercise${live.length===1?'':'s'}${a.exercises.length>live.length?` · ${a.exercises.length-live.length} skipped`:''}</span></div>`;
+    h+=a.exercises.map(exCard).join('');
+  }
+  if(done.length) h+=`<div class="sec"><h2>${sel===t?'Done today':'Logged'}</h2></div>`+done.map(sessionCard).join('');
+  if(sel===t&&!S.active&&done.length) h+=`<button class="btn btn-line btn-block tap" data-a="another">${I('plus',18)} Start another workout</button>`;
+  if(!done.length&&!(sel===t&&S.active)){
+    if(sel<t) h+=`<section class="card empty"><span class="sm muted">${WD[sd.getDay()]} · ${fmtD(sel)}</span><h3>Rest day</h3><p>Nothing logged on this day.</p></section>`;
+    else if(sel>t){const pj=projectDay(sel),nd=pj&&S.plan.find(d=>d.id===(pj.rest?pj.nextId:pj.id)),wd=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][sd.getDay()];
+      if(!nd)h+=`<section class="card empty"><span class="badge">Planned</span><h3>Nothing planned</h3><p>Add exercises to your plan to see what comes next.</p></section>`;
+      else if(pj.rest)h+=`<section class="card empty"><span class="badge muted-b">Rest day</span><h3>Rest</h3><p>${wd} is a rest day. Next up after it: ${esc(nd.name)}.</p></section>`;
+      else h+=`<section class="card empty"><span class="badge">Planned · ${wd}</span><h3>${esc(nd.name)}</h3><p>${dayMuscles(nd).join(', ')} · ${nSets(daySets(nd))}. If you miss a day, the rotation just moves along.</p></section>`}
+    else if(S.plan.length) h+=`<section class="card empty"><span class="badge">Nothing to train</span><h3>Your days have no exercises yet</h3><p>Add exercises to at least one day and today's workout will show up here.</p><div><button class="btn btn-primary btn-sm tap" data-a="nav" data-v="plan">Open plan</button></div></section>`;
+  }
+  return h;
+}
+/* AI mark: a solid 3D spark (stacked layers give it thickness) that sways at rest and spins in 3D while the coach thinks */
+const aiSpark=(cx,cy,R,k=.17,lean=-.14)=>{const c=R*k,P=(x,y)=>`${(cx+x+(-y)*lean).toFixed(2)} ${(cy+y).toFixed(2)}`;
+  return `M${P(0,-R)}C${P(c,-c)} ${P(c,-c)} ${P(R,0)}C${P(c,c)} ${P(c,c)} ${P(0,R)}C${P(-c,c)} ${P(-c,c)} ${P(-R,0)}C${P(-c,-c)} ${P(-c,-c)} ${P(0,-R)}Z`};
+const AIM_CORE=aiSpark(50,50,48),AIM_MINI=aiSpark(50,50,46,.2);
+function aiMark(z=20,st='idle'){const id='aim'+z+st,depth=Math.max(2,Math.min(18,Math.round(z/9))),dz=z*.075/depth,small=z<20;
+  const grad=`<linearGradient id="${id}g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ecffc4"/><stop offset=".45" stop-color="#c6f46f"/><stop offset="1" stop-color="#94c62e"/></linearGradient>`;
+  const svg=(inner,style='',cls='')=>`<svg viewBox="0 0 100 100" class="${cls}" style="${style}" aria-hidden="true">${inner}</svg>`;
+  let L='';for(let i=depth;i>=1;i--){const t=i/depth;L+=svg(`<path d="${AIM_CORE}" fill="rgb(${Math.round(70+40*(1-t))},${Math.round(104+50*(1-t))},${Math.round(14+16*(1-t))})"/>`,`transform:translateZ(${(-i*dz).toFixed(2)}px)`)}
+  const back=svg(`<defs>${grad}</defs><path d="${AIM_CORE}" fill="url(#${id}g)"/>`,`transform:translateZ(${(-(depth+1)*dz).toFixed(2)}px) rotateY(180deg);filter:brightness(.85)`);
+  const front=svg(`<defs>${grad}<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="${id}c"><path d="${AIM_CORE}"/></clipPath></defs><path d="${AIM_CORE}" fill="url(#${id}g)"/>${small?'':`<g clip-path="url(#${id}c)"><path d="${AIM_CORE}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.6"/><rect class="sweep" x="10" y="-10" width="30" height="120" fill="url(#${id}s)" transform="translate(-120 0)" style="mix-blend-mode:soft-light"/></g>`}`,'backface-visibility:hidden','face');
+  const md=Math.max(1,Math.round(depth/2)),mdz=z*.05/md;let ML='';if(!small)for(let i=md;i>=1;i--)ML+=svg(`<path d="${AIM_MINI}" fill="#6f9a1e"/>`,`transform:translateZ(${(-i*mdz).toFixed(2)}px)`);
+  return `<span class="aim" data-s="${st}" style="--z:${z}px" aria-hidden="true"><span class="halo"></span><span class="ring"></span><span class="rig">${back}${L}${front}</span>${small?'':`<span class="mini">${ML}${svg(`<defs>${grad}</defs><path d="${AIM_MINI}" fill="url(#${id}g)"/>`)}${svg(`<path d="${aiSpark(50,50,70,.1,0)}" fill="#fff"/>`,'','shine')}</span>`}</span>`}
+const aiTag=(busy)=>`<span class="ai-tag${busy?' think':''}">${aiMark(20,busy?'think':'idle')}<span class="ai-lbl">AI Coach</span></span>`;
+function sayBubble(){const c=ui.coachSay;if(!c||Date.now()-c.t>150000)return '';if(c.eid&&S.active&&S.active.exercises.some(e=>e.id===c.eid&&isOpen(e)))return '';return `<div class="say" key="say-${c.t}">${aiTag()}<span>${esc(c.text)}</span></div>`}
+
+
+const READY={fresh:['Fresh','Go for the top of your rep ranges'],normal:['Normal','Train as planned'],tired:['Tired','5% lighter, one less set on accessories']};
+function dockWorkout(){
+  const a=S.active; if(!a) return '';
+  const d=S.plan.find(x=>x.id===a.dayId), di=S.plan.indexOf(d)+1;
+  const live=a.exercises.filter(e=>!e.skipped);
+  const total=live.reduce((n,e)=>n+e.sets.length,0), dn=live.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);
+  const vol=live.reduce((n,e)=>n+e.sets.filter(s=>s.done).reduce((b,s)=>b+s.w*s.r,0),0);
+  const open=ui.dockOpen||!!ui.finish, fb='', resting=ui.restEnd>Date.now();
+  const Cc=2*Math.PI*19, frac=resting?(ui.restEnd-Date.now())/ui.restTotal:0, ld=lastDone(a.dayId);
+  const muscles=[...new Set(live.map(e=>e.muscle))];
+  let more;
+  if(ui.finish==='ready'){const c=chk(), sl=soreList(a);
+    const row=(k,label,opts,m)=>`<div class="chk-row"><span>${esc(label)}</span><div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([v,l])=>`<button class="tap" aria-pressed="${(m?(c.sore[m]||'fresh'):c[k])===v}" data-a="chkPick" data-k="${k}" data-v="${v}"${m?` data-m="${m}"`:''}>${l}</button>`).join('')}</div></div>`;
+    more=`<div><b style="font-size:16px">Before we start</b><div class="sm muted" style="margin-top:2px">Change anything that’s off. Targets adjust.</div></div>
+     <div class="chk">${row('sleep','Sleep',[['bad','Bad'],['ok','OK'],['good','Good']])}${row('energy','Energy',[['low','Low'],['ok','OK'],['high','High']])}${sl.map(m=>row('sore',m+' sore?',[['fresh','No'],['abit','Some'],['sore','Very']],m)).join('')}${row('joint','Joint pain',[['no','No'],['yes','Yes']])}</div>
+     <div class="sm muted">${esc(chkSummary(c,a))}</div>
+     <button class="btn btn-primary btn-block tap" data-a="start" data-r="auto">Start workout ${I('chevR',18)}</button>
+     <button class="link plain tap" data-a="keepGoing">Not yet</button>`}
+  else if(ui.finish==='confirm') more=`<div class="sm muted">${dn} of ${total} sets logged</div>${dn?'':'<p class="err">Log at least one set to save this workout.</p>'}
+     <button class="btn btn-primary btn-block tap" data-a="saveWorkout" ${dn?'':'disabled'}>${I('check',18)} Save workout</button>
+     <div class="row spread"><button class="link plain tap" data-a="keepGoing">Keep going</button><button class="link danger tap" data-a="askDiscard">Discard</button></div>`;
+  else if(ui.finish==='discard') more=`<p class="err">Discard this workout? ${dn} logged set${dn===1?'':'s'} will be lost.</p><div class="row"><button class="btn btn-sm grow tap" style="background:var(--danger);color:#fff" data-a="discard">Discard</button><button class="btn btn-ghost btn-sm grow tap" data-a="keepGoing">Keep going</button></div>`;
+  else if(a.started) more=`<div class="stats3"><div class="stat"><div class="k">Sets</div><div class="v">${dn}/${total}</div></div><div class="stat"><div class="k">Exercises</div><div class="v">${live.filter(e=>e.sets.every(x=>x.done)).length}/${live.length}</div></div><div class="stat"><div class="k">Time</div><div class="v" data-tick="el2">${mmss(Date.now()-a.started)}</div></div></div>
+     <div class="prog"><i style="width:${total?dn/total*100:0}%"></i></div>
+`;
+  else more=`<div class="row spread"><span class="sm muted">${ld?'Last done '+fmtD(ld):'First time on this day'}</span><span class="sm muted">${muscles.join(' · ')}</span></div>
+     <div class="dock-sum tn">${live.length} exercise${live.length===1?'':'s'} · ${total} sets · ~${d?dayMins(d):'—'} min</div>
+     <div class="phase-box"><b>${esc(phaseLine(phaseNow()))}</b><span class="sm muted">${esc(effortText(phaseNow()))}${aiMode()?'. Coach plans your sets when you start.':''}</span></div>
+     <button class="btn btn-ghost btn-block tap" data-a="openChange">${I('repeat',18)} Change today's workout</button>`;
+  return `<div class="dock ${open?'open':''}"><div class="dock-grab" aria-hidden="true"></div>
+   <div class="dock-main"><button class="info" data-a="dockToggle" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} today's workout details"><div class="row" style="gap:8px"><span class="badge solid">Day ${di||'–'}</span>${a.started?`<span class="live"><span data-tick="el">${mmss(Date.now()-a.started)}</span></span>`:`<span class="sm muted">${ui.sel===todayISO()?'Ready':'Today'}</span>`}<span class="chev ${open?'up':''}">${I('chevD',16)}</span></div><div class="t">${esc(a.dayName)}</div><div class="ph">${esc(phaseLine(phaseNow()))}</div></button>
+    ${a.started?`<button class="btn btn-primary tap" data-a="finish">Finish</button>`:ui.finish==='ready'?'':`<button class="btn btn-primary tap" data-a="start">Start ${I('chevR',18)}</button>`}</div>
+   ${resting?`<div class="rest"><div class="ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" data-tick="ring" cx="22" cy="22" r="19" stroke-dasharray="${Cc.toFixed(1)}" stroke-dashoffset="${(Cc*(1-frac)).toFixed(1)}"/></svg></div><div class="grow"><div class="sm muted">Rest</div><div class="tt" data-tick="rest">${mmss(ui.restEnd-Date.now())}</div></div><button class="btn btn-ghost btn-sm tap" data-a="restAdd">+15s</button><button class="btn btn-ghost btn-sm tap" data-a="restSkip">Skip</button></div>`:''}
+   ${fb||pumpBar(a)}
+   ${sayBubble()}
+   <div class="dock-more"><div><div class="inner">${more}</div></div></div></div>`;
+}
+

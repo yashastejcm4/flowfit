@@ -1,0 +1,126 @@
+/* ===== Motion v11: quick and satisfying. Entrances 160–260 ms, presses 80–140 ms, all ease-out, nothing bouncy ===== */
+:root{--out:cubic-bezier(.2,.9,.3,1);--quick:.16s}
+.tap{transform:none;transition:transform .14s var(--out),background-color .18s var(--out),color .16s,border-color .18s,opacity .16s}
+.tap:active{transform:scale(.965);transition-duration:.07s}
+button.li.tap:active,.navbar.nav6 button:active{transform:none}
+/* nav pill */
+.navbar.nav6{position:relative}
+.navbar.nav6 .nav-ind{position:absolute;left:0;top:0;border-radius:999px;background:var(--lime);pointer-events:none;z-index:0;transition:transform .26s var(--out),width .26s var(--out)}
+.navbar.nav6 .nav-ind.still{transition:none}
+.navbar.nav6 button{position:relative;z-index:1}
+.navbar.nav6 button[aria-current="page"] .nvw{background:transparent!important}
+.navbar.nav6 .nvi{transition:transform .14s var(--out),stroke-width .2s}
+.navbar.nav6 button[aria-current="page"] .nvi{animation:navPop .26s var(--out)}
+@keyframes navPop{0%{transform:scale(.86)}100%{transform:scale(1)}}
+/* sheets and overlays */
+#sheetRoot .sheet{animation-duration:.28s!important}
+#sheetRoot .shade{animation-duration:.2s}
+#sheetRoot.closing .sheet{animation-duration:.2s}
+.toast{animation:toastIn .22s var(--out)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px) scale(.96)}}
+/* set done: crisp pop and ring */
+.set.done .check{animation:pop .3s var(--out)}
+.set.done .check::after{animation-duration:.42s}
+.set{transition:background-color .18s var(--out),border-color .18s var(--out),opacity .18s}
+.feelrow{animation:up .2s var(--out)}
+/* small things that change */
+.day{transition:background-color .18s var(--out),color .16s,transform .14s var(--out)}
+.chip,.seg button,.seg2 button,.tabs3 button{transition:background-color .18s var(--out),color .16s,transform .14s var(--out)}
+.sum-d .sum-list{animation:up .2s var(--out)}
+.rc-list li{animation:up .22s var(--out) both}
+.name-ask{animation:up .22s var(--out)}
+.reel-vote button.on{animation:navPop .22s var(--out)}
+@media (prefers-reduced-motion:reduce){.navbar.nav6 .nav-ind{transition-duration:.12s}.rc-list li,.sum-d .sum-list,.feelrow,.name-ask{animation:none}}
+/* Exercises tab */
+#libList .lt>span,.addp-row .lt>span{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#libList .exlist+.flabel{margin-top:var(--s5,20px)}
+.lib-sent{display:flex;justify-content:center;gap:6px;padding:20px 0 8px}
+/* muscle picture row */
+.mus-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--s4));padding:2px var(--s4) 4px;scroll-snap-type:x proximity;scroll-padding-inline:var(--s4)}
+.mus-row::-webkit-scrollbar{display:none}
+.mus{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--muted);scroll-snap-align:start;font:inherit}
+.mus-pic{position:relative;width:74px;height:74px;border-radius:18px;background:var(--surface);display:grid;place-items:center;overflow:hidden;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .2s var(--ease),background .2s var(--ease)}
+.mus-pic img{width:64px;height:64px;object-fit:contain;transition:transform .25s var(--ease)}
+.mus-all{color:var(--muted);display:grid;place-items:center}
+.mus-n{font-size:12px;font-weight:600;line-height:1.2;text-align:center;white-space:nowrap;transition:color .2s var(--ease)}
+.mus[aria-selected="true"] .mus-pic{outline-color:var(--accent);background:var(--surface-2)}
+.mus[aria-selected="true"] .mus-n{color:var(--fg)}
+.mus[aria-selected="true"] .mus-all{color:var(--accent-fg)}
+.mus:active .mus-pic img{transform:scale(.94)}
+.mus-t{position:absolute;top:5px;left:5px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.02em;line-height:1;padding:3px 5px;border-radius:6px;background:var(--accent);color:var(--accent-ink)}
+.flabel-sub{color:var(--faint);font-weight:500;margin-left:4px}
+/* exercise cards */
+.xgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:var(--s4)}
+.xcard{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--surface);border:0;border-radius:18px;padding:0;overflow:hidden;color:var(--fg);font:inherit;animation:xcin .22s var(--ease) both;transition:transform .15s var(--ease),opacity .15s var(--ease)}
+.xcard:active{transform:scale(.97);opacity:.85}
+.xc-pic{display:block;aspect-ratio:1;background:#f4f5f2;overflow:hidden;position:relative}
+.xc-pic img.xm{width:100%;height:100%;object-fit:cover;display:block}
+.xc-pic.nopic{background:var(--surface-2);display:grid;place-items:center;color:var(--faint)}
+.xc-pic img.xc-mus{width:62%;height:86%;object-fit:contain}
+.xc-tick{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.xc-t{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px;min-height:66px}
+.xc-t b{font-size:14px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xc-t span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+@keyframes xcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#libList.swap{animation:libswap .22s var(--ease)}
+@keyframes libswap{from{opacity:.35}to{opacity:1}}
+/* exercise sheet tabs */
+.mseg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border-radius:14px;padding:4px}
+.mseg{border-radius:999px}
+.mseg button{position:relative;z-index:1;height:40px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--muted);border-radius:999px;text-transform:none;transition:color .2s var(--ease)}
+.mseg button[aria-selected="true"]{color:var(--bg)}
+.mseg .seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--fg);transition:transform .28s var(--spring)}
+.mseg[data-t="mus"] .seg-ind{transform:translateX(100%)}
+.mpane{display:flex;flex-direction:column;gap:var(--s4)}
+.mpane[hidden]{display:none}
+.mpane.in{animation:mpin .22s var(--ease)}
+@keyframes mpin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msum{margin:0;font-size:15px;line-height:1.55}
+.msum b{color:var(--accent-fg);font-weight:600}
+.mtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mtiles.sec{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mtile{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.mtile .mt-pic{width:100%;aspect-ratio:1;border-radius:18px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden}
+.mtile .mt-pic img{width:84%;height:84%;object-fit:contain}
+.mtile.main .mt-pic{box-shadow:inset 0 0 0 1.5px var(--accent-line)}
+.mtile b{font-size:13px;font-weight:600;line-height:1.25}
+.mtile span{font-size:11px;font-weight:700;color:var(--accent-fg);margin-top:-4px}
+.mtiles.one{grid-template-columns:1fr}
+.mtiles.one .mt-pic{aspect-ratio:16/10}.mtiles.one .mt-pic img{width:auto;height:92%}
+@media (prefers-reduced-motion:reduce){.xcard,#libList.swap,.mpane.in{animation:none}.mseg .seg-ind{transition:none}}
+.lib-sent i{width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.35;animation:libdot 1.1s ease-in-out infinite}
+.lib-sent i:nth-child(2){animation-delay:.15s}.lib-sent i:nth-child(3){animation-delay:.3s}
+@keyframes libdot{0%,100%{opacity:.25}50%{opacity:.8}}
+/* Add to plan: the button becomes Close and the days slide down, pushing the rest of the sheet below */
+.addp-btn{display:grid;place-items:center;transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}
+.addp-l{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s ease,transform .25s cubic-bezier(.2,.8,.2,1)}
+.addp-l.c{opacity:0;transform:translateY(5px)}
+.addp.open .addp-l.a{opacity:0;transform:translateY(-5px)}
+.addp.open .addp-l.c{opacity:1;transform:none}
+.addp.open .addp-btn.btn-primary{background:transparent!important;color:var(--accent-fg)!important;box-shadow:inset 0 0 0 1.5px var(--accent-fg)!important}
+.addp-drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1)}
+.addp.open .addp-drop{grid-template-rows:1fr}
+.addp-in{min-height:0;overflow:hidden;opacity:0;transform:translateY(-8px);transition:opacity .18s ease,transform .34s cubic-bezier(.2,.8,.2,1)}
+.addp.open .addp-in{opacity:1;transform:none;transition:opacity .26s ease .06s,transform .34s cubic-bezier(.2,.8,.2,1)}
+.addp-in .flabel{margin-top:var(--s4,16px)}
+.addp-row{width:100%;text-align:left}
+.sheet .addp-row:disabled{opacity:1}
+.addp-row .addp-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-fg);flex:none;transition:background-color .25s ease,color .25s ease}
+.addp-row.has .lt b{color:var(--muted)}
+.addp-row.has .addp-ic{background:var(--accent);color:var(--accent-ink)}
+.addp-row.just .addp-ic svg{animation:addck .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes addck{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.addp-drop,.addp-in,.addp-l,.addp-btn{transition:none}.lib-sent i,.addp-row.just .addp-ic svg{animation:none}}
+/* search icon → play button morph */
+.srch-play{position:absolute;left:8px;top:50%;width:40px;height:40px;margin-top:-20px;display:grid;place-items:center;border-radius:50%;color:var(--muted);z-index:1;pointer-events:none;-webkit-tap-highlight-color:transparent}
+.srch.ready .srch-play{pointer-events:auto}
+.srch-play svg{overflow:visible}
+.srch-play .sp-c{cx:11px;cy:11px;r:7px;fill:var(--accent);fill-opacity:0;stroke:currentColor;stroke-width:2;transition:cx .38s cubic-bezier(.2,.8,.2,1) .06s,cy .38s cubic-bezier(.2,.8,.2,1) .06s,r .38s cubic-bezier(.2,.8,.2,1) .06s,fill-opacity .3s ease .1s,stroke .3s ease}
+.srch-play .sp-h{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .22s ease .22s,opacity .1s linear .3s}
+.srch-play .sp-t{fill:var(--accent-ink);opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
+.srch.ready .srch-play{color:var(--accent)}
+.srch.ready .sp-c{cx:12px;cy:12px;r:10.5px;fill-opacity:1;transition:cx .38s cubic-bezier(.2,.8,.2,1) .08s,cy .38s cubic-bezier(.2,.8,.2,1) .08s,r .38s cubic-bezier(.2,.8,.2,1) .08s,fill-opacity .3s ease .12s,stroke .3s ease}
+.srch.ready .sp-h{stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .2s ease,opacity .1s linear .15s}
+.srch.ready .sp-t{opacity:1;transform:none;transition:opacity .2s ease .3s,transform .32s cubic-bezier(.2,.8,.2,1) .28s}
+.srch.ready .srch-play:active{transform:scale(.92);transition:transform .08s}
+@media (prefers-reduced-motion:reduce){.srch-play *{transition:none!important}}

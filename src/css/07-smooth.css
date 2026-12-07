@@ -1,0 +1,37 @@
+/* ===== Smooth v6: no blur, almost no shadows, a solid floor under the bottom bars, lime only for the one main action ===== */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#shade{background:rgba(0,0,0,.62)}:root[data-theme="light"] #shade{background:rgba(20,20,18,.36)}
+#sheetRoot .shade{background:rgba(0,0,0,.62)}
+#main *:not(.sw),.dock,.navbar,.navbar button{box-shadow:none!important}
+.navbar{background:var(--surface)!important;background-image:none!important;border:1px solid var(--line)!important}
+.navbar button{transition:transform .12s var(--ease)!important;-webkit-tap-highlight-color:transparent}
+.navbar button:active{transform:scale(.96)}
+.navbar button:not([aria-current="page"]):hover{background:transparent}
+.navbar button[aria-current="page"] svg{animation:none!important}
+.dock{background-image:none!important;border:1px solid var(--line)!important}
+#floor{position:fixed;left:0;right:0;bottom:0;z-index:24;pointer-events:none;height:120px;background:linear-gradient(to bottom,transparent 0,var(--bg) 22px)}
+body.ob-on #floor,body.kb #floor{display:none}
+@keyframes vsecIn{from{opacity:.72}to{opacity:1}}
+.vsec.enter{animation:vsecIn .14s var(--ease)} /* never starts from blank, so switching tabs doesn't flash black */
+.vsec{display:flex;flex-direction:column;gap:inherit}
+/* selected chips, day strip and tabs: a quiet light pill instead of lime */
+.chip[aria-selected="true"],.chip[aria-pressed="true"],.day.sel,.seg button[aria-pressed="true"],.tabs3 button[aria-selected="true"]{background:var(--fg)!important;background-image:none!important;color:var(--bg)!important;box-shadow:none!important}
+.day.sel *{color:var(--bg)!important}
+.avatar,.avatar-l{background:var(--surface-3)!important;color:var(--fg)!important;box-shadow:none!important}
+/* exercise pictures: every tile looks the same, photo or not */
+.ex-ic:not(.thumb),.ex-ic.thumb.nopic{background:#e8eae3!important;color:#4d5048!important}
+.ex-row .ex-ic:not(.thumb){width:40px;height:40px}
+.link[disabled],.link:disabled{opacity:.32;pointer-events:none}
+.add-ex{height:52px;margin-top:4px}
+.page-head .ask-c{gap:6px;flex:none}
+.name-ask{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px}
+.name-ask label{font-weight:600;font-size:16px;padding-right:36px}
+.name-ask .row{gap:8px}.name-ask .field{flex:1;min-width:0;height:44px}
+.name-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.feelrow span{white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.feelrow button{min-width:56px;flex:none}
+.msg.ai p{margin:0 0 8px}.msg.ai p:last-child{margin-bottom:0}
+.msg.ai ul{margin:4px 0 8px;padding-left:18px;display:flex;flex-direction:column;gap:4px}.msg.ai ul:last-child{margin-bottom:0}
+.msg.ai b{font-weight:700}
+.exc-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+

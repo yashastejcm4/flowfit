@@ -25,6 +25,24 @@ The coach is optional. To use it, create a free key at [console.groq.com](https:
 
 Exercise pictures are loaded from public exercise databases when you're online.
 
+## Project structure
+
+The app's code lives in `src/`; `www/index.html` is built from it and is not committed.
+
+```
+src/index.html      page shell
+src/css/NN-*.css    styles, loaded in file-name order
+src/js/NN-*.js      app code, loaded in file-name order (one shared page scope, no imports)
+www/                built app plus data, fonts and pictures (what goes into the APK)
+sheets/Code.gs      Google Sheets receiver (Apps Script)
+scripts/            build and Android launch-screen scripts
+native/             Android MainActivity override
+```
+
+- `npm run build` builds `www/index.html`
+- `npm run dev` builds and serves the app at http://localhost:8765
+
+
 ## Get the APK
 
 Every push to this repo builds a debug APK with GitHub Actions. Open the **Actions** tab, pick the latest green run and download **flowfit-apk** from Artifacts. Install it on your phone (you'll need to allow installs from unknown sources once).

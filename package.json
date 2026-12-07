@@ -4,9 +4,11 @@
   "private": true,
   "description": "Flowfit, a fast workout logging app with an optional AI coach (Android, Capacitor)",
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && npx --yes http-server www -p 8765 -c-1",
     "android:add": "npx cap add android",
     "android:assets": "npx capacitor-assets generate --android",
-    "android:sync": "npx cap sync android",
+    "android:sync": "node scripts/build.mjs && npx cap sync android",
     "android:open": "npx cap open android",
     "apk": "cd android && ./gradlew assembleDebug"
   },

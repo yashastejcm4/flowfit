@@ -1,0 +1,16 @@
+/* ===== Spacing pass: one scale everywhere (4 · 8 · 12 · 16 · 24 · 32) ===== */
+#main{gap:var(--s4)}
+.page-head{padding:0;gap:var(--s3)}
+.page-head p{margin:var(--s1) 0 0}
+.stats3,.body4{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.body4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats3>*,.body4>*{min-width:0}
+.stats3 .v,.body4 .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steppers{gap:var(--s3);align-items:end}
+.stp-l{min-height:32px;margin:0 0 var(--s2) var(--s1)}
+.flabel{margin:0 0 var(--s2) var(--s1)}
+.sheet-head{padding:var(--s6) var(--s5,20px) var(--s4)}
+.sheet-body{padding:var(--s1) var(--s5,20px) var(--s2)}
+.chips{gap:var(--s2)}
+.srch .field{padding-left:52px}
+.hint{margin:0 var(--s1)}

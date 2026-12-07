@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+html.native body{-webkit-user-select:none;user-select:none}
+html.native input,html.native textarea{-webkit-user-select:text;user-select:text}
+</style>
+</head>
+<body>
+<title>Flowfit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+<!-- @css -->
+</style>
+
+<div id="splash" aria-hidden="true"></div>
+<div id="app"><main id="main"></main></div><div id="floor" aria-hidden="true"></div>
+<div id="ob" aria-live="polite"></div>
+<div id="shade" data-a="dockClose"></div>
+<div id="dock"></div>
+<nav id="nav" aria-label="Main"></nav>
+<div id="sheetRoot"></div>
+<div id="toast" aria-live="polite"></div>
+<input type="file" id="fileIn" hidden accept=".txt,.md,text/plain,text/markdown">
+<input type="file" id="bkIn" hidden accept=".json,application/json,text/plain">
+
+<script src="build.js"></script>
+<script>
+<!-- @js -->
+</script>
+
+<script src="native-bridge.js"></script>
+</body>
+</html>

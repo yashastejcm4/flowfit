@@ -3,3 +3,5 @@ android/
 ios/
 *.apk
 .DS_Store
+# built from src/ by scripts/build.mjs
+www/index.html

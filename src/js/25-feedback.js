@@ -1,0 +1,14 @@
+/* ---------- feedback ---------- */
+let toastT;
+function toast(msg,undo){
+  const el=$('#toast');clearTimeout(toastT);
+  el.innerHTML=`<div class="toast"><span>${esc(msg)}</span>${undo?'<button id="undoBtn">Undo</button>':''}</div>`;
+  if(undo) $('#undoBtn').onclick=()=>{buzz(10);undo();el.innerHTML=''};
+  toastT=setTimeout(()=>el.innerHTML='',undo?5000:2200);
+}
+const buzz=p=>{try{if(window.__buzz)return window.__buzz(p);navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let wake=null;
+async function wakeOn(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+function wakeOff(){try{wake&&wake.release()}catch(e){}wake=null}
+function bump(id){const el=document.getElementById(id);if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+
