@@ -3,6 +3,8 @@ const SHK='flowfit.sheetUrl';
 /* Flowfit's shared sheet is built in, so every phone with the app sends its data there unless tracking is turned off */
 const SHEET_BUILTIN='https://script.google.com/macros/s/AKfycbwoGkkjhIZiBDef0mI6MLCeKFaQ4J-3c2PBLOKxVsEkdFSl7ibHDaiXEVosPqSVx7uV7w/exec';
 const ownSheet=()=>{try{return localStorage.getItem(SHK)||''}catch(e){return ''}};
+/* developer options (coach mode, own sheet link): hidden until App version is tapped 7 times */
+const devOn=()=>!!(S.settings&&S.settings.dev);
 const trackOn=()=>!(S.settings&&S.settings.noTrack);
 const sheetUrl=()=>trackOn()?(ownSheet()||SHEET_BUILTIN):'';
 const installId=()=>S.installId||(S.installId=uid());

@@ -1,6 +1,7 @@
 // Builds www/index.html from src/: the page shell, then every file in src/css and src/js in name order.
 // The app has no imports between files: they share one page scope, so the file order is the load order.
 // Usage: node scripts/build.mjs            (writes www/index.html)
+//        node scripts/build.mjs --min      (also minifies CSS and JS; used for the APK)
 //        node scripts/build.mjs --check    (fails if www/index.html is out of date)
 import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
 import {join,dirname} from 'node:path';
@@ -10,9 +11,17 @@ const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(join(root,p),'utf8');
 const part=dir=>readdirSync(join(root,dir)).filter(f=>/\.(css|js)$/.test(f)).sort().map(f=>read(join(dir,f))).join('');
 
+const min=process.argv.includes('--min');
+let css=part('src/css'),js=part('src/js');
+if(min){
+  const {transformSync}=await import('esbuild');
+  css=transformSync(css,{loader:'css',minify:true}).code;
+  // whitespace and syntax only: names stay, because every file shares one page scope
+  js=transformSync(js,{loader:'js',minifyWhitespace:true,minifySyntax:true}).code;
+}
 const out=read('src/index.html')
-  .replace('<!-- @css -->\n',()=>part('src/css'))
-  .replace('<!-- @js -->\n',()=>part('src/js'));
+  .replace('<!-- @css -->\n',()=>css)
+  .replace('<!-- @js -->\n',()=>js);
 
 const target=join(root,'www/index.html');
 if(process.argv.includes('--check')){

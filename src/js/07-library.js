@@ -50,9 +50,6 @@ function xmus(prim,body){const t=(prim||[]).join(' ').toLowerCase().replace(/_/g
   return {chest:'Chest',shoulders:'Shoulders',back:'Back',upper_arms:'Biceps',upper_legs:'Legs',lower_legs:'Legs',waist:'Core',core:'Core'}[b]||'Other'}
 /* --- library --- */
 let LIB=null, libP=null, FEDB=null, XCUR=null;
-const XL_EQ={'Bodyweight':'bodyweight','Barbell':'barbell','Trap Bar':'barbell','Resistance Band':'band','Dumbbell':'dumbbell','Machine':'machine','Sled':'machine','Cardio Machines':'machine','Kettlebell':'kettlebell','Cable':'cable','Smith Machine':'smith','EZ Bar':'ezbar','Partner & Assisted':'bodyweight'};
-function xlMus(g,n){if(g==='Arms')return /tricep|dip|kickback|pushdown|extension|skull|close.?grip (bench|press|push)|diamond|jm |tate press|french|press$/i.test(n)&&!/curl/i.test(n)?'Triceps':'Biceps';
-  return {Legs:'Legs','Calves & Shins':'Legs','Core & Abs':'Core',Back:'Back',Shoulders:'Shoulders',Chest:'Chest','Forearms & Grip':'Biceps'}[g]||'Other'}
 /* curated list (data/curated.json): [name, muscle, equipment, tier 1-4, picture key] — what people actually train */
 const XEQN={bodyweight:'bodyweight',barbell:'barbell',dumbbell:'dumbbell',machine:'machine',cable:'cable',smith:'smith machine',ezbar:'ez bar',kettlebell:'kettlebell',band:'band',other:''};
 function fromCur(row,i){const [n,m,q,t,pk,g,pm,sm]=row;const cat=/stretch|pose|cat cow|downward dog|thread the needle/i.test(n)?'stretching':'strength';
@@ -75,8 +72,6 @@ function xMus(r){if(!r)return {p:[],s:[]};
   const P=keep(p);return {p:P,s:keep(s)}}
 /* the muscle group of any exercise name (library first, then the plan's muscle) */
 function groupOf(name,coarse){const r=LIB&&(LIB.by['c:'+mkey(name)]||(mediaFor(name)||{}).x);return r&&r.g||G_OF[coarse]||'Full body'}
-function fromList(g,eq,n,i){const cat=g==='Cardio'?'cardio':eq==='Mobility & Recovery'||/stretch|\bpose\b|yoga|asana|\btest\b|mobiliz|meditation|breathing|massage/i.test(n)?'stretching':'strength';
-  return xrec({k:'x:'+i,src:'x',name:n,eqc:XL_EQ[eq]||'other',eq:eq.toLowerCase(),mus:xlMus(g,n),prim:[],sec:[],lvl:'',steps:[],tips:[],imgs:[],cat})}
 const REPK='flowfit.repdb';
 function xrec(r){const P=xparse(r.name);r.tk={core:P.core,mods:P.mods,neq:P.eq,eqAll:new Set([...P.eq,r.eqc]),str:P.str};return r}
 function fromFedb(x,base){return xrec({k:'f:'+x.id,src:'f',name:x.name,eqc:xeqcat(x.equipment),eq:x.equipment||'',mus:xmus(x.primaryMuscles),prim:x.primaryMuscles||[],sec:x.secondaryMuscles||[],lvl:x.level||'',steps:x.instructions||[],tips:[],imgs:(x.images||[]).slice(0,2).map(p=>base+'exercises/'+p),cat:x.category||''})}

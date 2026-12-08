@@ -25,6 +25,12 @@ The coach is optional. To use it, create a free key at [console.groq.com](https:
 
 Exercise pictures are loaded from public exercise databases when you're online.
 
+## Data sharing and developer options
+
+Settings › Data › **Share my training data** (on by default) sends your name, workouts, body weight and coach answers to the Flowfit developer's Google Sheet, to improve the coach. Anyone can turn it off.
+
+Developer options (coach mode, your own Sheets link and sync status) are hidden. Tap **App version** in Settings › Data seven times to show or hide them.
+
 ## Project structure
 
 The app's code lives in `src/`; `www/index.html` is built from it and is not committed.
@@ -39,7 +45,7 @@ scripts/            build and Android launch-screen scripts
 native/             Android MainActivity override
 ```
 
-- `npm run build` builds `www/index.html`
+- `npm run build` builds `www/index.html` (`node scripts/build.mjs --min` also minifies; CI uses that)
 - `npm run dev` builds and serves the app at http://localhost:8765
 
 

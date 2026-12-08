@@ -54,9 +54,9 @@ function profSettings(sec){
 
   <div class="sec" id="coach-settings"><h2>Coach</h2></div>
   <section class="grp">
-   <div class="li col"><div class="lt"><b>Who coaches your sets</b><span>Both calls are logged either way, so the built-in coach keeps learning</span></div>
+   ${devOn()?`<div class="li col"><div class="lt"><b>Who coaches your sets</b><span>Both calls are logged either way, so the built-in coach keeps learning</span></div>
     <div class="mode-opts" role="group" aria-label="Coach mode">${[['ai','AI','Every set'],['hybrid','Hybrid','AI for unusual sets'],['builtin','Built-in','No AI, offline']].map(([v,l,d])=>`<button class="tap" aria-pressed="${coachMode()===v}" data-a="setCoachMode" data-v="${v}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
-    ${coachMode()!=='builtin'&&!(c.on&&k)?`<span class="sm muted">AI needs Coach on and a key. Until then the built-in coach runs everything. <button class="link tap" data-a="openCoachSet">Add a key</button></span>`:''}</div>
+    ${coachMode()!=='builtin'&&!(c.on&&k)?`<span class="sm muted">AI needs Coach on and a key. Until then the built-in coach runs everything. <button class="link tap" data-a="openCoachSet">Add a key</button></span>`:''}</div>`:''}
    ${LINK('openCoachSet','AI key and settings',esc(coachSub))}
    ${(S.coachLog||[]).length?LINK('openLog','Coach history','',`${S.coachLog.length}`):''}
   </section>
@@ -71,9 +71,9 @@ function profSettings(sec){
 
   <div class="sec"><h2>Data</h2></div>
   <section class="grp">
-   ${LI('Send my data to the Flowfit sheet','Workouts, sets and video picks, to help the app learn',SWITCH('trackToggle',trackOn(),'Send my data to the Flowfit sheet'))}
-   ${trackOn()?sheetLine():''}
-   ${updLine()}
+   ${LI('Share my training data','Your name, workouts, body weight and coach answers go to the Flowfit developer’s Google Sheet to improve the coach. Turn off any time.',SWITCH('trackToggle',trackOn(),'Share my training data'))}
+   ${devOn()&&trackOn()?sheetLine():''}
+   <div class="dev-tap" data-a="devTap">${updLine()}</div>${devOn()?'<p class="hint sm muted">Developer options are on. Tap App version 7 times to turn them off.</p>':''}
    ${LINK('openDataSet','Backup and restore','Everything except your API key')}
   </section>`;
   const parts=all.split(/(?=<div class="sec")/).filter(x=>x.trim()),i={train:0,coach:1,app:2,data:3}[sec]||0;

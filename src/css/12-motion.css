@@ -48,7 +48,6 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 .mus[aria-selected="true"] .mus-all{color:var(--accent-fg)}
 .mus:active .mus-pic img{transform:scale(.94)}
 .mus-t{position:absolute;top:5px;left:5px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.02em;line-height:1;padding:3px 5px;border-radius:6px;background:var(--accent);color:var(--accent-ink)}
-.flabel-sub{color:var(--faint);font-weight:500;margin-left:4px}
 /* exercise cards */
 .xgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:var(--s4)}
 .xcard{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--surface);border:0;border-radius:18px;padding:0;overflow:hidden;color:var(--fg);font:inherit;animation:xcin .22s var(--ease) both;transition:transform .15s var(--ease),opacity .15s var(--ease)}

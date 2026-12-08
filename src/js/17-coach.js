@@ -53,7 +53,6 @@ const deltaText=j=>isClaude()?(j.type==='content_block_delta'&&j.delta?.type==='
 function clog(o){if(!Array.isArray(S.coachLog))S.coachLog=[];S.coachLog.push({at:Date.now(),date:todayISO(),provider:PROV(),model:model(),...o});if(S.coachLog.length>400)S.coachLog.splice(0,S.coachLog.length-400);save()}
 const askText=messages=>{const u=[...messages].reverse().find(m=>m.role==='user');return u?String(u.content).split('\n\nDATA:')[0].slice(0,1200):''};
 /* does a Coach message mention only the weight the app is using? */
-function sayMatches(say,w){const m=[...String(say).matchAll(/(\d+(?:\.\d+)?)\s*(?:kg|kgs|lb|lbs)\b/gi)];return m.every(x=>Math.abs(parseFloat(x[1])-w)<0.01)}
 /* record whether the app actually used the last Coach answer of this kind */
 function markUsed(kind,v){if(String(v).startsWith('no'))ev('ai-rejected',`${kind}: ${v}`);const L=S.coachLog||[];for(let i=L.length-1;i>=0&&i>=L.length-6;i--)if(L[i].kind===kind&&L[i].used==null){L[i].used=v;save();return}}
 const errObj=e=>({code:e&&e.code||'other',msg:e&&e.message||String(e),detail:e&&e.detail||null});
