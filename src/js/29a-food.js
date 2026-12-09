@@ -80,7 +80,8 @@ async function foodAsk(img,text){
   const prompt=img?FOOD_PROMPT:FOOD_PROMPT.replace('Look at the photo. If a kitchen scale display is visible, read the grams on it: that is the food weight (if there\'s a bowl or plate, assume the scale was zeroed). Otherwise estimate the weight.','The person describes what they ate. Estimate a normal portion weight.')+'\nThey ate: '+text;
   if(isClaude()){
     const content=img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:prompt}]:[{type:'text',text:prompt}];
-    const {res}=await groqFetch('/messages',{model:model(),max_tokens:400,messages:[{role:'user',content}]});const j=await res.json();
+    /* food (photo or typed) always goes to Haiku: quick and cheap, and plenty for reading a scale; the coach keeps its own model */
+    const {res}=await groqFetch('/messages',{model:CLAUDE.models.fast,max_tokens:400,messages:[{role:'user',content}]});const j=await res.json();
     return foodParse((j.content||[]).map(b=>b.text||'').join(''));
   }
   const content=img?[{type:'text',text:prompt},{type:'image_url',image_url:{url:img}}]:prompt;
