@@ -10,7 +10,7 @@ function natState(){
     o.today={name:a.dayName,day:S.plan.indexOf(d)+1,n:live.length,mins:d?dayMins(d):45}}
   else o.today={n:0,sub:S.plan.some(hasEx)?'Rest day':'Open Flowfit to set up your plan'};
   if(!started)return o;
-  o.day=a.dayName;o.started=a.started;o.restEnd=ui.restEnd>Date.now()?ui.restEnd:0;
+  o.day=a.dayName;o.paused=!!a.pausedAt;o.started=a.pausedAt?Date.now()-wElapsed(a):a.started;o.restEnd=!a.pausedAt&&ui.restEnd>Date.now()?ui.restEnd:0;
   const plan=[];
   a.exercises.forEach(e=>{if(e.skipped)return;const real=e.sets.filter(x=>!x.drop).length;let n=0;
     e.sets.forEach((s,j)=>{if(!s.drop)n++;if(s.done)return;plan.push({eid:e.id,j,ex:e.name,set:s.drop?'Drop set':`Set ${n} of ${real}`,wv:r1(toDisp(s.w)),unit:U(),step:stepFor(e.name),drop:!!s.drop,r:s.r,rest:e.rest||S.settings.rest})})});
@@ -73,3 +73,11 @@ Object.assign(act,{
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='remTime'&&e.target.value){remS().time=e.target.value;save();remSchedule();if(ui.sheet)renderSheet()}});
 setTimeout(()=>{if(remS().on)remSchedule()},2500);
+
+/* pause / resume: freezes the workout timer and any rest */
+function wPause(on){const a=S.active;if(!a||!a.started)return;const now=Date.now();
+  if(on&&!a.pausedAt){a.pausedAt=now;if(ui.restEnd>now){a.restLeft=ui.restEnd-now;ui.restEnd=0}}
+  else if(!on&&a.pausedAt){a.started+=now-a.pausedAt;delete a.pausedAt;if(a.restLeft){ui.restEnd=now+a.restLeft;delete a.restLeft}}
+  save();render()}
+Object.assign(act,{pauseToggle(){const a=S.active;buzz(10);wPause(!a.pausedAt);toast(a.pausedAt?'Workout paused':'Workout resumed')}});
+{const t0=act.tick,f0=act.finish;act.tick=function(d){if(S.active&&S.active.pausedAt)wPause(false);return t0.apply(this,arguments)};act.finish=function(){if(S.active&&S.active.pausedAt)wPause(false);return f0.apply(this,arguments)}}

@@ -133,7 +133,7 @@ document.addEventListener('pointerdown',()=>{const a=S.active;if(a&&a.started&&(
 setInterval(()=>{
   if(todayISO()!==ui.today){if(ui.sel===ui.today)ui.sel=todayISO();ui.today=todayISO();ui.curSet={};render();return}
   const a=S.active;
-  if(a&&a.started){const t=mmss(Date.now()-a.started);document.querySelectorAll('[data-tick="el"],[data-tick="el2"]').forEach(n=>n.textContent=t)}
+  if(a&&a.started){const t=mmss(wElapsed(a));document.querySelectorAll('[data-tick="el"],[data-tick="el2"]').forEach(n=>n.textContent=t)}
   if(ui.restEnd){const left=ui.restEnd-Date.now();
     if(left<=0){ui.restEnd=0;buzz([80,60,80]);if(ui.view==='workout'){renderDock();toast('Rest over. Next set!')}return}
     document.querySelectorAll('[data-tick="rest"]').forEach(r=>r.textContent=mmss(left));

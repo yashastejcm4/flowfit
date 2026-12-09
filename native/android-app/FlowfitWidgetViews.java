@@ -31,7 +31,7 @@ final class FlowfitWidgetViews {
         v.setViewVisibility(R.id.ffw_streak, streak > 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.ffw_dot, streak > 0 && active ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.ffw_timer, active ? View.VISIBLE : View.GONE);
-        if (active) v.setChronometer(R.id.ffw_timer, SystemClock.elapsedRealtime() - (now - started), null, true);
+        if (active) v.setChronometer(R.id.ffw_timer, SystemClock.elapsedRealtime() - (now - started), null, !st.optBoolean("paused"));
         v.setViewVisibility(R.id.ffw_rest, resting ? View.VISIBLE : View.GONE);
         if (resting) {
             v.setChronometer(R.id.ffw_rest, SystemClock.elapsedRealtime() + (restEnd - now), null, true);
@@ -46,7 +46,7 @@ final class FlowfitWidgetViews {
         v.setViewVisibility(R.id.ffw_btn, View.GONE);
 
         if (training) {
-            v.setTextViewText(R.id.ffw_eyebrow, st.optString("day", "Workout"));
+            v.setTextViewText(R.id.ffw_eyebrow, (st.optBoolean("paused") ? "Paused · " : "") + st.optString("day", "Workout"));
             v.setTextViewText(R.id.ffw_title, cur.optString("ex"));
             v.setTextViewText(R.id.ffw_sub, resting ? "Rest" : cur.optString("set"));
             FlowfitNotif.steppers(c, v, cur, 50);

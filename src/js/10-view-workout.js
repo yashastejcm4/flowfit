@@ -1,4 +1,6 @@
 let lastTick=-1;
+/* workout time without paused stretches */
+const wElapsed=a=>a&&a.started?Math.max(0,(a.pausedAt||Date.now())-a.started):0;
 /* the same top-right buttons on every tab: page actions as round icons, then the profile button with an accent ring */
 const meBtn=()=>{const on=ui.streakShow&&Date.now()<ui.streakShow.until;
   return `<button class="icon-round tap me-btn${on?' st-on':''}" data-a="meTap" aria-label="Profile and settings"><span class="me-st" aria-hidden="true"><img src="img/fire.webp" alt="" width="22" height="22"><b>${on?ui.streakShow.n:''}</b></span>${S.profile.name&&S.profile.name.trim()?`<span class="me-i">${esc(S.profile.name.trim()[0].toUpperCase())}</span>`:I('user',21)}</button>`};
@@ -184,10 +186,10 @@ function chipDock(a,resting){
   const C=2*Math.PI*11,frac=resting?(ui.restEnd-Date.now())/ui.restTotal:0,pump=pumpBar(a);
   const face=resting
     ?`<svg class="wc-ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" class="bg"/><circle cx="14" cy="14" r="11" class="fg" data-tick="ring" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 14 14)"/></svg><span class="wc-t"><b data-tick="rest">${mmss(ui.restEnd-Date.now())}</b><small>Rest</small></span>`
-    :`<i class="wc-dot" aria-hidden="true"></i><span class="wc-t"><b class="acc" data-tick="el">${mmss(Date.now()-a.started)}</b><small>${esc(a.dayName)}</small></span>`;
+    :`<i class="wc-dot" aria-hidden="true"></i><span class="wc-t"><b class="acc" data-tick="el">${mmss(wElapsed(a))}</b><small>${a.pausedAt?'Paused':esc(a.dayName)}</small></span>`;
   const P=chipPos(),pos=P?` free ${P.side==='l'?'side-l':'side-r'} ${P.low?'low':'high'}" style="${P.low?`bottom:${P.b}px`:`top:${P.t}px`}`:'';
   return `<div class="wdock${pos}">${pump?`<div class="wpump">${pump}</div>`:''}${chipSay()}
-   <button class="wchip tap${resting?' resting':''}" id="wchip" data-a="chipTap" aria-label="${resting?'Resting. ':''}Show workout details. Drag to move">${face}</button></div>`}
+   <button class="wchip tap${resting?' resting':''}${a.pausedAt?' paused':''}" id="wchip" data-a="chipTap" aria-label="${resting?'Resting. ':''}Show workout details. Drag to move">${face}</button></div>`}
 /* where you dragged the chip: a side and a height (as a share of the screen), kept between workouts */
 function chipPos(){const p=S.settings&&S.settings.chipPos;if(!p)return null;const H=innerHeight,half=28,cy=Math.max(130,Math.min(H-150,p.y*H));
   const low=cy>H/2;return {side:p.side,low,t:Math.round(cy-half),b:Math.round(H-cy-half)}}
@@ -214,7 +216,7 @@ function dockWorkout(){
      <button class="btn btn-primary btn-block tap" data-a="saveWorkout" ${dn?'':'disabled'}>${I('check',18)} Save workout</button>
      <div class="row spread"><button class="link plain tap" data-a="keepGoing">Keep going</button><button class="link danger tap" data-a="askDiscard">Discard</button></div>`;
   else if(ui.finish==='discard') more=`<p class="err">Discard this workout? ${dn} logged set${dn===1?'':'s'} will be lost.</p><div class="row"><button class="btn btn-sm grow tap" style="background:var(--danger);color:#fff" data-a="discard">Discard</button><button class="btn btn-ghost btn-sm grow tap" data-a="keepGoing">Keep going</button></div>`;
-  else if(a.started) more=`<div class="stats3"><div class="stat"><div class="k">Sets</div><div class="v">${dn}/${total}</div></div><div class="stat"><div class="k">Exercises</div><div class="v">${live.filter(e=>e.sets.every(x=>x.done)).length}/${live.length}</div></div><div class="stat"><div class="k">Time</div><div class="v" data-tick="el2">${mmss(Date.now()-a.started)}</div></div></div>
+  else if(a.started) more=`<div class="stats3"><div class="stat"><div class="k">Sets</div><div class="v">${dn}/${total}</div></div><div class="stat"><div class="k">Exercises</div><div class="v">${live.filter(e=>e.sets.every(x=>x.done)).length}/${live.length}</div></div><div class="stat"><div class="k">Time</div><div class="v" data-tick="el2">${mmss(wElapsed(a))}</div></div></div>
      <div class="prog"><i style="width:${total?dn/total*100:0}%"></i></div>
 `;
   else more=`<div class="row spread"><span class="sm muted">${ld?'Last done '+fmtD(ld):'First time on this day'}</span><span class="sm muted">${muscles.join(' · ')}</span></div>
@@ -223,8 +225,8 @@ function dockWorkout(){
      <button class="btn btn-ghost btn-block tap" data-a="openChange">${I('repeat',18)} Change today's workout</button>`;
   if(a.started&&!open) return chipDock(a,resting);
   return `<div class="dock ${open?'open':''}"><div class="dock-grab" aria-hidden="true"></div>
-   <div class="dock-main"><button class="info" data-a="dockToggle" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} today's workout details"><div class="row" style="gap:8px"><span class="badge solid">Day ${di||'–'}</span>${a.started?`<span class="live"><span data-tick="el">${mmss(Date.now()-a.started)}</span></span>`:`<span class="sm muted">${ui.sel===todayISO()?'Ready':'Today'}</span>`}<span class="chev ${open?'up':''}">${I('chevD',16)}</span></div><div class="t">${esc(a.dayName)}</div><div class="ph">${esc(phaseLine(phaseNow()))}</div></button>
-    ${a.started?`<button class="btn btn-primary tap" data-a="finish">Finish</button>`:ui.finish==='ready'?'':`<button class="btn btn-primary tap" data-a="start">Start ${I('chevR',18)}</button>`}</div>
+   <div class="dock-main"><button class="info" data-a="dockToggle" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} today's workout details"><div class="row" style="gap:8px"><span class="badge solid">Day ${di||'–'}</span>${a.started?`<span class="live"><span data-tick="el">${mmss(wElapsed(a))}</span></span>`:`<span class="sm muted">${ui.sel===todayISO()?'Ready':'Today'}</span>`}<span class="chev ${open?'up':''}">${I('chevD',16)}</span></div><div class="t">${esc(a.dayName)}</div><div class="ph">${esc(phaseLine(phaseNow()))}</div></button>
+    ${a.started?`<div class="fin-w"><button class="icon-round tap pz" data-a="pauseToggle" aria-label="${a.pausedAt?'Resume workout':'Pause workout'}">${I(a.pausedAt?'play':'pause',20)}</button><button class="btn btn-primary tap" data-a="finish">Finish</button></div>`:ui.finish==='ready'?'':`<button class="btn btn-primary tap" data-a="start">Start ${I('chevR',18)}</button>`}</div>
    ${resting?`<div class="rest"><div class="ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" data-tick="ring" cx="22" cy="22" r="19" stroke-dasharray="${Cc.toFixed(1)}" stroke-dashoffset="${(Cc*(1-frac)).toFixed(1)}"/></svg></div><div class="grow"><div class="sm muted">Rest</div><div class="tt" data-tick="rest">${mmss(ui.restEnd-Date.now())}</div></div><button class="btn btn-ghost btn-sm tap" data-a="restAdd">+15s</button><button class="btn btn-ghost btn-sm tap" data-a="restSkip">Skip</button></div>`:''}
    ${fb||pumpBar(a)}
    ${sayBubble()}

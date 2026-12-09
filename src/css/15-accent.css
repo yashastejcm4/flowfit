@@ -155,3 +155,8 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 .navbar.nav6{height:60px!important;padding:5px!important}
 .navbar.nav6 button{grid-template-columns:minmax(0,1fr)}
 .navbar.nav6 .nvw{width:calc(100% - 4px)!important;height:48px!important}
+/* pause next to Finish */
+.fin-w{display:flex;align-items:center;gap:8px}
+.fin-w .pz{width:48px;height:48px;flex:none;border-radius:50%!important;background:var(--surface-3)!important;border:1px solid var(--edge)!important;color:var(--fg)!important;display:grid!important;place-items:center}
+.wchip.paused .wc-dot{animation:none;background:var(--muted)}
+.wchip.paused .wc-t b{color:var(--muted)!important}

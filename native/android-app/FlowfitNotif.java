@@ -77,13 +77,13 @@ final class FlowfitNotif {
         RemoteViews sm = new RemoteViews(c.getPackageName(), R.layout.ff_notif_small);
         long base = resting ? SystemClock.elapsedRealtime() + (restEnd - now) : SystemClock.elapsedRealtime() - (now - started);
         for (RemoteViews x : new RemoteViews[]{sm, rv}) {
-            x.setChronometer(R.id.ff_timer, base, null, true);
+            x.setChronometer(R.id.ff_timer, base, null, !st.optBoolean("paused"));
             if (Build.VERSION.SDK_INT >= 24) x.setChronometerCountDown(R.id.ff_timer, resting);
         }
         String one = cur == null ? "All sets done. Open Flowfit to finish"
             : (resting ? "Rest · next " : "") + cur.optString("ex") + " · " + cur.optString("set").replace(" of ", "/") + " · " + weight(cur) + " × " + cur.optInt("r");
         sm.setTextViewText(R.id.ff_line1, one);
-        rv.setTextViewText(R.id.ff_label, resting ? "Rest" : st.optString("day", "Workout"));
+        rv.setTextViewText(R.id.ff_label, st.optBoolean("paused") ? "Paused · " + st.optString("day", "Workout") : resting ? "Rest" : st.optString("day", "Workout"));
         if (cur != null) {
             rv.setTextViewText(R.id.ff_ex, cur.optString("ex"));
             rv.setTextViewText(R.id.ff_set, (resting ? "Next · " : "") + cur.optString("set"));
