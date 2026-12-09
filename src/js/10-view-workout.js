@@ -124,7 +124,7 @@ function viewWorkout(){
   const t=todayISO(), sel=ui.sel, sd=parseISO(sel), hr=new Date().getHours();
   const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const first=(S.profile.name||'').trim().split(/\s+/)[0];
-  let h=`<header class="hello"><div class="who"><h1>${greet}${first?', '+esc(first):''}</h1></div><button class="icon-round tap" data-a="openCal" aria-label="Open calendar">${I('calendar',21)}</button></header>
+  let h=`<header class="hello"><div class="who"><h1>${greet}${first?', '+esc(first):''}</h1></div><div class="hello-acts"><button class="icon-round tap" data-a="openCal" aria-label="Open calendar">${I('calendar',21)}</button><button class="icon-round tap me-btn" data-a="nav" data-v="profile" aria-label="Profile and settings">${S.profile.name?`<span>${esc(S.profile.name.trim()[0].toUpperCase())}</span>`:I('user',21)}</button></div></header>
    <div class="row spread"><span class="sm muted">${MONTHS[sd.getMonth()]} ${sd.getFullYear()}</span>${sel!==t?`<button class="link tap" data-a="sel" data-d="${t}">Back to today</button>`:''}</div>
    ${weekStrip()}`;
   if(!S.profile.name&&!S.nameAsked)h+=`<section class="card name-ask"><label for="homeName">What should we call you?</label><div class="row"><input id="homeName" class="field" maxlength="24" autocomplete="given-name" placeholder="Your name"><button class="btn btn-primary btn-sm tap" data-a="homeName">Save</button></div><button class="name-x tap" data-a="homeNameSkip" aria-label="Not now">${I('x',16)}</button></section>`;

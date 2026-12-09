@@ -39,7 +39,7 @@ function render(){
   sync(); applyTheme();
   if(obRender()){updateNav();return}
   if(guidesOn()&&!render.mq){render.mq=true;setTimeout(()=>{render.mq=false;const names=[...new Set([...(S.active?S.active.exercises.map(e=>e.name):[]),...S.plan.flatMap(d=>d.exercises.map(e=>e.name))])].filter(n=>{const m=M()[mkey(n)];return !LIB||needsMatch(m)});if(names.length)ensureMatches(names)},400)}
-  const V={library:viewLibrary,workout:viewWorkout,plan:viewPlan,progress:viewProgress,profile:viewProfile};
+  const V={library:viewLibrary,workout:viewWorkout,plan:viewPlan,food:viewFood,progress:viewProgress,profile:viewProfile};
   /* each tab keeps its own built screen. Switching tabs swaps the kept screen in and only updates what changed,
      so pictures (exercise photos, the 3D body) never reload and nothing is rebuilt from scratch */
   const main=$('#main'), html=V[ui.view]();

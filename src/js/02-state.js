@@ -28,6 +28,6 @@ function trimLogs(){try{const y=S.sync;if(!y||!y.last)return;
   if(Array.isArray(S.coachLog))S.coachLog.forEach(x=>{if(x.at<=(y.c||0)&&x.ask&&x.ask.length>600&&x.kind!=='chat')x.ask=x.ask.slice(0,600)+'…'});
   if(Array.isArray(S.reelLog)&&S.reelLog.length>200){S.reelLog=S.reelLog.filter((x,i,a)=>x.at>(y.r||0)||i>=a.length-200)}}catch(e){}}
 
-const VIEWS=['library','workout','plan','progress','profile'];
+const VIEWS=['library','workout','plan','food','progress','profile'];
 const ui={view:VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'workout',sel:todayISO(),dockOpen:false,curSet:{},planDay:0,progEx:null,query:'',finish:null,restEnd:0,restTotal:0,imp:'menu',importText:'',parsed:null,impErr:'',sheet:null,calMonth:null,confirm:null,editEx:null,resetArm:false,today:todayISO(),ptab:'strength',range:'3m',busy:{},cerr:{},showKey:false,keyStatus:null,chatCtl:null};
 
