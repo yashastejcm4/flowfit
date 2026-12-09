@@ -238,7 +238,7 @@ function doSwap(inPlan){
   const pe=planEx(e.name)||{reps:e.tg?e.tg.lo:10,repsHi:e.tg?e.tg.hi:12,sets:e.sets.length,muscle:e.muscle}, old=e.name;
   if(inPlan){const d=S.plan.find(x=>x.id===a.dayId),x=d&&d.exercises.find(x=>mkey(x.name)===mkey(old));if(x)x.name=n}
   const tg=targetFor({...pe,name:n}); e.name=n; e.tg=tg; delete e.sug; delete e.tgApp;
-  e.sets.forEach(x=>{x.w=tg.w;x.r=tg.r;delete x.r0;delete x.edited;x.rir=x.rir===0&&!failureOK(n)?1:x.rir});
+  e.sets.forEach(x=>{x.w=tg.w;x.r=tg.r;delete x.r0;delete x.r0src;delete x.edited;x.rir=x.rir===0&&!failureOK(n)?1:x.rir});
   ui.openEx=e.id; closeSheet(); render(); ensureMatches([n]); buzz([10,30,10]);
   toast(inPlan?`${n} is now in your plan`:`Swapped for today: ${n}`);
 }
@@ -248,8 +248,8 @@ function upNeed(name,base){const t=traineeFor(name);return t&&t.heavier?Math.max
 function adjustNext(e,j){
   const s=e.sets[j], tg=e.tg, nx=e.sets.findIndex((x,k)=>k>j&&!x.done&&!x.drop);
   if(!tg||nx<0||!s||!s.done||tg.kind==='new'&&s.w===0){delete e.sug;return}
-  if(s.pain){const lw=stepFrom(e.name,r1(toDisp(s.w)),-1);e.sug={w:fromDisp(lw),r:s.r0||tg.r,dir:'down',from:j,why:lw>0?'Pain on that set: one step lighter. Stop this exercise if it still hurts':'Pain on that set: stop this exercise if it still hurts',src:'app'};return}
-  const rd=S.active&&S.active.ready||'normal', ph=S.active&&S.active.phase||'block', late=S.active&&S.active.rirBase!=null&&S.active.rirBase<=1, st=stepFor(e.name), cur=r1(toDisp(s.w)), goal=s.r0||tg.r;
+  if(s.pain){const lw=stepFrom(e.name,r1(toDisp(s.w)),-1);e.sug={w:fromDisp(lw),r:s.r0src==='ai'?(e.tgApp||tg).r:(s.r0||tg.r),dir:'down',from:j,why:lw>0?'Pain on that set: one step lighter. Stop this exercise if it still hurts':'Pain on that set: stop this exercise if it still hurts',src:'app'};return}
+  const rd=S.active&&S.active.ready||'normal', ph=S.active&&S.active.phase||'block', late=S.active&&S.active.rirBase!=null&&S.active.rirBase<=1, st=stepFor(e.name), cur=r1(toDisp(s.w)), own=e.tgApp||tg, goal=s.r0src==='ai'?own.r:(s.r0||own.r); /* the app judges against its OWN target, never the AI's, so the two coaches stay independent */
   const want=s.rir==null?2:s.rir, felt=s.feel?FEEL_RIR[s.feel]-want:null, k=s.strain;
   let dir=null, why='';
   if(k!=null&&k>=80&&s.r<=goal){dir='down';why=`That looked like a real struggle (${s.r} reps)`}

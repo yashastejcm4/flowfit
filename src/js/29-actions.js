@@ -30,7 +30,7 @@ const act={
   stepR(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];if(s.pr==null&&!s.done)s.pr=s.r;s.r=clamp(s.r+(+d.d),1,100);if(!s.done)s.edited=true;propR(e,c);render();bump('sr-'+e.id)},
   pickSet(d){const e=S.active.exercises[d.i];ui.curSet[e.id]=+d.j;render()},
   tick(d){const a=S.active,e=a.exercises[d.i],s=e&&e.sets[d.j];if(!s)return;s.done=!s.done;if(!s.done)ev('untick',`${e.name} set ${+d.j+1}`);
-    if(s.done){if(!a.started){a.ready=a.ready||'normal';a.started=Date.now();ui.sel=todayISO();ui.finish=null;wakeOn()}a.lastAt=Date.now();s.doneAt=Date.now();decFill(e,+d.j);if(!s.drop){s.r0=s.r0||e.tg&&e.tg.r;recordSignals(e,+d.j);adjustNext(e,+d.j);decLog(e,+d.j);ui.feel={eid:e.id,j:+d.j};queueAiSet(e,+d.j)}
+    if(s.done){if(!a.started){a.ready=a.ready||'normal';a.started=Date.now();ui.sel=todayISO();ui.finish=null;wakeOn()}a.lastAt=Date.now();s.doneAt=Date.now();decFill(e,+d.j);if(!s.drop){if(!s.r0&&e.tg){s.r0=e.tg.r;if(e.tg.kind==='ai')s.r0src='ai'}recordSignals(e,+d.j);adjustNext(e,+d.j);decLog(e,+d.j);ui.feel={eid:e.id,j:+d.j};queueAiSet(e,+d.j)}
       const all=e.sets.every(x=>x.done), every=a.exercises.filter(x=>!x.skipped).every(x=>x.sets.every(y=>y.done));
       buzz(every?[30,60,30,60,60]:all?[20,50,40]:20);
       const nx=e.sets.findIndex(x=>!x.done);if(nx>=0)ui.curSet[e.id]=nx;else{delete ui.curSet[e.id];ui.openEx=null;a.lastDone=e.id;setTimeout(()=>{const f=focusId(),el=f&&f!==e.id&&document.getElementById('ex-'+f);if(!el)return;const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)el.scrollIntoView({behavior:'smooth',block:'start'})},300)}
@@ -48,7 +48,7 @@ const act={
   setMach(d){const a=S.active,e=a&&a.exercises[+d.i];if(!e||e.sets.some(x=>x.done))return;if(!S.mach)S.mach={};
     if(d.v)S.mach[incKey(e.name)]=d.v;else delete S.mach[incKey(e.name)];e.machine=d.v||'';_lsKey='';
     const pe=planEx(e.name)||{reps:e.tg?e.tg.lo:10,repsHi:e.tg?e.tg.hi:12,sets:e.sets.length,muscle:e.muscle};const tg=targetFor({...pe,name:e.name});e.tg=tg;delete e.sug;delete e.tgApp;
-    e.sets.forEach(x=>{x.w=tg.w;x.r=tg.r;delete x.r0;delete x.edited});ev('machine',`${e.name}: ${d.v||'usual'}`);buzz(10);render();
+    e.sets.forEach(x=>{x.w=tg.w;x.r=tg.r;delete x.r0;delete x.r0src;delete x.edited});ev('machine',`${e.name}: ${d.v||'usual'}`);buzz(10);render();
     closeSheet();toast(d.v?`${e.name}: machine ${d.v}. Targets use its own history`:`${e.name}: usual machine`)},
   addSet(d){const e=S.active.exercises[d.i],l=e.sets[e.sets.length-1];e.sets.push({w:l.w,r:l.r,done:false});ui.curSet[e.id]=e.sets.length-1;render()},
   woMenu(d){const e=S.active.exercises[+d.i];if(!e)return;buzz(6);ui.woMenu=ui.woMenu===e.id?null:e.id;render()},
