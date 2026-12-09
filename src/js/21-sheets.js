@@ -1,7 +1,7 @@
 /* ---------- sheets ---------- */
 const sheetHead=(eye,title,back)=>`<div class="sheet-head"><div class="sheet-grab"></div>${back?`<button class="sq tap" data-a="${back}" aria-label="Back">${I('chevL')}</button>`:''}<div class="t"><span>${eye}</span><h2>${title}</h2></div><button class="sq tap" data-a="closeSheet" aria-label="Close">${I('x',18)}</button></div>`;
 const SHEETS={
-  settings(){const t={train:'Training',coach:'Coach',app:'App',data:'Data'}[ui.setSec]||'Settings';return sheetHead('Settings',t)+`<div class="sheet-body set-sheet">${profSettings(ui.setSec)}</div>`},
+  settings(){const t={train:'Training',food:'Food',coach:'Coach',app:'App',data:'Data'}[ui.setSec]||'Settings';return sheetHead('Settings',t)+`<div class="sheet-body set-sheet">${profSettings(ui.setSec)}</div>`},
   editsess(){
     const E=ui.editSess, s=E&&S.sessions.find(x=>x.id===E.id); if(!s) return sheetHead('Workout','Not found')+'<div class="sheet-body"></div>';
     return sheetHead(`${WD[parseISO(s.date).getDay()].slice(0,3)} ${fmtD(s.date)}`,`Edit ${esc(s.dayName)}`)+`<div class="sheet-body">

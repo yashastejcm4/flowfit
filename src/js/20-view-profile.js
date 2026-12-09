@@ -33,6 +33,7 @@ function viewProfile(){
   <div class="sec"><h2>Settings</h2></div>
   <section class="grp">
    ${LINK2('openSettings','train','Training',esc([`${p.freq} days a week`,ph.key==='block'?`Week ${ph.wk} of ${ph.len}`:ph.key==='deload'?'Lighter week':'Steady'].join(' · ')))}
+   ${LINK2('openSettings','food','Food',esc(`${fnum(foodS().goals.kcal)} kcal a day · shake ${fnum(foodS().shake.p)} g protein`))}
    ${LINK2('openSettings','coach','Coach',esc(c.on&&k?'AI coach on':'Built-in coach · AI optional'))}
    ${LINK2('openSettings','app','App',esc([S.settings.unit,S.settings.theme==='auto'?'Auto theme':S.settings.theme==='dark'?'Dark':'Light',isNative()&&S.settings.remind&&S.settings.remind.on?'Reminder '+remFmt(S.settings.remind.time):''].filter(Boolean).join(' · ')))}
    ${LINK2('openSettings','data','Data','Backup, restore, updates')}
@@ -52,6 +53,12 @@ function profSettings(sec){
    ${LI('Protein tips','Daily protein target on Progress',SWITCH('nutriToggle',nutriOn(),'Protein tips'))}
   </section>
 
+  <div class="sec"><h2>Food</h2></div>
+  <section class="grp">
+   ${LINK('openFoodGoals','Daily goals',esc(`${fnum(foodS().goals.kcal)} kcal · ${fnum(foodS().goals.p)} g protein`))}
+   ${LINK('openShake','Your protein shake',esc(shakeSub()))}
+   ${LI('Always ask before saving','When off, a clear scale photo is logged in one tap',SWITCH('foodAskToggle',!!foodS().askFirst,'Always ask before saving'))}
+  </section>
   <div class="sec" id="coach-settings"><h2>Coach</h2></div>
   <p class="set-intro">The built-in coach is free and works offline. Turn on AI for more detailed advice.</p>
   <section class="grp">
@@ -78,6 +85,6 @@ function profSettings(sec){
    <div class="dev-tap" data-a="devTap">${updLine()}</div>${devOn()?'<p class="hint sm muted">Developer options are on. Tap App version 7 times to turn them off.</p>':''}
    ${LINK('openDataSet','Backup and restore','Save or bring back all your data')}
   </section>`;
-  const parts=all.split(/(?=<div class="sec")/).filter(x=>x.trim()),i={train:0,coach:1,app:2,data:3}[sec]||0;
+  const parts=all.split(/(?=<div class="sec")/).filter(x=>x.trim()),i={train:0,food:1,coach:2,app:3,data:4}[sec]||0;
   return (parts[i]||'').replace(/<div class="sec"[^>]*><h2>[^<]*<\/h2><\/div>/,'');
 }

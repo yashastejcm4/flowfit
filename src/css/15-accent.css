@@ -162,3 +162,4 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 .wchip.paused .wc-t b{color:var(--muted)!important}
 .fd-quick{grid-template-columns:repeat(3,1fr)!important;gap:var(--s2)!important}
 .fd-quick .btn{padding-left:8px!important;padding-right:8px!important;gap:6px}
+.seg.seg-full{display:flex;width:100%}.seg.seg-full button{flex:1}
