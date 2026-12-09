@@ -38,16 +38,19 @@ final class FlowfitWidgetViews {
                 v.setChronometer(R.id.ffw_timer, SystemClock.elapsedRealtime() - (now - started), null, true);
                 if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.ffw_timer, false);
             }
-            v.setTextViewText(R.id.ffw_title, resting ? "Rest" : st.optString("day", "Workout"));
+            // while training the timer is the headline; the workout name sits in the small line above it
+            v.setViewVisibility(R.id.ffw_title, small ? View.GONE : (resting ? View.VISIBLE : View.GONE));
+            v.setTextViewText(R.id.ffw_title, "Rest");
         } else {
             v.setViewVisibility(R.id.ffw_timer, View.GONE);
+            v.setViewVisibility(R.id.ffw_title, View.VISIBLE);
             v.setTextViewText(R.id.ffw_title, today != null ? today.optString("name", "Flowfit") : "Flowfit");
         }
         if (small) return v;
 
         String eyebrow, sub;
         if (active) {
-            eyebrow = resting ? "Rest · " + st.optString("day", "") : st.optString("day", "Workout");
+            eyebrow = st.optString("day", "Workout");
             sub = cur != null ? (resting ? "Next: " : "") + FlowfitNotif.setLine(cur) : "All sets done. Open Flowfit to finish";
         } else if (today != null && today.optInt("n", 0) > 0) {
             eyebrow = "Today · Day " + today.optInt("day", 1);
