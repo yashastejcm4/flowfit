@@ -42,6 +42,7 @@ final class FlowfitWidgetViews {
         v.setViewVisibility(R.id.ffw_prev, training ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.ffw_next, training ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.ffw_restrow, resting ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.ff_tick, training && !resting ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.ffw_btn, View.GONE);
 
         if (training) {
