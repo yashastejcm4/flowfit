@@ -78,10 +78,11 @@ const FOOD_PROMPT=`You log food for a calorie tracker. Look at the photo.
 3. Give typical nutrition PER 100 g of this food as eaten (cooked), from standard food tables.
 Reply with JSON only:
 {"name":string,"grams":number,"scale":boolean,"mixed":boolean,"sure":boolean,"per100":{"kcal":number,"protein":number,"carbs":number,"fat":number},"issue":""|"no_food"|"too_dark"|"blurry"|"scale_unreadable","note":string}
-scale = you read the grams from a scale display; mixed = more than one food; sure = you are confident about both the food and the weight; note = one short sentence on what you saw.`;
+scale = you read the grams from a scale display; mixed = more than one food; sure = you are confident about both the food and the weight; note = one short sentence on what you saw.
+Your whole reply must be that one JSON object: start with { and end with }. No other text, no code fences.`;
 const FOOD_ISSUE={no_food:'No food found in the photo. Try again with the food in the middle.',too_dark:'Too dark to read. Turn on a light and retake.',blurry:'The photo is blurry. Hold still and retake.',scale_unreadable:'Couldn’t read the scale. Make sure the display is in the photo.'};
 /* the app does the maths: grams × per-100 g values, so the numbers always add up */
-function foodParse(t){const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON');const j=JSON.parse(m[0]);
+function foodParse(t){const raw=String(t||''),m=raw.match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON: '+raw.replace(/\s+/g,' ').slice(0,140));let j;try{j=JSON.parse(m[0])}catch(e){throw new Error('bad JSON: '+m[0].slice(0,140))}
   const P=j.per100||{},g=Math.max(0,Math.round(+j.grams||0)),per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
   const legacy=!j.per100,n=k=>Math.max(0,Math.round(+j[k]||0));
   const res={name:String(j.name||'').slice(0,60),g,kcal:legacy?n('kcal'):tot('kcal'),p:legacy?n('protein'):tot('protein'),c:legacy?n('carbs'):tot('carbs'),f:legacy?n('fat'):tot('fat'),meal:mealNow()};
@@ -93,8 +94,9 @@ async function foodAsk(img,text){
   if(isClaude()){
     const content=img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:prompt}]:[{type:'text',text:prompt}];
     /* food (photo or typed) always goes to Haiku: quick and cheap, and plenty for reading a scale; the coach keeps its own model */
-    const {res}=await groqFetch('/messages',{model:CLAUDE.models.fast,max_tokens:400,messages:[{role:'user',content}]});const j=await res.json();
-    return foodParse((j.content||[]).map(b=>b.text||'').join(''));
+    const {res}=await groqFetch('/messages',{model:CLAUDE.models.fast,max_tokens:1200,messages:[{role:'user',content}]});const j=await res.json();
+    const txt=(j.content||[]).map(b=>b.text||'').join('');if(!txt)throw new Error('empty reply'+(j.stop_reason?` (${j.stop_reason})`:''));
+    return foodParse(txt);
   }
   const content=img?[{type:'text',text:prompt},{type:'image_url',image_url:{url:img}}]:prompt;
   const body={model:img?VISION_MODEL:model(),messages:[{role:'user',content}],temperature:.2,response_format:{type:'json_object'}};
