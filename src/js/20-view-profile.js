@@ -66,6 +66,7 @@ function profSettings(sec){
    ${LI('Units','',SEG('unit',S.settings.unit,['kg','lb']))}
    ${LI('Appearance','',`<div class="app-look">${SEG('theme',S.settings.theme,['auto','dark','light'])}<button class="acc-dot tap" id="accDot" data-a="openAccent" aria-label="Accent colour" style="background:${accNow()}"></button></div>`)}
    ${LI('Exercise pictures','Needs internet',SWITCH('guidesToggle',guidesOn(),'Exercise pictures'))}
+   ${isNative()?remRow():''}
    ${LINK('openCredits','Videos and credits','Free exercise libraries, YouTube key')}
   </section>
 

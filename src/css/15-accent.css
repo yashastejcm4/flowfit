@@ -132,3 +132,9 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 .me-st b.bump{animation:bump .45s cubic-bezier(.22,1,.36,1)}
 @keyframes bump{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.me-btn.st-on .me-st img,.me-st b.bump{animation:none}}
+/* reminder editor */
+.rem-edit{display:flex;flex-direction:column;align-items:stretch!important;gap:10px}
+.rem-time{height:44px}
+.rem-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.rem-days button{height:40px;border-radius:999px;border:0;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:700}
+.rem-days button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
