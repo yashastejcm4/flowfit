@@ -66,18 +66,30 @@ async function camStart(from){
   }catch(e){u.mode=null;fdMorph(()=>render(),{to:'.fd-photo'});toast('Camera not available. Pick a photo instead.');setTimeout(()=>{const f=$('#foodFile');f&&f.click()},250)}
 }
 /* a photo as a JPEG data URL, longest side ≤ 1024 px (enough for the AI, small to send) */
-function shrinkImg(src,w,h){const k=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+function shrinkImg(src,w,h){const k=Math.min(1,768/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
 function foodShot(img){const u=foodUi(),live=u.mode==='live';camStop();u.img=img;u.mode='reading';if(live)render();else fdMorph(()=>render());
   const c=$('.fd-cam');if(live&&c&&c.animate&&!fdReduce()){const f=document.createElement('i');f.className='fd-flash';c.appendChild(f);f.animate([{opacity:.75},{opacity:0}],{duration:320,easing:'ease-out'}).onfinish=()=>f.remove()}
   foodRead(img)}
 
 /* ---- AI: photo or text → food and numbers ---- */
-const FOOD_PROMPT=`You log food for a calorie tracker. Look at the photo. If a kitchen scale display is visible, read the grams on it: that is the food weight (if there's a bowl or plate, assume the scale was zeroed). Otherwise estimate the weight. Name the food simply (Indian dishes are common: say roti, dal, rice, sabzi, paneer and so on). Estimate calories, protein, carbs and fat for the whole portion. Rough whole numbers, no ranges.
-Reply with JSON only: {"name":string,"grams":number,"scale":boolean,"kcal":number,"protein":number,"carbs":number,"fat":number,"note":string} where note is one short sentence on what you saw, e.g. "Read 320 g from the scale. Looks like white rice with toor dal."`;
-function foodParse(t){const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON');const j=JSON.parse(m[0]);const n=k=>Math.max(0,Math.round(+j[k]||0));
-  return {res:{name:String(j.name||'').slice(0,60),g:n('grams'),kcal:n('kcal'),p:n('protein'),c:n('carbs'),f:n('fat'),meal:mealNow()},note:String(j.note||'').slice(0,160)}}
+const FOOD_PROMPT=`You log food for a calorie tracker. Look at the photo.
+1. If a kitchen scale display is visible, read the exact number on it: that is the food weight in grams (assume the scale was zeroed for any bowl or plate). Otherwise estimate the weight.
+2. Name the food simply (Indian dishes are common: roti, dal, rice, sabzi, paneer and so on). If several foods share the plate, name them together, e.g. "Rice and dal".
+3. Give typical nutrition PER 100 g of this food as eaten (cooked), from standard food tables.
+Reply with JSON only:
+{"name":string,"grams":number,"scale":boolean,"mixed":boolean,"sure":boolean,"per100":{"kcal":number,"protein":number,"carbs":number,"fat":number},"issue":""|"no_food"|"too_dark"|"blurry"|"scale_unreadable","note":string}
+scale = you read the grams from a scale display; mixed = more than one food; sure = you are confident about both the food and the weight; note = one short sentence on what you saw.`;
+const FOOD_ISSUE={no_food:'No food found in the photo. Try again with the food in the middle.',too_dark:'Too dark to read. Turn on a light and retake.',blurry:'The photo is blurry. Hold still and retake.',scale_unreadable:'Couldn’t read the scale. Make sure the display is in the photo.'};
+/* the app does the maths: grams × per-100 g values, so the numbers always add up */
+function foodParse(t){const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON');const j=JSON.parse(m[0]);
+  const P=j.per100||{},g=Math.max(0,Math.round(+j.grams||0)),per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
+  const legacy=!j.per100,n=k=>Math.max(0,Math.round(+j[k]||0));
+  const res={name:String(j.name||'').slice(0,60),g,kcal:legacy?n('kcal'):tot('kcal'),p:legacy?n('protein'):tot('protein'),c:legacy?n('carbs'):tot('carbs'),f:legacy?n('fat'):tot('fat'),meal:mealNow()};
+  const issue=FOOD_ISSUE[j.issue]||'',scale=!!j.scale;
+  const how=issue?issue:(scale?`Scale read: ${g} g.`:'Weight estimated, check it.')+(j.mixed?' Mixed plate, so the split is a guess.':'');
+  return {res,note:(how+' '+String(j.note||'')).trim().slice(0,200),sure:!issue&&scale&&!!j.sure&&!j.mixed&&g>0&&res.kcal>0,issue:!!issue}}
 async function foodAsk(img,text){
-  const prompt=img?FOOD_PROMPT:FOOD_PROMPT.replace('Look at the photo. If a kitchen scale display is visible, read the grams on it: that is the food weight (if there\'s a bowl or plate, assume the scale was zeroed). Otherwise estimate the weight.','The person describes what they ate. Estimate a normal portion weight.')+'\nThey ate: '+text;
+  const prompt=img?FOOD_PROMPT:FOOD_PROMPT.replace(/Look at the photo\.\n1\.[^\n]*\n/,'The person describes what they ate.\n1. Use the weight they give; otherwise estimate a normal portion in grams.\n')+'\nThey ate: '+text;
   if(isClaude()){
     const content=img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:prompt}]:[{type:'text',text:prompt}];
     /* food (photo or typed) always goes to Haiku: quick and cheap, and plenty for reading a scale; the coach keeps its own model */
@@ -93,7 +105,10 @@ async function foodAsk(img,text){
 async function foodRead(img,text){
   const u=foodUi();
   if(!getKey()){u.mode='result';u.res={name:text||'',meal:mealNow()};u.note='Add an AI key in Settings › Coach to have photos read for you. For now, type the numbers.';fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});return}
-  try{const r=await foodAsk(img,text);if(foodUi()!==u)return;u.mode='result';u.res=r.res;u.note=r.note;ev('food-ai',`${r.res.name} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}`)}
+  try{const r=await foodAsk(img,text);if(foodUi()!==u)return;
+    if(img&&r.sure&&!foodS().askFirst){const it=foodAdd({...r.res,src:'photo'}),k0=foodTotals(foodToday()).kcal-it.kcal;ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);
+      toast(`Logged · ${it.name} ${it.g} g · ${it.kcal} kcal`,()=>{foodS().items=foodS().items.filter(x=>x.id!==it.id);save();ui.food={mode:'result',img,res:{...r.res},note:r.note};render()},'Edit');ev('food-ai',`${it.name} ${it.g} g ${it.kcal} kcal (photo, auto)`);return}
+    u.mode='result';u.res=r.res;u.note=r.note;ev('food-ai',`${r.res.name} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}`)}
   catch(e){if(foodUi()!==u)return;u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=e&&e.code==='offline'?'No connection. Type the numbers, or retake when you\'re online.':'Couldn\'t read that one. Type the numbers, or retake.';ev('food-ai-error',String(e&&e.message||e).slice(0,120))}
   fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});
 }
@@ -105,9 +120,11 @@ function foodAdd(x,undoable){const it={id:uid(),date:todayISO(),at:Date.now(),me
 SHEETS.foodGoals=function(){const G=foodS().goals,sh=foodS().shake,f=(id,l,v,s)=>`<label class="fd-f"><span>${l}</span><span class="fd-in"><input id="${id}" inputmode="decimal" value="${v}"><em>${s}</em></span></label>`;
   return sheetHead('Food','Daily goals')+`<div class="sheet-body"><div class="fd-grid">${f('fg_kcal','Calories',G.kcal,'kcal')}${f('fg_p','Protein',G.p,'g')}${f('fg_c','Carbs',G.c,'g')}${f('fg_f','Fat',G.f,'g')}</div>
     <div class="flabel">Shake button</div><div class="fd-grid">${f('fs_kcal','Calories',sh.kcal,'kcal')}${f('fs_p','Protein',sh.p,'g')}${f('fs_c','Carbs',sh.c,'g')}${f('fs_f','Fat',sh.f,'g')}</div>
+    <div class="li" style="margin-top:14px"><div class="lt"><b>Always ask before saving</b><span>When off, a clear scale photo is logged in one tap</span></div>${SWITCH('foodAskToggle',!!foodS().askFirst,'Always ask before saving')}</div>
     <button class="btn btn-primary btn-block tap" data-a="foodGoalsSave">Save</button></div>`};
 
 Object.assign(act,{
+  foodAskToggle(){const F=foodS();F.askFirst=!F.askFirst;save();renderSheet()},
   foodCam(){buzz(10);ui.food={mode:null};camStart('.fd-photo')},
   foodClose(){camStop();ui.food={mode:null};fdMorph(()=>render(),{to:'.fd-photo'})},
   foodRetake(){ui.food={mode:null};camStart()},

@@ -1,8 +1,8 @@
 /* ---------- feedback ---------- */
 let toastT;
-function toast(msg,undo){
+function toast(msg,undo,label){
   const el=$('#toast');clearTimeout(toastT);
-  el.innerHTML=`<div class="toast"><span>${esc(msg)}</span>${undo?'<button id="undoBtn">Undo</button>':''}</div>`;
+  el.innerHTML=`<div class="toast"><span>${esc(msg)}</span>${undo?`<button id="undoBtn">${esc(label||'Undo')}</button>`:''}</div>`;
   if(undo) $('#undoBtn').onclick=()=>{buzz(10);undo();el.innerHTML=''};
   toastT=setTimeout(()=>el.innerHTML='',undo?5000:2200);
 }
