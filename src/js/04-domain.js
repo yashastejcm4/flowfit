@@ -80,6 +80,11 @@ const isPrio=m=>prog().priority.includes(m);
 function volTarget(m){const v=vol()[m];if(v==null||v===0&&!weeklyPlanned(m))return null;const t=v+(isPrio(m)?3:0);return phaseNow().key==='deload'?Math.max(3,Math.round(t/2)):t}
 function weeklyPlanned(m){const days=S.plan.filter(hasEx);if(!days.length)return 0;const per=S.profile.freq/days.length;return days.reduce((t,d)=>t+d.exercises.filter(e=>e.muscle===m).reduce((a,e)=>a+(+e.sets||0),0),0)*per}
 function restHabit(name){const v=[];liftSessions(name).slice(-3).forEach(x=>x.sets.forEach(z=>{const t=z.sig&&z.sig.restTakenSec;if(t>20&&t<900)v.push(t)}));if(v.length<3)return null;v.sort((a,b)=>a-b);return v[Math.floor(v.length/2)]}
+/* rest target per exercise type: small muscles and single-joint moves rest less, big leg lifts rest more.
+   Your learned rest (the shortest rest where your reps still hold) picks the point inside the range. Raw rest taken is not used: it includes phone time. */
+const ISO_RX=/raise|fly|flye|curl|extension|pushdown|push-down|kickback|shrug|calf|pec deck|face pull|crunch|plank|lateral/i;
+function restRange(name,muscle){if(ISO_RX.test(name||'')||['Biceps','Triceps','Core'].includes(muscle))return [60,120];return muscle==='Legs'?[120,240]:[90,180]}
+function restTarget(name,muscle){const [lo,hi]=restRange(name,muscle),l=restFor(name);return {min:lo,max:hi,best:l?clamp(l,lo,hi):Math.round((lo+hi)/2/15)*15}}
 function habitsFor(name){const fa=fatigueFor(name),r=restHabit(name);return {usualSets:setsHabit(name)||null,usualRestSec:r?Math.round(r):null,repDropPerSet:fa?fa.avg:null}}
 function setsHabit(name){const L=liftSessions(name).slice(-3).map(x=>x.sets.length).sort((a,b)=>a-b);return L.length>=2?L[Math.floor(L.length/2)]:0}
 function setsFor(e){const t=volTarget(e.muscle),pl=weeklyPlanned(e.muscle);const base=!t||!pl?Math.max(1,e.sets):clamp(Math.round(e.sets*t/pl),Math.max(1,e.sets-2),e.sets+1);

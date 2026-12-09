@@ -1,6 +1,7 @@
 /* ---------- AI trainer: plans the session and decides every set ---------- */
 const TRAINER=`\nSignals per set (measured by the app): restTakenSec vs restPlannedSec, restOverrunSec (late start), offAppSec (seconds outside the app during that rest, usually on their phone), inAppTaps, userWeightChange (they changed the suggested weight themselves), strain 0-100 (app estimate: under 30 easy, 30-55 working, 55-78 hard, 78+ struggling), pctOfBest (this set vs their best ever on this lift). setSec and secPerRep: how long the set took and seconds per rep (compare with earlier sets: much slower means grinding). appReading: the app's own interpretation of the set (long rest while away from the app = probably talking or on the phone; feel vs numbers mismatch; pain). whyChanged: why the lifter changed the suggested weight. pain: true means never add weight to this exercise today. Before deciding, write "read": one or two plain sentences on WHY this set went the way it did, using these numbers (rest, time away, pace, reps vs target, feel). A long rest caused mostly by phone time is distraction, not fatigue: keep the plan and, if it keeps happening, gently ask them to keep rest on time. A long rest with little phone time, rising strain, or falling reps means real fatigue: hold or reduce. Session signals show how the whole workout is going.\nYou are standing next to the lifter as their personal trainer during this workout. Decide every set: weight, reps, reps in reserve ("effort", 0 = failure) and rest in seconds. Talk like a calm, experienced trainer: short, direct, encouraging, specific. Effort feel: easy ≈ 3+ reps left, good ≈ 2, hard ≈ 0-1. Respect the phase guidance, the lifter's profile, today's feeling and their chosen focus. Only use effort 0 when failureAllowed is true. Never more than one weight step up from the last set and never more than 15% down. For a first-time exercise pick a conservative starting weight from the profile and similar lifts, then adjust from how the set went.
 Rules, in this order: 1) Pain: "done", or one weight step lighter. 2) Reps inside the rep range: keep the weight. 3) Reps 2+ above the top of the range, or felt easy at or above the top: one weight step up. 4) Reps below the bottom of the range: one step down, but if one step is more than a quarter of the weight, keep the weight and aim for the bottom of the range. 5) Predict reps from today's sets and DATA.exercise.habits.repDropPerSet (they usually lose that many reps per set at the same weight). 6) DATA.exercise.coachNotes are learned from what this lifter actually did after earlier suggestions: follow them (for example, if they usually do more sets than planned, don't stop them early; if they usually do more reps than you predict, predict more). 7) Same situation, same answer: be consistent.
+DATA.today[].yourGuess = what YOU predicted for that set before it happened (null if you made no guess), and missedBy = reps done minus your guess. If you were off on recent sets, shift this prediction by the same amount; never repeat a guess that just missed by 2 or more. "rest": always inside DATA.exercise.restTargetSec (min to max), usually its "best"; restTakenSec includes phone time, so never copy a long rest.
 "reason": the one main reason for your decision, as a code: on_track (in range, keep going), reps_above_range, reps_below_range, big_rep_drop, felt_easy, felt_hard, struggling, distracted_rest, short_rest, pain, first_time, usual_extra_set (they usually do one more), enough_for_today, habit (following coachNotes).`;
 const REASONS=['on_track','reps_above_range','reps_below_range','big_rep_drop','felt_easy','felt_hard','struggling','distracted_rest','short_rest','pain','first_time','usual_extra_set','enough_for_today','habit'];
 function sessionSignals(){
@@ -22,7 +23,7 @@ function planCheck(name,w,r,ref){
   return w>=Math.min(ref*0.85,ref-st)-0.06&&w<=ref+st+0.06;
 }
 function sessCtx(){const a=S.active,b=bodyTrend();return {units:U(),step:stepSize(),profile:trainCtx(),bodyweight:b?r1(toDisp(b.avg7)):null,...phaseCtx(),feelingToday:a&&a.ready||'normal',focus:C().focus?C().focus.label:null}}
-function planData(ex){return {...sessCtx(),exercises:ex.map(e=>{const L=liftSessions(e.name);return {name:e.name,muscle:e.muscle,step:stepFor(e.name),plannedSets:e.sets.length,repRange:e.tg?[e.tg.lo,e.tg.hi]:null,appWeight:e.tg&&!L.length?null:r1(toDisp((e.tgApp||e.tg).w)),appReps:e.tg?e.tg.r:null,habits:habitsFor(e.name),failureAllowed:failureOK(e.name),firstTime:!L.length,history:L.slice(-4).map(x=>({date:x.date,sets:x.sets.map(s=>s.f?[r1(toDisp(s.w)),s.r,s.f]:[r1(toDisp(s.w)),s.r])}))}})}}
+function planData(ex){return {...sessCtx(),exercises:ex.map(e=>{const L=liftSessions(e.name);return {name:e.name,muscle:e.muscle,step:stepFor(e.name),plannedSets:e.sets.length,repRange:e.tg?[e.tg.lo,e.tg.hi]:null,appWeight:e.tg&&!L.length?null:r1(toDisp((e.tgApp||e.tg).w)),appReps:e.tg?e.tg.r:null,habits:habitsNoRest(e.name),restTargetSec:restTarget(e.name,e.muscle),failureAllowed:failureOK(e.name),firstTime:!L.length,history:L.slice(-4).map(x=>({date:x.date,sets:x.sets.map(s=>s.f?[r1(toDisp(s.w)),s.r,s.f]:[r1(toDisp(s.w)),s.r])}))}})}}
 const SCH_SESSION={type:'object',additionalProperties:false,required:['exercises','say'],properties:{say:{type:'string'},exercises:{type:'array',items:{type:'object',additionalProperties:false,required:['exercise','sets','weight','reps','effort','rest','cue'],properties:{exercise:{type:'string'},sets:{type:'integer'},weight:{type:'number'},reps:{type:'integer'},effort:{type:'array',items:{type:'integer'}},rest:{type:'integer'},cue:{type:'string'}}}}}};
 const planMsgs=(data,ahead)=>[{role:'system',content:SYS+TRAINER},{role:'user',content:`${ahead?'Plan the lifter\'s NEXT session ahead of time (it will be used if they are offline).':'Plan today\'s session.'} For every exercise in DATA.exercises: number of working "sets" (plannedSets ±1), first-set "weight" (DATA.units), "reps", "effort" per set (array, one per set), "rest" seconds between sets (30-300), and "cue" = one coaching tip for this exercise under 14 words. "say" = what you tell the lifter as they start, under 25 words.\n\nDATA:\n`+JSON.stringify(data)}];
 function applyPlan(a,out,data){
@@ -40,7 +41,7 @@ function applyPlan(a,out,data){
     while(e.sets.length>want&&!e.sets.at(-1).done) e.sets.pop();
     const w=fromDisp(p.weight), rirs=Array.isArray(p.effort)?p.effort:[], joint=a.check&&a.check.joint;
     e.sets.forEach((x,k)=>{if(x.done||x.edited)return;x.w=w;x.r=p.reps;x.r0=p.reps;const v=rirs[k];if(Number.isInteger(v)&&v>=0&&v<=5&&(v>0||failureOK(e.name)&&!joint))x.rir=v});
-    if(Number.isInteger(p.rest))e.rest=clamp(p.rest,30,300);
+    if(Number.isInteger(p.rest)){const rt=restTarget(e.name,e.muscle);e.rest=clamp(p.rest,rt.min,rt.max)}
     e.tgApp=e.tgApp||e.tg; e.tg={...e.tg,w,r:p.reps,kind:'ai',why:typeof p.cue==='string'&&numbersOK(p.cue,data)?p.cue.trim().slice(0,140):'Planned by your coach'};
     n++});
   return n;
@@ -96,6 +97,9 @@ function aiPump(){
   ui.aiBusy=true;
   Promise.resolve().then(()=>runNextSet(e,it.j,{bg:it.bg||S.active!==a,a})).catch(()=>{}).finally(()=>{ui.aiBusy=false;setTimeout(aiPump,1200)});
 }
+const habitsNoRest=name=>{const h=habitsFor(name);delete h.usualRestSec;return h};
+/* what the AI guessed for set k (its answer after the set before), so it can see its own misses */
+function aiGuessFor(e,k,a){let p=k-1;while(p>=0&&!e.sets[p].done)p--;if(p<0)return null;const d=decFind(e,p,a);return d&&d.ai&&d.ai.action!=='done'&&d.ai.r!=null?{weight:d.ai.w,reps:d.ai.r}:null}
 function runNextSet(e,j,opt={}){
   const a=opt.a||S.active; if(!a||!aiMode()) return;
   const s=e.sets[j]; if(!s||!s.done) return;
@@ -108,27 +112,30 @@ function runNextSet(e,j,opt={}){
   const ask1=`${j}|${snap}|${e.sets.length}`;if(e.aiAsked===ask1)return;e.aiAsked=ask1;
   if(!bg){ui.busy[key]=true; rerender()}
   const L=liftSessions(e.name).filter(x=>S.active===a||x.date!==a.date);
-  const data={...sessCtx(),exercise:{name:e.name,muscle:e.muscle,step:stepFor(e.name),failureAllowed:failureOK(e.name),repRange:e.tg?[e.tg.lo,e.tg.hi]:null,plannedSetsLeft:remaining,extraSetsSoFar:extras,firstTime:!L.length,habits:habitsFor(e.name),coachNotes:coachNotes(e.name)},
-    today:e.sets.filter((x,k)=>x.done&&(!bg||k<=j)).map((x,k)=>({set:k+1,weight:r1(toDisp(x.w)),reps:x.r,targetReps:x.r0||null,plannedEffort:x.rir,feel:x.feel||null,strain:x.strain??null,pctOfBest:x.pctBest??null,appReading:x.read?x.read.text:null,pain:!!x.pain,whyChanged:x.why?WHY_TXT[x.why]:null,...(x.sig||{})})),
+  const data={...sessCtx(),exercise:{name:e.name,muscle:e.muscle,step:stepFor(e.name),failureAllowed:failureOK(e.name),repRange:e.tg?[e.tg.lo,e.tg.hi]:null,plannedSetsLeft:remaining,extraSetsSoFar:extras,firstTime:!L.length,habits:habitsNoRest(e.name),restTargetSec:restTarget(e.name,e.muscle),coachNotes:coachNotes(e.name)},
+    today:e.sets.map((x,k)=>[x,k]).filter(([x,k])=>x.done&&(!bg||k<=j)).map(([x,k],i)=>{const g=aiGuessFor(e,k,a);return {set:i+1,yourGuess:g,missedBy:g&&Math.abs(g.weight-r1(toDisp(x.w)))<0.01?x.r-g.reps:null,weight:r1(toDisp(x.w)),reps:x.r,targetReps:x.r0||null,plannedEffort:x.rir,feel:x.feel||null,strain:x.strain??null,pctOfBest:x.pctBest??null,appReading:x.read?x.read.text:null,pain:!!x.pain,whyChanged:x.why?WHY_TXT[x.why]:null,...(x.sig||{})}}),
     session:sessionSignals(),
     history:L.slice(-5).map(x=>({date:x.date,sets:x.sets.map(z=>z.f?[r1(toDisp(z.w)),z.r,z.f]:[r1(toDisp(z.w)),z.r])}))};
+  const lastG=aiGuessFor(e,j,a), lo=e.tg&&e.tg.lo, hi=e.tg&&e.tg.hi;
+  /* think harder only where it matters: extra-set calls, reps outside the range (weight change), or a guess that just missed by 2+ */
+  const hardCall=remaining===0||(lo!=null&&(s.r<lo||s.r>hi))||(lastG&&Math.abs(s.r-lastG.reps)>=2);
   const instr=remaining>0
     ?`Set ${j+1} of "${e.name}" is done. Decide: "continue" with the next set (weight, reps, effort, rest), or "done" to stop this exercise now if more sets would not help (e.g. form breaking down, big rep drop). "say" = what you tell the lifter now, under 22 words, mention the next weight and reps if continuing.`
-    :`That was the last planned set of "${e.name}". DATA.exercise.habits says how many sets they usually do, their usual rest and how many reps they usually lose per set; don't stop them before their usual number of sets unless there is pain or a big rep drop. Decide: "extra" for one more set if they clearly have more in the tank and it helps their goal (extraSetsSoFar must stay under 2), otherwise "done". If "extra", give weight, reps, effort and rest. "say" = what you tell the lifter now, under 22 words.`;
+    :`That was the last planned set of "${e.name}". DATA.exercise.habits says how many sets they usually do and how many reps they usually lose per set; don't stop them before their usual number of sets unless there is pain or a big rep drop. Decide: "extra" for one more set if they clearly have more in the tank and it helps their goal (extraSetsSoFar must stay under 2), otherwise "done". If "extra", give weight, reps, effort and rest. "say" = what you tell the lifter now, under 22 words.`;
   return coachJSON('trainer',{type:'object',additionalProperties:false,required:['decision','weight','reps','effort','rest','say','read','reason'],properties:{read:{type:'string'},decision:{type:'string',enum:['continue','extra','done']},weight:{type:'number'},reps:{type:'integer'},effort:{type:'integer'},rest:{type:'integer'},say:{type:'string'},reason:{type:'string',enum:REASONS}}},
-    [{role:'system',content:SYS+TRAINER},{role:'user',content:instr+'\n\nDATA:\n'+JSON.stringify(data)}],{effort:'low',temp:0.2})
+    [{role:'system',content:SYS+TRAINER},{role:'user',content:instr+'\n\nDATA:\n'+JSON.stringify(data)}],{effort:hardCall?'medium':'low',temp:0.2})
   .then(out=>{
     if((!bg&&S.active!==a)||!s.done||`${s.w}|${s.r}|${s.feel||''}`!==snap) return;
     {const cur=r1(toDisp(s.w)),st=stepFor(e.name);if(typeof out.weight==='number'&&isFinite(out.weight)){out.weight=snapW(e.name,out.weight,cur);if(out.weight>cur+st+0.06)out.weight=cur+st;if(out.weight<cur-st-0.06)out.weight=Math.max(0,cur-st);out.weight=snapW(e.name,out.weight,cur)}}
     /* the words are built from the numbers, so they can never disagree; Coach's own words are kept only as a short cue without numbers */
     const cue=typeof out.say==='string'?out.say.replace(/[“”"]/g,'').split(/(?<=[.!?])\s+/).filter(x=>!/\d/.test(x)).join(' ').trim().slice(0,90):'';
-    const rs=Number.isInteger(out.rest)?clamp(out.rest,30,300):null;
+    const rt=restTarget(e.name,e.muscle),rs=Number.isInteger(out.rest)?clamp(out.rest,rt.min,rt.max):null;
     let say=out.decision==='done'?(cue||''):`${out.decision==='extra'?'One more set':'Next set'}: ${fmtW(out.weight)} ${U()} × ${out.reps}${rs?`, rest ${rs>=120?`${Math.round(rs/30)/2} min`:rs+' s'}`:''}.${cue?' '+cue:''}`;
     if(!bg&&say)s.say=say.slice(0,200);
     decAi(e,j,out,say,bg,a);
     if(bg) return; /* logged for learning only */
     const ok=planCheck(e.name,out.weight,out.reps,r1(toDisp(s.w)))&&Number.isInteger(out.effort)&&out.effort>=0&&out.effort<=5&&(out.effort>0||failureOK(e.name));
-    const rest=Number.isInteger(out.rest)?clamp(out.rest,30,300):null;
+    const rest=rs;
     const setRest=()=>{if(rest){e.rest=rest;const end=t0+rest*1000;if(end>Date.now()&&ui.restEnd){ui.restTotal=rest*1000;ui.restEnd=end;if(S.active.win)S.active.win.plan=rest*1000}}};
     if(out.decision==='done'&&remaining>0&&s.r>=Math.max(1,((e.tg&&e.tg.lo)||s.r0||s.r)-1)&&!(s.read&&(s.read.pain||(s.read.drop||0)>=3))&&(s.strain==null||s.strain<85)){
       markUsed('trainer','no: stopped the exercise too early (set was on target)');return}
