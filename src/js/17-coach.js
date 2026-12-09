@@ -67,10 +67,14 @@ function coachJSON(name,schema,messages,{effort='medium',temp=0.4}={}){
       try{
         let out;
         if(isClaude()){
-          const {res}=await groqFetch('/messages',Object.assign(toClaude(messages),{model:model(),max_tokens:2500,
-            tools:[{name,description:'Return the answer.',input_schema:schema}],tool_choice:{type:'tool',name}}));
-          const j=await res.json(), t=(j.content||[]).find(b=>b.type==='tool_use');
-          if(!t) throw new SyntaxError('no tool output'); out=t.input;
+          /* Sonnet 5.5 refuses a forced tool (tool_choice "tool"/"any"), so the tool is offered with "auto" and the prompt
+             says to call it. If a model answers in plain text instead, the JSON in that text is used. Sonnet thinks first, so it gets more room. */
+          const cm=toClaude(messages);cm.system=(cm.system?cm.system+'\n\n':'')+`Always give your answer by calling the "${name}" tool, exactly once, with every required field. Do not answer in plain text.`;
+          const {res}=await groqFetch('/messages',Object.assign(cm,{model:model(),max_tokens:C().model==='fast'?2500:8000,
+            tools:[{name,description:'Return the answer. Always call this.',input_schema:schema}],tool_choice:{type:'auto'}}));
+          const j=await res.json(), t=(j.content||[]).find(b=>b.type==='tool_use'&&b.name===name);
+          if(t) out=t.input;
+          else{const txt=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),m=txt.match(/\{[\s\S]*\}/);if(!m)throw new SyntaxError('no tool output');out=JSON.parse(m[0])}
         }else if(attempt<2){
           const {res}=await groqFetch('/chat/completions',{model:model(),messages,temperature:temp,max_completion_tokens:2500,reasoning_effort:C().model==='fast'?'low':effort,include_reasoning:false,
             response_format:{type:'json_schema',json_schema:{name,strict:true,schema}}});
