@@ -51,7 +51,7 @@
 /* ===== Workout chip: timer + day, bottom right; coach bubble above ===== */
 .wdock{max-width:430px;margin:0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
 .wdock>*{pointer-events:auto}
-.wchip{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 16px 8px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--edge);color:var(--fg);font:inherit;text-align:left;max-width:62%;box-shadow:0 10px 30px -12px rgba(0,0,0,.8);animation:wcIn .42s var(--out,cubic-bezier(.22,1,.36,1)) both;transition:transform .12s var(--ease)}
+.wchip{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 22px 8px 18px;border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--surface);border:1px solid var(--edge);color:var(--fg);font:inherit;text-align:left;max-width:62%;box-shadow:0 10px 30px -12px rgba(0,0,0,.8);animation:wcIn .42s var(--out,cubic-bezier(.22,1,.36,1)) both;transition:transform .12s var(--ease)}
 .wchip:active{transform:scale(.96)}
 @keyframes wcIn{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
 .wc-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;animation:wcPulse 2s ease-in-out infinite}
@@ -70,3 +70,16 @@
 .wpump .feelbar{margin:0}
 .ai-tag .ai-lbl{display:none}
 @media (prefers-reduced-motion:reduce){.wchip,.wbub,.wpump,.wc-dot{animation:none}}
+
+/* dragged chip: lifts while held, sits on the side you dropped it */
+.wdock{translate:var(--cdx,0) var(--cdy,0)}
+.wdock.drag{transition:none}
+.wdock.drag .wchip{transform:scale(1.06);box-shadow:0 18px 40px -12px rgba(0,0,0,.9);animation:none}
+.wdock.drag .wbub,.wdock.drag .wpump{opacity:0;transition:opacity .15s}
+.wdock.free{position:fixed;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));margin:0;max-width:none}
+.wdock.free.high{flex-direction:column-reverse}
+.wdock.free.side-l{align-items:flex-start}
+.wdock.free.side-l .wbub{border-radius:18px 18px 18px 6px;transform-origin:0 100%}
+.wdock.free.high .wbub{transform-origin:100% 0}
+.wdock.free.high.side-r .wbub{border-radius:18px 6px 18px 18px}
+.wdock.free.high.side-l .wbub{border-radius:6px 18px 18px 18px;transform-origin:0 0}

@@ -59,3 +59,21 @@ Object.assign(act,{
     if(far){if(ui.coachSay)ui.coachSay.hid=true;b.style.transition='transform .2s ease-in,opacity .2s ease-in';b.style.transform+=' scale(.9)';b.style.opacity='0';setTimeout(()=>renderDock(),200)}
     else{b.style.transition='transform .25s cubic-bezier(.22,1,.36,1),opacity .25s';b.style.transform='';b.style.opacity=''}},{passive:true});
 })();
+/* drag the workout chip anywhere; on release it glides to the nearest side. A tap still opens the details from the bottom. */
+Object.assign(act,{chipTap(){if(Date.now()-(ui.chipDragAt||0)<350)return;const c=$('#wchip');if(c&&c.animate)c.animate([{transform:'none'},{transform:'scale(.92)',opacity:.6}],{duration:140,easing:'ease-out'});setTimeout(()=>act.dockToggle(),90)}});
+(()=>{let d=null;const host=()=>$('#dock');
+  const setD=(x,y)=>{const h=host();if(h){h.style.setProperty('--cdx',x+'px');h.style.setProperty('--cdy',y+'px')}};
+  document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#wchip');if(!c)return;const r=c.getBoundingClientRect();d={id:e.pointerId,x:e.clientX,y:e.clientY,r,on:false}});
+  document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.on){if(Math.hypot(dx,dy)<8)return;d.on=true;buzz(8);const w=$('.wdock');if(w)w.classList.add('drag')}
+    e.preventDefault();setD(dx,dy)},{passive:false});
+  const up=e=>{if(!d||e.pointerId!==d.id)return;const g=d;d=null;if(!g.on)return;ui.chipDragAt=Date.now();
+    const c=$('#wchip'),now=c&&c.getBoundingClientRect();if(!now){setD(0,0);return}
+    const cx=now.left+now.width/2,cy=now.top+now.height/2;
+    S.settings.chipPos={side:cx<innerWidth/2?'l':'r',y:+(cy/innerHeight).toFixed(3)};save();
+    setD(0,0);const w=$('.wdock');if(w)w.classList.remove('drag');renderDock();
+    const c2=$('#wchip');if(c2&&c2.animate){const r2=c2.getBoundingClientRect();c2.animate([{transform:`translate(${now.left-r2.left}px,${now.top-r2.top}px) scale(1.06)`},{transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})}
+    buzz(6)};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  addEventListener('resize',()=>{if(S.active&&S.active.started&&ui.view==='workout')renderDock()});
+})();

@@ -177,8 +177,12 @@ function chipDock(a,resting){
   const face=resting
     ?`<svg class="wc-ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" class="bg"/><circle cx="14" cy="14" r="11" class="fg" data-tick="ring" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 14 14)"/></svg><span class="wc-t"><b data-tick="rest">${mmss(ui.restEnd-Date.now())}</b><small>Rest</small></span>`
     :`<i class="wc-dot" aria-hidden="true"></i><span class="wc-t"><b class="acc" data-tick="el">${mmss(Date.now()-a.started)}</b><small>${esc(a.dayName)}</small></span>`;
-  return `<div class="wdock">${pump?`<div class="wpump">${pump}</div>`:''}${chipSay()}
-   <button class="wchip tap${resting?' resting':''}" id="wchip" data-a="dockToggle" aria-label="${resting?'Resting. ':''}Show workout details">${face}</button></div>`}
+  const P=chipPos(),pos=P?` free ${P.side==='l'?'side-l':'side-r'} ${P.low?'low':'high'}" style="${P.low?`bottom:${P.b}px`:`top:${P.t}px`}`:'';
+  return `<div class="wdock${pos}">${pump?`<div class="wpump">${pump}</div>`:''}${chipSay()}
+   <button class="wchip tap${resting?' resting':''}" id="wchip" data-a="chipTap" aria-label="${resting?'Resting. ':''}Show workout details. Drag to move">${face}</button></div>`}
+/* where you dragged the chip: a side and a height (as a share of the screen), kept between workouts */
+function chipPos(){const p=S.settings&&S.settings.chipPos;if(!p)return null;const H=innerHeight,half=28,cy=Math.max(130,Math.min(H-150,p.y*H));
+  const low=cy>H/2;return {side:p.side,low,t:Math.round(cy-half),b:Math.round(H-cy-half)}}
 
 const READY={fresh:['Fresh','Go for the top of your rep ranges'],normal:['Normal','Train as planned'],tired:['Tired','5% lighter, one less set on accessories']};
 function dockWorkout(){
