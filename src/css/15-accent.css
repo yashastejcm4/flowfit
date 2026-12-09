@@ -138,3 +138,4 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 .rem-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .rem-days button{height:40px;border-radius:999px;border:0;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:700}
 .rem-days button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.set-intro{margin:0 4px var(--s3);font-size:14px;line-height:1.5;color:var(--muted)}

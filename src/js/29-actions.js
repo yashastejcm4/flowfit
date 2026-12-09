@@ -241,7 +241,7 @@ const act={
   setupLater(){S.profile.trainSkip=true;closeSheet()},
   progMode(d){prog().mode=d.v;if(d.v==='block')prog().anchor=weekStart(todayISO());refreshDraft();render()},
   progLenSet(d){prog().len=+d.v;refreshDraft();render()},
-  progEasy(){const p=prog();p.anchor=addDays(weekStart(todayISO()),-7*p.len);refreshDraft();render();toast('Easy week starts now')},
+  progEasy(){const p=prog();p.anchor=addDays(weekStart(todayISO()),-7*p.len);refreshDraft();render();toast('Lighter week starts now')},
   progPrio(d){const l=prog().priority,i=l.indexOf(d.m);if(i>=0)l.splice(i,1);else{if(l.length>=2)l.shift();l.push(d.m)}buzz(8);refreshDraft();render()},
   nutriToggle(){S.settings.nutri=!nutriOn();render()},
   protein(){const k=todayISO(),n=S.nutri||(S.nutri={});n[k]=!n[k];buzz(n[k]?[10,30,10]:8);render()},

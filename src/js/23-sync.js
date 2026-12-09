@@ -47,7 +47,7 @@ function answerTxt(kind,o){
 }
 function sessionRows(s){
   const wk=weekStart(s.date), mins=Math.max(1,Math.round((s.end-s.start)/60000)), all=s.exercises.flatMap(e=>e.sets), drops=all.filter(x=>x.d).length, ck=s.check||{};
-  const ph=s.phase==='deload'?'Easy week':s.phase==='steady'?'Steady':(()=>{try{return phaseNow(s.date).label}catch(e){return s.phase||''}})();
+  const ph=s.phase==='deload'?'Lighter week':s.phase==='steady'?'Steady':(()=>{try{return phaseNow(s.date).label}catch(e){return s.phase||''}})();
   const W=[[s.id,s.date,wk,s.dayName,hhmm(s.start),hhmm(s.end),mins,all.length-drops,drops,Math.round(all.reduce((a,x)=>a+x.w*x.r,0)),s.ready||'',ck.sleep||'',ck.energy||'',ck.joint?'yes':'',ph,(s.skipped||[]).join(', '),s.coachSaid||'',(s.build||''),s.readyScore!=null?s.readyScore:'',s.coachMode||'']];
   const SE=[], T=[];
   s.exercises.forEach((e,ei)=>{let n=0;

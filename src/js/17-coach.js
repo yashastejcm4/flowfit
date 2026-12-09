@@ -17,7 +17,7 @@ let qChain=Promise.resolve();
 function queued(fn){const p=qChain.then(fn,fn);qChain=p.catch(()=>{});return p}
 async function groqFetch(path,body,{signal,stream}={}){
   const key=getKey();
-  if(!key) throw new CoachErr('nokey','Add your Groq or Claude key in Profile → AI Coach.');
+  if(!key) throw new CoachErr('nokey','Add your Groq or Claude key in Profile › Coach.');
   if(!online()) throw new CoachErr('offline','No connection. Your stats are still up to date.');
   const ctl=new AbortController(), to=setTimeout(()=>ctl.abort('timeout'),stream?60000:25000);
   if(signal){if(signal.aborted)ctl.abort('cancel');else signal.addEventListener('abort',()=>ctl.abort('cancel'))}
@@ -31,7 +31,7 @@ async function groqFetch(path,body,{signal,stream}={}){
   if(res.ok){if(!stream)clearTimeout(to);return {res,done:()=>clearTimeout(to)}}
   clearTimeout(to);
   let detail=''; try{detail=(await res.json())?.error?.message||''}catch(e){}
-  if(res.status===401) throw new CoachErr('auth',`Your ${PROV()} key was rejected. Check it in Profile → AI Coach.`);
+  if(res.status===401) throw new CoachErr('auth',`Your ${PROV()} key was rejected. Check it in Profile › Coach.`);
   if(res.status===429){const ra=parseFloat(res.headers.get('retry-after')), m=ra?Math.max(1,Math.ceil(ra/60)):0;throw new CoachErr('rate',m?`Coach limit reached. Try again in ${m} min.`:'Coach limit reached. Try again in about a minute.',{wait:ra||60})}
   if(isClaudeKey(key)&&res.status!==429&&detail) throw new CoachErr(res.status===401?'auth':res.status===400?'bad':'other','Claude: '+detail.slice(0,200),{detail});
   if(res.status===400) throw new CoachErr('bad',detail?`Groq: ${detail.slice(0,200)}`:'Coach couldn’t answer this time.',{detail});

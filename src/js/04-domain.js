@@ -60,17 +60,17 @@ function phaseNow(date){
   const p=prog(); date=date||todayISO();
   if(p.mode==='steady') return {key:'steady',label:'Steady',wk:null,len:null,rir:2};
   const L=clamp(p.len|0,3,8), cyc=L+1, raw=Math.floor(diffDays(p.anchor,weekStart(date))/7), w=((raw%cyc)+cyc)%cyc;
-  if(w===L) return {key:'deload',label:'Easy week',wk:1,len:1,rir:4};
+  if(w===L) return {key:'deload',label:'Lighter week',wk:1,len:1,rir:4};
   return {key:'block',label:`Week ${w+1} of ${L}`,wk:w+1,len:L,rir:blockRir(w+1,L)};
 }
-const effortText=ph=>ph.key==='deload'?'Easy week: lighter weights, half the sets':ph.key==='steady'?'Leave 1–2 reps in the tank':ph.rir>=3?'Leave 3 reps in the tank':ph.rir===2?'Leave 2 reps in the tank':'Leave 1 rep, last set to failure where safe';
-const phaseLine=ph=>ph.key==='block'?`${ph.label} · stop ${ph.rir} rep${ph.rir===1?'':'s'} short`:ph.label;
+const effortText=ph=>ph.key==='deload'?'Lighter week: less weight, half the sets':ph.key==='steady'?'Stop each set with 1–2 reps left':ph.rir>=3?'Stop each set with 3 reps left':ph.rir===2?'Stop each set with 2 reps left':'Stop with 1 rep left. Last set can go to the last rep where safe';
+const phaseLine=ph=>ph.key==='block'?`${ph.label} · stop with ${ph.rir} rep${ph.rir===1?'':'s'} left`:ph.label;
 const FREE_LIFT=/\b(bench|squat|deadlift|overhead press|ohp|military|barbell|dumbbell|db|front squat|rdl|romanian|clean|snatch|good morning|hip thrust|lunge|press)/i;
 const failureOK=name=>prog().failureFree||/machine|smith|cable|pulldown|pushdown|leg press|extension|curl|raise|fly|pec deck|crunch/i.test(name)||!FREE_LIFT.test(name);
 function appRir(ph,j,n,name,base){const last=j===n-1;
   if(ph==='deload') return 4; if(ph==='steady') return last?1:2;
   const b=base==null?phaseNow().rir:base; return last?Math.max(failureOK(name)?0:1,b-1):b}
-const rirText=v=>v==null?'':v===0?'all out':`${v} to spare`;
+const rirText=v=>v==null?'':v===0?'all out':`${v} rep${v===1?'':'s'} left`;
 const FEEL_RIR={easy:3.5,good:2,hard:0.5};
 /* weekly sets per muscle: start low, add when recovering, cut when not */
 const VOL_START={Chest:10,Back:10,Shoulders:8,Biceps:8,Triceps:8,Legs:12,Core:6};
@@ -123,7 +123,7 @@ function calcFor(pe,tg){
   return {last:last?`${last.sets.map(x=>`${fmtW(x.w)}×${x.r}`).join(', ')} (${fmtD(last.date)})`:'none yet',
     range:`${lo}–${hi} reps`, step:`${stepFor(name)} ${u} (${src})`, needBeforeJump:need, status:st.label,
     phase:ph.key==='block'?`${ph.label}, aim ${ph.rir} reps left`:ph.label, sessions:L.length,
-    rule:tg.kind==='new'?'No history: find a working weight':tg.kind==='up'?'Hit the target reps: add one step':tg.kind==='down'?'Lighter: easy week or a dip':need&&need>hi?`Big jump: build reps to ${need} before +${stepFor(name)} ${u}`:'Same weight, add a rep'};
+    rule:tg.kind==='new'?'No history: find a working weight':tg.kind==='up'?'Hit the target reps: add one step':tg.kind==='down'?'Lighter: lighter week or a dip':need&&need>hi?`Big jump: build reps to ${need} before +${stepFor(name)} ${u}`:'Same weight, add a rep'};
 }
 function lastTarget(name){const n=name.toLowerCase();for(const s of sorted().reverse()){const e=s.exercises.find(x=>x.name.toLowerCase()===n);if(e)return e.target||null}return null}
 function targetCore(pe){
@@ -132,7 +132,7 @@ function targetCore(pe){
   const L=liftSessions(name);
   if(!L.length) return {w:0,r:lo,lo,hi,kind:'new',why:`First time: pick a weight you can lift for ${reps} reps`};
   const last=L.at(-1), st=liftStatus(name), stp=stepFor(name), u=U();
-  if(ph==='deload'){const w=lighterKg(name,last.w,0.1);return w<last.w-1e-9?{w,r:lo,lo,hi,kind:'down',why:'Easy week: about 10% lighter so you recover and grow'}:{w:last.w,r:lo,lo,hi,kind:'hold',why:`Easy week: one step on this machine (${stp} ${u}) is too big a drop, so same weight and stop at ${lo} reps`}}
+  if(ph==='deload'){const w=lighterKg(name,last.w,0.1);return w<last.w-1e-9?{w,r:lo,lo,hi,kind:'down',why:'Lighter week: about 10% less weight so you recover and grow'}:{w:last.w,r:lo,lo,hi,kind:'hold',why:`Lighter week: one step on this machine (${stp} ${u}) is too big a drop, so same weight and stop at ${lo} reps`}}
   if(st.key==='dropping'){const w=lighterKg(name,last.w,0.1);return w<last.w-1e-9?{w,r:lo,lo,hi,kind:'down',why:'About 10% lighter: your last sessions dipped, so rebuild from here'}:{w:last.w,r:lo,lo,hi,kind:'hold',why:`Your last sessions dipped. Same weight, aim for ${lo} clean reps`}}
   if(st.key==='stalled'&&L.length>=4&&!/^Stuck/.test((lastTarget(name)||{}).why||'')){const w=lighterKg(name,last.w,0.05);if(w<last.w-1e-9)return {w,r:hi,lo,hi,kind:'down',why:`Stuck for 3 sessions: about 5% lighter, go for ${hi} reps to restart progress`}}
   if(last.w===0){const r=Math.max(lo,Math.min(...last.sets.map(x=>x.r))+1);return {w:0,r,lo,hi,kind:'hold',why:`No added weight: aim for ${r} reps, one more than last time`}}
@@ -210,7 +210,7 @@ function pumpBar(a){
     <div class="feel3">${[['low','Low'],['good','Good'],['great','Great']].map(([v,l])=>`<button class="tap" data-a="pump" data-m="${m}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
 }
 function tiredNote(ph){if(ph.key!=='block'||ph.wk<3)return '';const n=mainLifts().filter(x=>liftStatus(x).key==='dropping').length;if(n<2)return '';
-  return `<div class="phase-box"><b>Your body may need a break</b><span class="sm muted">${n} main lifts are slipping. An easy week now usually brings them back stronger.</span><button class="btn btn-ghost btn-sm tap" style="align-self:flex-start;margin-top:6px" data-a="progEasy">Start easy week</button></div>`}
+  return `<div class="phase-box"><b>Your body may need a break</b><span class="sm muted">${n} main lifts are slipping. A lighter week now usually brings them back stronger.</span><button class="btn btn-ghost btn-sm tap" style="align-self:flex-start;margin-top:6px" data-a="progEasy">Start a lighter week</button></div>`}
 /* ---- swap an exercise ---- */
 
 const EQUIP2={home:['dumbbell','bodyweight','band','kettlebell'],machines:['machine','cable','dumbbell','bodyweight','ezbar','barbell'],gym:null};

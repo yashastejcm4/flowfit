@@ -1,7 +1,7 @@
 /* ---------- sheets ---------- */
 const sheetHead=(eye,title,back)=>`<div class="sheet-head"><div class="sheet-grab"></div>${back?`<button class="sq tap" data-a="${back}" aria-label="Back">${I('chevL')}</button>`:''}<div class="t"><span>${eye}</span><h2>${title}</h2></div><button class="sq tap" data-a="closeSheet" aria-label="Close">${I('x',18)}</button></div>`;
 const SHEETS={
-  settings(){const t={train:'Training',coach:'Coach',app:'App',data:'Data and backup'}[ui.setSec]||'Settings';return sheetHead('Settings',t)+`<div class="sheet-body set-sheet">${profSettings(ui.setSec)}</div>`},
+  settings(){const t={train:'Training',coach:'Coach',app:'App',data:'Data'}[ui.setSec]||'Settings';return sheetHead('Settings',t)+`<div class="sheet-body set-sheet">${profSettings(ui.setSec)}</div>`},
   editsess(){
     const E=ui.editSess, s=E&&S.sessions.find(x=>x.id===E.id); if(!s) return sheetHead('Workout','Not found')+'<div class="sheet-body"></div>';
     return sheetHead(`${WD[parseISO(s.date).getDay()].slice(0,3)} ${fmtD(s.date)}`,`Edit ${esc(s.dayName)}`)+`<div class="sheet-body">
@@ -67,41 +67,41 @@ const SHEETS={
   report(){return sheetHead('Coach','Full report')+`<div class="sheet-body">${reportFull()}</div>`},
   planset(){
     const p=prog(), ph=phaseNow();
-    return sheetHead('Training','Plan')+`<div class="sheet-body">
-     <div class="plan-now"><b>${ph.key==='block'?`Week ${ph.wk} of ${ph.len}`:ph.key==='deload'?'Easy week':'Same every week'}</b>
-      <span>${ph.key==='deload'?'Lighter weights and fewer sets so your body recovers. Next week you start fresh.':ph.key==='steady'?'Stop each set when you have 1–2 reps left in you.':`Stop each set when you have about ${ph.rir} rep${ph.rir===1?'':'s'} left in you.`}</span></div>
-     <div><div class="flabel">How should your weeks go?</div><div class="optgrid col">
-      <button class="opt2 tap ${p.mode==='block'?'on':''}" data-a="progMode" data-v="block"><b>Build up (recommended)</b><span>A bit harder each week, then an easy week to rest and grow</span></button>
-      <button class="opt2 tap ${p.mode==='steady'?'on':''}" data-a="progMode" data-v="steady"><b>Keep it the same</b><span>Same effort every week, no easy weeks</span></button></div></div>
+    return sheetHead('Training','Weekly plan')+`<div class="sheet-body">
+     <div class="plan-now"><b>${ph.key==='block'?`Week ${ph.wk} of ${ph.len}`:ph.key==='deload'?'Lighter week':'Steady'}</b>
+      <span>${ph.key==='deload'?'Less weight and fewer sets so your body recovers. Next week you start fresh.':ph.key==='steady'?'Stop each set when you have 1–2 reps left in you.':`Stop each set when you have about ${ph.rir} rep${ph.rir===1?'':'s'} left in you.`}</span></div>
+     <div><div class="flabel">Progression</div><div class="optgrid col">
+      <button class="opt2 tap ${p.mode==='block'?'on':''}" data-a="progMode" data-v="block"><b>Build up (recommended)</b><span>A little harder each week, then a lighter week</span></button>
+      <button class="opt2 tap ${p.mode==='steady'?'on':''}" data-a="progMode" data-v="steady"><b>Steady</b><span>The same effort every week</span></button></div></div>
      <section class="grp flat">
-      ${p.mode==='block'?LI('Hard weeks before a rest','Then one easy week',`<div class="seg" role="group" aria-label="Hard weeks before an easy week">${[4,5,6].map(n=>`<button class="tap" aria-pressed="${p.len===n}" data-a="progLenSet" data-v="${n}">${n}</button>`).join('')}</div>`):''}
-      ${LI('All-out sets on barbells and dumbbells','Off is safer: only machines and cables go to the last rep',SWITCH('progFailFree',p.failureFree,'All-out sets on barbells and dumbbells'))}
+      ${p.mode==='block'?LI('Weeks before a lighter week','',`<div class="seg" role="group" aria-label="Weeks before a lighter week">${[4,5,6].map(n=>`<button class="tap" aria-pressed="${p.len===n}" data-a="progLenSet" data-v="${n}">${n}</button>`).join('')}</div>`):''}
+      ${LI('Last-rep sets on free weights','Off is safer. Machines and cables still go to the last rep.',SWITCH('progFailFree',p.failureFree,'Last-rep sets on free weights'))}
      </section>
-     ${p.mode==='block'?`<div class="row wrap" style="gap:8px">${ph.key!=='deload'?`<button class="btn btn-ghost btn-sm tap" data-a="progEasy">Worn out? Easy week now</button>`:''}<button class="btn btn-ghost btn-sm tap" data-a="progRestart">Start again from week 1</button></div>`:''}</div>`;
+     ${p.mode==='block'?`<div class="row wrap" style="gap:8px">${ph.key!=='deload'?`<button class="btn btn-ghost btn-sm tap" data-a="progEasy">Take a lighter week now</button>`:''}<button class="btn btn-ghost btn-sm tap" data-a="progRestart">Restart from week 1</button></div>`:''}</div>`;
   },
   coachset(){
     const c=C(), k=getKey(), ks=ui.keyStatus;
-    return sheetHead('Coach','AI key and settings')+`<div class="sheet-body">
-     <section class="grp flat">${LI('AI Coach',c.on?(k?'Plans your sets and decides each next one':'On, but needs a key'):'Off: the app’s own rules run everything',SWITCH('coachToggle',c.on,'AI Coach on or off'))}</section>
-     ${c.on?`<div><label class="flabel" for="gkey">Groq or Claude API key</label><div class="row"><input id="gkey" class="field grow" type="${ui.showKey?'text':'password'}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_… or sk-ant-…" value="${esc(k)}"><button class="sq tap" data-a="keyShow" aria-label="${ui.showKey?'Hide key':'Show key'}">${I('eye',18)}</button></div></div>
+    return sheetHead('Coach','AI coach')+`<div class="sheet-body">
+     <section class="grp flat">${LI('AI coach',c.on?(k?'Suggests weight and reps for every set':'On, but needs a key below'):'Off. The built-in coach handles your sets.',SWITCH('coachToggle',c.on,'AI coach on or off'))}</section>
+     ${c.on?`<div><label class="flabel" for="gkey">AI key</label><p class="sm muted" style="margin:0 0 8px;line-height:1.5">Needs a free key from console.groq.com. It takes about 2 minutes. <a class="link" href="https://console.groq.com/keys" target="_blank" rel="noopener">How to get a key</a></p><div class="row"><input id="gkey" class="field grow" type="${ui.showKey?'text':'password'}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_… or sk-ant-…" value="${esc(k)}"><button class="sq tap" data-a="keyShow" aria-label="${ui.showKey?'Hide key':'Show key'}">${I('eye',18)}</button></div></div>
      <div class="row"><button class="btn btn-primary btn-sm grow tap" data-a="keySave">Save key</button><button class="btn btn-ghost btn-sm grow tap" data-a="keyTest" ${k&&!(ks&&ks.kind==='busy')?'':'disabled'}>${ks&&ks.kind==='busy'?'Testing…':'Test key'}</button></div>
      ${ks&&ks.msg?`<span class="sm ${ks.kind==='ok'?'c-lime':ks.kind==='err'?'c-danger':'muted'}">${esc(ks.msg)}</span>`:''}
      <section class="grp flat">
-      ${LI('Coach brain','Smart thinks better, Fast replies quicker',`<div class="seg" role="group"><button class="tap" aria-pressed="${c.model==='smart'}" data-a="coachModel" data-v="smart">Smart</button><button class="tap" aria-pressed="${c.model==='fast'}" data-a="coachModel" data-v="fast">Fast</button></div>`)}
-      ${LI('Share my weight','Helps Coach judge food and progress',SWITCH('coachBody',c.body,'Share my weight with Coach'))}
+      ${LI('Model','Smart gives better answers. Fast replies quicker.',`<div class="seg" role="group"><button class="tap" aria-pressed="${c.model==='smart'}" data-a="coachModel" data-v="smart">Smart</button><button class="tap" aria-pressed="${c.model==='fast'}" data-a="coachModel" data-v="fast">Fast</button></div>`)}
+      ${LI('Use my body weight','For food and progress advice',SWITCH('coachBody',c.body,'Use my body weight'))}
      </section>
-     ${k?(ui.confirm==='rmkey'?`<p class="err">Remove the key? Saved Coach answers and the chat are cleared too.</p><div class="row"><button class="btn btn-sm tap" style="background:var(--danger);color:#fff" data-a="rmKey">Remove key</button><button class="btn btn-ghost btn-sm tap" data-a="cancelConfirm">Keep</button></div>`:`<div><button class="link danger tap" data-a="askRmKey">Remove key</button></div>`):''}
-     <p class="faint" style="margin:0;font-size:12px;line-height:1.5">Free key at console.groq.com, or a Claude key from console.anthropic.com. Your key stays on this phone and is never in backups.</p>`:''}</div>`;
+     ${k?(ui.confirm==='rmkey'?`<p class="err">Remove the key? Saved coach answers and the chat are cleared too.</p><div class="row"><button class="btn btn-sm tap" style="background:var(--danger);color:#fff" data-a="rmKey">Remove key</button><button class="btn btn-ghost btn-sm tap" data-a="cancelConfirm">Keep</button></div>`:`<div><button class="link danger tap" data-a="askRmKey">Remove key</button></div>`):''}
+     <p class="faint" style="margin:0;font-size:12px;line-height:1.5">A Claude key from console.anthropic.com also works. Your key stays on this phone and is never included in backups.</p>`:''}</div>`;
   },
   dataset(){
     const hasDemo=S.sessions.some(s=>s.demo)||S.profile.weights.some(x=>x.demo);
     return sheetHead('Data','Backup and restore')+`<div class="sheet-body">
-     <p class="muted" style="margin:0;line-height:1.5">Saved on this phone. A backup has your plan, every set, weigh-ins and every Coach answer. Your API key is never included.</p>
+     <p class="muted" style="margin:0;line-height:1.5">Your data is saved on this phone. A backup has your plan, every set, your weigh-ins and coach answers. Your AI key is never included.</p>
      <section class="grp flat">
       ${LINK('saveBackupFile','Save backup file','')}
-      ${LINK('copyBackup','Copy backup','')}
+      ${LINK('copyBackup','Copy as text','')}
       ${LINK('openRestore','Restore from a backup','')}
-      ${hasDemo?LINK('clearDemo','Remove sample history',''):LINK('loadDemo','Try with sample history','6 weeks of made-up workouts, removable any time')}
+      ${hasDemo?LINK('clearDemo','Remove sample data',''):LINK('loadDemo','Try sample data','6 weeks of made-up workouts. Remove any time.')}
      </section>
      ${ui.resetArm?`<p class="err">This deletes your plan, every workout and all weigh-ins. It can't be undone. Type DELETE to confirm.</p><input id="resetTxt" class="field" autocomplete="off" autocapitalize="characters" placeholder="DELETE" aria-label="Type DELETE to confirm"><div class="row"><button class="btn btn-sm grow tap" id="resetGo" style="background:var(--danger);color:#fff" data-a="reset" disabled>Delete everything</button><button class="btn btn-ghost btn-sm grow tap" data-a="resetCancel">Cancel</button></div>`:`<div><button class="link danger tap" data-a="resetArm">Reset all data</button></div>`}</div>`;
   },
@@ -182,7 +182,7 @@ const SHEETS={
     return sheetHead('Coach','Split review')+`<div class="sheet-body">${b}${errLine('review')}</div>`;
   },
   media(){return mediaSheet()},
-  credits(){const R=repCached();return sheetHead('Exercise library','Videos and credits')+`<div class="sheet-body">
+  credits(){const R=repCached();return sheetHead('App','Credits')+`<div class="sheet-body">
     <section class="grp">
      ${LI('RepDB','Main library: ~700 exercises with start and end pictures, steps and tips · Exercise data by RepDB (repdb.co) · '+(R?`${R.list.length} saved on this phone`:'downloads the first time you’re online'))}
      ${LI('free-exercise-db','873 exercises with start and end photos · public domain (Unlicense) · built into the app')}
@@ -219,7 +219,7 @@ const SHEETS={
      ${grp('where','Where do you train?',[['gym','Full gym'],['machines','Mostly machines'],['home','Home, dumbbells']])}
      ${grp('mins','Session length',[['45','45 min'],['60','60 min'],['90','90 min']])}
      <div><label class="flabel" for="setupProtect">Anything to protect? (optional)</label><input id="setupProtect" class="field" maxlength="120" placeholder="e.g. left shoulder, no overhead pressing" value="${esc(t.protect||'')}"></div>
-     ${grp('mode','How should training progress?',[['block','Build up (recommended)','A bit harder each week, then an easy week'],['steady','Keep it the same','Same effort every week']])}
+     ${grp('mode','How should training progress?',[['block','Build up (recommended)','A little harder each week, then a lighter week'],['steady','Keep it the same','Same effort every week']])}
      <div><div class="flabel">Muscles to grow most (up to 2, optional)</div><div class="mchips">${VGROUPS.map(m=>`<button class="chip tap" aria-pressed="${(t.prio||[]).includes(m)}" data-a="setupPrio" data-m="${m}">${m}</button>`).join('')}</div></div>
      <button class="btn btn-primary btn-block tap" data-a="setupSave">Save</button>
      <button class="link plain tap" data-a="setupLater">${S.profile.train?'Cancel':'Later'}</button></div>`;
@@ -237,7 +237,7 @@ const SHEETS={
     const KIND={chat:'You asked',checkin:'Weekly check-in',fix:'Fix for a lift',recap:'Workout recap',targets:'Today’s targets',review:'Split review',why:'Why this target',session:'Session plan',trainer:'Set decision',report:'Coach report'};
     const flat=v=>typeof v==='string'||typeof v==='number'?String(v):Array.isArray(v)?v.map(flat).filter(Boolean).join('\n'):v&&typeof v==='object'?Object.entries(v).filter(([k])=>!['effort','rest'].includes(k)).map(([,x])=>flat(x)).filter(Boolean).join(' · '):'';
     const when=x=>{const d=new Date(x.at);return `${x.date?fmtD(x.date):''} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-    return sheetHead('AI Coach','Coach history')+`<div class="sheet-body">
+    return sheetHead('Coach','Coach messages')+`<div class="sheet-body">
      <p class="muted" style="margin:0;line-height:1.5">Everything you asked Coach and everything it answered, newest first. It’s all included when you save a backup.</p>
      ${L.length?L.map(x=>`<div class="act"><div class="row spread"><span class="ty">${esc(KIND[x.kind]||x.kind)}</span><span class="sm faint tn">${esc(when(x))}</span></div>
        ${x.kind==='chat'?`<b style="font-size:16px">${esc(x.ask)}</b>`:''}
