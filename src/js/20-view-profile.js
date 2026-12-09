@@ -14,7 +14,7 @@ function viewProfile(){
   const n30=S.sessions.filter(s=>diffDays(s.date,t)<30&&s.date<=t).length;
   const c30=Math.min(100,Math.round(n30/(p.freq*30/7)*100));
   const about=tr?[TRAIN_L.goal[tr.goal],TRAIN_L.exp[tr.exp],TRAIN_L.where[tr.where]&&`${TRAIN_L.where[tr.where]}, ${tr.mins||60} min`].filter(Boolean).join(' · '):'Goal, experience and where you train';
-  const coachSub=!c.on?'Off':k?`On · ${c.model==='fast'?'Fast':'Smart'}`:'On · needs a free key';
+  const coachSub=!c.on?'Off':k?`On · ${modelName()}`:'On · needs a free key';
   return `<div class="prof"><div class="avatar-l" aria-hidden="true">${(p.name||'').trim()?esc(p.name.trim().charAt(0).toUpperCase()):I('user',26)}</div><div class="grow"><div class="sm muted">Training ${p.freq} day${p.freq===1?'':'s'} a week</div><h1>${esc(p.name||'Add your name')}</h1></div><button class="icon-round tap" data-a="editProfile" aria-label="Edit profile">${I('pencil',18)}</button></div>
 
   <section class="card">
@@ -41,7 +41,7 @@ function viewProfile(){
 function profSettings(sec){
   const p=S.profile, tr=p.train, pg=prog(), ph=phaseNow(), c=C(), k=getKey();
   const about=tr?[TRAIN_L.goal[tr.goal],TRAIN_L.exp[tr.exp],TRAIN_L.where[tr.where]&&`${TRAIN_L.where[tr.where]}, ${tr.mins||60} min`].filter(Boolean).join(' · '):'Goal, experience and where you train';
-  const coachSub=!c.on?'Off':k?`On · ${c.model==='fast'?'Fast':'Smart'}`:'On · needs a free key';
+  const coachSub=!c.on?'Off':k?`On · ${modelName()}`:'On · needs a free key';
   const all=`  <div class="sec"><h2>Training</h2></div>
   <section class="grp">
    ${LINK('setupOpen','Your profile',esc(about)+(tr&&tr.protect?`<br>Protect: ${esc(tr.protect)}`:''),tr?'':'Set up')}

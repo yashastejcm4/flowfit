@@ -307,7 +307,7 @@ const act={
     setKey(v);ui.keyStatus={kind:'info',msg:'Key saved. Tap Test key to check it.'};buzz(15);render();toast('Key saved')},
   async keyTest(){if(!getKey())return;ui.keyStatus={kind:'busy',msg:''};render();
     try{const {res}=await groqFetch('/models');const j=await res.json().catch(()=>({}));const ids=(j.data||[]).map(m=>m.id);
-      const has=ids.includes(API().models.smart);ui.keyStatus={kind:'ok',msg:has||!ids.length?'Connected. Coach is ready.':`Connected, but ${API().models.smart} isn’t on your account. Use the Fast model.`};buzz(20)}
+      const has=ids.includes(API().models.smart);ui.keyStatus={kind:'ok',msg:has||!ids.length?'Connected. Coach is ready.':`Connected, but ${API().models.smart} isn’t on your account. Use ${isClaude()?'Haiku':'the Fast model'}.`};buzz(20)}
     catch(e){ui.keyStatus={kind:'err',msg:e.message}}
     render()},
   askRmKey(){ui.confirm='rmkey';render()},

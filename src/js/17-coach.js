@@ -42,6 +42,8 @@ async function groqFetch(path,body,{signal,stream}={}){
   throw new CoachErr('other',`Coach request failed (${res.status})${detail?': '+detail.slice(0,160):''}.`,{detail});
 }
 const model=()=>API().models[C().model]||API().models.smart;
+/* the name people see: Haiku / Sonnet with a Claude key, Fast / Smart with Groq */
+const modelName=()=>isClaude()?(C().model==='fast'?'Haiku':'Sonnet'):(C().model==='fast'?'Fast':'Smart');
 /* Claude Messages API: system prompt goes top-level, consecutive same-role turns are merged */
 function toClaude(messages){
   const system=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n'), out=[];
@@ -231,7 +233,7 @@ function actList(src){
 const skel=(n=3)=>`<div class="skel-wrap">${Array.from({length:n},(_,i)=>`<div class="skel" style="width:${[92,78,64,85][i%4]}%"></div>`).join('')}</div>`;
 function errLine(key){
   const e=ui.cerr[key]; if(!e) return '';
-  return `<div class="cerr"><span>${esc(e.msg)}</span><div class="row">${e.code==='auth'||e.code==='nokey'?`<button class="link tap" data-a="coachSetup">Open settings</button>`:''}${(e.code==='rate'||e.code==='model')&&C().model==='smart'?`<button class="link tap" data-a="coachFast" data-k="${esc(key)}">Use Fast model</button>`:''}${['bad','timeout','server','network','other','offline'].includes(e.code)?`<button class="link tap" data-a="coachRetry" data-k="${esc(key)}">Try again</button>`:''}</div></div>`;
+  return `<div class="cerr"><span>${esc(e.msg)}</span><div class="row">${e.code==='auth'||e.code==='nokey'?`<button class="link tap" data-a="coachSetup">Open settings</button>`:''}${(e.code==='rate'||e.code==='model')&&C().model==='smart'?`<button class="link tap" data-a="coachFast" data-k="${esc(key)}">Use ${isClaude()?'Haiku':'Fast model'}</button>`:''}${['bad','timeout','server','network','other','offline'].includes(e.code)?`<button class="link tap" data-a="coachRetry" data-k="${esc(key)}">Try again</button>`:''}</div></div>`;
 }
 const madeAt=ts=>{const d=new Date(ts);return `${WD[d.getDay()].slice(0,1)+WD[d.getDay()].slice(1).toLowerCase()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const offBtn=()=>online()?'':'disabled';

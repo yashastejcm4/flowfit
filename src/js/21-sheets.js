@@ -87,7 +87,9 @@ const SHEETS={
      <div class="row"><button class="btn btn-primary btn-sm grow tap" data-a="keySave">Save key</button><button class="btn btn-ghost btn-sm grow tap" data-a="keyTest" ${k&&!(ks&&ks.kind==='busy')?'':'disabled'}>${ks&&ks.kind==='busy'?'Testing…':'Test key'}</button></div>
      ${ks&&ks.msg?`<span class="sm ${ks.kind==='ok'?'c-lime':ks.kind==='err'?'c-danger':'muted'}">${esc(ks.msg)}</span>`:''}
      <section class="grp flat">
-      ${LI('Model','Fast (Claude Haiku) is quick and cheap. Smart (Claude Sonnet) thinks harder.',`<div class="seg" role="group"><button class="tap" aria-pressed="${c.model==='smart'}" data-a="coachModel" data-v="smart">Smart</button><button class="tap" aria-pressed="${c.model==='fast'}" data-a="coachModel" data-v="fast">Fast</button></div>`)}
+      ${isClaude()
+        ?LI('Claude model','Haiku 5.5 is quick and cheap. Sonnet 5.5 thinks harder and costs about 20 times more per answer.',`<div class="seg" role="group"><button class="tap" aria-pressed="${c.model==='fast'}" data-a="coachModel" data-v="fast">Haiku</button><button class="tap" aria-pressed="${c.model==='smart'}" data-a="coachModel" data-v="smart">Sonnet</button></div>`)
+        :LI('Model','Fast is quick and cheap. Smart thinks harder.',`<div class="seg" role="group"><button class="tap" aria-pressed="${c.model==='smart'}" data-a="coachModel" data-v="smart">Smart</button><button class="tap" aria-pressed="${c.model==='fast'}" data-a="coachModel" data-v="fast">Fast</button></div>`)}
       ${LI('Use my body weight','For food and progress advice',SWITCH('coachBody',c.body,'Use my body weight'))}
      </section>
      ${k?(ui.confirm==='rmkey'?`<p class="err">Remove the key? Saved coach answers and the chat are cleared too.</p><div class="row"><button class="btn btn-sm tap" style="background:var(--danger);color:#fff" data-a="rmKey">Remove key</button><button class="btn btn-ghost btn-sm tap" data-a="cancelConfirm">Keep</button></div>`:`<div><button class="link danger tap" data-a="askRmKey">Remove key</button></div>`):''}
