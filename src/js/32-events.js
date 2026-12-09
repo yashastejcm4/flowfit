@@ -37,9 +37,9 @@ let RY=null,RX=0,RT=0,RDY=0,RLOCK=null;
 const reelCur=()=>$('#reelVp .reel-box.cur');
 function reelSnap(){const b=reelCur(),p=$('#reelVp .reel-box.peek'),tr=`transform .32s ${REEL_EASE}`;
   if(b){b.style.transition=tr;b.style.transform=''}
-  if(p){const dir=RDY<0?1:-1;p.style.transition=tr;p.style.transform=`translateY(${dir*100}%)`;setTimeout(()=>{if(p.isConnected&&!p.classList.contains('cur'))p.remove()},330)}}
+  $('#reelVp')&&$('#reelVp').querySelectorAll('.reel-box.peek').forEach(p=>{const st=ui.reel,j=+p.dataset.j;p.style.transition=tr;p.style.transform=`translateY(${st&&j<st.i?-100:100}%)`})}
 document.addEventListener('touchstart',e=>{const t=e.target;RLOCK=null;RDY=0;
-  if(!ui.reel||ui.reel.sliding||!t.closest('#reelRoot .reel-vp')||t.closest('.reel-tl,.reel-mute,.reel-yt,.reel-x,.reel-vote')||e.touches.length>1){RY=null;return}
+  if(!ui.reel||ui.reel.sliding||!t.closest('#reelRoot .reel-vp')||t.closest('.reel-tl,.reel-mute,.reel-spd,.reel-yt,.reel-x,.reel-vote')||e.touches.length>1){RY=null;return}
   RY=e.touches[0].clientY;RX=e.touches[0].clientX;RT=Date.now();const b=reelCur();if(b)b.style.transition='none'},{passive:true});
 document.addEventListener('touchmove',e=>{
   if(!ui.reel) return;

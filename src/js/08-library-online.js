@@ -154,22 +154,24 @@ async function findReels(name){
   return reelOrder(k,list);
 }
 /* the player: YouTube with its own controls hidden; our timeline + mute on top; starts muted */
-const reelEmbed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${id}&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+const reelEmbed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 const reelSearchUrl=name=>`https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery(name))}`;
 const ICO_MUTE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
 const ICO_SOUND='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICO_YT='<svg width="30" height="21" viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" rx="5" fill="#FF0033"/><path d="M12 6v9l8-4.5z" fill="#fff"/></svg>';
-function ytCmd(func,args){const f=$('#reelRoot iframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
+function ytCmd(func,args,box){const b=box||$('#reelVp .reel-box.cur'),f=b&&b.querySelector('iframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
 const curReel=()=>{const st=ui.reel;return st&&st.list&&st.list[st.i]||null};
 const ytThumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const reelLoadHTML=st=>`<div class="reel-load"><div class="reel-sh"></div><div class="reel-ld"><span class="reel-spark">${I('coach',16)}</span><span id="reelStage">${esc(st.stage||'Searching reels…')}</span></div><div class="reel-bar"><i></i></div></div>`;
 /* one reel layer: blurred thumbnail underneath (so it's never blank), the player on top */
-function reelBoxHTML(st,v,cls){return `<div class="reel-box ${cls||''}"><div class="reel-bg" style="background-image:url('${esc(ytThumb(v.id))}')"></div>${cls==='peek'?'<div class="reel-load"><div class="reel-sh"></div></div>':`<iframe src="${esc(reelEmbed(v.id))}" title="${esc(st.for)} reel" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>${reelLoadHTML({stage:'Loading…'})}
+function reelBoxHTML(st,v,cls){return `<div class="reel-box ${cls||''}"><div class="reel-bg" style="background-image:url('${esc(ytThumb(v.id))}')"></div>${`<iframe src="${esc(reelEmbed(v.id))}" title="${esc(st.for)} reel" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>${reelLoadHTML({stage:'Loading…'})}
   <div class="reel-tap" data-a="reelTap"></div><div class="reel-paused" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></div>
   <div class="reel-ui">
-    <div class="reel-tl" id="reelTlHit" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100"><div class="reel-track"><i id="reelTl"></i><b id="reelKnob"></b></div><span class="reel-time" id="reelTime"></span></div>
-    <div class="reel-ctl"><button class="reel-mute tap" data-a="reelMute" aria-label="Unmute">${ICO_MUTE}</button>
-    <a class="reel-yt" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener" aria-label="Open on YouTube">${ICO_YT}</a></div></div>`}</div>`}
+    <div class="reel-tl" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100"><div class="reel-track"><i class="reel-tli"></i><b class="reel-knob"></b></div><span class="reel-time"></span></div>
+    <div class="reel-ctl"><div class="reel-ctl-l"><button class="reel-mute tap" data-a="reelMute" aria-label="${st.muted===false?'Mute':'Unmute'}">${st.muted===false?ICO_SOUND:ICO_MUTE}</button><button class="reel-spd tap" data-a="reelSpeed" aria-label="Playback speed">${reelRateTxt(st)}</button></div>
+    <a class="reel-yt" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener" aria-label="Open on YouTube">${ICO_YT}</a></div></div>`}</div>`.replace('<div class="reel-box ','<div data-id="'+esc(v.id)+'" class="reel-box ')}
+const REEL_RATES=[1,1.5,.5];
+const reelRateTxt=st=>`${(st&&st.rate)||1}×`.replace('0.5','.5');
 function reelSrcHTML(v){return v&&v.ch?`<a class="reel-src tap" data-a="reelCh" href="${esc(v.chUrl?v.chUrl:v.chId?`https://www.youtube.com/channel/${v.chId}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(v.ch)}`)}" target="_blank" rel="noopener"><span class="reel-srcl">Source</span><span class="reel-srcn">${esc(v.ch)}</span>${v.tier?`<span class="reel-ok" title="Evidence-based coach">${I('check',11)}</span>`:''}</a>`:''}
 function reelDotsHTML(st){const n=st.list?st.list.length:0;return n>1?st.list.map((x,j)=>`<i class="${j===st.i?'on':''}"></i>`).join(''):''}
 function renderReel(){
@@ -198,13 +200,23 @@ function reelChrome(){const st=ui.reel;if(!st)return;const d=$('#reelDots');if(d
   const w=$('#reelSrc'), v=st.state==='ready'&&curReel(); if(!w)return; const h=reelSrcHTML(v);
   if(w.dataset.k===(v&&v.id||''))return; w.dataset.k=v&&v.id||''; w.classList.add('swap'); setTimeout(()=>{w.innerHTML=h;w.classList.remove('swap')},140)}
 /* start the player in the current layer */
+function reelListen(b){const f=b&&b.querySelector('iframe');if(!f||f._l)return;f._l=1;f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}})}
 function reelMount(){const st=ui.reel,v=curReel(),b=$('#reelVp .reel-box.cur');if(!st||!v||!b)return;
-  st.shown=false;st.dur=0;st.cur=0;st.loops=0;st.unmuted=false;st.chTap=false;st.t0=0;st.muted=true;st.paused=false;
-  const f=b.querySelector('iframe');if(f)f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}});
+  st.shown=false;st.dur=b._dur||0;st.cur=0;st.loops=0;st.chTap=false;st.t0=0;st.paused=false;st.wrap=0;b.classList.remove('paused');
+  if(st.unmuted==null)st.unmuted=false;
+  reelListen(b);
+  {const m=b.querySelector('.reel-mute');if(m){m.innerHTML=st.muted===false?ICO_SOUND:ICO_MUTE;m.setAttribute('aria-label',st.muted===false?'Mute':'Unmute')}const x=b.querySelector('.reel-spd');if(x)x.textContent=reelRateTxt(st)}
+  if(b._ready){ytCmd('seekTo',[0,true],b);reelApply(b);ytCmd('playVideo',[],b);reelShow()}
   clearTimeout(st.showT); st.showT=setTimeout(()=>reelShow(),7000); tlBind(); reelChrome()}
-function reelShow(){const st=ui.reel;if(!st||st.shown)return;st.shown=true;st.t0=Date.now();const b=$('#reelVp .reel-box.cur');if(b)b.classList.add('shown')}
-function tlPaint(f,drag){const st=ui.reel;const t=$('#reelTl'),k=$('#reelKnob'),tm=$('#reelTime');if(t)t.style.transform=`scaleX(${f})`;if(k)k.style.left=(f*100)+'%';if(tm&&st&&st.dur)tm.textContent=`${mmss(f*st.dur*1000)} / ${mmss(st.dur*1000)}`;const h=$('#reelTlHit');if(h){h.classList.toggle('drag',!!drag);h.setAttribute('aria-valuenow',Math.round(f*100))}}
-function tlBind(){const h=$('#reelTlHit');if(!h)return;let on=false;
+/* sound and speed follow you from reel to reel */
+function reelApply(b){const st=ui.reel;if(!st)return;ytCmd(st.muted===false?'unMute':'mute',[],b);if(st.muted===false)ytCmd('setVolume',[100],b);ytCmd('setPlaybackRate',[st.rate||1],b)}
+function reelShow(){const st=ui.reel;if(!st||st.shown)return;st.shown=true;st.t0=Date.now();const b=$('#reelVp .reel-box.cur');if(b)b.classList.add('shown');setTimeout(reelPreload,400)}
+/* like Shorts and Reels: keep the one before and the one after loaded and paused on their first frame, so a swipe plays at once */
+function reelPreload(){const st=ui.reel,vp=$('#reelVp');if(!st||!vp||!st.list||st.state!=='ready')return;
+  vp.querySelectorAll('.reel-box.peek').forEach(p=>{const j=+p.dataset.j;if(Math.abs(j-st.i)!==1||!st.list[j]||st.list[j].id!==p.dataset.id){const f=p.querySelector('iframe');if(f)f.src='about:blank';p.remove()}});
+  [st.i+1,st.i-1].forEach(j=>{if(st.list[j])reelPeek(j,j>st.i?1:-1)})}
+function tlPaint(f,drag){const st=ui.reel,B=$('#reelVp .reel-box.cur');if(!B)return;const t=B.querySelector('.reel-tli'),k=B.querySelector('.reel-knob'),tm=B.querySelector('.reel-time');if(t)t.style.transform=`scaleX(${f})`;if(k)k.style.left=(f*100)+'%';if(tm&&st&&st.dur)tm.textContent=`${mmss(f*st.dur*1000)} / ${mmss(st.dur*1000)}`;const h=B.querySelector('.reel-tl');if(h){h.classList.toggle('drag',!!drag);h.setAttribute('aria-valuenow',Math.round(f*100))}}
+function tlBind(){const B=$('#reelVp .reel-box.cur'),h=B&&B.querySelector('.reel-tl');if(!h||h._b)return;h._b=1;let on=false;
   const frac=e=>{const r=h.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
   h.addEventListener('pointerdown',e=>{const st=ui.reel;if(!st||!st.dur)return;on=true;st.drag=true;try{h.setPointerCapture(e.pointerId)}catch(x){}tlPaint(frac(e),true);e.stopPropagation()});
   h.addEventListener('pointermove',e=>{if(on)tlPaint(frac(e),true)});
@@ -231,9 +243,8 @@ function reelLearn(how){
   save();
 }
 const REEL_EASE='cubic-bezier(.22,.8,.24,1)';
-function reelPeek(j,dir){const st=ui.reel,vp=$('#reelVp');if(!vp||!st.list[j])return null;let p=vp.querySelector('.reel-box.peek');
-  if(p&&p.dataset.j!==String(j)){p.remove();p=null}
-  if(!p){vp.insertAdjacentHTML('beforeend',reelBoxHTML(st,st.list[j],'peek'));p=vp.querySelector('.reel-box.peek');p.dataset.j=j;p.style.transform=`translateY(${dir*100}%)`}
+function reelPeek(j,dir){const st=ui.reel,vp=$('#reelVp');if(!vp||!st.list[j])return null;let p=vp.querySelector(`.reel-box.peek[data-j="${j}"]`);
+  if(!p){vp.insertAdjacentHTML('beforeend',reelBoxHTML(st,st.list[j],'peek'));p=vp.querySelector('.reel-box.peek:last-of-type');p.dataset.j=j;p.style.transform=`translateY(${dir*100}%)`;reelListen(p)}
   return p}
 function reelBounce(){const b=$('#reelVp .reel-box.cur');if(!b)return;b.style.transition=`transform .32s ${REEL_EASE}`;b.style.transform='';b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}
 function reelGo(step){const st=ui.reel;if(!st||!st.list||st.sliding)return;const j=st.i+step;
@@ -243,23 +254,30 @@ function reelGo(step){const st=ui.reel;if(!st||!st.list||st.sliding)return;const
   st.sliding=true; void nx.offsetHeight;
   const tr=`transform .38s ${REEL_EASE}`; cur.style.transition=tr; nx.style.transition=tr;
   cur.style.transform=`translateY(${-dir*100}%)`; nx.style.transform='translateY(0)';
-  ytCmd('pauseVideo'); st.i=j; buzz(8); reelChrome();
-  setTimeout(()=>{if(ui.reel!==st)return;st.sliding=false;
-    const f=cur.querySelector('iframe');if(f)f.src='about:blank';cur.remove();
-    nx.outerHTML=reelBoxHTML(st,st.list[j],'cur');reelMount()},390)}
+  ytCmd('pauseVideo',[],cur); const was=st.i; st.i=j; buzz(8);
+  cur.classList.remove('cur');cur.classList.add('peek');cur.dataset.j=was;nx.classList.remove('peek');nx.classList.add('cur');delete nx.dataset.j;
+  reelChrome(); reelMount();
+  setTimeout(()=>{if(ui.reel!==st)return;st.sliding=false;reelPreload()},390)}
 window.addEventListener('message',e=>{
   const st=ui.reel; if(!st||!/youtube(-nocookie)?\.com$/.test((e.origin.split('//')[1]||''))) return;
   let d; try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return} if(!d) return;
-  if(d.event==='onReady'){ytCmd('mute');ytCmd('unloadModule',['captions']);ytCmd('unloadModule',['cc']);ytCmd('playVideo')}
-  const i=d.info||{};
+  const box=[...document.querySelectorAll('#reelVp .reel-box')].find(b=>{const f=b.querySelector('iframe');return f&&f.contentWindow===e.source});if(!box)return;
+  const i=d.info||{},isCur=box.classList.contains('cur');
+  if(typeof i.duration==='number'&&i.duration>0)box._dur=i.duration;
+  if(d.event==='onReady'){ytCmd('mute',[],box);ytCmd('unloadModule',['captions'],box);ytCmd('unloadModule',['cc'],box);if(isCur)reelApply(box);ytCmd('playVideo',[],box)}
+  if(!isCur){   /* a neighbour: once it has a frame, hold it paused at the start */
+    if(i.playerState===1&&!box._ready){box._ready=1;ytCmd('pauseVideo',[],box);ytCmd('seekTo',[0,true],box);box.classList.add('shown')}
+    return}
+  if(i.playerState===1)box._ready=1;
+  if(i.playerState===0){ytCmd('seekTo',[0,true]);ytCmd('playVideo')}   /* ended: start over in place, no reload */
   if(i.playerState===1) reelShow();
   if(typeof i.playerState==='number'){st.paused=i.playerState===2;const b=$('#reelVp .reel-box.cur');if(b)b.classList.toggle('paused',st.paused)}
   if(typeof i.duration==='number'&&i.duration>0) st.dur=i.duration;
-  if(typeof i.currentTime==='number'&&st.dur){if(st.cur>st.dur*0.8&&i.currentTime<st.dur*0.2)st.loops++;st.cur=i.currentTime;if(!st.drag)tlPaint(Math.min(1,i.currentTime/st.dur),false)}
+  if(typeof i.currentTime==='number'&&st.dur){if(!st.drag&&i.currentTime>=st.dur-.35&&Date.now()-(st.wrap||0)>1500){st.wrap=Date.now();ytCmd('seekTo',[0,true]);ytCmd('playVideo')}if(st.cur>st.dur*0.8&&i.currentTime<st.dur*0.2)st.loops++;st.cur=i.currentTime;if(!st.drag)tlPaint(Math.min(1,i.currentTime/st.dur),false)}
 });
 async function openReel(name){
   const k=mkey(name), have=REELS()[k], fresh=have&&have.v7&&have.list&&have.list.length&&reelOrder(k,have.list).length; reelCrowdSoon();
-  ui.reel={for:name,k,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Searching reels…',muted:true}; ovOpen(); renderReel(); buzz(8);
+  ui.reel={for:name,k,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Searching reels…',muted:true,rate:1}; ovOpen(); renderReel(); buzz(8);
   if(fresh) return;
   const list=online()?await findReels(name):[];
   if(ui.reel&&ui.reel.for===name){ui.reel.state='ready';ui.reel.list=list;ui.reel.i=0;ui.reel.stage='Loading…';renderReel()}

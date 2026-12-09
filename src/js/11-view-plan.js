@@ -1,7 +1,7 @@
 /* ---------- views: plan ---------- */
 function viewPlan(){
   ui.planDay=clamp(ui.planDay,0,Math.max(0,S.plan.length-1));
-  let h=`<div class="page-head"><div><h1>Your Split</h1><p>${S.plan.length}-day split · ${S.profile.freq} day${S.profile.freq===1?'':'s'} a week</p></div><button class="btn btn-line btn-sm tap" data-a="openImport">${I('download',17)} Import</button></div>
+  let h=`<div class="page-head"><div><h1>Your Split</h1><p>${S.plan.length}-day split · ${S.profile.freq} day${S.profile.freq===1?'':'s'} a week</p></div>${topActs(`<button class="icon-round tap" data-a="openImport" aria-label="Import a plan">${I('download',21)}</button>`)}</div>
    <div class="chips" role="tablist"><button class="chip round tap" data-a="addDay" aria-label="Add day">${I('plus',18)}</button>${S.plan.map((d,i)=>`<button class="chip tap" role="tab" aria-selected="${i===ui.planDay}" data-a="planDay" data-i="${i}">Day ${i+1}</button>`).join('')}</div>`;
   if(!S.plan.length) return h+`<section class="card empty"><span class="badge">Empty split</span><h3>Build your training week</h3><p>Import a plan you already have, or add days one at a time. Each finished workout moves you to the next day.</p><div class="row wrap"><button class="btn btn-primary btn-sm tap" data-a="openImport">Import plan</button><button class="btn btn-ghost btn-sm tap" data-a="addDay">Add a day</button></div></section>`;
   const d=S.plan[ui.planDay];

@@ -206,6 +206,8 @@ const act={
   reelOpen(){openReel(ui.mediaFor)},
   reelClose(){closeReel()},
   reelMute(){const st=ui.reel;if(!st)return;st.muted=st.muted===false;if(!st.muted)st.unmuted=true;ytCmd(st.muted?'mute':'unMute');if(!st.muted)ytCmd('setVolume',[100]);const b=$('#reelVp .reel-box.cur .reel-mute');if(b){b.innerHTML=st.muted?ICO_MUTE:ICO_SOUND;b.setAttribute('aria-label',st.muted?'Unmute':'Mute')}buzz(6)},
+  reelSpeed(){const st=ui.reel;if(!st)return;const R=REEL_RATES,r=R[(R.indexOf(st.rate||1)+1)%R.length];st.rate=r;ytCmd('setPlaybackRate',[r]);
+    document.querySelectorAll('#reelVp .reel-box').forEach(b=>{if(!b.classList.contains('cur'))ytCmd('setPlaybackRate',[r],b);const x=b.querySelector('.reel-spd');if(x)x.textContent=reelRateTxt(st)});buzz(6)},
   reelCh(){if(ui.reel)ui.reel.chTap=true},
   reelVote(d){const st=ui.reel,v=curReel();if(!st||!v||st.sliding)return;const K=mkey(st.for),V=RVID()[K]||(RVID()[K]={}),m=V[v.id]||(V[v.id]={});
     if(d.v==='up'){const was=m.vote==='up';m.vote=was?null:'up';buzz(was?6:15);reelRow(st,v,{vote:was?'clear':'up'});if(!was){const R=REELS()[K];if(R)R.fav=v.id;toast('Saved as the right video for '+st.for)}save();reelChrome();return}

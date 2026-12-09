@@ -2,7 +2,6 @@
 :root{--edge:rgba(255,255,255,.15)}
 :root[data-theme="light"]{--edge:rgba(0,0,0,.1)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--edge:rgba(0,0,0,.1)}}
-.me-btn{border:1px solid var(--edge)!important}
 .navbar,.navbar.nav6{border:1px solid var(--edge)!important}
 
 /* ===== Accent colour ===== */
@@ -39,3 +38,13 @@
 .app-look{gap:8px}
 .app-look .seg button{padding-left:10px!important;padding-right:10px!important;min-width:0}
 .app-look .acc-dot{width:28px;height:28px}
+/* one header on every tab: title left, round buttons right */
+.page-head{align-items:center}
+.page-head>div:first-child{min-width:0}
+.hello-acts{flex:none}
+.me-btn{border:1.5px solid var(--accent-fg)!important}
+.me-btn span{color:var(--fg)}
+/* reels: speed button next to mute */
+.reel-ctl-l{display:flex;align-items:center;gap:8px}
+.reel-spd{height:38px;min-width:46px;padding:0 10px;border-radius:999px;border:0;color:#fff;background:rgba(0,0,0,.42);font:inherit;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;transition:transform .12s var(--ease)}
+.reel-spd:active{transform:scale(.92)}

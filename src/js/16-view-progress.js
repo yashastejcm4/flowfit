@@ -2,7 +2,7 @@
 function viewProgress(){
   if(!['strength','overview','history'].includes(ui.ptab)) ui.ptab='strength';
   const tabs=[['strength','Strength'],['overview','Coach'],['history','History']];
-  const h=`<div class="page-head"><div><h1>Progress</h1><p>${ui.ptab==='strength'?'Are you getting stronger?':ui.ptab==='overview'?'What your coach sees':'Every workout you’ve done'}</p></div>${coachReady()?`<button class="btn btn-line btn-sm tap ask-c" data-a="openChat">${aiMark(18)} Ask</button>`:''}</div>
+  const h=`<div class="page-head"><div><h1>Progress</h1><p>${ui.ptab==='strength'?'Are you getting stronger?':ui.ptab==='overview'?'What your coach sees':'Every workout you’ve done'}</p></div>${topActs(coachReady()?`<button class="icon-round tap ask-c" data-a="openChat" aria-label="Ask the coach">${aiMark(22)}</button>`:'')}</div>
    <div class="tabs3" role="tablist">${tabs.map(([k,l])=>`<button class="tap" role="tab" aria-selected="${ui.ptab===k}" data-a="ptab" data-v="${k}">${l}</button>`).join('')}</div>`;
   return h+({strength:pStrength,overview:pOverview,history:pHistory}[ui.ptab])();
 }
