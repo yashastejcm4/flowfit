@@ -10,7 +10,7 @@ final class FlowfitWidgetHook {
     static void refresh(Context c) {
         try {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
-            for (Class<?> k : new Class<?>[]{FlowfitWidgetSmall.class, FlowfitWidgetMedium.class}) {
+            for (Class<?> k : new Class<?>[]{FlowfitWidgetMedium.class}) {
                 int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
                 if (ids.length == 0) continue;
                 Intent i = new Intent(c, k);

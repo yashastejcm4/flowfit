@@ -18,11 +18,7 @@ add = ''.join(f'\n    <uses-permission android:name="android.permission.{p}" />'
 x = x.replace('<uses-permission android:name="android.permission.INTERNET" />', '<uses-permission android:name="android.permission.INTERNET" />' + add, 1)
 recv = '''
         <receiver android:name=".ActionReceiver" android:exported="false" />
-        <receiver android:name=".FlowfitWidgetSmall" android:exported="false" android:label="Flowfit streak">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ff_widget_small" />
-        </receiver>
-        <receiver android:name=".FlowfitWidgetMedium" android:exported="false" android:label="Flowfit today">
+        <receiver android:name=".FlowfitWidgetMedium" android:exported="false" android:label="Flowfit">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ff_widget_medium" />
         </receiver>

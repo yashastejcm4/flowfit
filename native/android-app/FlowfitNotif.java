@@ -49,9 +49,21 @@ final class FlowfitNotif {
         i.setAction(a);
         return PendingIntent.getBroadcast(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
+    static String num(double v) { return v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(Math.round(v * 10) / 10.0); }
+    static String weight(JSONObject s) { return num(s.optDouble("wv", 0)) + " " + s.optString("unit", "kg"); }
     static String setLine(JSONObject s) {
         if (s == null) return "";
-        return s.optString("ex") + " · " + s.optString("set") + " · " + s.optString("w") + " × " + s.optInt("r");
+        return s.optString("ex") + " · " + s.optString("set") + " · " + weight(s) + " × " + s.optInt("r");
+    }
+    /* the − value + rows and the tick, shared by the expanded notification and the widget */
+    static void steppers(Context c, RemoteViews v, JSONObject cur, int base) {
+        v.setTextViewText(R.id.ff_wv, weight(cur));
+        v.setTextViewText(R.id.ff_rv, cur.optInt("r") + " reps");
+        v.setOnClickPendingIntent(R.id.ff_wdn, action(c, ActionReceiver.W_DN, base + 1));
+        v.setOnClickPendingIntent(R.id.ff_wup, action(c, ActionReceiver.W_UP, base + 2));
+        v.setOnClickPendingIntent(R.id.ff_rdn, action(c, ActionReceiver.R_DN, base + 3));
+        v.setOnClickPendingIntent(R.id.ff_rup, action(c, ActionReceiver.R_UP, base + 4));
+        v.setOnClickPendingIntent(R.id.ff_tick, action(c, ActionReceiver.DONE, base + 5));
     }
 
     static void show(Context c, JSONObject st) {
@@ -63,26 +75,25 @@ final class FlowfitNotif {
         JSONObject cur = st.optJSONObject("cur");
         RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.ff_notif);
         RemoteViews sm = new RemoteViews(c.getPackageName(), R.layout.ff_notif_small);
-        if (resting) {
-            rv.setChronometer(R.id.ff_timer, SystemClock.elapsedRealtime() + (restEnd - now), null, true);
-            if (Build.VERSION.SDK_INT >= 24) rv.setChronometerCountDown(R.id.ff_timer, true);
-            rv.setTextViewText(R.id.ff_label, "Rest");
-            rv.setTextViewText(R.id.ff_line1, cur != null ? "Next: " + setLine(cur) : "Rest");
-        } else {
-            rv.setChronometer(R.id.ff_timer, SystemClock.elapsedRealtime() - (now - started), null, true);
-            if (Build.VERSION.SDK_INT >= 24) rv.setChronometerCountDown(R.id.ff_timer, false);
-            rv.setTextViewText(R.id.ff_label, st.optString("day", "Workout"));
-            rv.setTextViewText(R.id.ff_line1, cur != null ? setLine(cur) : "All sets done. Open Flowfit to finish");
-        }
         long base = resting ? SystemClock.elapsedRealtime() + (restEnd - now) : SystemClock.elapsedRealtime() - (now - started);
-        sm.setChronometer(R.id.ff_timer, base, null, true);
-        if (Build.VERSION.SDK_INT >= 24) sm.setChronometerCountDown(R.id.ff_timer, resting);
-        sm.setTextViewText(R.id.ff_line1, resting ? (cur != null ? "Rest · next " + cur.optString("ex") : "Rest")
-            : (cur != null ? cur.optString("ex") + " · " + cur.optString("set") : st.optString("day", "Workout")));
-        String note = st.optString("note", "");
-        rv.setTextViewText(R.id.ff_line2, note);
-        rv.setViewVisibility(R.id.ff_line2, note.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
-
+        for (RemoteViews x : new RemoteViews[]{sm, rv}) {
+            x.setChronometer(R.id.ff_timer, base, null, true);
+            if (Build.VERSION.SDK_INT >= 24) x.setChronometerCountDown(R.id.ff_timer, resting);
+        }
+        String one = cur == null ? "All sets done. Open Flowfit to finish"
+            : (resting ? "Rest · next " : "") + cur.optString("ex") + " · " + cur.optString("set").replace(" of ", "/") + " · " + weight(cur) + " × " + cur.optInt("r");
+        sm.setTextViewText(R.id.ff_line1, one);
+        rv.setTextViewText(R.id.ff_label, resting ? "Rest" : st.optString("day", "Workout"));
+        if (cur != null) {
+            rv.setTextViewText(R.id.ff_ex, cur.optString("ex"));
+            rv.setTextViewText(R.id.ff_set, (resting ? "Next · " : "") + cur.optString("set"));
+            rv.setViewVisibility(R.id.ff_steps, android.view.View.VISIBLE);
+            steppers(c, rv, cur, 30);
+        } else {
+            rv.setTextViewText(R.id.ff_ex, "All sets done");
+            rv.setTextViewText(R.id.ff_set, "Open Flowfit to finish");
+            rv.setViewVisibility(R.id.ff_steps, android.view.View.GONE);
+        }
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_LIVE)
             .setSmallIcon(R.drawable.ic_stat_flowfit)
             .setColor(LIME)
@@ -90,7 +101,7 @@ final class FlowfitNotif {
             .setCustomContentView(sm)
             .setCustomBigContentView(rv)
             .setContentTitle(st.optString("day", "Workout"))
-            .setContentText(resting ? "Rest" : (cur != null ? setLine(cur) : ""))
+            .setContentText(cur != null ? setLine(cur) : "")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -102,8 +113,6 @@ final class FlowfitNotif {
         if (resting) {
             b.addAction(0, "+15s", action(c, ActionReceiver.PLUS, 11));
             b.addAction(0, "Skip rest", action(c, ActionReceiver.SKIP, 12));
-        } else if (cur != null) {
-            b.addAction(0, "Done set", action(c, ActionReceiver.DONE, 10));
         }
         try { nm.notify(ID_LIVE, b.build()); } catch (SecurityException ignored) { }
     }

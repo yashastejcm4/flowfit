@@ -7,6 +7,7 @@ import org.json.JSONObject;
 
 /* Small shared store: the workout state the app last sent, and taps made from the notification/widget while the app was closed. */
 final class FlowfitStore {
+    static Context ctx;
     private static SharedPreferences p(Context c) { return c.getSharedPreferences("flowfit_native", Context.MODE_PRIVATE); }
     static JSONObject state(Context c) {
         try { return new JSONObject(p(c).getString("state", "{}")); } catch (Exception e) { return new JSONObject(); }

@@ -9,7 +9,7 @@ import android.view.View;
 import android.widget.RemoteViews;
 import org.json.JSONObject;
 
-/* Draws both widgets from the shared state: today's workout before you train, the live set while you train. */
+/* The Flowfit widget: today's workout and Start before you train; while you train, the current set with − / + and a tick. */
 final class FlowfitWidgetViews {
     static PendingIntent open(Context c, String go, int req) {
         Intent i = new Intent(c, MainActivity.class);
@@ -18,56 +18,60 @@ final class FlowfitWidgetViews {
         return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    static RemoteViews build(Context c, boolean small) {
+    static RemoteViews build(Context c) {
         JSONObject st = FlowfitStore.state(c);
-        RemoteViews v = new RemoteViews(c.getPackageName(), small ? R.layout.ff_widget_small : R.layout.ff_widget_medium);
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.ff_widget_medium);
         long now = System.currentTimeMillis(), restEnd = st.optLong("restEnd", 0), started = st.optLong("started", now);
         boolean active = st.optBoolean("active"), resting = active && restEnd > now;
         int streak = st.optInt("streak", 0);
         JSONObject today = st.optJSONObject("today"), cur = st.optJSONObject("cur");
-        v.setOnClickPendingIntent(R.id.ffw_root, open(c, null, 20));
+        v.setOnClickPendingIntent(R.id.ffw_root, open(c, null, 40));
         v.setTextViewText(R.id.ffw_streak, String.valueOf(streak));
         v.setViewVisibility(R.id.ffw_fire, streak > 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.ffw_streak, streak > 0 ? View.VISIBLE : View.GONE);
-        if (active) {
-            v.setViewVisibility(R.id.ffw_timer, View.VISIBLE);
-            if (resting) {
-                v.setChronometer(R.id.ffw_timer, SystemClock.elapsedRealtime() + (restEnd - now), null, true);
-                if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.ffw_timer, true);
-            } else {
-                v.setChronometer(R.id.ffw_timer, SystemClock.elapsedRealtime() - (now - started), null, true);
-                if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.ffw_timer, false);
-            }
-            // while training the timer is the headline; the workout name sits in the small line above it
-            v.setViewVisibility(R.id.ffw_title, small ? View.GONE : (resting ? View.VISIBLE : View.GONE));
-            v.setTextViewText(R.id.ffw_title, "Rest");
-        } else {
-            v.setViewVisibility(R.id.ffw_timer, View.GONE);
-            v.setViewVisibility(R.id.ffw_title, View.VISIBLE);
-            v.setTextViewText(R.id.ffw_title, today != null ? today.optString("name", "Flowfit") : "Flowfit");
+        v.setViewVisibility(R.id.ffw_dot, streak > 0 && active ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.ffw_timer, active ? View.VISIBLE : View.GONE);
+        if (active) v.setChronometer(R.id.ffw_timer, SystemClock.elapsedRealtime() - (now - started), null, true);
+        v.setViewVisibility(R.id.ffw_rest, resting ? View.VISIBLE : View.GONE);
+        if (resting) {
+            v.setChronometer(R.id.ffw_rest, SystemClock.elapsedRealtime() + (restEnd - now), null, true);
+            if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.ffw_rest, true);
         }
-        if (small) return v;
+        boolean training = active && cur != null;
+        v.setViewVisibility(R.id.ff_steps, training ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.ffw_prev, training ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.ffw_next, training ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.ffw_restrow, resting ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.ffw_btn, View.GONE);
 
-        String eyebrow, sub;
-        if (active) {
-            eyebrow = st.optString("day", "Workout");
-            sub = cur != null ? (resting ? "Next: " : "") + FlowfitNotif.setLine(cur) : "All sets done. Open Flowfit to finish";
+        if (training) {
+            v.setTextViewText(R.id.ffw_eyebrow, st.optString("day", "Workout"));
+            v.setTextViewText(R.id.ffw_title, cur.optString("ex"));
+            v.setTextViewText(R.id.ffw_sub, resting ? "Rest" : cur.optString("set"));
+            FlowfitNotif.steppers(c, v, cur, 50);
+            v.setOnClickPendingIntent(R.id.ffw_prev, FlowfitNotif.action(c, ActionReceiver.EX_PREV, 60));
+            v.setOnClickPendingIntent(R.id.ffw_next, FlowfitNotif.action(c, ActionReceiver.EX_NEXT, 61));
+            v.setOnClickPendingIntent(R.id.ffw_plus, FlowfitNotif.action(c, ActionReceiver.PLUS, 62));
+            v.setOnClickPendingIntent(R.id.ffw_skip, FlowfitNotif.action(c, ActionReceiver.SKIP, 63));
+        } else if (active) {
+            v.setTextViewText(R.id.ffw_eyebrow, st.optString("day", "Workout"));
+            v.setTextViewText(R.id.ffw_title, "All sets done");
+            v.setTextViewText(R.id.ffw_sub, "Open Flowfit to save your workout");
+            v.setViewVisibility(R.id.ffw_btn, View.VISIBLE);
+            v.setTextViewText(R.id.ffw_btn, "Finish");
+            v.setOnClickPendingIntent(R.id.ffw_btn, open(c, null, 41));
         } else if (today != null && today.optInt("n", 0) > 0) {
-            eyebrow = "Today · Day " + today.optInt("day", 1);
-            sub = today.optInt("n") + " exercises · ~" + today.optInt("mins", 45) + " min";
+            v.setTextViewText(R.id.ffw_eyebrow, "Today · Day " + today.optInt("day", 1));
+            v.setTextViewText(R.id.ffw_title, today.optString("name", "Workout"));
+            v.setTextViewText(R.id.ffw_sub, today.optInt("n") + " exercises · ~" + today.optInt("mins", 45) + " min");
+            v.setViewVisibility(R.id.ffw_btn, View.VISIBLE);
+            v.setTextViewText(R.id.ffw_btn, "Start workout");
+            v.setOnClickPendingIntent(R.id.ffw_btn, open(c, "start", 42));
         } else {
-            eyebrow = "Today";
-            sub = today != null ? today.optString("sub", "Rest day") : "Open Flowfit to set up your plan";
+            v.setTextViewText(R.id.ffw_eyebrow, "Today");
+            v.setTextViewText(R.id.ffw_title, today != null ? today.optString("sub", "Rest day") : "Flowfit");
+            v.setTextViewText(R.id.ffw_sub, "");
         }
-        v.setTextViewText(R.id.ffw_eyebrow, eyebrow);
-        v.setTextViewText(R.id.ffw_sub, sub);
-        // one main button: Start before, Done set while training, Skip rest while resting
-        String btn = null; PendingIntent pi = null;
-        if (!active && today != null && today.optInt("n", 0) > 0) { btn = "Start"; pi = open(c, "start", 21); }
-        else if (active && resting) { btn = "Skip rest"; pi = FlowfitNotif.action(c, ActionReceiver.SKIP, 22); }
-        else if (active && cur != null) { btn = "Done set"; pi = FlowfitNotif.action(c, ActionReceiver.DONE, 23); }
-        v.setViewVisibility(R.id.ffw_btn, btn != null ? View.VISIBLE : View.GONE);
-        if (btn != null) { v.setTextViewText(R.id.ffw_btn, btn); v.setOnClickPendingIntent(R.id.ffw_btn, pi); }
         return v;
     }
 }

@@ -13,7 +13,7 @@ function natState(){
   o.day=a.dayName;o.started=a.started;o.restEnd=ui.restEnd>Date.now()?ui.restEnd:0;
   const plan=[];
   a.exercises.forEach(e=>{if(e.skipped)return;const real=e.sets.filter(x=>!x.drop).length;let n=0;
-    e.sets.forEach((s,j)=>{if(!s.drop)n++;if(s.done)return;plan.push({eid:e.id,j,ex:e.name,set:s.drop?'Drop set':`Set ${n} of ${real}`,w:`${fmtW(s.w)} ${U()}`,r:s.r,rest:e.rest||S.settings.rest})})});
+    e.sets.forEach((s,j)=>{if(!s.drop)n++;if(s.done)return;plan.push({eid:e.id,j,ex:e.name,set:s.drop?'Drop set':`Set ${n} of ${real}`,wv:r1(toDisp(s.w)),unit:U(),step:stepFor(e.name),drop:!!s.drop,r:s.r,rest:e.rest||S.settings.rest})})});
   /* the exercise you're on comes first */
   const f=typeof focusId==='function'&&focusId(),ord=f?[...plan.filter(p=>p.eid===f),...plan.filter(p=>p.eid!==f)]:plan;
   o.plan=ord.slice(0,30);o.cur=o.plan[0]||null;
@@ -32,12 +32,18 @@ async function natApply(){const n=NAT();if(!n)return;
   try{const g=await n.takeLaunch();if(g&&g.go==='start'){if(ui.view!=='workout')act.nav({v:'workout'});if(S.active&&!S.active.started)setTimeout(()=>act.start({}),200)}}catch(e){}
   let q=[];try{const r=await n.takeQueue();q=JSON.parse(r.items||'[]')}catch(e){return}
   if(!q.length||!S.active)return;let rest=null;
+  const exI=id=>S.active.exercises.findIndex(e=>e.id===id);
   for(const it of q){
-    if(it.t==='done'){const i=S.active.exercises.findIndex(e=>e.id===it.eid),e=S.active.exercises[i],s=e&&e.sets[it.j];if(!s||s.done)continue;
+    if(it.t==='set'){const e=S.active.exercises[exI(it.eid)];if(!e)continue;const c=e.sets.findIndex(x=>!x.done);if(c<0)continue;
+      setW(e,c,fromDisp(+it.wv));e.sets[c].r=+it.r;e.sets[c].edited=true;propR(e,c);continue}
+    if(it.t==='order'){const a=S.active,done=a.exercises.filter(e=>e.skipped||e.sets.every(x=>x.done)),open=it.eids.map(id=>a.exercises.find(e=>e.id===id)).filter(e=>e&&!done.includes(e));
+      const rest=a.exercises.filter(e=>!done.includes(e)&&!open.includes(e));a.exercises=[...done,...open,...rest];if(it.later){const l=a.exercises.find(e=>e.id===it.later);if(l)l.later=true}continue}
+    if(it.t==='done'){const i=exI(it.eid),e=S.active.exercises[i],s=e&&e.sets[it.j];if(!s||s.done)continue;
+      if(it.wv!=null){s.w=fromDisp(+it.wv);s.r=+it.r}
       act.tick({i,j:it.j});s.doneAt=it.at;S.active.lastAt=it.at;rest=it.at+(e.rest||S.settings.rest)*1000;ui.feel=null}
     else if(it.t==='rest')rest=it.end}
   if(rest!=null){ui.restEnd=rest>Date.now()?rest:0;ui.restTotal=Math.max(ui.restTotal||0,ui.restEnd?ui.restEnd-Date.now():0)}
-  natLast='';save();render();toast(`${q.filter(x=>x.t==='done').length||'Your'} set${q.filter(x=>x.t==='done').length===1?'':'s'} from the notification added`)}
+  natLast='';save();render();const nd=q.filter(x=>x.t==='done').length;toast(nd?`${nd} set${nd===1?'':'s'} logged from outside the app`:'Changes from the widget added')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)natApply()});
 setTimeout(natApply,600);
 
