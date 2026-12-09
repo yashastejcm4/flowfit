@@ -15,7 +15,11 @@ function targetLine(e,i){
     ${ui.busy.plan&&!e.sets.some(x=>x.done)?`<span class="sm c-lime">Coach is planning…</span>`:''}</div>
     ${showWhy?`<div class="why-pop"><span class="sm muted">${esc(tg.why)}</span>${ui.busy[k]?skel(2):wv?`<div class="why-ai">${aiMark(18)}<span>${esc(w.text)}</span></div>`:coachReady()&&tg.kind!=='new'?`<button class="link tap" data-a="whyTarget" data-i="${i}" ${offBtn()}>Ask Coach why</button>`:''}${errLine(k)}</div>`:''}`;
 }
-function focusId(){const a=S.active;if(!a)return null;const e=a.exercises.find(x=>!x.skipped&&x.sets.some(s=>!s.done));return e?e.id:null}
+/* the exercise you're on: the one you last ticked a set on (if it has sets left), else the next unfinished one after it */
+function focusId(){const a=S.active;if(!a)return null;const L=a.exercises,open=x=>!x.skipped&&x.sets.some(s=>!s.done);
+  let last=null,t=0;L.forEach(e=>e.sets.forEach(s=>{if(s.done&&(s.doneAt||0)>=t){t=s.doneAt||0;last=e}}));
+  if(last&&open(last))return last.id;
+  const i=last?L.indexOf(last):-1,e=L.slice(i+1).find(open)||L.find(open);return e?e.id:null}
 function isOpen(e){return ui.openEx?ui.openEx===e.id:e.id===focusId()}
 function mdLite(t){const out=[];let ul=null;
   String(t||'').trim().split(/\n+/).forEach(line=>{const l=line.trim();if(!l)return;
