@@ -49,7 +49,7 @@
 .fd-empty{text-align:center;padding:var(--s4) var(--s3);line-height:1.5}
 @media (prefers-reduced-motion:reduce){.fd-card,.fd-reading span,.fd-wait{animation:none}}
 /* ===== Tab icons: a small, different motion for each when it becomes the current tab ===== */
-.navbar.nav6 .nvi g,.navbar.nav6 .nvi path,.navbar.nav6 .nvi rect,.navbar.nav6 .nvi circle{transform-box:fill-box}
+.navbar.nav6 .nvi path,.navbar.nav6 .nvi rect,.navbar.nav6 .nvi circle{transform-box:fill-box}
 .navbar.nav6 button[aria-current="page"] .nvi{animation:none}
 .navbar.nav6 button[data-v="library"][aria-current="page"] .nvi{animation:icLift .42s var(--out)}
 .navbar.nav6 button[data-v="plan"][aria-current="page"] .nvi{animation:icPage .38s var(--out)}

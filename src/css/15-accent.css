@@ -151,3 +151,7 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 .ms-in{gap:3px;min-width:64px}
 .ms-in input{width:auto!important;field-sizing:content;min-width:1ch;max-width:4ch}
 .ms-in span{font-size:13px;font-weight:600;color:var(--muted)}
+/* tab bar: the lime pill sits flush, with an even ~5px gap all round */
+.navbar.nav6{height:60px!important;padding:5px!important}
+.navbar.nav6 button{grid-template-columns:minmax(0,1fr)}
+.navbar.nav6 .nvw{width:calc(100% - 4px)!important;height:48px!important}
