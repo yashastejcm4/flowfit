@@ -48,3 +48,21 @@
 .fd-del{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--faint);display:grid;place-items:center;flex:none;margin-left:6px}
 .fd-empty{text-align:center;padding:var(--s4) var(--s3);line-height:1.5}
 @media (prefers-reduced-motion:reduce){.fd-card,.fd-reading span,.fd-wait{animation:none}}
+/* ===== Tab icons: a small, different motion for each when it becomes the current tab ===== */
+.navbar.nav6 .nvi g,.navbar.nav6 .nvi path,.navbar.nav6 .nvi rect,.navbar.nav6 .nvi circle{transform-box:fill-box}
+.navbar.nav6 button[aria-current="page"] .nvi{animation:none}
+.navbar.nav6 button[data-v="library"][aria-current="page"] .nvi{animation:icLift .42s var(--out)}
+.navbar.nav6 button[data-v="plan"][aria-current="page"] .nvi{animation:icPage .38s var(--out)}
+.navbar.nav6 button[data-v="workout"][aria-current="page"] .nvi{animation:icHome .38s var(--out);transform-origin:50% 90%}
+.navbar.nav6 button[data-v="food"][aria-current="page"] .nvi path:first-child{animation:icFill .42s var(--out);transform-origin:50% 100%}
+.navbar.nav6 button[data-v="food"][aria-current="page"] .nvi path:last-child{animation:icSet .42s var(--out)}
+.navbar.nav6 button[data-v="progress"][aria-current="page"] .nvi rect{animation:icBar .44s var(--out) both;transform-origin:50% 100%}
+.navbar.nav6 button[data-v="progress"][aria-current="page"] .nvi rect:nth-child(2){animation-delay:.05s}
+.navbar.nav6 button[data-v="progress"][aria-current="page"] .nvi rect:nth-child(3){animation-delay:.1s}
+@keyframes icLift{0%{transform:rotate(0) scale(.9)}45%{transform:rotate(-14deg) translateY(-1.5px) scale(1.04)}100%{transform:none}}
+@keyframes icPage{0%{transform:translateY(2px) scale(.92)}55%{transform:translateY(-1.5px) scale(1.03)}100%{transform:none}}
+@keyframes icHome{0%{transform:scale(.86)}55%{transform:scale(1.05)}100%{transform:none}}
+@keyframes icFill{0%{transform:scale(.4) translateY(3px);opacity:.2}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes icSet{0%{transform:translateY(1.5px)}50%{transform:translateY(-.8px)}100%{transform:none}}
+@keyframes icBar{0%{transform:scaleY(.35)}65%{transform:scaleY(1.06)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.navbar.nav6 button[aria-current="page"] .nvi,.navbar.nav6 button[aria-current="page"] .nvi *{animation:none!important}}

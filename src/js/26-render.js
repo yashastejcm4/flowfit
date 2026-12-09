@@ -36,13 +36,13 @@ function statusBar(){try{const SB=window.Capacitor&&Capacitor.Plugins&&Capacitor
 const TABS=[['library','dumbbell','Exercises'],['plan','layers','Plan'],['workout','home','Home'],['food','food','Food'],['progress','chart','Progress']];
 /* nav icons drawn for Flowfit: one stroke weight, rounded ends, no labels */
 const NAVI={
-  library:'<path d="M6.6 7.4v9.2M3.8 9.6v4.8M17.4 7.4v9.2M20.2 9.6v4.8M6.6 12h10.8"/>',
-  workout:'<path d="M4 10.6 12 4.2l8 6.4v8.2a1.7 1.7 0 0 1-1.7 1.7H15v-5.3a1.2 1.2 0 0 0-1.2-1.2h-3.6A1.2 1.2 0 0 0 9 15.2v5.3H5.7A1.7 1.7 0 0 1 4 18.8z"/>',
-  plan:'<rect x="4.5" y="4" width="15" height="16.5" rx="3.2"/><path d="M8.6 9.2h6.8M8.6 12.6h6.8M8.6 16h3.8"/>',
-  progress:'<path d="M4.5 19.5h15"/><path d="m5.5 15.2 4.1-4.4 3.4 2.9 5.4-6.2"/><path d="M14.9 7.4h3.6V11"/>',
-  food:'<path d="M12 8c-1.3-1.3-3.6-1.7-5.3-.6-2.5 1.6-2.7 5.7-1 9 1.4 2.7 3.5 4.6 5.1 4 .5-.2.8-.3 1.2-.3s.7.1 1.2.3c1.6.6 3.7-1.3 5.1-4 1.7-3.3 1.5-7.4-1-9C15.6 6.3 13.3 6.7 12 8z"/><path d="M12 8c0-2 .9-3.5 2.6-4.3"/>',
-  profile:'<circle cx="12" cy="8.6" r="3.7"/><path d="M5.2 20c.8-3.5 3.5-5.4 6.8-5.4s6 1.9 6.8 5.4"/>'};
-function buildNav(){$('#nav').innerHTML=`<div class="navbar nav6">${TABS.map(([v,ic,l])=>`<button class="tap" data-a="nav" data-v="${v}" aria-label="${l}"><i class="nvw"><svg class="nvi" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[v]}</svg></i></button>`).join('')}</div>`}
+  library:'<g transform="rotate(-45 12 12)"><rect x="1.3" y="9.1" width="2.9" height="5.8" rx="1.3"/><rect x="4.6" y="6.3" width="3.7" height="11.4" rx="1.7"/><rect x="7.6" y="10.75" width="8.8" height="2.5" rx="1.25"/><rect x="15.7" y="6.3" width="3.7" height="11.4" rx="1.7"/><rect x="19.8" y="9.1" width="2.9" height="5.8" rx="1.3"/></g>',
+  workout:'<path fill-rule="evenodd" d="M10.6 3.5a2.2 2.2 0 0 1 2.8 0l6.8 5.6c.5.4.8 1 .8 1.7V19a2 2 0 0 1-2 2h-4v-5.2a1.3 1.3 0 0 0-1.3-1.3h-3.4A1.3 1.3 0 0 0 9 15.8V21H5a2 2 0 0 1-2-2v-8.2c0-.7.3-1.3.8-1.7z"/>',
+  plan:'<path fill-rule="evenodd" d="M7 3h10a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm1.5 5.2a1.1 1.1 0 0 0 0 2.2h7a1.1 1.1 0 0 0 0-2.2zm0 4.3a1.1 1.1 0 0 0 0 2.2h7a1.1 1.1 0 0 0 0-2.2zm0 4.3a1.1 1.1 0 0 0 0 2.2h4a1.1 1.1 0 0 0 0-2.2z"/>',
+  food:'<path d="M5.4 10.6a2.9 2.9 0 0 1 3.9-2.5 3.4 3.4 0 0 1 6.1.4 2.7 2.7 0 0 1 3.2 2.1z"/><path d="M2.6 11.8h18.8c.6 0 1 .5.9 1.1-.6 4-3.6 6.9-7.4 7.6l.2.6a.8.8 0 0 1-.8 1H9.7a.8.8 0 0 1-.8-1l.2-.6c-3.8-.7-6.8-3.6-7.4-7.6-.1-.6.3-1.1.9-1.1z"/>',
+  progress:'<rect x="3.5" y="13" width="4.4" height="8" rx="1.6"/><rect x="9.8" y="8.5" width="4.4" height="12.5" rx="1.6"/><rect x="16.1" y="3.5" width="4.4" height="17.5" rx="1.6"/>',
+  profile:'<circle cx="12" cy="8.6" r="4"/><path d="M4.6 19.6c.9-3.8 3.8-5.8 7.4-5.8s6.5 2 7.4 5.8a1.2 1.2 0 0 1-1.2 1.4H5.8a1.2 1.2 0 0 1-1.2-1.4z"/>'};
+function buildNav(){$('#nav').innerHTML=`<div class="navbar nav6">${TABS.map(([v,ic,l])=>`<button class="tap" data-a="nav" data-v="${v}" aria-label="${l}"><i class="nvw"><svg class="nvi" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${NAVI[v]}</svg></i></button>`).join('')}</div>`}
 function updateNav(){let on=null;document.querySelectorAll('.navbar button').forEach(b=>{if(b.dataset.v===ui.view){b.setAttribute('aria-current','page');on=b}else b.removeAttribute('aria-current')});
   /* one lime pill slides between tabs instead of jumping */
   const bar=document.querySelector('.navbar.nav6');if(!bar||!on)return;let ind=bar.querySelector('.nav-ind');
