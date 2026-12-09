@@ -189,6 +189,7 @@ const SHEETS={
      ${LI('wger','Extra exercises found online when the others don’t have it · wger.de · CC-BY-SA 4.0')}
      ${LI('3D body','Rendered from Body Anatomy 3D Viewer by hpfrei (based on Z-Anatomy) · CC BY-SA 4.0 · our body images are shared under the same licence')}
      ${LI('3D head','Infinite 3D Head Scan by Lee Perry-Smith (ir-ltd.net) · CC BY 3.0 · reshaped and rendered in grey')}
+     ${LI('Streak fire','Fluent Emoji by Microsoft · MIT licence')}
      ${LI('Body map (backup)','Muscle shapes from react-native-body-highlighter · MIT licence · © 2022 ELABBASSI Hicham')}
      ${LI('YouTube','Reels are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
     </section>

@@ -1,6 +1,7 @@
 let lastTick=-1;
 /* the same top-right buttons on every tab: page actions as round icons, then the profile button with an accent ring */
-const meBtn=()=>`<button class="icon-round tap me-btn" data-a="nav" data-v="profile" aria-label="Profile and settings">${S.profile.name&&S.profile.name.trim()?`<span>${esc(S.profile.name.trim()[0].toUpperCase())}</span>`:I('user',21)}</button>`;
+const meBtn=()=>{const on=ui.streakShow&&Date.now()<ui.streakShow.until;
+  return `<button class="icon-round tap me-btn${on?' st-on':''}" data-a="meTap" aria-label="Profile and settings"><span class="me-st" aria-hidden="true"><img src="img/fire.webp" alt="" width="22" height="22"><b>${on?ui.streakShow.n:''}</b></span>${S.profile.name&&S.profile.name.trim()?`<span class="me-i">${esc(S.profile.name.trim()[0].toUpperCase())}</span>`:I('user',21)}</button>`};
 const topActs=(x='')=>`<div class="hello-acts">${x}${meBtn()}</div>`;
 /* ---------- views: workout ---------- */
 function curIdx(e){const c=ui.curSet[e.id];if(c!=null&&c<e.sets.length)return c;const u=e.sets.findIndex(s=>!s.done);return u<0?e.sets.length-1:u}

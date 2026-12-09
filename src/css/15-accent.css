@@ -118,3 +118,17 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 .wdock.free.side-r .wbub{border-radius:18px 18px 6px 18px}
 .set .w{white-space:nowrap}
 .set .dropb{white-space:nowrap;display:inline-flex;align-items:center}
+/* ===== Streak pill on the profile button ===== */
+.me-btn{width:auto!important;min-width:48px;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:999px!important;transition:background-color .3s var(--ease),padding .42s cubic-bezier(.22,1,.36,1)!important}
+.me-btn .me-i{display:grid;place-items:center;width:46px;height:46px;flex:none}
+.me-st{display:inline-flex;align-items:center;gap:4px;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .42s cubic-bezier(.22,1,.36,1),opacity .25s ease,padding .42s cubic-bezier(.22,1,.36,1);padding-left:0}
+.me-st img{width:22px;height:22px;flex:none;transform-origin:50% 90%}
+.me-st b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--fg);display:inline-block}
+.me-btn.st-on{background:color-mix(in srgb,#ff7a1a 14%,var(--surface))}
+.me-btn.st-on .me-st{max-width:70px;opacity:1;padding-left:12px}
+.me-btn.st-on .me-st img{animation:flick 1.6s ease-in-out infinite,fireIn .5s cubic-bezier(.22,1,.36,1)}
+@keyframes flick{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(.97,1.05) rotate(-2deg)}50%{transform:scale(1.03,.97) rotate(1.5deg)}75%{transform:scale(.98,1.04) rotate(-1deg)}}
+@keyframes fireIn{from{transform:scale(.3) translateY(4px)}}
+.me-st b.bump{animation:bump .45s cubic-bezier(.22,1,.36,1)}
+@keyframes bump{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.me-btn.st-on .me-st img,.me-st b.bump{animation:none}}

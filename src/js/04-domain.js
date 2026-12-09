@@ -306,8 +306,10 @@ function refreshDraft(){
 function streaks(){
   const dates=[...new Set(S.sessions.map(s=>s.date))].sort();
   let best=0,run=0,prev=null;
-  for(const d of dates){run=(prev&&diffDays(prev,d)<=3)?run+1:1;best=Math.max(best,run);prev=d}
-  return {cur:prev&&diffDays(prev,todayISO())<=3?run:0,best};
+  /* rest days don't break it: the allowed gap follows how often you train */
+  const f=+(S.profile&&S.profile.freq)||3,gap=f>=5?2:f>=3?3:f===2?4:7;
+  for(const d of dates){run=(prev&&diffDays(prev,d)<=gap)?run+1:1;best=Math.max(best,run);prev=d}
+  return {cur:prev&&diffDays(prev,todayISO())<=gap?run:0,best};
 }
 function prList(){
   const best={},out=[];
