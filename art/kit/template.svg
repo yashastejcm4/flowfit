@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" font-family="Inter,Arial,sans-serif">
+  <!-- Flowfit character kit template, side view facing right. Draw each part as its own group with the id shown.
+       Keep every part in this standing pose (arms and legs straight down). Pivot dots must stay exactly where they are. -->
+  <rect width="1000" height="1000" fill="#161616"/>
+  <g fill="none" stroke="#3a3a3a" stroke-width="1"><path d="M0 500H1000M500 0V1000"/></g>
+  <g id="guide" fill="#cfd3d9" fill-opacity=".18" stroke="#cfd3d9" stroke-opacity=".55" stroke-width="2">
+    <ellipse id="head" cx="522" cy="160" rx="44" ry="54"/>
+    <path id="neck" d="M500 200 L534 200 L538 238 L496 238Z"/>
+    <path id="torso" d="M462 236 C452 300 456 400 470 470 L548 470 C566 400 572 300 560 236Z"/>
+    <path id="pelvis" d="M466 462 L552 462 C562 500 556 530 540 545 L470 545 C456 525 456 495 466 462Z"/>
+    <path id="upperarm" d="M490 262 C478 300 480 370 494 420 L520 420 C530 370 530 300 516 262Z"/>
+    <path id="forearm" d="M494 420 C488 470 492 510 498 545 L516 545 C524 510 526 470 520 420Z"/>
+    <ellipse id="hand" cx="508" cy="568" rx="16" ry="24"/>
+    <path id="thigh" d="M472 525 C466 600 476 660 488 700 L530 700 C540 660 546 600 540 525Z"/>
+    <path id="shin" d="M488 700 C482 770 488 830 494 875 L516 875 C526 830 532 770 528 700Z"/>
+    <path id="foot" d="M484 868 L522 868 L578 890 L578 905 L478 905Z"/>
+  </g>
+  <g fill="#dcf25b" fill-opacity=".55">
+    <path d="M500 280 C494 320 494 370 502 405 L512 405 C516 370 516 320 510 280Z"><title>muscle-biceps (front of upper arm)</title></path>
+    <path d="M502 250 C520 252 530 270 528 300 C516 296 500 290 492 280 C492 262 494 254 502 250Z"><title>muscle-delt</title></path>
+  </g>
+  <g fill="#ff5a5a">
+    <circle cx="512" cy="230" r="6"/><circle cx="503" cy="262" r="6"/><circle cx="507" cy="420" r="6"/><circle cx="507" cy="545" r="6"/>
+    <circle cx="509" cy="470" r="6"/><circle cx="506" cy="525" r="6"/><circle cx="509" cy="700" r="6"/><circle cx="505" cy="875" r="6"/>
+  </g>
+  <g fill="#ff8a8a" font-size="15">
+    <text x="530" y="226">neck (512,230)</text><text x="380" y="258">shoulder (503,262)</text><text x="380" y="424">elbow (507,420)</text>
+    <text x="380" y="549">wrist (507,545)</text><text x="580" y="474">waist (509,470)</text><text x="580" y="529">hip (506,525)</text>
+    <text x="580" y="704">knee (509,700)</text><text x="580" y="879">ankle (505,875)</text>
+  </g>
+  <g fill="#9aa0a8" font-size="15"><text x="24" y="40" font-size="20" fill="#e8e8e8">Flowfit character kit · side view (faces right)</text><text x="24" y="66">Red dots = joints. Rules in KIT.md</text></g>
+</svg>
