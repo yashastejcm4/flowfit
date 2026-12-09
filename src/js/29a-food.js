@@ -44,13 +44,13 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
     actions=`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodTypeGo">Next</button><button class="btn btn-ghost btn-block tap" data-a="foodClose">Cancel</button></div>`;
   }
   if(!u.mode) actions=`<button class="btn btn-primary btn-block tap fd-photo" data-a="foodCam">${I('camera',20)}<span>Take a photo</span></button>
-    <div class="fd-quick"><button class="btn btn-ghost tap" data-a="foodShake">${I('cup',18)}<span>${esc(F.shake.name==='Protein shake'?'Shake':F.shake.name)}</span></button><button class="btn btn-ghost tap" data-a="foodType">${I('pencil',18)}<span>Type it</span></button></div>`;
+    <div class="fd-quick"><button class="btn btn-ghost tap" data-a="foodShake">${I('cup',18)}<span>${esc(F.shake.name==='Protein shake'?'Shake':F.shake.name)}</span></button><button class="btn btn-ghost tap fd-up" data-a="foodGallery">${I('image',18)}<span>Upload</span></button><button class="btn btn-ghost tap" data-a="foodType">${I('pencil',18)}<span>Type it</span></button></div>`;
   const meals=['Breakfast','Lunch','Snack','Dinner'].map(m=>{const its=list.filter(x=>x.meal===m);if(!its.length)return '';
     return `<div class="flabel">${m} <span class="muted">· ${fnum(foodTotals(its).kcal)} kcal</span></div><section class="grp flat">${its.map(x=>`<div class="li fd-item"><div class="lt"><b>${esc(x.name)}</b><span>${x.g?fnum(x.g)+' g · ':''}${fnum(x.kcal)} kcal</span></div><span class="fd-p">${fnum(x.p)} g protein</span><button class="fd-del tap" data-a="foodDel" data-id="${x.id}" aria-label="Delete ${esc(x.name)}">${I('x',16)}</button></div>`).join('')}</section>`}).join('');
   return `<header class="hello"><div class="who"><h1>Food</h1><p class="muted fd-date">${esc(date)}</p></div>${topActs()}</header>
     <input type="file" id="foodFile" accept="image/*" hidden>
     <div id="fdTop">${card}${actions}</div>
-    <div id="fdList">${meals||`<p class="muted fd-empty">Nothing logged today. Take a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
+    <div id="fdList">${meals||`<p class="muted fd-empty">Nothing logged today. Take or upload a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
 }
 
 /* ---- camera inside the card (no camera app) ---- */
@@ -67,7 +67,7 @@ async function camStart(from){
 }
 /* a photo as a JPEG data URL, longest side ≤ 1024 px (enough for the AI, small to send) */
 function shrinkImg(src,w,h){const k=Math.min(1,768/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
-function foodShot(img){const u=foodUi(),live=u.mode==='live';camStop();u.img=img;u.mode='reading';if(live)render();else fdMorph(()=>render());
+function foodShot(img){const u=foodUi(),live=u.mode==='live',fromHome=!u.mode;camStop();u.img=img;u.mode='reading';if(live)render();else fdMorph(()=>render(),fromHome?{from:'.fd-up'}:{});
   const c=$('.fd-cam');if(live&&c&&c.animate&&!fdReduce()){const f=document.createElement('i');f.className='fd-flash';c.appendChild(f);f.animate([{opacity:.75},{opacity:0}],{duration:320,easing:'ease-out'}).onfinish=()=>f.remove()}
   foodRead(img)}
 
