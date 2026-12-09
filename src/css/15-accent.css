@@ -109,8 +109,9 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 /* ===== Speed: no live blur (slow on Android); solid scrims instead ===== */
 #shade,#sheetRoot .shade,.navbar,.navbar.nav6,.reel-shade{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #shade{background:rgba(0,0,0,.55)}
-@keyframes vsecIn{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
-.vsec.enter{animation:vsecIn .18s cubic-bezier(.22,1,.36,1)}
+/* tab switch: a quick fade only; the screen never moves */
+@keyframes vsecIn{from{opacity:.55}to{opacity:1}}
+.vsec.enter{animation:vsecIn .14s ease-out!important;transform:none!important}
 .check{transition:background-color .16s ease,border-color .16s ease,transform .12s ease!important}
 @media (prefers-reduced-motion:reduce){.set .dropb,.exmenu,.vsec.enter{animation:none}}
 

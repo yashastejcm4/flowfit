@@ -8,9 +8,10 @@ const foodToday=()=>foodS().items.filter(x=>x.date===todayISO());
 const mealNow=()=>{const h=new Date().getHours();return h<11?'Breakfast':h<16?'Lunch':h<19?'Snack':'Dinner'};
 function foodTotals(list){return list.reduce((t,x)=>({kcal:t.kcal+(+x.kcal||0),p:t.p+(+x.p||0),c:t.c+(+x.c||0),f:t.f+(+x.f||0)}),{kcal:0,p:0,c:0,f:0})}
 const fnum=n=>Math.round(+n||0).toLocaleString('en-US');
+function foodFix(){const F=foodS();let n=0;F.items.forEach(it=>{['p','c','f'].forEach(k=>{if(it.g&&it[k]>it.g*1.01){it[k]=Math.round(Math.max(0,(it.kcal-(k==='p'?0:it.p*4)-(k==='c'?0:it.c*4)-(k==='f'?0:it.f*9))/(k==='f'?9:4)));n++}})});if(n)save()}
 function foodUi(){return ui.food||(ui.food={mode:null})}
 
-function viewFood(){
+function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
   const F=foodS(),G=F.goals,list=foodToday(),T=foodTotals(list),u=foodUi();
   const d=new Date(),date=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const bar=(l,v,g)=>`<div class="fd-bar"><div class="fd-bl"><span>${l}</span><span class="muted">${fnum(v)} / ${fnum(g)} g</span></div><div class="fd-track"><i style="width:${Math.min(100,g?v/g*100:0).toFixed(1)}%"></i></div></div>`;
@@ -117,6 +118,10 @@ Object.assign(act,{
   foodSave(){const u=foodUi(),g=id=>(($('#'+id)||{}).value||'').trim(),n=id=>Math.max(0,Math.round(parseFloat(g(id))||0));
     const x={name:g('fd_name')||'Food',g:n('fd_g'),kcal:n('fd_kcal'),p:n('fd_p'),c:n('fd_c'),f:n('fd_f'),meal:g('fd_meal')||mealNow(),src:u.img?'photo':u.text?'typed':'manual'};
     if(!x.kcal&&!x.p){toast('Add at least the calories');return}
+    /* catch typos: protein, carbs or fat can't weigh more than the food itself, and the calories have to roughly add up */
+    const macroK=x.p*4+x.c*4+x.f*9;
+    if(x.g&&(x.p>x.g||x.c>x.g||x.f>x.g)){toast('Protein, carbs or fat is more than the food’s weight. Check the numbers.');return}
+    if(x.kcal&&macroK>x.kcal*1.5+40){toast(`Those macros add up to about ${fnum(macroK)} kcal, not ${fnum(x.kcal)}. Check the numbers.`);return}
     const k0=foodTotals(foodToday()).kcal,it=foodAdd(x);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
   foodShake(){const s=foodS().shake,k0=foodTotals(foodToday()).kcal,it=foodAdd({...s,src:'shake'});buzz(15);render();fdCount(k0,0);toast(`${s.name} added`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
   foodDel(d){const F=foodS(),x=F.items.find(y=>y.id===d.id);if(!x)return;F.items=F.items.filter(y=>y.id!==d.id);save();render();toast(`${x.name} deleted`,()=>{F.items.push(x);save();render()})},
