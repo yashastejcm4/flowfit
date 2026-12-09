@@ -38,7 +38,6 @@ function exCard(e,i){
   let note='';
   if(ui.busy['set:'+e.id]) note=`<div class="note ai">${aiTag(true)}<span class="muted">Reading that set…</span></div>`;
   else if(e.sug&&nx>=0&&(e.sug.src==='ai'||Math.abs(e.sug.w-e.sets[nx].w)>0.01||e.sug.reps&&e.sug.r!==e.sets[nx].r)) note=`<div class="note ${e.sug.src==='ai'?'ai':e.sug.dir}">${e.sug.src==='ai'?aiTag():''}<span>${esc(e.sug.src==='ai'&&ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000?ui.coachSay.text:e.sug.why)}</span></div>`;
-  else if(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000) note=`<div class="note ai">${aiTag()}<span>${esc(ui.coachSay.text)}</span></div>`;
   return `<section class="card exc ex open ${all?'allDone':''}" id="ex-${e.id}">${head}<div class="ex-body"><div class="ex-in">
    ${lp?`<div class="ex-last">Last time ${fmtW(lp.w)} ${U()} × ${(r=>r.length>4?r.slice(0,4).join(', ')+` +${r.length-4} more`:r.join(', '))(lp.sets.map(x=>x.r))}</div>`:''}
    ${targetLine(e,i)}
@@ -164,9 +163,22 @@ function aiMark(z=20,st='idle'){const id='aim'+z+st,depth=Math.max(2,Math.min(18
   const front=svg(`<defs>${grad}<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="${id}c"><path d="${AIM_CORE}"/></clipPath></defs><path d="${AIM_CORE}" fill="url(#${id}g)"/>${small?'':`<g clip-path="url(#${id}c)"><path d="${AIM_CORE}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.6"/><rect class="sweep" x="10" y="-10" width="30" height="120" fill="url(#${id}s)" transform="translate(-120 0)" style="mix-blend-mode:soft-light"/></g>`}`,'backface-visibility:hidden','face');
   const md=Math.max(1,Math.round(depth/2)),mdz=z*.05/md;let ML='';if(!small)for(let i=md;i>=1;i--)ML+=svg(`<path d="${AIM_MINI}" fill="#6f9a1e"/>`,`transform:translateZ(${(-i*mdz).toFixed(2)}px)`);
   return `<span class="aim" data-s="${st}" style="--z:${z}px" aria-hidden="true"><span class="halo"></span><span class="ring"></span><span class="rig">${back}${L}${front}</span>${small?'':`<span class="mini">${ML}${svg(`<defs>${grad}</defs><path d="${AIM_MINI}" fill="url(#${id}g)"/>`)}${svg(`<path d="${aiSpark(50,50,70,.1,0)}" fill="#fff"/>`,'','shine')}</span>`}</span>`}
-const aiTag=(busy)=>`<span class="ai-tag${busy?' think':''}">${aiMark(20,busy?'think':'idle')}<span class="ai-lbl">AI Coach</span></span>`;
+const aiTag=(busy)=>`<span class="ai-tag${busy?' think':''}" role="img" aria-label="Coach">${aiMark(20,busy?'think':'idle')}</span>`;
 function sayBubble(){const c=ui.coachSay;if(!c||Date.now()-c.t>150000)return '';if(c.eid&&S.active&&S.active.exercises.some(e=>e.id===c.eid&&isOpen(e)))return '';return `<div class="say" key="say-${c.t}">${aiTag()}<span>${esc(c.text)}</span></div>`}
 
+
+/* during a workout: a small chip (timer + day) at the bottom right; the coach speaks in a bubble above it; tap the chip for everything else */
+const SAY_MS=8000;
+function chipSay(){const c=ui.coachSay;if(!c||c.hid||Date.now()-c.t>SAY_MS)return '';
+  clearTimeout(chipSay.t);chipSay.t=setTimeout(()=>{if(ui.coachSay===c&&ui.view==='workout')renderDock()},SAY_MS-(Date.now()-c.t)+30);
+  return `<div class="wbub tap" id="wbub" data-k="${c.t}" data-a="sayHide" role="status">${aiMark(22)}<span>${esc(c.text)}</span></div>`}
+function chipDock(a,resting){
+  const C=2*Math.PI*11,frac=resting?(ui.restEnd-Date.now())/ui.restTotal:0,pump=pumpBar(a);
+  const face=resting
+    ?`<svg class="wc-ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" class="bg"/><circle cx="14" cy="14" r="11" class="fg" data-tick="ring" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 14 14)"/></svg><span class="wc-t"><b data-tick="rest">${mmss(ui.restEnd-Date.now())}</b><small>Rest</small></span>`
+    :`<i class="wc-dot" aria-hidden="true"></i><span class="wc-t"><b class="acc" data-tick="el">${mmss(Date.now()-a.started)}</b><small>${esc(a.dayName)}</small></span>`;
+  return `<div class="wdock">${pump?`<div class="wpump">${pump}</div>`:''}${chipSay()}
+   <button class="wchip tap${resting?' resting':''}" id="wchip" data-a="dockToggle" aria-label="${resting?'Resting. ':''}Show workout details">${face}</button></div>`}
 
 const READY={fresh:['Fresh','Go for the top of your rep ranges'],normal:['Normal','Train as planned'],tired:['Tired','5% lighter, one less set on accessories']};
 function dockWorkout(){
@@ -197,6 +209,7 @@ function dockWorkout(){
      <div class="dock-sum tn">${live.length} exercise${live.length===1?'':'s'} · ${total} sets · ~${d?dayMins(d):'—'} min</div>
      <div class="phase-box"><b>${esc(phaseLine(phaseNow()))}</b><span class="sm muted">${esc(effortText(phaseNow()))}${aiMode()?'. Coach plans your sets when you start.':''}</span></div>
      <button class="btn btn-ghost btn-block tap" data-a="openChange">${I('repeat',18)} Change today's workout</button>`;
+  if(a.started&&!open) return chipDock(a,resting);
   return `<div class="dock ${open?'open':''}"><div class="dock-grab" aria-hidden="true"></div>
    <div class="dock-main"><button class="info" data-a="dockToggle" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} today's workout details"><div class="row" style="gap:8px"><span class="badge solid">Day ${di||'–'}</span>${a.started?`<span class="live"><span data-tick="el">${mmss(Date.now()-a.started)}</span></span>`:`<span class="sm muted">${ui.sel===todayISO()?'Ready':'Today'}</span>`}<span class="chev ${open?'up':''}">${I('chevD',16)}</span></div><div class="t">${esc(a.dayName)}</div><div class="ph">${esc(phaseLine(phaseNow()))}</div></button>
     ${a.started?`<button class="btn btn-primary tap" data-a="finish">Finish</button>`:ui.finish==='ready'?'':`<button class="btn btn-primary tap" data-a="start">Start ${I('chevR',18)}</button>`}</div>

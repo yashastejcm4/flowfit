@@ -50,3 +50,12 @@ Object.assign(act,{
   const end=e=>{if(drag===e.pointerId){drag=null;buzz(6);save()}};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 })();
+/* swipe the coach bubble away (sideways or down) */
+(()=>{let s=null;
+  document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('#wbub');s=b?{b,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,dy:0}:null;if(b)b.style.transition='none'},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!s)return;s.dx=e.touches[0].clientX-s.x;s.dy=Math.max(0,e.touches[0].clientY-s.y);const d=Math.max(Math.abs(s.dx),s.dy);
+    s.b.style.transform=`translate(${s.dx}px,${s.dy}px)`;s.b.style.opacity=String(Math.max(.2,1-d/160))},{passive:true});
+  document.addEventListener('touchend',()=>{if(!s)return;const b=s.b,far=Math.abs(s.dx)>60||s.dy>40;s=null;
+    if(far){if(ui.coachSay)ui.coachSay.hid=true;b.style.transition='transform .2s ease-in,opacity .2s ease-in';b.style.transform+=' scale(.9)';b.style.opacity='0';setTimeout(()=>renderDock(),200)}
+    else{b.style.transition='transform .25s cubic-bezier(.22,1,.36,1),opacity .25s';b.style.transform='';b.style.opacity=''}},{passive:true});
+})();

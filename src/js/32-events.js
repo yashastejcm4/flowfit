@@ -136,8 +136,8 @@ setInterval(()=>{
   if(a&&a.started){const t=mmss(Date.now()-a.started);document.querySelectorAll('[data-tick="el"],[data-tick="el2"]').forEach(n=>n.textContent=t)}
   if(ui.restEnd){const left=ui.restEnd-Date.now();
     if(left<=0){ui.restEnd=0;buzz([80,60,80]);if(ui.view==='workout'){renderDock();toast('Rest over. Next set!')}return}
-    const r=document.querySelector('[data-tick="rest"]');if(r)r.textContent=mmss(left);
-    const c=document.querySelector('[data-tick="ring"]');if(c){const C=2*Math.PI*19;c.setAttribute('stroke-dashoffset',(C*(1-left/ui.restTotal)).toFixed(1))}}
+    document.querySelectorAll('[data-tick="rest"]').forEach(r=>r.textContent=mmss(left));
+    document.querySelectorAll('[data-tick="ring"]').forEach(c=>{const C=2*Math.PI*(+c.getAttribute('r')||19);c.setAttribute('stroke-dashoffset',(C*(1-left/ui.restTotal)).toFixed(1))})}
 },1000);
 
 (()=>{const sp=$('#splash');if(!sp)return;sp.innerHTML=logoMark(120);setTimeout(()=>sp.classList.add('out'),450);setTimeout(()=>sp.remove(),850)})();
