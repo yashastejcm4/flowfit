@@ -42,7 +42,7 @@ const act={
     const cur=r1(toDisp(l.w)),st=stepFor(e.name),k=Math.max(1,Math.round(cur*0.25/st)),w=customStep(e.name)?r1(cur-k*st):stepFrom(e.name,cur,-k);
     if(!(w>0)){toast('Already at the lightest weight');return}
     e.sets.splice(at+1,0,{w:fromDisp(w),r:Math.max(4,Math.round(l.r*0.75)),rir:0,drop:true,done:false});ui.curSet[e.id]=at+1;ui.openEx=e.id;ui.restEnd=0;buzz(15);render()},
-  later(d){const a=S.active,i=+d.i,j=nextOpenAfter(i);if(!j)return;ev('later',a.exercises[i].name);const [e]=a.exercises.splice(i,1);e.later=true;
+  later(d){ui.woMenu=null;const a=S.active,i=+d.i,j=nextOpenAfter(i);if(!j)return;ev('later',a.exercises[i].name);const [e]=a.exercises.splice(i,1);e.later=true;
     a.exercises.splice(j,0,e);ui.openEx=null;
     const lp=latePenalty();if(e.tg&&e.tg.kind!=='new'&&lp>0){const r=Math.max(1,e.tg.r-lp);e.tg={...e.tg,r,why:e.tg.why+`. Doing it later today, so ${lp} rep${lp>1?'s':''} fewer is fine`};e.sets.forEach(x=>{if(!x.done&&!x.drop){x.r=r;x.r0=r}})}buzz(15);toast(`${e.name} moved after ${a.exercises[j-1].name}`);render()},
   setMach(d){const a=S.active,e=a&&a.exercises[+d.i];if(!e||e.sets.some(x=>x.done))return;if(!S.mach)S.mach={};
@@ -51,8 +51,9 @@ const act={
     e.sets.forEach(x=>{x.w=tg.w;x.r=tg.r;delete x.r0;delete x.edited});ev('machine',`${e.name}: ${d.v||'usual'}`);buzz(10);render();
     closeSheet();toast(d.v?`${e.name}: machine ${d.v}. Targets use its own history`:`${e.name}: usual machine`)},
   addSet(d){const e=S.active.exercises[d.i],l=e.sets[e.sets.length-1];e.sets.push({w:l.w,r:l.r,done:false});ui.curSet[e.id]=e.sets.length-1;render()},
+  woMenu(d){const e=S.active.exercises[+d.i];if(!e)return;buzz(6);ui.woMenu=ui.woMenu===e.id?null:e.id;render()},
   rmSet(d){const e=S.active.exercises[d.i];if(e.sets.length>1)e.sets.pop();delete ui.curSet[e.id];render()},
-  skip(d){const e=S.active.exercises[d.i];e.skipped=!e.skipped;ev(e.skipped?'skip':'unskip',e.name);render()},
+  skip(d){ui.woMenu=null;const e=S.active.exercises[d.i];e.skipped=!e.skipped;ev(e.skipped?'skip':'unskip',e.name);render()},
   restAdd(){if(ui.restEnd<=Date.now())return;ui.restEnd+=15000;ui.restTotal+=15000;renderDock()},
   restSkip(){ui.restEnd=0;if(S.active)S.active.restOver=Date.now();ev('rest-skip','');renderDock()},
   askDel(d){ui.confirm='del:'+d.id;render()},
@@ -158,7 +159,7 @@ const act={
   setFocus(d){const r=C().report,f=r&&r.focus[+d.i];if(!f)return;const cur=C().focus;C().focus=cur&&cur.label===f.label?null:{label:f.label,why:f.why,set:todayISO()};buzz(12);render();if(C().focus)toast(`Next week’s focus: ${f.label}`)},
   chkPick(d){const c=chk();if(d.m)c.sore[d.m]=d.v;else c[d.k]=d.v;buzz(6);renderDock()},
   pump(d){const a=S.active;if(!a)return;if(!a.pump)a.pump={};a.pump[d.m]=d.v;buzz(d.v==='great'?[10,30,20]:10);render()},
-  openSwap(d){ui.swapI=+d.i;ui.swapSel=null;if(guidesOn()&&!LIB)loadLib().then(()=>renderSheet()).catch(()=>{});openSheet('swap')},
+  openSwap(d){ui.woMenu=null;ui.swapI=+d.i;ui.swapSel=null;if(guidesOn()&&!LIB)loadLib().then(()=>renderSheet()).catch(()=>{});openSheet('swap')},
   swapSel(d){ui.swapSel=d.n;buzz(6);renderSheet()},
   swapDo(d){doSwap(d.v==='plan')},
   mapPick(d,el){if(ui.bmSwiped&&Date.now()-ui.bmSwiped<400)return;if(el&&el.tagName==='path'&&ui.view==='progress'&&ui.bmSel!==d.m){ui.bmSel=d.m;buzz(6);render();return}ui.mapSel=d.m;buzz(6);openSheet('muscle')},

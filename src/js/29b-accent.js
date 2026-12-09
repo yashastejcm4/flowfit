@@ -77,3 +77,5 @@ Object.assign(act,{chipTap(){if(Date.now()-(ui.chipDragAt||0)<350)return;const c
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
   addEventListener('resize',()=>{if(S.active&&S.active.started&&ui.view==='workout')renderDock()});
 })();
+/* the ⋯ menu closes when you tap anywhere else */
+document.addEventListener('pointerdown',e=>{if(ui.woMenu==null)return;if(e.target.closest&&e.target.closest('.exm-w'))return;ui.woMenu=null;render()},true);

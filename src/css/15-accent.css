@@ -83,3 +83,31 @@
 .wdock.free.high .wbub{transform-origin:100% 0}
 .wdock.free.high.side-r .wbub{border-radius:18px 6px 18px 18px}
 .wdock.free.high.side-l .wbub{border-radius:6px 18px 18px 18px;transform-origin:0 0}
+/* ===== Exercise card: Drop beside the tick, slim action row with a ⋯ menu ===== */
+.set .dropb{display:inline-flex;align-items:center;justify-self:end;gap:3px;height:30px;padding:0 11px 0 8px;margin-right:4px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-fg);font:inherit;font-size:13px;font-weight:700;flex:none;animation:dbIn .26s var(--out,cubic-bezier(.22,1,.36,1)) both}
+@keyframes dbIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.ex-foot{display:flex!important;align-items:center;gap:8px!important;flex-wrap:nowrap!important}
+.efb{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 14px 0 11px;border-radius:999px;border:0;background:var(--surface-2);color:var(--fg);font:inherit;font-size:14px;font-weight:600}
+.efb.more{width:38px;padding:0;justify-content:center;color:var(--muted)}
+.efb.more[aria-expanded="true"]{background:var(--surface-3);color:var(--fg)}
+.exm-w{position:relative}
+.exmenu{position:absolute;right:0;bottom:calc(100% + 8px);z-index:20;min-width:210px;padding:6px;border-radius:18px;background:var(--surface-2);border:1px solid var(--edge);box-shadow:0 18px 40px -14px rgba(0,0,0,.85);transform-origin:100% 100%;animation:emIn .18s var(--out,cubic-bezier(.22,1,.36,1)) both;display:flex;flex-direction:column}
+@keyframes emIn{from{opacity:0;transform:translateY(4px) scale(.94)}to{opacity:1;transform:none}}
+.exmenu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:12px;background:none;color:var(--fg);font:inherit;font-size:15px;text-align:left}
+.exmenu button:active{background:var(--surface-3)}
+.exmenu button svg{color:var(--muted);flex:none}
+.exmenu small{margin-left:auto;font-size:12px;color:var(--muted)}
+
+/* ===== One header on every tab: same height, buttons always in the same spot ===== */
+header.hello,.page-head{display:flex!important;align-items:flex-start!important;justify-content:space-between;gap:var(--s3);min-height:56px;padding:0!important;margin-top:0!important}
+header.hello h1,.page-head h1{font-size:26px!important;line-height:1.15!important;margin:0!important;font-weight:700;letter-spacing:-.02em}
+header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
+.hello-acts{margin:0!important}
+
+/* ===== Speed: no live blur (slow on Android); solid scrims instead ===== */
+#shade,#sheetRoot .shade,.navbar,.navbar.nav6,.reel-shade{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#shade{background:rgba(0,0,0,.55)}
+@keyframes vsecIn{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vsec.enter{animation:vsecIn .18s cubic-bezier(.22,1,.36,1)}
+.check{transition:background-color .16s ease,border-color .16s ease,transform .12s ease!important}
+@media (prefers-reduced-motion:reduce){.set .dropb,.exmenu,.vsec.enter{animation:none}}
