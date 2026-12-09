@@ -16,14 +16,17 @@ import org.json.JSONObject;
 /* The live workout notification: the timer is a system Chronometer, so it keeps time with the screen off and costs no battery. */
 final class FlowfitNotif {
     static final int ID_LIVE = 7101, ID_REST = 7102, ID_DONE = 7103;
-    static final String CH_LIVE = "ff_live", CH_REST = "ff_rest", CH_DONE = "ff_done";
+    static final String CH_LIVE = "ff_workout", CH_REST = "ff_rest", CH_DONE = "ff_done";
     static final int LIME = 0xFFDCF25B;
 
     static void channels(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm.getNotificationChannel("ff_live") != null) nm.deleteNotificationChannel("ff_live");
         if (nm.getNotificationChannel(CH_LIVE) != null) return;
-        NotificationChannel live = new NotificationChannel(CH_LIVE, "Workout in progress", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel live = new NotificationChannel(CH_LIVE, "Workout in progress", NotificationManager.IMPORTANCE_DEFAULT);
+        live.setSound(null, null);
+        live.enableVibration(false);
         live.setDescription("Timer, current set and quick buttons while you train");
         live.setShowBadge(false);
         NotificationChannel rest = new NotificationChannel(CH_REST, "Rest over", NotificationManager.IMPORTANCE_HIGH);
@@ -59,6 +62,7 @@ final class FlowfitNotif {
         boolean resting = restEnd > now;
         JSONObject cur = st.optJSONObject("cur");
         RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.ff_notif);
+        RemoteViews sm = new RemoteViews(c.getPackageName(), R.layout.ff_notif_small);
         if (resting) {
             rv.setChronometer(R.id.ff_timer, SystemClock.elapsedRealtime() + (restEnd - now), null, true);
             if (Build.VERSION.SDK_INT >= 24) rv.setChronometerCountDown(R.id.ff_timer, true);
@@ -70,6 +74,11 @@ final class FlowfitNotif {
             rv.setTextViewText(R.id.ff_label, st.optString("day", "Workout"));
             rv.setTextViewText(R.id.ff_line1, cur != null ? setLine(cur) : "All sets done. Open Flowfit to finish");
         }
+        long base = resting ? SystemClock.elapsedRealtime() + (restEnd - now) : SystemClock.elapsedRealtime() - (now - started);
+        sm.setChronometer(R.id.ff_timer, base, null, true);
+        if (Build.VERSION.SDK_INT >= 24) sm.setChronometerCountDown(R.id.ff_timer, resting);
+        sm.setTextViewText(R.id.ff_line1, resting ? (cur != null ? "Rest · next " + cur.optString("ex") : "Rest")
+            : (cur != null ? cur.optString("ex") + " · " + cur.optString("set") : st.optString("day", "Workout")));
         String note = st.optString("note", "");
         rv.setTextViewText(R.id.ff_line2, note);
         rv.setViewVisibility(R.id.ff_line2, note.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
@@ -78,7 +87,7 @@ final class FlowfitNotif {
             .setSmallIcon(R.drawable.ic_stat_flowfit)
             .setColor(LIME)
             .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(rv)
+            .setCustomContentView(sm)
             .setCustomBigContentView(rv)
             .setContentTitle(st.optString("day", "Workout"))
             .setContentText(resting ? "Rest" : (cur != null ? setLine(cur) : ""))
@@ -87,6 +96,7 @@ final class FlowfitNotif {
             .setSilent(true)
             .setShowWhen(false)
             .setCategory("stopwatch")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openApp(c));
         if (resting) {
