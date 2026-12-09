@@ -1,0 +1,52 @@
+/* ---------- Accent colour: 5 presets + a colour wheel, applied app-wide through CSS variables ---------- */
+const ACCENTS=[['Lime','#dcf25b'],['Sky','#7dd3fc'],['Orange','#fb923c'],['Pink','#f9a8d4'],['Violet','#c4b5fd']];
+const ACC_DEF='#dcf25b';
+const accNow=()=>(S.settings&&S.settings.accent)||ACC_DEF;
+const hexRgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const rgbHex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+function lum(a){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};const [r,g,b]=a.map(f);return .2126*r+.7152*g+.0722*b}
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return [f(5),f(3),f(1)].map(x=>x*255)}
+function rgb2hsv([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;
+  if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,M?d/M:0,M]}
+function applyAccent(){
+  let st=document.getElementById('accentCss');const c=accNow();
+  if(c===ACC_DEF){if(st)st.remove();return}
+  if(!st){st=document.createElement('style');st.id='accentCss';document.head.appendChild(st)}
+  const rgb=hexRgb(c),ink=contrast(rgb,[15,15,15])>=contrast(rgb,[255,255,255])?'#0f0f0f':'#ffffff';
+  /* on light backgrounds, darken the colour until text in it reads well on white */
+  let dk=rgb.slice();for(let i=0;i<20&&contrast(dk,[255,255,255])<4.5;i++)dk=dk.map(v=>v*.9);
+  const L=`--accent-fg:${rgbHex(dk)};--accent-soft:rgba(${rgb},.2);--accent-line:rgba(${dk},.55)`;
+  st.textContent=`:root:root:root{--accent:${c};--lime:${c};--accent-ink:${ink};--accent-fg:${c};--accent-soft:rgba(${rgb},.12);--accent-line:rgba(${rgb},.5)}
+:root:root:root[data-theme="light"]{${L}}
+@media (prefers-color-scheme: light){:root:root:root:not([data-theme="dark"]){${L}}}`;
+}
+function setAccent(c,keep){S.settings.accent=c;applyAccent();accSync();if(keep)save()}
+/* update the open sheet in place while dragging, without a full render */
+function accSync(){const c=accNow(),k=$('#accKnob'),w=$('#accWheel');
+  document.querySelectorAll('.acc-pre button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));
+  const sw=$('#accHex');if(sw)sw.textContent=c.toUpperCase();
+  if(k&&w){const [h,s]=rgb2hsv(hexRgb(c)),a=h*Math.PI/180,R=w.clientWidth/2;k.style.transform=`translate(${Math.sin(a)*s*R}px,${-Math.cos(a)*s*R}px)`;k.style.background=c}
+  const d=$('#accDot');if(d)d.style.background=c}
+
+SHEETS.accent=function(){const c=accNow();
+  return sheetHead('App','Accent colour','accBack')+`<div class="sheet-body acc-body">
+    <div class="acc-wheel" id="accWheel" role="slider" aria-label="Pick any colour" tabindex="0"><i class="acc-knob" id="accKnob" style="background:${c}"></i></div>
+    <p class="acc-hex"><span>Selected</span><b id="accHex">${c.toUpperCase()}</b></p>
+    <div class="acc-pre" role="group" aria-label="Preset colours">${ACCENTS.map(([n,h])=>`<button class="tap" data-a="accPick" data-c="${h}" aria-pressed="${h===c}" aria-label="${n}" style="--c:${h}"><i></i><span>${n}</span></button>`).join('')}</div>
+    <button class="btn btn-primary btn-block tap" data-a="accBack">Done</button></div>`};
+
+Object.assign(act,{
+  openAccent(){buzz(8);openSheet('accent');setTimeout(accSync,30)},
+  accBack(){ui.setSec='app';openSheet('settings')},
+  accPick(d){buzz(8);setAccent(d.c,true)},
+});
+/* drag on the wheel: angle = hue, distance from centre = how strong the colour is */
+(()=>{let drag=null;
+  const pick=e=>{const w=$('#accWheel');if(!w)return;const r=w.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    const s=Math.min(1,Math.hypot(x,y)/(r.width/2)),h=(Math.atan2(x,-y)*180/Math.PI+360)%360;setAccent(rgbHex(hsv2rgb(h,s,1)),false)};
+  document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#accWheel')){drag=e.pointerId;e.preventDefault();pick(e)}});
+  document.addEventListener('pointermove',e=>{if(drag===e.pointerId){e.preventDefault();pick(e)}},{passive:false});
+  const end=e=>{if(drag===e.pointerId){drag=null;buzz(6);save()}};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+})();

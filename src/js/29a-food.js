@@ -21,7 +21,7 @@ function viewFood(){
     <div class="fd-bars">${bar('Protein',T.p,G.p)}${bar('Carbs',T.c,G.c)}${bar('Fat',T.f,G.f)}</div></button>`;
   let card=totals,actions='';
   if(u.mode==='live'||u.mode==='starting'){
-    card=`<div class="fd-card fd-cam"><video id="foodVid" class="fd-vid" playsinline muted autoplay></video>
+    card=`<div class="fd-card fd-cam"><video id="foodVid" class="fd-vid${u.playing?' on':''}" playsinline muted autoplay></video>
       <div class="fd-guide" aria-hidden="true"></div><span class="fd-hint">Keep the scale number in the photo</span>
       <button class="fd-x tap" data-a="foodClose" aria-label="Close camera">${I('x',18)}</button></div>`;
     actions=`<div class="fd-shoot"><button class="fd-side tap" data-a="foodGallery" aria-label="Pick a photo">${I('image',22)}</button>
@@ -48,25 +48,27 @@ function viewFood(){
     return `<div class="flabel">${m} <span class="muted">· ${fnum(foodTotals(its).kcal)} kcal</span></div><section class="grp flat">${its.map(x=>`<div class="li fd-item"><div class="lt"><b>${esc(x.name)}</b><span>${x.g?fnum(x.g)+' g · ':''}${fnum(x.kcal)} kcal</span></div><span class="fd-p">${fnum(x.p)} g protein</span><button class="fd-del tap" data-a="foodDel" data-id="${x.id}" aria-label="Delete ${esc(x.name)}">${I('x',16)}</button></div>`).join('')}</section>`}).join('');
   return `<header class="hello"><div class="who"><h1>Food</h1><p class="muted fd-date">${esc(date)}</p></div></header>
     <input type="file" id="foodFile" accept="image/*" hidden>
-    ${card}${actions}
-    ${meals||`<p class="muted fd-empty">Nothing logged today. Take a photo of your plate on the scale, or tap Shake.</p>`}`;
+    <div id="fdTop">${card}${actions}</div>
+    <div id="fdList">${meals||`<p class="muted fd-empty">Nothing logged today. Take a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
 }
 
 /* ---- camera inside the card (no camera app) ---- */
 function camStop(){const s=ui.camStream;ui.camStream=null;if(s)s.getTracks().forEach(t=>t.stop())}
-async function camStart(){
-  const u=foodUi();u.mode='starting';render();
+async function camStart(from){
+  const u=foodUi();u.mode='starting';u.playing=0;fdMorph(()=>render(),{from});
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no camera');
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false});
     if(foodUi().mode!=='starting'||ui.view!=='food'){s.getTracks().forEach(t=>t.stop());return}
     ui.camStream=s;u.mode='live';render();
-    const v=$('#foodVid');if(v){v.srcObject=s;v.play().catch(()=>{})}
-  }catch(e){u.mode=null;render();toast('Camera not available. Pick a photo instead.');setTimeout(()=>{const f=$('#foodFile');f&&f.click()},250)}
+    const v=$('#foodVid');if(v){v.onplaying=()=>{u.playing=1;v.classList.add('on')};v.srcObject=s;v.play().catch(()=>{})}
+  }catch(e){u.mode=null;fdMorph(()=>render(),{to:'.fd-photo'});toast('Camera not available. Pick a photo instead.');setTimeout(()=>{const f=$('#foodFile');f&&f.click()},250)}
 }
 /* a photo as a JPEG data URL, longest side ≤ 1024 px (enough for the AI, small to send) */
 function shrinkImg(src,w,h){const k=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
-function foodShot(img){const u=foodUi();camStop();u.img=img;u.mode='reading';render();foodRead(img)}
+function foodShot(img){const u=foodUi(),live=u.mode==='live';camStop();u.img=img;u.mode='reading';if(live)render();else fdMorph(()=>render());
+  const c=$('.fd-cam');if(live&&c&&c.animate&&!fdReduce()){const f=document.createElement('i');f.className='fd-flash';c.appendChild(f);f.animate([{opacity:.75},{opacity:0}],{duration:320,easing:'ease-out'}).onfinish=()=>f.remove()}
+  foodRead(img)}
 
 /* ---- AI: photo or text → food and numbers ---- */
 const FOOD_PROMPT=`You log food for a calorie tracker. Look at the photo. If a kitchen scale display is visible, read the grams on it: that is the food weight (if there's a bowl or plate, assume the scale was zeroed). Otherwise estimate the weight. Name the food simply (Indian dishes are common: say roti, dal, rice, sabzi, paneer and so on). Estimate calories, protein, carbs and fat for the whole portion. Rough whole numbers, no ranges.
@@ -88,10 +90,10 @@ async function foodAsk(img,text){
 }
 async function foodRead(img,text){
   const u=foodUi();
-  if(!getKey()){u.mode='result';u.res={name:text||'',meal:mealNow()};u.note='Add an AI key in Settings › Coach to have photos read for you. For now, type the numbers.';render();return}
+  if(!getKey()){u.mode='result';u.res={name:text||'',meal:mealNow()};u.note='Add an AI key in Settings › Coach to have photos read for you. For now, type the numbers.';fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});return}
   try{const r=await foodAsk(img,text);if(foodUi()!==u)return;u.mode='result';u.res=r.res;u.note=r.note;ev('food-ai',`${r.res.name} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}`)}
   catch(e){if(foodUi()!==u)return;u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=e&&e.code==='offline'?'No connection. Type the numbers, or retake when you\'re online.':'Couldn\'t read that one. Type the numbers, or retake.';ev('food-ai-error',String(e&&e.message||e).slice(0,120))}
-  render();
+  fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});
 }
 /* change the weight → scale the numbers with it */
 function foodRescale(newG){const u=foodUi(),r=u.res;if(!r||!r.g||!newG||newG===r.g)return;const k=newG/r.g;['kcal','p','c','f'].forEach(x=>{r[x]=Math.round((+r[x]||0)*k)});r.g=newG;render()}
@@ -104,19 +106,19 @@ SHEETS.foodGoals=function(){const G=foodS().goals,sh=foodS().shake,f=(id,l,v,s)=
     <button class="btn btn-primary btn-block tap" data-a="foodGoalsSave">Save</button></div>`};
 
 Object.assign(act,{
-  foodCam(){buzz(10);foodUi();ui.food={mode:null};camStart()},
-  foodClose(){camStop();ui.food={mode:null};render()},
+  foodCam(){buzz(10);ui.food={mode:null};camStart('.fd-photo')},
+  foodClose(){camStop();ui.food={mode:null};fdMorph(()=>render(),{to:'.fd-photo'})},
   foodRetake(){ui.food={mode:null};camStart()},
   foodShoot(){const v=$('#foodVid');if(!v||!v.videoWidth)return;buzz(15);foodShot(shrinkImg(v,v.videoWidth,v.videoHeight))},
   foodGallery(){const f=$('#foodFile');if(f){f.value='';f.click()}},
-  foodType(){ui.food={mode:'type',text:''};render();setTimeout(()=>{const i=$('#fd_text');i&&i.focus()},60)},
+  foodType(){ui.food={mode:'type',text:''};fdMorph(()=>render(),{from:'.fd-quick .btn:last-child'});setTimeout(()=>{const i=$('#fd_text');i&&i.focus()},60)},
   foodTypeGo(){const t=(($('#fd_text')||{}).value||'').trim();if(!t){toast('Type what you ate');return}const u=ui.food={mode:'reading',text:t,img:null};
-    if(!getKey()){foodRead(null,t);return}render();foodRead(null,t)},
+    if(!getKey()){foodRead(null,t);return}fdMorph(()=>render());foodRead(null,t)},
   foodSave(){const u=foodUi(),g=id=>(($('#'+id)||{}).value||'').trim(),n=id=>Math.max(0,Math.round(parseFloat(g(id))||0));
     const x={name:g('fd_name')||'Food',g:n('fd_g'),kcal:n('fd_kcal'),p:n('fd_p'),c:n('fd_c'),f:n('fd_f'),meal:g('fd_meal')||mealNow(),src:u.img?'photo':u.text?'typed':'manual'};
     if(!x.kcal&&!x.p){toast('Add at least the calories');return}
-    const it=foodAdd(x);ui.food={mode:null};buzz(20);render();toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
-  foodShake(){const s=foodS().shake,it=foodAdd({...s,src:'shake'});buzz(15);render();toast(`${s.name} added`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
+    const k0=foodTotals(foodToday()).kcal,it=foodAdd(x);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
+  foodShake(){const s=foodS().shake,k0=foodTotals(foodToday()).kcal,it=foodAdd({...s,src:'shake'});buzz(15);render();fdCount(k0,0);toast(`${s.name} added`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
   foodDel(d){const F=foodS(),x=F.items.find(y=>y.id===d.id);if(!x)return;F.items=F.items.filter(y=>y.id!==d.id);save();render();toast(`${x.name} deleted`,()=>{F.items.push(x);save();render()})},
   foodGoals(){openSheet('foodGoals')},
   foodGoalsSave(){const n=id=>Math.max(0,Math.round(parseFloat((($('#'+id)||{}).value||''))||0)),F=foodS();
@@ -130,3 +132,47 @@ document.addEventListener('change',e=>{
 });
 /* the camera never stays on in the background */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui.camStream){camStop();if(ui.food&&ui.food.mode==='live'){ui.food={mode:null};render()}}});
+
+/* ---- motion: the top area (totals, Take a photo, Shake / Type it) morphs into the camera and back ----
+   from: a button in the old layout the new panel grows out of; to: a button in the new layout the old panel shrinks into;
+   flip: [old selector, new selector] pairs that move into their new place. The meals list below glides. */
+const FD_EASE='cubic-bezier(.22,1,.36,1)';
+const fdReduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fdMorph(change,o={}){
+  const top=$('#fdTop');
+  if(!top||!top.animate||fdReduce()||ui.view!=='food'){change();return}
+  const D=420,r0=top.getBoundingClientRect(),l=$('#fdList'),l0=l?l.getBoundingClientRect().top:0;
+  const s0=o.from&&$(o.from)?$(o.from).getBoundingClientRect():null;
+  const flips=(o.flip||[]).map(([a,b])=>[$(a)&&$(a).getBoundingClientRect(),b]);
+  const g=top.cloneNode(true);g.removeAttribute('id');g.classList.add('fd-ghost');g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+  g.querySelectorAll('video').forEach(v=>v.removeAttribute('autoplay'));
+  Object.assign(g.style,{left:r0.left+'px',top:r0.top+'px',width:r0.width+'px',height:r0.height+'px',zIndex:s0?'0':'6'});
+  document.body.appendChild(g);
+  change();
+  const t=$('#fdTop');if(!t){g.remove();return}
+  const r1=t.getBoundingClientRect(),ins=(a,b,rad)=>`inset(${a.top-b.top}px ${b.right-a.right}px ${b.bottom-a.bottom}px ${a.left-b.left}px round ${rad}px)`;
+  const s1=o.to&&$(o.to)?$(o.to).getBoundingClientRect():null;
+  if(s0){   /* grow: the new panel opens out of the button, over the old content */
+    t.animate([{clipPath:ins(s0,r1,16)},{clipPath:'inset(0px 0px 0px 0px round 22px)'}],{duration:D,easing:FD_EASE});
+    g.animate([{opacity:1},{opacity:0}],{duration:D*.9,easing:'ease-in',fill:'forwards'});
+  }else if(s1){   /* shrink: the old panel folds back into the button */
+    g.animate([{clipPath:'inset(0px 0px 0px 0px round 22px)',opacity:1},{clipPath:ins(s1,r0,16),opacity:0}],{duration:D,easing:FD_EASE,fill:'forwards'});
+    t.animate([{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'none'}],{duration:D*.75,delay:D*.2,easing:FD_EASE,fill:'backwards'});
+  }else{   /* same place, new content: a quick cross-fade */
+    g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'});
+  }
+  flips.forEach(([a,sel])=>{const e=$(sel);if(!a||!e)return;const c=e.getBoundingClientRect();if(!c.width||!c.height)return;
+    e.style.transformOrigin='0 0';e.animate([{transform:`translate(${a.left-c.left}px,${a.top-c.top}px) scale(${a.width/c.width},${a.height/c.height})`,borderRadius:'0px'},{transform:'none'}],{duration:D,easing:FD_EASE})});
+  const l1=$('#fdList');if(l1){const d=l0-l1.getBoundingClientRect().top;if(Math.abs(d)>1)l1.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:D,easing:FD_EASE})}
+  setTimeout(()=>g.remove(),D+40);
+}
+/* the calorie ring and number count up to the new total */
+function fdCount(from,delay){
+  const n=$('.fd-ring-n'),fg=$('.fd-ring-fg');if(!n||fdReduce())return;
+  const to=foodTotals(foodToday()).kcal;if(to===from)return;
+  const G=foodS().goals.kcal||1,C=2*Math.PI*34,dash=k=>`${(Math.min(1,k/G)*C).toFixed(1)} ${C.toFixed(1)}`;
+  if(fg&&fg.animate)fg.animate([{strokeDasharray:dash(from)},{strokeDasharray:dash(to)}],{duration:700,delay,easing:FD_EASE,fill:'backwards'});
+  const t0=performance.now()+delay;n.textContent=fnum(from);
+  const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/700)),e=1-Math.pow(1-k,3),m=$('.fd-ring-n');if(!m)return;m.textContent=fnum(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}

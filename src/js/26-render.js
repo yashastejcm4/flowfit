@@ -29,7 +29,7 @@ function morphChildren(from,to){
   kids.forEach(n=>{if(!used.has(n)&&!isRip(n)&&n.parentNode===from)try{n.remove()}catch(e){}});
 }
 function patch(el,html){const t=el.cloneNode(false);t.innerHTML=html;morphChildren(el,t)}
-function applyTheme(){const t=S.settings.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);statusBar()}
+function applyTheme(){const t=S.settings.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);statusBar();if(typeof applyAccent==='function')applyAccent()}
 /* keep the phone's status bar solid and out of the way, in the app's own colour, so content never scrolls under the clock */
 function statusBar(){try{const SB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.StatusBar;if(!SB||!isNative())return;const t=S.settings.theme,dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const c=dark?'#0a0a0a':'#f4f4f1';
   if(statusBar.c===c)return;statusBar.c=c;SB.setOverlaysWebView({overlay:false}).catch(()=>{});SB.setBackgroundColor({color:c}).catch(()=>{});SB.setStyle({style:dark?'DARK':'LIGHT'}).catch(()=>{});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}catch(e){}}

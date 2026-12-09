@@ -1,0 +1,41 @@
+/* ===== Light edges on the profile button and the tab bar ===== */
+:root{--edge:rgba(255,255,255,.15)}
+:root[data-theme="light"]{--edge:rgba(0,0,0,.1)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--edge:rgba(0,0,0,.1)}}
+.me-btn{border:1px solid var(--edge)!important}
+.navbar,.navbar.nav6{border:1px solid var(--edge)!important}
+
+/* ===== Accent colour ===== */
+.app-look{display:flex;align-items:center;gap:10px}
+.acc-dot{width:34px;height:34px;border-radius:50%;border:0;padding:0;flex:none;outline:1px solid var(--edge);outline-offset:3px;transition:transform .12s var(--ease),background-color .25s var(--ease)}
+.acc-dot:active{transform:scale(.92)}
+.acc-body{display:flex;flex-direction:column;align-items:center;gap:var(--s4)}
+.acc-wheel{position:relative;width:min(240px,64vw);aspect-ratio:1;border-radius:50%;touch-action:none;cursor:crosshair;
+  background:radial-gradient(closest-side,#fff,rgba(255,255,255,0)),conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red);box-shadow:inset 0 0 0 1px var(--edge)}
+.acc-knob{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none}
+.acc-hex{margin:0;display:flex;gap:8px;font-size:14px;color:var(--muted)}
+.acc-hex b{color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.acc-pre{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2);width:100%}
+.acc-pre button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-size:12px}
+.acc-pre i{width:40px;height:40px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg),0 0 0 2px transparent;transition:box-shadow .2s var(--ease),transform .12s var(--ease)}
+.acc-pre button[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--fg)}
+.acc-pre button[aria-pressed="true"] span{color:var(--fg)}
+.acc-pre button:active i{transform:scale(.92)}
+.acc-body .btn-block{width:100%}
+
+/* ===== Food: the top area morphs into the camera ===== */
+#fdTop{position:relative;z-index:1}
+.fd-card{animation:none}
+.fd-vid{opacity:0;transition:opacity .35s var(--ease)}
+.fd-vid.on,img.fd-vid{opacity:1}
+.fd-guide{border-color:var(--accent-line)}
+.fd-flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:3}
+.fd-ghost{position:fixed;margin:0!important;pointer-events:none;overflow:hidden}
+.fd-res>*,.fd-type>*{animation:fdup .32s var(--out,cubic-bezier(.22,1,.36,1)) both}
+@keyframes fdup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fd-res>.fd-thumb{animation:none}
+@media (prefers-reduced-motion:reduce){.fd-res>*,.fd-type>*{animation:none}.fd-vid{transition:none}}
+#fdList .grp{margin-bottom:var(--s5,20px)}
+.app-look{gap:8px}
+.app-look .seg button{padding-left:10px!important;padding-right:10px!important;min-width:0}
+.app-look .acc-dot{width:28px;height:28px}
