@@ -146,3 +146,7 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 .tchip .tic .aim{margin:0}
 .sug.ai{display:inline-flex;align-items:center;gap:6px}
 .sug .aim{flex:none}
+/* number steppers in settings: the unit sits right after the number, small and quiet */
+.ms-in{gap:3px;min-width:64px}
+.ms-in input{width:auto!important;field-sizing:content;min-width:1ch;max-width:4ch}
+.ms-in span{font-size:13px;font-weight:600;color:var(--muted)}

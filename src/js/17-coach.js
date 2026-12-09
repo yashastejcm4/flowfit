@@ -9,7 +9,9 @@ const KEYK='ironsplit.groqkey';
 const getKey=()=>{try{return localStorage.getItem(KEYK)||''}catch(e){return ''}};
 const setKey=k=>{try{k?localStorage.setItem(KEYK,k):localStorage.removeItem(KEYK)}catch(e){}try{window.__onKey&&window.__onKey(k)}catch(e){}};
 const inFrame=(()=>{try{return window.top!==window.self}catch(e){return true}})();
-function C(){if(!S.coach)S.coach={on:true,model:'smart',body:true,hidePrompt:false,checkin:null,fixes:{},targets:null,review:null,chat:[]};return S.coach}
+function C(){if(!S.coach)S.coach={on:true,model:'fast',body:true,hidePrompt:false,checkin:null,fixes:{},targets:null,review:null,chat:[]};
+  /* Haiku (Fast) is the default from Dec 2026: switch everyone once; they can pick Smart again in settings */
+  if(!S.coach.fastDef){S.coach.fastDef=1;S.coach.model='fast'}return S.coach}
 const coachReady=()=>C().on&&!!getKey();
 const online=()=>navigator.onLine!==false;
 class CoachErr extends Error{constructor(code,msg,extra){super(msg);this.code=code;Object.assign(this,extra||{})}}
