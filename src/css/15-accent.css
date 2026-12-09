@@ -139,3 +139,10 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 .rem-days button{height:40px;border-radius:999px;border:0;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:700}
 .rem-days button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .set-intro{margin:0 4px var(--s3);font-size:14px;line-height:1.5;color:var(--muted)}
+/* target pill: the circle sits evenly inside (4px all round), AI picks show the animated spark */
+.tchip{height:40px!important;padding:0 14px 0 4px!important;gap:10px!important}
+.tchip .tic{width:32px!important;height:32px!important;border-radius:50%!important;font-size:16px!important;line-height:1;display:grid;place-items:center;flex:none;box-shadow:none!important}
+.k-coach .tic,.k-ai .tic{background:var(--surface-3)!important}
+.tchip .tic .aim{margin:0}
+.sug.ai{display:inline-flex;align-items:center;gap:6px}
+.sug .aim{flex:none}
