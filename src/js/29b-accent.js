@@ -69,8 +69,10 @@ Object.assign(act,{chipTap(){if(Date.now()-(ui.chipDragAt||0)<350)return;const c
     e.preventDefault();setD(dx,dy)},{passive:false});
   const up=e=>{if(!d||e.pointerId!==d.id)return;const g=d;d=null;if(!g.on)return;ui.chipDragAt=Date.now();
     const c=$('#wchip'),now=c&&c.getBoundingClientRect();if(!now){setD(0,0);return}
-    const cx=now.left+now.width/2,cy=now.top+now.height/2;
-    S.settings.chipPos={side:cx<innerWidth/2?'l':'r',y:+(cy/innerHeight).toFixed(3)};save();
+    const cx=now.left+now.width/2,cy=now.top+now.height/2,nv=document.querySelector('.navbar'),homeY=(nv?nv.getBoundingClientRect().top:innerHeight-100)-16-now.height/2;
+    /* near the bottom middle → back to its home spot; anywhere else → the nearest side at that height */
+    if(Math.abs(cx-innerWidth/2)<innerWidth*.28&&Math.abs(cy-homeY)<120)delete S.settings.chipPos;
+    else S.settings.chipPos={side:cx<innerWidth/2?'l':'r',y:+(cy/innerHeight).toFixed(3)};save();
     setD(0,0);const w=$('.wdock');if(w)w.classList.remove('drag');renderDock();
     const c2=$('#wchip');if(c2&&c2.animate){const r2=c2.getBoundingClientRect();c2.animate([{transform:`translate(${now.left-r2.left}px,${now.top-r2.top}px) scale(1.06)`},{transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})}
     buzz(6)};
