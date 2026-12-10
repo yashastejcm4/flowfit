@@ -63,3 +63,7 @@ p .link,.sm .link{min-height:0;display:inline;padding:0}
 /* during a workout the timer chip sits on a solid band above the tab bar: the list fades out under it instead of overlapping */
 body:has(#dock .wdock)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 196px);background:linear-gradient(to top,var(--bg) 0,var(--bg) 66%,transparent);z-index:25;pointer-events:none}
 body.kb::after{display:none}
+
+/* Home: a skipped day comes first, with one quiet line saying why */
+.od-note{display:flex;align-items:center;gap:8px;margin:0 2px var(--s3);font-size:14px;color:var(--muted)}
+.od-note .i{color:var(--accent-fg);flex:none}

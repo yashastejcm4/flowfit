@@ -19,8 +19,16 @@ function plannedDayId(){
   const t=todayISO();
   if(S.override&&S.override.date===t){const o=S.plan.find(d=>d.id===S.override.dayId);if(hasEx(o))return o.id}
   const all=sorted(), last=all[all.length-1];
+  const od=overdueDay();if(od)return od.id;
   return nextDayAfter(last?last.dayId:null);
 }
+/* a plan day that keeps getting skipped (not done for 7+ days while others were) goes first */
+function overdueDay(){const t=todayISO(),all=sorted();if(all.length<3)return null;
+  const days=S.plan.filter(hasEx);if(days.length<2)return null;
+  const lastOf=id=>{for(let i=all.length-1;i>=0;i--)if(all[i].dayId===id)return all[i].date;return null};
+  let best=null,bestGap=0;
+  for(const d of days){const ld=lastOf(d.id);if(!ld||diffDays(ld,t)>30)continue;const gap=diffDays(ld,t);if(gap>=7&&gap>bestGap){best=d;bestGap=gap}}
+  if(!best)return null;best._gap=bestGap;best._never=!lastOf(best.id);return best}
 const upcomingId=()=>S.active?nextDayAfter(S.active.dayId):plannedDayId();
 /* Which weekdays are rest days for a given number of workouts a week (0 = Sunday). Spread so training days don't bunch up. */
 const REST_WD={7:[],6:[0],5:[6,0],4:[3,6,0],3:[2,4,6,0],2:[2,3,5,6,0],1:[2,3,4,5,6,0]};

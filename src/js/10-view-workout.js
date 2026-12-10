@@ -146,6 +146,7 @@ function viewWorkout(){
   }
   if(sel===t&&S.active){
     const a=S.active, live=a.exercises.filter(e=>!e.skipped);
+    {const od=!a.started&&overdueDay();if(od&&od.id===a.dayId)h+=`<p class="od-note">${I('flag',16)}<span>${esc(od.name)} comes first today. ${od._never?'It hasn’t been done yet.':`Last done ${od._gap} days ago.`}</span></p>`}
     h+=`<div class="sec"><h2>Today's exercises</h2><span class="sm muted">${live.length} exercise${live.length===1?'':'s'}${a.exercises.length>live.length?` · ${a.exercises.length-live.length} skipped`:''}</span></div>`;
     h+=a.exercises.map(exCard).join('');
   }
@@ -185,11 +186,15 @@ function chipSay(){const c=ui.coachSay;if(!c||c.hid||Date.now()-c.t>SAY_MS)retur
   if(c.eid&&S.active&&S.active.exercises.some(e=>e.id===c.eid))return '';
   clearTimeout(chipSay.t);chipSay.t=setTimeout(()=>{if(ui.coachSay===c&&ui.view==='workout')renderDock()},SAY_MS-(Date.now()-c.t)+30);
   return `<div class="wbub tap" id="wbub" data-k="${c.t}" data-a="sayHide" role="status">${aiMark(22,'idle',c.src==='app')}<span>${esc(c.text)}</span></div>`}
+/* what's left: exercises and a rough time (each set ≈ its rest + 40 s) */
+function leftText(a){const open=a.exercises.filter(e=>!e.skipped&&e.sets.some(x=>!x.done));if(!open.length)return 'All done';
+  const sec=open.reduce((t,e)=>t+e.sets.filter(x=>!x.done).length*((e.rest||S.settings.rest||90)+40),0),m=Math.max(1,Math.round(sec/300)*5);
+  return `${open.length} left · ~${m} min`}
 function chipDock(a,resting){
   const C=2*Math.PI*11,frac=resting?(ui.restEnd-Date.now())/ui.restTotal:0,pump=pumpBar(a);
   const face=resting
     ?`<svg class="wc-ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" class="bg"/><circle cx="14" cy="14" r="11" class="fg" data-tick="ring" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 14 14)"/></svg><span class="wc-t"><b data-tick="rest">${mmss(ui.restEnd-Date.now())}</b><small>Rest</small></span>`
-    :`<i class="wc-dot" aria-hidden="true"></i><span class="wc-t"><b class="acc" data-tick="el">${mmss(wElapsed(a))}</b><small>${a.pausedAt?'Paused':esc(a.dayName)}</small></span>`;
+    :`<i class="wc-dot" aria-hidden="true"></i><span class="wc-t"><b class="acc" data-tick="el">${mmss(wElapsed(a))}</b><small>${a.pausedAt?'Paused':a.started?leftText(a):esc(a.dayName)}</small></span>`;
   const P=chipPos(),pos=P?` free ${P.side==='l'?'side-l':'side-r'} ${P.low?'low':'high'}" style="${P.low?`bottom:${P.b}px`:`top:${P.t}px`}`:'';
   return `<div class="wdock${pos}">${pump?`<div class="wpump">${pump}</div>`:''}${chipSay()}
    <button class="wchip tap${resting?' resting':''}${a.pausedAt?' paused':''}" id="wchip" data-a="chipTap" aria-label="${resting?'Resting. ':''}Show workout details. Drag to move">${face}</button></div>`}
