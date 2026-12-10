@@ -5,6 +5,7 @@ const act={
   homeNameSkip(){S.nameAsked=true;render()},
   devTap(){const t=Date.now();ui.devT=(ui.devT||[]).filter(x=>t-x<3000);ui.devT.push(t);if(ui.devT.length<7)return;ui.devT=[];
     S.settings.dev=!S.settings.dev;save();render();toast(S.settings.dev?'Developer options on':'Developer options off');buzz(20)},
+  splashSlowToggle(){S.settings.splashSlow=!S.settings.splashSlow;save();render();buzz(8);playSplash()},
   nav(d){if(d.v!=='food'&&ui.camStream){camStop();ui.food={mode:null}}if(ui.view===d.v){window.scrollTo({top:0,behavior:'smooth'});return}ui.view=d.v;updateNav();ui.dockOpen=false;ui.finish=null;ui.confirm=null;ui.resetArm=false;try{history.replaceState(null,'','#'+d.v)}catch(e){}
     /* paint the tab highlight on this frame, build the screen on the next, so the tap answers instantly */
     cancelAnimationFrame(act.navRaf);act.navRaf=requestAnimationFrame(()=>{act.navRaf=requestAnimationFrame(()=>{window.scrollTo(0,0);render()})})},

@@ -84,6 +84,7 @@ function profSettings(sec){
   <section class="grp">
    ${LI('Share my training data','Sends your workouts and body weight to the developer to improve the coach. Turn off any time.',SWITCH('trackToggle',trackOn(),'Share my training data'))}
    ${devOn()&&trackOn()?sheetLine():''}
+   ${devOn()?LI('Slow-motion logo','Plays the opening animation 3× slower',SWITCH('splashSlowToggle',!!S.settings.splashSlow,'Slow-motion logo')):''}
    <div class="dev-tap" data-a="devTap">${updLine()}</div>${devOn()?'<p class="hint sm muted">Developer options are on. Tap App version 7 times to turn them off.</p>':''}
    ${LINK('openDataSet','Backup and restore','Save or bring back all your data')}
   </section>`;

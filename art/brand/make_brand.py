@@ -80,8 +80,9 @@ files = {
     # adaptive icon layers: the F kept inside the 66/108 safe circle so no launcher mask cuts it
     'icon-background': svg(BG, BG_DEFS),
     'icon-foreground': svg(f'<g transform="{scale_at(0.84)}">{WHITE_F}</g>', WHITE_DEFS),
-    # Android 12+ launch screen icon (shown inside a circle), same F as the in-app splash
-    'splash-icon': svg(f'<g transform="translate(480 480) scale(0.82) translate(-512 -512)">{RED_F}</g>', RED_DEFS, 960),
+    # Android 12+ launch screen icon: left empty on purpose. The F first appears in the app's opening animation,
+    # so it never shows as a still logo, vanishes, and animates back in. (RED_F is kept for a still version if ever needed.)
+    'splash-icon': svg('', '', 960),
 }
 for name, s in files.items():
     (HERE / f'{name}.svg').write_text(s)
@@ -89,11 +90,11 @@ size = {'splash-icon': 960}
 for name in files:
     subprocess.run(['rsvg-convert', '-w', str(size.get(name, 1024)), str(HERE / f'{name}.svg'), '-o', str(OUT / f'{name}.png')], check=True)
 
-# full splash images (older Android): dark background, red F in the middle
-splash = svg(f'<g transform="translate(1366 1366) scale(0.93) translate(-512 -512)">{RED_F}</g>', RED_DEFS, 2732, '#0E0E0E')
+# full splash images (older Android): just the app's dark background, for the same reason as splash-icon
+splash = svg('', '', 2732, '#0A0A0A')
 (HERE / 'splash.svg').write_text(splash)
 for n in ('splash', 'splash-dark'):
-    subprocess.run(['rsvg-convert', '-w', '2732', '-b', '#0E0E0E', str(HERE / 'splash.svg'), '-o', str(OUT / f'{n}.png')], check=True)
+    subprocess.run(['rsvg-convert', '-w', '2732', '-b', '#0A0A0A', str(HERE / 'splash.svg'), '-o', str(OUT / f'{n}.png')], check=True)
 
 # flat marks for the web, docs and the notification icon
 for n, c in (('mark-red', RED), ('mark-white', '#FFFFFF'), ('mark-dark', '#1A1320')):

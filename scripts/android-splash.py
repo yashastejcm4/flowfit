@@ -1,4 +1,5 @@
-"""Make Android's own launch screen match the app's splash: same dark background, same sharp logo, no grey circle.
+"""Make Android's own launch screen match the app's splash: same dark background, no logo and no grey circle
+(the F appears in the app's opening animation).
 Runs in CI after `npx cap add android` and `capacitor-assets generate`."""
 import re, shutil, pathlib
 res = pathlib.Path('android/app/src/main/res')

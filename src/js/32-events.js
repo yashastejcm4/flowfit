@@ -140,7 +140,7 @@ setInterval(()=>{
     document.querySelectorAll('[data-tick="ring"]').forEach(c=>{const C=2*Math.PI*(+c.getAttribute('r')||19);c.setAttribute('stroke-dashoffset',(C*(1-left/ui.restTotal)).toFixed(1))})}
 },1000);
 
-(()=>{const sp=$('#splash');if(!sp)return;sp.innerHTML=logoMark(120);setTimeout(()=>sp.classList.add('out'),450);setTimeout(()=>sp.remove(),850)})();
+if($('#splash'))playSplash();
 buildNav(); render();
 /* get the 3D body ready while the phone is idle, so Progress never shows an empty shape */
 setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>{try{b3Load()}catch(e){}},{timeout:2500})},900);
