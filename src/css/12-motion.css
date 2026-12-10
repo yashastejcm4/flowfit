@@ -33,7 +33,7 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 @media (prefers-reduced-motion:reduce){.navbar.nav6 .nav-ind{transition-duration:.12s}.rc-list li,.sum-d .sum-list,.feelrow,.name-ask{animation:none}}
 /* Exercises tab */
 #libList .lt>span,.addp-row .lt>span{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#libList .exlist+.flabel{margin-top:var(--s5,20px)}
+#libList .exlist+.flabel{margin-top:var(--s6)}
 .lib-sent{display:flex;justify-content:center;gap:6px;padding:20px 0 8px}
 /* muscle picture row */
 .mus-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--s4));padding:2px var(--s4) 4px;scroll-snap-type:x proximity;scroll-padding-inline:var(--s4)}

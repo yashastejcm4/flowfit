@@ -13,13 +13,15 @@ function foodUi(){return ui.food||(ui.food={mode:null})}
 
 /* ---- tare: forgot to zero the scale? say what the plate weighs and the app takes it off ---- */
 const tareTxt=u=>u.tare?`−${u.tare} g`:'Tare';
-function tarePill(u){return `<button class="fd-side fd-tare tap${u.tare?' on':''}" data-a="foodTare" aria-expanded="${!!u.tareOpen}" aria-label="${u.tare?`Tare ${u.tare} grams. Change`:'Tare: take off the plate weight'}">${u.tare?'':I('scale',18)}<span>${tareTxt(u)}</span></button>`}
+function tarePill(u){return `<button class="fd-side fd-tare tap${u.tare?' on':''}" data-a="foodTare" aria-expanded="${!!u.tareOpen}" aria-label="${u.tare?`Tare ${u.tare} grams. Change`:'Tare: take off the plate weight'}">${I('scale',18)}<span>${tareTxt(u)}</span></button>`}
 function tareRow(u){const rec=(foodS().tares||[]).filter(n=>n!==u.tare);
   return `<div class="fd-tare-row${u.tareOpen?' open':''}" id="fdTareRow"><div class="fd-tare-wrap"><div class="fd-tare-in"><label class="fd-in"><span class="fd-minus">−</span><input id="fd_tare" inputmode="numeric" placeholder="Plate weight" value="${u.tare||''}" aria-label="Plate or bowl weight in grams"><em>g</em></label>
     ${rec.map(n=>`<button class="fd-tchip tap" data-a="foodTareSet" data-g="${n}">${n} g</button>`).join('')}${u.tare?`<button class="fd-tchip clr tap" data-a="foodTareSet" data-g="0" aria-label="Clear tare">${I('x',14)}</button>`:''}</div>
     <p class="fd-tare-hint">Scale not zeroed? Enter the plate or bowl weight and it's taken off the reading.</p></div></div>`}
 /* update the pill and row in place, so the live camera never restarts */
-function tareSync(){const u=foodUi(),b=$('.fd-tare');if(b){b.classList.toggle('on',!!u.tare);b.setAttribute('aria-expanded',String(!!u.tareOpen));b.innerHTML=(u.tare?'':I('scale',18))+`<span>${tareTxt(u)}</span>`}
+function tarePillSync(){const u=foodUi(),b=$('.fd-tare');if(!b)return;const was=b.classList.contains('on');b.classList.toggle('on',!!u.tare);b.setAttribute('aria-expanded',String(!!u.tareOpen));b.querySelector('span').textContent=tareTxt(u);
+  if(u.tare&&!was){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+function tareSync(){const u=foodUi();tarePillSync();
   const r=$('#fdTareRow');if(r){const open=r.classList.contains('open');r.outerHTML=tareRow(u);const n=$('#fdTareRow');if(n&&u.tareOpen&&!open){n.classList.remove('open');requestAnimationFrame(()=>n.classList.add('open'))}}}
 
 function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
@@ -174,7 +176,7 @@ document.addEventListener('change',e=>{
   if(t&&t.id==='fd_g'){foodRescale(Math.round(parseFloat(t.value)||0))}
   if(t&&t.id==='fd_tare'){const u=foodUi();u.tare=Math.max(0,Math.min(5000,Math.round(parseFloat(t.value)||0)));if(u.tare&&!u.tareOpen)u.tareOpen=true;tareSync()}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='fd_tare'){const u=foodUi();u.tare=Math.max(0,Math.min(5000,Math.round(parseFloat(t.value)||0)));const b=$('.fd-tare');if(b){b.classList.toggle('on',!!u.tare);b.innerHTML=(u.tare?'':I('scale',18))+`<span>${tareTxt(u)}</span>`}}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='fd_tare'){const u=foodUi();u.tare=Math.max(0,Math.min(5000,Math.round(parseFloat(t.value)||0)));tarePillSync()}});
 /* the camera never stays on in the background */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui.camStream){camStop();if(ui.food&&ui.food.mode==='live'){ui.food={mode:null};render()}}});
 

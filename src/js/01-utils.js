@@ -72,5 +72,5 @@ function logoMark(size=28,tone='lime'){
    <path d="${LOGO_D}" transform="translate(0 8)" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="9" clip-path="url(#${id}c)"/>
    <path d="${LOGO_D}" transform="translate(0 -8)" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="9" clip-path="url(#${id}c)"/></svg>`;
 }
-const I=(n,s=20)=>`<svg class="i" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const I=(n,s=20)=>`<svg class="i${typeof ICONF!=='undefined'&&ICONF.has(n)?' f ic-'+n:''}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICONS[n]||''}</svg>`;
 

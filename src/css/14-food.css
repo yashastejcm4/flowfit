@@ -23,7 +23,7 @@
 .fd-reading{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35)}
 .fd-reading span{background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;animation:fdpulse 1.4s ease-in-out infinite}
 @keyframes fdpulse{50%{opacity:.55}}
-.fd-shoot{display:flex;justify-content:center;align-items:center;gap:40px;margin:var(--s2) 0 var(--s5)}
+.fd-shoot{display:flex;justify-content:center;align-items:center;gap:40px;margin:var(--s2) 0 var(--s6)}
 .fd-side{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);color:var(--muted);display:grid;place-items:center}
 .fd-shutter{width:72px;height:72px;border-radius:50%;border:4px solid var(--accent);background:none;padding:0;display:grid;place-items:center}
 .fd-shutter i{width:54px;height:54px;border-radius:50%;background:var(--accent);transition:transform .12s var(--ease)}
@@ -39,9 +39,9 @@
 .fd-name .fd-in input{font-weight:700}
 .fd-note{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
 .fd-wait{min-height:120px;justify-content:center;align-items:center;color:var(--muted);animation:fdpulse 1.4s ease-in-out infinite}
-.fd-act{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s5)}
+.fd-act{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s6)}
 .fd-photo{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;font-size:16px;margin-bottom:var(--s3)}
-.fd-quick{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-bottom:var(--s5)}
+.fd-quick{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-bottom:var(--s6)}
 .fd-quick .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .fd-item{align-items:center}
 .fd-p{font-size:13px;color:var(--accent-fg);white-space:nowrap;margin-left:auto}

@@ -19,3 +19,14 @@
 .sw::before,.acc-dot::after,.set .dropb::after{content:"";position:absolute;inset:-8px}
 .acc-dot{width:32px!important;height:32px!important}
 
+
+/* Filled icons: solid shapes; plain marks keep a bold stroke so both weigh the same */
+svg.i.f{fill:currentColor;stroke:none}
+svg.i:not(.f){stroke-width:2}
+/* press: the icon gives a little, then springs back */
+.tap svg.i{transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.tap:active svg.i{transform:scale(.86);transition-duration:.08s}
+.ic-lens,.ic-plate{transform-box:fill-box;transform-origin:center}
+.tap .ic-lens{transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.tap:active .ic-lens{transform:scale(.6)}
+@media (prefers-reduced-motion:reduce){.tap svg.i,.tap .ic-lens{transition:none}.tap:active svg.i{transform:none}}
