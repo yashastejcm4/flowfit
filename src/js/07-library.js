@@ -63,8 +63,9 @@ const MUSN={pectoralis_major:'Chest',anterior_deltoid:'Front delts',lateral_delt
   quadriceps:'Quads',hamstrings:'Hamstrings',gastrocnemius:'Calves',soleus:'Lower calves',tibialis_anterior:'Shins',adductors:'Inner thighs',abductors:'Outer hips',quadratus_lumborum:'Lower back',infraspinatus_teres_minor:'Rotator cuff',supraspinatus:'Rotator cuff'};
 const FE_MUS={shoulders:'anterior_deltoid',chest:'pectoralis_major',lats:'latissimus_dorsi','middle back':'rhomboids',traps:'trapezius','lower back':'erector_spinae',biceps:'biceps_brachii',triceps:'triceps_brachii',forearms:'forearm_flexors',abdominals:'rectus_abdominis',quadriceps:'quadriceps',hamstrings:'hamstrings',glutes:'gluteus_maximus',calves:'gastrocnemius',adductors:'adductors',abductors:'abductors',neck:'trapezius'};
 const MPIC={forearms:'forearm-flexors',supraspinatus:'infraspinatus-teres-minor',quadratus_lumborum:'erector-spinae'};
-const musPic=id=>'img/muscles/'+(MPIC[id]||id.replace(/_/g,'-'))+'.webp';
-const gPic=g=>{const x=MGROUPS.find(z=>z[0]===g);return x&&x[1]?'img/muscles/'+x[1]+'.webp':null};
+/* muscle pictures are grey; musT() paints the worked muscle in the accent colour (see 29b-accent.js) */
+const musPic=id=>musT('img/muscles/'+(MPIC[id]||id.replace(/_/g,'-'))+'.webp');
+const gPic=g=>{const x=MGROUPS.find(z=>z[0]===g);return x&&x[1]?musT('img/muscles/'+x[1]+'.webp'):null};
 /* main and other muscles of a library record, as muscle ids (one per name) */
 function xMus(r){if(!r)return {p:[],s:[]};
   const id=m=>{m=String(m||'').toLowerCase();const k=m.replace(/ /g,'_');return MUSN[k]?k:FE_MUS[m]||null};

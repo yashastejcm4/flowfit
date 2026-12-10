@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.SystemClock;
 import android.widget.RemoteViews;
@@ -17,7 +18,25 @@ import org.json.JSONObject;
 final class FlowfitNotif {
     static final int ID_LIVE = 7101, ID_REST = 7102, ID_DONE = 7103;
     static final String CH_LIVE = "ff_workout", CH_REST = "ff_rest", CH_DONE = "ff_done";
-    static final int LIME = 0xFFDCF25B;
+    static final int RED = 0xFFE4484D;
+
+    /* the accent colour the user picked in Settings (sent with the live state); red by default */
+    static int accent(JSONObject st) {
+        String h = st == null ? "" : st.optString("accent", "");
+        try { if (h.length() == 7 && h.charAt(0) == '#') return 0xFF000000 | Integer.parseInt(h.substring(1), 16); } catch (Exception ignored) { }
+        return RED;
+    }
+    static double lum(int c) {
+        double[] v = { (c >> 16 & 255) / 255.0, (c >> 8 & 255) / 255.0, (c & 255) / 255.0 };
+        for (int i = 0; i < 3; i++) v[i] = v[i] <= .03928 ? v[i] / 12.92 : Math.pow((v[i] + .055) / 1.055, 2.4);
+        return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+    }
+    /* text on the accent: white when it reads well enough for bold labels, else near-black (same rule as the app) */
+    static int ink(int c) { return 1.05 / (lum(c) + .05) >= 3 ? 0xFFFFFFFF : 0xFF0F0F0F; }
+    /* recolour a shape background; older Android keeps the default red from the drawable */
+    static void tintBg(RemoteViews v, int id, int color) {
+        if (Build.VERSION.SDK_INT >= 31) v.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(color));
+    }
 
     static void channels(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
@@ -64,6 +83,7 @@ final class FlowfitNotif {
         v.setOnClickPendingIntent(R.id.ff_rdn, action(c, ActionReceiver.R_DN, base + 3));
         v.setOnClickPendingIntent(R.id.ff_rup, action(c, ActionReceiver.R_UP, base + 4));
         v.setOnClickPendingIntent(R.id.ff_tick, action(c, ActionReceiver.DONE, base + 5));
+        tintBg(v, R.id.ff_tick, accent(FlowfitStore.state(c)));
     }
 
     static void show(Context c, JSONObject st) {
@@ -89,6 +109,7 @@ final class FlowfitNotif {
             rv.setTextViewText(R.id.ff_set, (resting ? "Next · " : "") + cur.optString("set"));
             rv.setViewVisibility(R.id.ff_steps, android.view.View.VISIBLE);
             steppers(c, rv, cur, 30);
+            rv.setInt(R.id.ff_tick, "setColorFilter", ink(accent(st)));
         } else {
             rv.setTextViewText(R.id.ff_ex, "All sets done");
             rv.setTextViewText(R.id.ff_set, "Open Flowfit to finish");
@@ -96,7 +117,7 @@ final class FlowfitNotif {
         }
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_LIVE)
             .setSmallIcon(R.drawable.ic_stat_flowfit)
-            .setColor(LIME)
+            .setColor(accent(st))
             .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(sm)
             .setCustomBigContentView(rv)
@@ -122,7 +143,7 @@ final class FlowfitNotif {
         JSONObject cur = st.optJSONObject("cur");
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_REST)
             .setSmallIcon(R.drawable.ic_stat_flowfit)
-            .setColor(LIME)
+            .setColor(accent(st))
             .setContentTitle("Rest over")
             .setContentText(cur != null ? setLine(cur) : "Next set")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -141,7 +162,7 @@ final class FlowfitNotif {
         nm.cancel(ID_REST);
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_DONE)
             .setSmallIcon(R.drawable.ic_stat_flowfit)
-            .setColor(LIME)
+            .setColor(accent(FlowfitStore.state(c)))
             .setContentTitle(title)
             .setContentText(text)
             .setAutoCancel(true)

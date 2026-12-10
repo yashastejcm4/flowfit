@@ -1,6 +1,6 @@
-/* ---------- Accent colour: 5 presets + a colour wheel, applied app-wide through CSS variables ---------- */
-const ACCENTS=[['Lime','#dcf25b'],['Sky','#7dd3fc'],['Orange','#fb923c'],['Pink','#f9a8d4'],['Violet','#c4b5fd']];
-const ACC_DEF='#dcf25b';
+/* ---------- Accent colour: Flowfit red by default, 6 presets + a colour wheel, applied app-wide through CSS variables ---------- */
+const ACCENTS=[['Red','#e4484d'],['Lime','#dcf25b'],['Sky','#7dd3fc'],['Orange','#fb923c'],['Pink','#f9a8d4'],['Violet','#c4b5fd']];
+const ACC_DEF='#e4484d';
 const accNow=()=>(S.settings&&S.settings.accent)||ACC_DEF;
 const hexRgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
 const rgbHex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
@@ -13,7 +13,8 @@ function applyAccent(){
   let st=document.getElementById('accentCss');const c=accNow();
   if(c===ACC_DEF){if(st)st.remove();return}
   if(!st){st=document.createElement('style');st.id='accentCss';document.head.appendChild(st)}
-  const rgb=hexRgb(c),ink=contrast(rgb,[15,15,15])>=contrast(rgb,[255,255,255])?'#0f0f0f':'#ffffff';
+  /* white text whenever it reads well enough for bold labels (red, blue, violet…), near-black on light colours (lime, sky…) */
+  const rgb=hexRgb(c),ink=contrast(rgb,[255,255,255])>=3?'#ffffff':'#0f0f0f';
   /* on light backgrounds, darken the colour until text in it reads well on white */
   let dk=rgb.slice();for(let i=0;i<20&&contrast(dk,[255,255,255])<4.5;i++)dk=dk.map(v=>v*.9);
   const L=`--accent-fg:${rgbHex(dk)};--accent-soft:rgba(${rgb},.2);--accent-line:rgba(${dk},.55)`;
@@ -21,7 +22,7 @@ function applyAccent(){
 :root:root:root[data-theme="light"]{${L}}
 @media (prefers-color-scheme: light){:root:root:root:not([data-theme="dark"]){${L}}}`;
 }
-function setAccent(c,keep){S.settings.accent=c;applyAccent();accSync();if(keep)save()}
+function setAccent(c,keep){S.settings.accent=c;applyAccent();accSync();musRetint();if(keep){save();if(typeof natSync==='function')natSync()}}
 /* update the open sheet in place while dragging, without a full render */
 function accSync(){const c=accNow(),k=$('#accKnob'),w=$('#accWheel');
   document.querySelectorAll('.acc-pre button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));
@@ -47,6 +48,33 @@ Object.assign(act,{
     const s=Math.min(1,Math.hypot(x,y)/(r.width/2)),h=(Math.atan2(x,-y)*180/Math.PI+360)%360;setAccent(rgbHex(hsv2rgb(h,s,1)),false)};
   document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#accWheel')){drag=e.pointerId;e.preventDefault();pick(e)}});
   document.addEventListener('pointermove',e=>{if(drag===e.pointerId){e.preventDefault();pick(e)}},{passive:false});
-  const end=e=>{if(drag===e.pointerId){drag=null;buzz(6);save()}};
+  const end=e=>{if(drag===e.pointerId){drag=null;buzz(6);save();if(typeof natSync==='function')natSync()}};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 })();
+
+/* ---------- Muscle pictures in the accent colour ----------
+   Each picture ships grey (img/muscles/x.webp) with a mask of the worked muscle (img/muscles/tint/x.webp).
+   We paint the masked part in the accent on a tiny canvas, keeping the shading, and cache it per colour.
+   Until it's ready (a few ms) the grey picture shows, so nothing ever flashes the wrong colour. */
+const MUS_T=new Map(),MUS_R=new Map();let musTAcc='';
+function musT(src){const a=accNow();if(a!==musTAcc){musTAcc=a;MUS_T.clear()}
+  const k=MUS_T.get(src);if(k&&k!==1)return k;if(!k){MUS_T.set(src,1);musTint(src,a)}return src}
+function musLoad(u){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})}
+async function musTint(src,a){try{
+  const [b,m]=await Promise.all([musLoad(src),musLoad(src.replace('img/muscles/','img/muscles/tint/'))]);
+  const w=b.naturalWidth,h=b.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const x=cv.getContext('2d',{willReadFrequently:true});
+  x.drawImage(m,0,0,w,h);const M=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h);
+  x.drawImage(b,0,0);const D=x.getImageData(0,0,w,h),P=D.data;
+  let s=0,n=0;for(let i=0;i<P.length;i+=4)if(M[i]>128&&P[i+3]){s+=P[i];n++}
+  const ref=n?s/n:200,A=hexRgb(a);
+  for(let i=0;i<P.length;i+=4){const wt=M[i]/255;if(!wt)continue;const k=P[i]/ref;
+    for(let c=0;c<3;c++){const t=k<=1?A[c]*k:A[c]+(255-A[c])*Math.min(1,(k-1)*1.5);P[i+c]=P[i+c]*(1-wt)+t*wt}}
+  x.putImageData(D,0,0);
+  if(a!==musTAcc)return;const url=cv.toDataURL('image/png');MUS_T.set(src,url);MUS_R.set(url,src);
+  document.querySelectorAll('img').forEach(im=>{if(im.getAttribute('src')===src||im.dataset.mo===src){im.dataset.mo=src;im.src=url}});
+ }catch(e){if(a===musTAcc)MUS_T.set(src,src)}}
+/* after a colour change, repaint the pictures already on screen */
+function musRetint(){const imgs=[...document.querySelectorAll('img')];
+  imgs.forEach(im=>{const o=im.dataset.mo||MUS_R.get(im.getAttribute('src'));if(o)im.dataset.mo=o});MUS_R.clear();
+  imgs.forEach(im=>{if(im.dataset.mo)musT(im.dataset.mo)})}

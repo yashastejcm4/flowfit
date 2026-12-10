@@ -5,7 +5,7 @@ const LN=()=>isNative()&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.
 /* what the notification and widgets show: the timer, the next set (and the ones after, so "Done set" can move on without the app) */
 function natState(){
   const a=S.active,st=streaks().cur,started=!!(a&&a.started);
-  const o={active:started,streak:st};
+  const o={active:started,streak:st,accent:accNow()};
   if(a){const d=S.plan.find(x=>x.id===a.dayId),live=a.exercises.filter(e=>!e.skipped);
     o.today={name:a.dayName,day:S.plan.indexOf(d)+1,n:live.length,mins:d?dayMins(d):45}}
   else o.today={n:0,sub:S.plan.some(hasEx)?'Rest day':'Open Flowfit to set up your plan'};
@@ -63,7 +63,7 @@ async function remSchedule(){const l=LN();if(!l)return;const r=remS(),ids=[0,1,2
   if(!r.on)return;const [h,m]=r.time.split(':').map(Number);
   try{const p=await l.requestPermissions();if(p&&p.display&&p.display!=='granted'){toast('Turn on notifications for Flowfit in Android settings');return}}catch(e){}
   const next=S.active&&!S.active.started?S.active.dayName:'';
-  try{await l.schedule({notifications:r.days.map(d=>({id:8100+d,title:'Training today',body:next?`Up next: ${next}`:'Open Flowfit when you get to the gym',schedule:{on:{weekday:d+1,hour:h,minute:m},allowWhileIdle:true},smallIcon:'ic_stat_flowfit',iconColor:'#DCF25B'}))})}catch(e){}}
+  try{await l.schedule({notifications:r.days.map(d=>({id:8100+d,title:'Training today',body:next?`Up next: ${next}`:'Open Flowfit when you get to the gym',schedule:{on:{weekday:d+1,hour:h,minute:m},allowWhileIdle:true},smallIcon:'ic_stat_flowfit',iconColor:accNow().toUpperCase()}))})}catch(e){}}
 const remFmt=t=>{const [h,m]=t.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'am':'pm'}`};
 const remRow=()=>{const r=remS();return `${LI('Workout reminder',r.on?`${remFmt(r.time)} · ${r.days.length===7?'every day':r.days.map(d=>REM_WD[d]).join(', ')}`:'A nudge on your training days',SWITCH('remToggle',r.on,'Workout reminder'))}
   ${r.on?`<div class="li rem-edit"><input type="time" class="field rem-time" id="remTime" value="${r.time}" aria-label="Reminder time"><div class="rem-days" role="group" aria-label="Days">${[1,2,3,4,5,6,0].map(d=>`<button class="tap" aria-pressed="${r.days.includes(d)}" data-a="remDay" data-d="${d}">${REM_WD[d][0]}</button>`).join('')}</div></div>`:''}`};

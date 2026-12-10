@@ -15,7 +15,7 @@
 .acc-knob{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none}
 .acc-hex{margin:0;display:flex;gap:8px;font-size:14px;color:var(--muted)}
 .acc-hex b{color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.acc-pre{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2);width:100%}
+.acc-pre{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s2);width:100%}
 .acc-pre button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-size:12px}
 .acc-pre i{width:40px;height:40px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg),0 0 0 2px transparent;transition:box-shadow .2s var(--ease),transform .12s var(--ease)}
 .acc-pre button[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--fg)}

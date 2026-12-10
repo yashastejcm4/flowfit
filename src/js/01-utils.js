@@ -59,17 +59,17 @@ const ICONS={
  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
  send:'<path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/>'
 };
-/* brand mark: user's logo redrawn as a vector, centred in a square box, with depth */
-const LOGO_D='M160 82 L535 82 Q552 82 543 97 L466 228 Q459 242 444 242 L240 242 L286 325 L390 325 Q405 325 397 339 L252 580 Q242 596 233 580 L64 258 Q55 241 65 225 L140 94 Q147 82 160 82 Z';
+/* brand mark: the Flowfit F, drawn in the user's accent colour (red by default) with depth, centred in a square box */
+const LOGO_D='M380 297 L768 297 Q792 297 775 314 L649 440 Q632 457 608 457 L486 457 C392 457 316 540 262 664 Q242 694 238 656 C248 470 282 300 380 297 Z M484 567 L666 567 Q690 567 673 584 L547 710 Q530 727 506 727 L324 727 Q300 727 317 710 L443 584 Q460 567 484 567 Z';
 let logoN=0;
-function logoMark(size=28,tone='lime'){
-  const id='lg'+(++logoN), fills={lime:['#e1fbad','#c6f46f','#a2d63f','#5d8a12'],dark:['#3a3a3a','#1c1c1c','#0e0e0e','#000'],light:['#ffffff','#f1f1f1','#d9d9d9','#9a9a9a']}[tone]||[];
-  return `<svg class="logo" width="${size}" height="${size}" viewBox="13 49 580 580" aria-hidden="true"><defs>
-   <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fills[0]}"/><stop offset=".5" stop-color="${fills[1]}"/><stop offset="1" stop-color="${fills[2]}"/></linearGradient>
+function logoMark(size=28){
+  const id='lg'+(++logoN),A='style="fill:var(--accent)"';
+  return `<svg class="logo" width="${size}" height="${size}" viewBox="193 192 640 640" aria-hidden="true"><defs>
+   <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
    <clipPath id="${id}c"><path d="${LOGO_D}"/></clipPath>
    <filter id="${id}f" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000" flood-opacity=".45"/></filter></defs>
-   <g filter="url(#${id}f)"><path d="${LOGO_D}" transform="translate(0 14)" fill="${fills[3]}"/><path d="${LOGO_D}" fill="url(#${id}g)"/></g>
-   <path d="${LOGO_D}" transform="translate(0 8)" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="9" clip-path="url(#${id}c)"/>
+   <g filter="url(#${id}f)"><path d="${LOGO_D}" transform="translate(0 14)" ${A}/><path d="${LOGO_D}" transform="translate(0 14)" fill="rgba(0,0,0,.42)"/><path d="${LOGO_D}" ${A}/><path d="${LOGO_D}" fill="url(#${id}g)"/></g>
+   <path d="${LOGO_D}" transform="translate(0 8)" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="9" clip-path="url(#${id}c)"/>
    <path d="${LOGO_D}" transform="translate(0 -8)" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="9" clip-path="url(#${id}c)"/></svg>`;
 }
 const I=(n,s=20)=>`<svg class="i${typeof ICONF!=='undefined'&&ICONF.has(n)?' f ic-'+n:''}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICONS[n]||''}</svg>`;

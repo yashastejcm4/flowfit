@@ -27,6 +27,14 @@ final class FlowfitWidgetViews {
         JSONObject today = st.optJSONObject("today"), cur = st.optJSONObject("cur");
         v.setOnClickPendingIntent(R.id.ffw_root, open(c, null, 40));
         v.setTextViewText(R.id.ffw_streak, String.valueOf(streak));
+        /* the user's accent colour on the timers, the Done set tick and the main button */
+        int acc = FlowfitNotif.accent(st), ink = FlowfitNotif.ink(acc);
+        v.setTextColor(R.id.ffw_timer, acc);
+        v.setTextColor(R.id.ffw_rest, acc);
+        v.setTextColor(R.id.ffw_btn, ink);
+        v.setTextColor(R.id.ff_ticktxt, ink);
+        v.setInt(R.id.ff_tickic, "setColorFilter", ink);
+        FlowfitNotif.tintBg(v, R.id.ffw_btn, acc);
         v.setViewVisibility(R.id.ffw_fire, streak > 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.ffw_streak, streak > 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.ffw_dot, streak > 0 && active ? View.VISIBLE : View.GONE);

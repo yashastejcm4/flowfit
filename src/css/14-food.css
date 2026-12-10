@@ -17,7 +17,7 @@
 /* camera inside the card */
 .fd-cam{padding:0;aspect-ratio:1/1;background:#000}
 .fd-vid{width:100%;height:100%;object-fit:cover;display:block}
-.fd-guide{position:absolute;inset:16px;border:2px dashed rgba(190,242,100,.45);border-radius:16px;pointer-events:none}
+.fd-guide{position:absolute;inset:16px;border:2px dashed var(--accent-line);border-radius:16px;pointer-events:none}
 .fd-hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 .fd-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
 .fd-reading{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35)}
