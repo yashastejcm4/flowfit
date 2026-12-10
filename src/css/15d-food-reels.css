@@ -42,7 +42,7 @@
 @media (prefers-reduced-motion:reduce){.fd-tare-row{transition:none}}
 
 /* camera hint: a small pill inside the frame, never on the dashed line */
-.fd-hint{left:50%!important;right:auto!important;bottom:30px!important;transform:translateX(-50%);width:max-content;max-width:calc(100% - 64px);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);text-shadow:none!important;line-height:1.3}
+.fd-hint{left:50%!important;right:auto!important;bottom:16px!important;transform:translateX(-50%);width:max-content;max-width:calc(100% - 64px);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);text-shadow:none!important;line-height:1.3}
 /* tare pill: icon always shown; the scale plate dips once when a tare is set */
 .fd-tare .i{flex:none}
 .fd-tare.pop .ic-plate{animation:plateDip .42s cubic-bezier(.22,1,.36,1)}

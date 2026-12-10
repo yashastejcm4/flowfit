@@ -27,17 +27,12 @@ function tareSync(){const u=foodUi();tarePillSync();
 function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
   const F=foodS(),G=F.goals,list=foodToday(),T=foodTotals(list),u=foodUi();
   const d=new Date(),date=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  const bar=(l,v,g)=>`<div class="fd-bar"><div class="fd-bl"><span>${l}</span><span class="muted">${fnum(v)} / ${fnum(g)} g</span></div><div class="fd-track"><i style="width:${Math.min(100,g?v/g*100:0).toFixed(1)}%"></i></div></div>`;
-  const R=34,Cc=2*Math.PI*R,pct=Math.min(1,G.kcal?T.kcal/G.kcal:0);
-  const totals=`<button class="fd-card fd-tot tap" data-a="foodGoals" aria-label="Today: ${fnum(T.kcal)} of ${fnum(G.kcal)} calories. Edit goals">
-    <svg class="fd-ring" viewBox="0 0 84 84" width="84" height="84" aria-hidden="true"><circle cx="42" cy="42" r="${R}" class="fd-ring-bg"/><circle cx="42" cy="42" r="${R}" class="fd-ring-fg" stroke-dasharray="${(pct*Cc).toFixed(1)} ${Cc.toFixed(1)}" transform="rotate(-90 42 42)"/>
-      <text x="42" y="41" text-anchor="middle" class="fd-ring-n">${fnum(T.kcal)}</text><text x="42" y="55" text-anchor="middle" class="fd-ring-s">of ${fnum(G.kcal)}</text></svg>
-    <div class="fd-bars">${bar('Protein',T.p,G.p)}${bar('Carbs',T.c,G.c)}${bar('Fat',T.f,G.f)}</div></button>`;
+  const totals=fdTotals(T,G);
   let card=totals,actions='';
   if(u.mode==='live'||u.mode==='starting'){
     card=`<div class="fd-card fd-cam"><video id="foodVid" class="fd-vid${u.playing?' on':''}" playsinline muted autoplay></video>
-      <div class="fd-guide" aria-hidden="true"></div><span class="fd-hint">Keep the scale number in the photo</span>
-      <button class="fd-x tap" data-a="foodClose" aria-label="Close camera">${I('x',18)}</button></div>`;
+      <div class="fd-guide" aria-hidden="true"></div><span class="fd-hint" id="fdHint">${camHint()}</span>
+      ${flashBtn()}<button class="fd-x tap" data-a="foodClose" aria-label="Close camera">${I('x',18)}</button></div>`;
     actions=`<div class="fd-shoot"><button class="fd-side tap" data-a="foodGallery" aria-label="Pick a photo">${I('image',22)}</button>
       <button class="fd-shutter tap" data-a="foodShoot" aria-label="Take photo"><i></i></button>${tarePill(u)}</div>${tareRow(u)}`;
   }else if(u.mode==='reading'){
@@ -65,6 +60,23 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
     <div id="fdTop">${card}${actions}</div>
     <div id="fdList">${cards?`<div class="flabel">Logged today</div><div class="fdc-list">${cards}</div>`:`<p class="muted fd-empty">Nothing logged today. Take or upload a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
 }
+
+/* ---- today's totals: protein left in the big ring (the number that matters), calories, carbs and fat left underneath ---- */
+const FDG={R:88,SW:14,A0:135,SPAN:270};
+const fdgLen=()=>2*Math.PI*FDG.R*FDG.SPAN/360;
+const fdgDash=(v,g)=>{const C=2*Math.PI*FDG.R,L=fdgLen(),k=Math.min(1,g?v/g:0);return `${(k*L).toFixed(1)} ${C.toFixed(1)}`};
+function fdgMid(p,g){const left=Math.round(g-p);return left>0?`<b class="fdg-n">${fnum(left)}<small>g</small></b><span>protein left</span>`:`<b class="fdg-n">Done</b><span>protein goal hit · ${fnum(p)} g</span>`}
+function fdTotals(T,G){
+  const C=2*Math.PI*FDG.R,L=fdgLen(),rot=`rotate(${FDG.A0} 105 105)`;
+  const col=(ic,lb,v,g,u)=>{const l=Math.round(g-v),over=l<0;
+    return `<div class="fdg-c"><div class="fdg-v">${over?`<b class="over">${fnum(-l)}${u}</b><em>over</em>`:`<b>${fnum(l)}${u}</b><em>left</em>`}</div>
+      <div class="fdg-t${over?' over':''}"><i style="width:${Math.min(100,g?v/g*100:0).toFixed(1)}%"></i></div><div class="fdg-l">${I(ic,15)}${lb}</div></div>`};
+  return `<button class="fd-card fdg tap" data-a="foodGoals" aria-label="Today: ${fnum(Math.max(0,G.p-T.p))} g protein left of ${fnum(G.p)}. ${fnum(G.kcal-T.kcal)} calories, ${fnum(G.c-T.c)} g carbs, ${fnum(G.f-T.f)} g fat left. Edit goals">
+    <div class="fdg-w"><svg width="210" height="186" viewBox="0 0 210 186" aria-hidden="true">
+      <circle cx="105" cy="105" r="${FDG.R}" class="fdg-bg" stroke-dasharray="${L.toFixed(1)} ${C.toFixed(1)}" transform="${rot}"/>
+      <circle cx="105" cy="105" r="${FDG.R}" class="fdg-arc" stroke-dasharray="${fdgDash(T.p,G.p)}" transform="${rot}"/></svg>
+      <div class="fdg-mid">${I('protein',22)}${fdgMid(T.p,G.p)}</div></div>
+    <div class="fdg-cols">${col('kcal','Calories',T.kcal,G.kcal,'')}${col('carbs','Carbs',T.c,G.c,' g')}${col('fat','Fat',T.f,G.f,' g')}</div></button>`}
 
 /* ---- one logged food: photo on the left, protein first, then calories, carbs and fat in one row ---- */
 const fdTime=x=>x.at?new Date(x.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase():'';
@@ -94,15 +106,35 @@ function fdThumbLoad(id){if(fdThLoading.has(id))return;fdThLoading.add(id);
 setTimeout(()=>{fdTx('readonly',st=>st.getAllKeys()).then(keys=>{const live=new Set(foodS().items.map(x=>x.id)),gone=(keys||[]).filter(k=>!live.has(k));
   if(gone.length)fdTx('readwrite',st=>{gone.forEach(k=>st.delete(k))})}).catch(()=>{})},15000);
 
+/* ---- flash: Auto (turns the phone's light on when the room is dark), On, Off. Remembered between photos.
+   Only shown on phones whose camera has a light the app can switch. ---- */
+const flashMode=()=>(S.settings&&S.settings.flash)||'auto';
+const FLASH_L={auto:'Auto',on:'On',off:'Off'};
+function flashBtn(){const t=ui.torch||{},m=flashMode();if(!t.ok)return '';
+  return `<button class="fd-flashb tap${t.on?' lit':''}" id="fdFlash" data-a="foodFlash" aria-label="Flash: ${FLASH_L[m]}">${I(m==='off'?'flashOff':'flash',18)}<span>${FLASH_L[m]}</span></button>`}
+function camHint(){const t=ui.torch||{};return t.dark&&!t.on?'Too dark. Turn on a light or use the flash':t.dark&&t.on&&flashMode()==='auto'?'Low light, flash on':'Keep the scale number in the photo'}
+function camUi(){const b=$('#fdFlash'),h=$('#fdHint');if(h)h.textContent=camHint();
+  if(b)b.outerHTML=flashBtn();else{const x=$('.fd-cam .fd-x');if(x&&(ui.torch||{}).ok)x.insertAdjacentHTML('beforebegin',flashBtn())}}
+function torchSet(on){const t=ui.torch;if(!t||!t.track||!t.ok)return;t.on=!!on;t.track.applyConstraints({advanced:[{torch:!!on}]}).catch(()=>{t.on=false;camUi()});camUi()}
+function torchStart(s){torchStop();const track=s.getVideoTracks()[0];if(!track)return;
+  const t=ui.torch={track,ok:false,on:false,dark:false,n:0};
+  /* the light's capability shows once the camera is running */
+  setTimeout(()=>{if(ui.torch!==t)return;let c={};try{c=track.getCapabilities?track.getCapabilities():{}}catch(e){}t.ok=!!c.torch;if(flashMode()==='on')torchSet(true);camUi()},300);
+  /* Auto: look at a tiny copy of the picture twice a second; if it stays dark, switch the light on and leave it on */
+  const cv=document.createElement('canvas');cv.width=32;cv.height=24;const x=cv.getContext('2d',{willReadFrequently:true});
+  t.timer=setInterval(()=>{const v=$('#foodVid');if(!v||!v.videoWidth||t.on)return;
+    try{x.drawImage(v,0,0,32,24);const d=x.getImageData(0,0,32,24).data;let L=0;for(let i=0;i<d.length;i+=4)L+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];L/=d.length/4;
+      t.n=L<55?t.n+1:0;const dark=t.n>=2;if(dark!==t.dark){t.dark=dark;if(dark&&flashMode()==='auto'&&t.ok)torchSet(true);else camUi()}}catch(e){}},500)}
+function torchStop(){const t=ui.torch;if(t&&t.timer)clearInterval(t.timer);ui.torch=null}
 /* ---- camera inside the card (no camera app) ---- */
-function camStop(){const s=ui.camStream;ui.camStream=null;if(s)s.getTracks().forEach(t=>t.stop())}
+function camStop(){torchStop();const s=ui.camStream;ui.camStream=null;if(s)s.getTracks().forEach(t=>t.stop())}
 async function camStart(from){
   const u=foodUi();u.mode='starting';u.playing=0;fdMorph(()=>render(),{from});
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no camera');
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false});
     if(foodUi().mode!=='starting'||ui.view!=='food'){s.getTracks().forEach(t=>t.stop());return}
-    ui.camStream=s;u.mode='live';render();
+    ui.camStream=s;u.mode='live';torchStart(s);render();
     const v=$('#foodVid');if(v){v.onplaying=()=>{u.playing=1;v.classList.add('on')};v.srcObject=s;v.play().catch(()=>{})}
   }catch(e){u.mode=null;fdMorph(()=>render(),{to:'.fd-photo'});toast('Camera not available. Pick a photo instead.');setTimeout(()=>{const f=$('#foodFile');f&&f.click()},250)}
 }
@@ -171,7 +203,7 @@ async function foodRead(img,text){
   const tare=img?Math.round(+u.tare||0):0;
   if(tare){const F=foodS();F.tares=[tare,...(F.tares||[]).filter(n=>n!==tare)].slice(0,3);save()}
   try{const r=await foodAsk(img,text,tare);if(foodUi()!==u)return;const tl=r.tare?` (scale ${r.raw} − tare ${r.tare})`:'';
-    if(img&&r.sure&&!foodS().askFirst){const it=foodAdd({...r.res,src:'photo',mine:r.mine||undefined}),k0=foodTotals(foodToday()).kcal-it.kcal;ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);
+    if(img&&r.sure&&!foodS().askFirst){const it=foodAdd({...r.res,src:'photo',mine:r.mine||undefined}),k0=foodTotals(foodToday()).p-it.p;fdThumbSave(it,img);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);
       toast(`Logged · ${it.name} ${it.g} g${r.tare?` (−${r.tare} g plate)`:''} · ${it.kcal} kcal`,()=>{foodS().items=foodS().items.filter(x=>x.id!==it.id);save();ui.food={mode:'result',img,res:{...r.res},note:r.note};render()},'Edit');ev('food-ai',`${it.name} ${it.g} g ${it.kcal} kcal (photo, auto)${tl}`);return}
     u.mode='result';u.res=r.res;u.note=r.note;u.mine=r.mine||'';ev('food-ai',`${r.res.name||'(nothing read)'} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}${tl}${r.issue?' · '+r.note.slice(0,80):''}`)}
   catch(e){if(foodUi()!==u)return;u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=e&&e.code==='offline'?'No connection. Type the numbers, or retake when you\'re online.':'Couldn\'t read that one. Type the numbers, or retake.';ev('food-ai-error',String(e&&e.message||e).slice(0,120))}
@@ -193,6 +225,8 @@ Object.assign(act,{
   foodRetake(){const t=ui.food&&ui.food.tare;ui.food={mode:null,tare:t||0};camStart()},
   foodTare(){const u=foodUi();u.tareOpen=!u.tareOpen;buzz(6);tareSync();if(u.tareOpen&&!u.tare)setTimeout(()=>{const i=$('#fd_tare');i&&i.focus()},180)},
   foodTareSet(d){const u=foodUi();u.tare=Math.max(0,Math.round(+d.g||0));buzz(8);if(!u.tare)u.tareOpen=false;tareSync()},
+  foodFlash(){const m=flashMode(),n=m==='auto'?'on':m==='on'?'off':'auto';S.settings.flash=n;save();buzz(8);
+    const t=ui.torch||{};torchSet(n==='on'||(n==='auto'&&!!t.dark));camUi()},
   foodShoot(){const v=$('#foodVid');if(!v||!v.videoWidth)return;buzz(15);foodShot(shrinkImg(v,v.videoWidth,v.videoHeight))},
   foodGallery(){const f=$('#foodFile');if(f){f.value='';f.click()}},
   foodType(){ui.food={mode:'type',text:''};fdMorph(()=>render(),{from:'.fd-quick .btn:last-child'});setTimeout(()=>{const i=$('#fd_text');i&&i.focus()},60)},
@@ -206,8 +240,8 @@ Object.assign(act,{
     if(x.g&&(x.p>x.g||x.c>x.g||x.f>x.g)){toast('Protein, carbs or fat is more than the food’s weight. Check the numbers.');return}
     if(x.kcal&&macroK>x.kcal*1.5+40){toast(`Those macros add up to about ${fnum(macroK)} kcal, not ${fnum(x.kcal)}. Check the numbers.`);return}
     if(u.editId){const F=foodS(),it=F.items.find(y=>y.id===u.editId);if(it){const old={...it};Object.assign(it,{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f});save();ui.food={mode:null};buzz(12);fdMorph(()=>render());toast(`${x.name} updated`,()=>{Object.assign(it,old);save();render()})}return}
-    const k0=foodTotals(foodToday()).kcal,it=foodAdd({...x,mine:u.mine||undefined});if(u.img)fdThumbSave(it,u.img);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
-  foodShake(){const s=foodS().shake,n=+s.scoops||1,k0=foodTotals(foodToday()).kcal,it=foodAdd({name:s.name+(n===1?'':` · ${n} scoops`),g:Math.round((s.g||0)*n),kcal:Math.round(s.kcal*n),p:Math.round(s.p*n),c:Math.round(s.c*n),f:Math.round(s.f*n),src:'shake'});buzz(15);render();fdCount(k0,0);toast(`Logged · ${it.name} · ${it.p} g protein`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
+    const k0=foodTotals(foodToday()).p,it=foodAdd({...x,mine:u.mine||undefined});if(u.img)fdThumbSave(it,u.img);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
+  foodShake(){const s=foodS().shake,n=+s.scoops||1,k0=foodTotals(foodToday()).p,it=foodAdd({name:s.name+(n===1?'':` · ${n} scoops`),g:Math.round((s.g||0)*n),kcal:Math.round(s.kcal*n),p:Math.round(s.p*n),c:Math.round(s.c*n),f:Math.round(s.f*n),src:'shake'});buzz(15);render();fdCount(k0,0);toast(`Logged · ${it.name} · ${it.p} g protein`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
   foodDel(d){const F=foodS(),x=F.items.find(y=>y.id===d.id);if(!x)return;F.items=F.items.filter(y=>y.id!==d.id);save();if(ui.food&&ui.food.editId===d.id){ui.food={mode:null};fdMorph(()=>render())}else render();toast(`${x.name} deleted`,()=>{F.items.push(x);save();render()})},
   foodEdit(d){const x=foodS().items.find(y=>y.id===d.id);if(!x)return;ui.food={mode:'result',editId:x.id,res:{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f,meal:x.meal},note:x.g?'Change the weight and everything else follows.':''};buzz(6);fdMorph(()=>render());scrollTo({top:0,behavior:'smooth'})},
   foodRemember(){const u=foodUi(),g=id=>(($('#'+id)||{}).value||'').trim(),n=id=>Math.max(0,parseFloat(g(id))||0),w=n('fd_g'),name=g('fd_name');
@@ -264,14 +298,14 @@ function fdMorph(change,o={}){
 }
 /* the calorie ring and number count up to the new total */
 function fdCount(from,delay){
-  const n=$('.fd-ring-n'),fg=$('.fd-ring-fg');if(!n||fdReduce())return;
-  const to=foodTotals(foodToday()).kcal;if(to===from)return;
-  const G=foodS().goals.kcal||1,C=2*Math.PI*34,dash=k=>`${(Math.min(1,k/G)*C).toFixed(1)} ${C.toFixed(1)}`;
-  if(fg&&fg.animate)fg.animate([{strokeDasharray:dash(from)},{strokeDasharray:dash(to)}],{duration:700,delay,easing:FD_EASE,fill:'backwards'});
-  const t0=performance.now()+delay;n.textContent=fnum(from);
-  const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/700)),e=1-Math.pow(1-k,3),m=$('.fd-ring-n');if(!m)return;m.textContent=fnum(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};
-  requestAnimationFrame(step);
-}
+  const arc=$('.fdg-arc');if(!arc||fdReduce())return;
+  const G=foodS().goals.p||1,to=foodTotals(foodToday()).p;if(to===from)return;
+  if(arc.animate)arc.animate([{strokeDasharray:fdgDash(from,G)},{strokeDasharray:fdgDash(to,G)}],{duration:700,delay,easing:FD_EASE,fill:'backwards'});
+  if(to>=G)return;const t0=performance.now()+delay;
+  const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/700)),e=1-Math.pow(1-k,3),m=$('.fdg-n');if(!m)return;
+    m.innerHTML=`${fnum(G-(from+(to-from)*e))}<small>g</small>`;if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step)}
+
 
 /* ---------- Settings › Food: goals, your protein shake (with label reading), ask-before-saving ---------- */
 const SCOOPS=[.5,1,1.5,2];

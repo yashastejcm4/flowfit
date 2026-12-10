@@ -1,5 +1,7 @@
 /* ---------- Filled icon set: solid shapes for every object icon; plain marks (x, +, −, arrows, ticks) stay as bold strokes ---------- */
 Object.assign(ICONS,{
+ flash:'<path d="M13.6 2.2 4.8 13.4c-.4.5 0 1.2.6 1.2h5.2l-1.2 7c-.1.7.8 1.1 1.2.5l8.6-11.3c.4-.5 0-1.2-.6-1.2h-5.2l1.4-6.9c.1-.7-.8-1.1-1.2-.5z"/>',
+ flashOff:'<path d="M13.6 2.2 9.3 7.7l8.1 8.1 2.4-3.1c.4-.5 0-1.2-.6-1.2h-5.2l1.4-6.9c.1-.7-.8-1.1-1.2-.5zM7.4 10.1l-2.6 3.3c-.4.5 0 1.2.6 1.2h5.2l-1.2 7c-.1.7.8 1.1 1.2.5l3.1-4.1z"/><rect x="11.2" y="-1.6" width="1.8" height="27.2" rx=".9" transform="rotate(-45 12 12)"/>',
  /* food macros: protein (shaker, veg-friendly), calories (flame), carbs (wheat), fat (oil drop) */
  protein:'<path fill-rule="evenodd" d="M8.2 2.6h7.6v2.6l1.4 1.4v1.2H6.8V6.6l1.4-1.4zM6.6 9h10.8l-1 11.2a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8zm2.2 4.2v1.6h6.4v-1.6z"/>',
  kcal:'<path fill-rule="evenodd" d="M12.6 2.2c.4 2.6 2 4.3 3.6 6 1.7 1.8 3.3 3.7 3.3 6.7A7.5 7.5 0 0 1 12 22.4a7.5 7.5 0 0 1-7.5-7.5c0-2.8 1.3-4.8 3-6.4.2 1.7 1 3 2.3 3.7-.3-3.8.9-7.4 2.8-10zM12 20.2a3.3 3.3 0 0 0 3.3-3.3c0-1.8-1.2-2.9-2.4-4.1-.3 1.3-1 2.2-2 2.7-.8-.5-1.3-1.1-1.6-1.9a4 4 0 0 0-.6 2.2 3.3 3.3 0 0 0 3.3 3.4z"/>',
@@ -35,4 +37,4 @@ Object.assign(ICONS,{
  send:'<path d="M21.5 2.5 14.6 21.3a.8.8 0 0 1-1.5 0l-2.7-7.2-7.2-2.7a.8.8 0 0 1 0-1.5z"/>',
  search:'<path fill-rule="evenodd" d="M3.0 10.5a7.5 7.5 0 1 0 15.0 0a7.5 7.5 0 1 0 -15.0 0zM5.3 10.5a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0z"/><path d="M15.6 17.3a1.2 1.2 0 0 1 1.7-1.7l4.1 4.1a1.2 1.2 0 0 1-1.7 1.7z"/>'
 });
-const ICONF=new Set(["protein", "kcal", "carbs", "fat", "home", "dumbbell", "grid", "plan", "chart", "user", "calendar", "trophy", "target", "copy", "trash", "download", "upload", "clip", "camera", "image", "cup", "scale", "pencil", "clock", "flag", "layers", "heart", "ruler", "cake", "eye", "chat", "send", "search", "flame", "bolt", "coach", "star", "menu", "dots", "play", "pause"]);
+const ICONF=new Set(["flash", "flashOff", "protein", "kcal", "carbs", "fat", "home", "dumbbell", "grid", "plan", "chart", "user", "calendar", "trophy", "target", "copy", "trash", "download", "upload", "clip", "camera", "image", "cup", "scale", "pencil", "clock", "flag", "layers", "heart", "ruler", "cake", "eye", "chat", "send", "search", "flame", "bolt", "coach", "star", "menu", "dots", "play", "pause"]);

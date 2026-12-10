@@ -84,3 +84,31 @@
 .fdc-m>span{display:flex;align-items:center;white-space:nowrap;min-width:0}
 .fdc-m svg{color:var(--faint);margin-right:5px}
 .fdc-m em{font-style:normal;color:var(--muted);margin-left:3px}
+
+/* today's totals: protein ring + three columns */
+.fdg{display:block;width:100%;padding:20px 18px 18px;text-align:center}
+.fdg-w{position:relative;width:210px;height:186px;margin:0 auto}
+.fdg-bg,.fdg-arc{fill:none;stroke-width:14;stroke-linecap:round}
+.fdg-bg{stroke:var(--surface-3)}
+.fdg-arc{stroke:var(--accent);transition:stroke-dasharray .6s var(--ease)}
+.fdg-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:8px;color:var(--accent-fg)}
+.fdg-n{margin-top:8px;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--fg);font-variant-numeric:tabular-nums}
+.fdg-n small{font-size:18px;font-weight:600;margin-left:2px}
+.fdg-mid span{font-size:13px;color:var(--muted);margin-top:6px}
+.fdg-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:4px;text-align:left}
+.fdg-v{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fdg-v b{font-weight:600}.fdg-v b.over{color:var(--accent-fg)}
+.fdg-v em{font-style:normal;font-size:13px;color:var(--muted);margin-left:4px}
+.fdg-t{height:5px;border-radius:3px;background:var(--surface-3);margin:8px 0 9px;overflow:hidden}
+.fdg-t i{display:block;height:100%;border-radius:3px;background:var(--muted);transition:width .6s var(--ease)}
+.fdg-t.over i{background:var(--accent)}
+.fdg-l{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+.fdg-l svg{color:var(--faint)}
+/* camera: controls sit in a strip above the guide, the hint in a strip below it, so nothing touches the dashed lines */
+.fd-cam{aspect-ratio:4/5}
+.fd-guide{inset:64px 16px 60px}
+.fd-x,.fd-flashb{top:12px;height:40px;border:0;background:rgba(0,0,0,.55);color:#fff}
+.fd-x{width:40px;right:12px}
+.fd-flashb{position:absolute;left:12px;display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 11px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.fd-flashb.lit{background:#fff;color:#111}
+.fd-flashb:active,.fd-x:active{transform:scale(.94)}
