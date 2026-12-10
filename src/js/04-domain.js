@@ -287,7 +287,10 @@ function commit(a){
   if(!exs.length) return null;
   const now=Date.now(), last=a.lastAt||a.started||now;
   /* if Save was tapped long after the last set, end the workout a few minutes after that set */
-  const s={id:a.sid||uid(),date:a.date,dayId:a.dayId,dayName:a.dayName,start:a.started||now,end:a.date===todayISO()?Math.min(now,last+8*60000):last,exercises:exs};if(a.pump&&Object.keys(a.pump).length)s.pump={...a.pump};if(a.check)s.check=a.check;
+  /* time actually training: long pauses (app left open, a set ticked hours early) don't count */
+  const ticks=a.exercises.filter(e=>!e.skipped).flatMap(e=>e.sets.filter(x=>x.done).map(x=>x.doneAt)).filter(Boolean).sort((x,y)=>x-y);let act=ticks.length?2*60000:0;for(let i=1;i<ticks.length;i++){const g=ticks[i]-ticks[i-1];act+=g>45*60000?3*60000:g}
+  const endT=a.date===todayISO()?Math.min(now,last+8*60000):last,start0=a.started||now,start=ticks.length>1&&endT-start0>act+15*60000?Math.max(start0,endT-act-5*60000):start0;
+  const s={id:a.sid||uid(),date:a.date,dayId:a.dayId,dayName:a.dayName,start,end:a.date===todayISO()?Math.min(now,last+8*60000):last,exercises:exs};if(a.pump&&Object.keys(a.pump).length)s.pump={...a.pump};if(a.check)s.check=a.check;
   if(a.ready)s.ready=a.ready; if(a.readyScore!=null)s.readyScore=a.readyScore; s.coachMode=coachMode(); s.build=myBuild()||''; if(a.phase)s.phase=a.phase; if(a.say)s.coachSaid=a.say;
   const sk=a.exercises.filter(e=>e.skipped).map(e=>e.name); if(sk.length)s.skipped=sk;
   decClose(a,s);

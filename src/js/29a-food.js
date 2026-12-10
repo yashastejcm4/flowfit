@@ -130,7 +130,7 @@ async function foodRead(img,text){
   try{const r=await foodAsk(img,text,tare);if(foodUi()!==u)return;const tl=r.tare?` (scale ${r.raw} − tare ${r.tare})`:'';
     if(img&&r.sure&&!foodS().askFirst){const it=foodAdd({...r.res,src:'photo'}),k0=foodTotals(foodToday()).kcal-it.kcal;ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);
       toast(`Logged · ${it.name} ${it.g} g${r.tare?` (−${r.tare} g plate)`:''} · ${it.kcal} kcal`,()=>{foodS().items=foodS().items.filter(x=>x.id!==it.id);save();ui.food={mode:'result',img,res:{...r.res},note:r.note};render()},'Edit');ev('food-ai',`${it.name} ${it.g} g ${it.kcal} kcal (photo, auto)${tl}`);return}
-    u.mode='result';u.res=r.res;u.note=r.note;ev('food-ai',`${r.res.name} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}${tl}`)}
+    u.mode='result';u.res=r.res;u.note=r.note;ev('food-ai',`${r.res.name||'(nothing read)'} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}${tl}${r.issue?' · '+r.note.slice(0,80):''}`)}
   catch(e){if(foodUi()!==u)return;u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=e&&e.code==='offline'?'No connection. Type the numbers, or retake when you\'re online.':'Couldn\'t read that one. Type the numbers, or retake.';ev('food-ai-error',String(e&&e.message||e).slice(0,120))}
   fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});
 }

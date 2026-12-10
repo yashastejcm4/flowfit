@@ -26,7 +26,7 @@ function viewProfile(){
    <div class="row"><input id="wLog" class="field grow" inputmode="decimal" data-num="dec" enterkeyhint="done" value="${w!=null?fmtW(w):''}" aria-label="Today's weight in ${U()}"><button class="btn btn-primary tap" style="flex:none" data-a="logWeight">Log weight</button></div>
    <div class="stats3">
     <div class="stat"><div class="k">Streak</div><div class="v">${st.cur}<small> best ${st.best}</small></div></div>
-    <div class="stat"><div class="k">Last 30 days</div><div class="v">${n30}</div></div>
+    <div class="stat"><div class="k">Workouts</div><div class="v">${n30}<small> / 30 d</small></div></div>
     <div class="stat"><div class="k">Best lift</div><div class="v">${(()=>{const pr=prList()[0];return pr?`${fmtW(pr.w)}<small> ${U()}</small>`:'—'})()}</div></div></div>
   </section>
 
@@ -46,10 +46,10 @@ function profSettings(sec){
   const all=`  <div class="sec"><h2>Training</h2></div>
   <section class="grp">
    ${LINK('setupOpen','Your profile',esc(about)+(tr&&tr.protect?`<br>Protect: ${esc(tr.protect)}`:''),tr?'':'Set up')}
-   ${LI('Workouts per week','How many days you train',stepper('freq','freq',p.freq,'days',1,'workouts per week'))}
+   ${LI('Days a week','How often you train',stepper('freq','freq',p.freq,'days',1,'workouts per week'))}
    ${LINK('openPlanSet','Weekly plan',esc(phaseShort(ph)))}
    <div class="li col"><div class="lt"><b>Focus muscles</b><span>${pg.priority.length?`${esc(pg.priority.join(' and '))} ${pg.priority.length>1?'get':'gets'} extra sets and ${pg.priority.length>1?'come':'comes'} first`:'Pick up to 2. They get extra sets.'}</span></div><div class="mchips">${VGROUPS.map(m=>`<button class="chip tap" aria-pressed="${pg.priority.includes(m)}" data-a="progPrio" data-m="${m}">${m}</button>`).join('')}</div></div>
-   ${LI('Rest timer','Default time. Adjusts to each exercise.',stepper('restDef','rest',S.settings.rest,'s',15,'rest in seconds'))}
+   ${LI('Rest timer','Default. Each exercise adjusts it.',stepper('restDef','rest',S.settings.rest,'s',15,'rest in seconds'))}
    ${LI('Protein tips','Daily protein target on Progress',SWITCH('nutriToggle',nutriOn(),'Protein tips'))}
   </section>
 
@@ -72,7 +72,8 @@ function profSettings(sec){
   <div class="sec"><h2>App</h2></div>
   <section class="grp">
    ${LI('Units','',SEG('unit',S.settings.unit,['kg','lb']))}
-   ${LI('Appearance','',`<div class="app-look">${SEG('theme',S.settings.theme,['auto','dark','light'])}<button class="acc-dot tap" id="accDot" data-a="openAccent" aria-label="Accent colour" style="background:${accNow()}"></button></div>`)}
+   ${LI('Theme','',SEG('theme',S.settings.theme,['auto','dark','light']))}
+   ${LI('Accent colour','',`<button class="acc-dot tap" id="accDot" data-a="openAccent" aria-label="Change accent colour" style="background:${accNow()}"></button>`)}
    ${LI('Exercise guides','Pictures and steps. Uses internet.',SWITCH('guidesToggle',guidesOn(),'Exercise guides'))}
    ${isNative()?remRow():''}
    ${LINK('openCredits','Credits','Exercise libraries and licences')}

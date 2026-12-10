@@ -67,14 +67,14 @@ function reportFull(){
 function pHistory(){
   const t=todayISO(), ws=weekStart(t), goal=S.profile.freq, wk=weekSessions(ws);
   const vol=wk.reduce((a,s)=>a+sessVol(s),0), prs30=prList().filter(p=>diffDays(p.date,t)<=30).length;
-  let h=`<div class="stats3"><div class="stat"><div class="k">This week</div><div class="v tn">${wk.length}<small>/${goal}</small></div></div><div class="stat"><div class="k">This month</div><div class="v tn">${S.sessions.filter(x=>x.date.slice(0,7)===todayISO().slice(0,7)).length}<small> workouts</small></div></div><div class="stat"><div class="k">New bests</div><div class="v tn">${prs30}<small> in 30 days</small></div></div></div>`;
+  let h=`<div class="stats3"><div class="stat"><div class="k">This week</div><div class="v tn">${wk.length}<small>/${goal}</small></div></div><div class="stat"><div class="k">This month</div><div class="v tn">${S.sessions.filter(x=>x.date.slice(0,7)===todayISO().slice(0,7)).length}<small> workouts</small></div></div><div class="stat"><div class="k">New bests</div><div class="v tn">${prs30}<small> / 30 d</small></div></div></div>`;
   const weeks=[...Array(8)].map((_,k)=>addDays(ws,-7*k)); let hit=0;
   const rows=weeks.map(w=>{const n=weekSessions(w).length; if(n>=goal)hit++;
     return `<div class="cw"><span>${fmtD(w)}</span>${[0,1,2,3,4,5,6].map(i=>{const d=addDays(w,i);return `<i class="${S.sessions.some(s=>s.date===d)?'on':''} ${d>t?'fut':''}"></i>`}).join('')}<span class="r ${n>=goal?'c-lime':''}">${n}/${goal}</span></div>`}).join('');
   h+=`<section class="card"><div class="card-top"><h3>Showing up</h3><span class="sm muted">${hit} of 8 weeks on target</span></div><div class="cw head"><span></span>${['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('')}<span></span></div><div class="consist">${rows}</div></section>`;
   const ss=sorted().slice().reverse(), groups=[];
   ss.forEach(s=>{const w=weekStart(s.date);let g=groups.at(-1);if(!g||g.w!==w){g={w,list:[]};groups.push(g)}g.list.push(s)});
-  h+=groups.length?groups.map(g=>`<div class="sec"><h2>Week of ${fmtD(g.w)}</h2><span class="sm muted tn">${g.list.length} workout${g.list.length>1?'s':''}</span></div><section class="grp">${g.list.map(s=>LINK2('openDay',s.date,esc(s.dayName),`${WD[parseISO(s.date).getDay()].slice(0,3)} ${fmtD(s.date)} · ${sessSets(s)} set${sessSets(s)===1?'':'s'} · ${Math.max(1,Math.round((s.end-s.start)/60000))} min`)).join('')}</section>`).join(''):`<section class="card empty"><h3>No workouts yet</h3><p>Saved workouts show up here, grouped by week.</p></section>`;
+  h+=groups.length?groups.map(g=>`<div class="sec"><h2>Week of ${fmtD(g.w)}</h2><span class="sm muted tn">${g.list.length} workout${g.list.length>1?'s':''}</span></div><section class="grp">${g.list.map(s=>LINK2('openDay',s.date,esc(s.dayName),`${WD[parseISO(s.date).getDay()].slice(0,1)+WD[parseISO(s.date).getDay()].slice(1,3).toLowerCase()} ${fmtD(s.date)} · ${sessSets(s)} set${sessSets(s)===1?'':'s'} · ${Math.max(1,Math.round((s.end-s.start)/60000))} min`)).join('')}</section>`).join(''):`<section class="card empty"><h3>No workouts yet</h3><p>Saved workouts show up here, grouped by week.</p></section>`;
   return h;
 }
 const LINK2=(a,d,title,sub)=>`<button class="li tap" data-a="${a}" data-d="${d}"><div class="lt"><b>${title}</b><span>${sub}</span></div><span class="lv">${I('chevR',16)}</span></button>`;

@@ -37,7 +37,7 @@ function answerTxt(kind,o){
   if(!o||typeof o!=='object')return flatTxt(o);
   const kgx=(w,r)=>`${fmtW(w)} kg × ${r}`;
   try{
-    if(kind==='trainer')return `${o.decision==='done'?'Stop this exercise':o.decision==='extra'?`One more set: ${kgx(o.weight,o.reps)}`:`Next set: ${kgx(o.weight,o.reps)}`}${o.decision!=='done'?`, ${o.effort} reps left, rest ${o.rest}s`:''}. “${o.say||''}”`;
+    if(kind==='trainer')return `${o.decision==='done'?'Stop this exercise':o.decision==='extra'?`One more set: ${kgx(o.weight,o.reps)}`:`Next set: ${kgx(o.weight,o.reps)}`}${o.decision!=='done'?`, ${o.effort} rep${o.effort==1?'':'s'} left, rest ${o.rest}s`:''}. “${o.say||''}”`;
     if(kind==='session')return (o.exercises||[]).map(x=>`${x.exercise}: ${x.sets} × ${kgx(x.weight,x.reps)}, rest ${x.rest}s. ${x.cue||''}`).join('\n')+(o.say?`\n“${o.say}”`:'');
     if(kind==='report')return [o.headline,o.summary,...(o.wins||[]).map(w=>'Win: '+(w.text||'')),...(o.watch||[]).map(w=>'Watch: '+(w.text||'')),...(o.nextWeek||[]).map(n=>`Next week: ${n.title} (${n.exercise||'all'}${n.value!=null?', '+n.value:''}). ${n.reason||''}`)].filter(Boolean).join('\n');
     if(kind==='recap')return `Better: ${o.improved||''}\nNext: ${o.next||''}`;

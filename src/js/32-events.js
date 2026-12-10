@@ -8,7 +8,7 @@ document.addEventListener('pointerdown',e=>{
   host.appendChild(s); s.addEventListener('animationend',()=>s.remove()); setTimeout(()=>s.remove(),450);
   buzz(5);
 },{passive:true});
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList.contains('xm')){t.classList.add('broken');const b=t.closest('.thumb');if(b){b.classList.add('nopic');if(!b.querySelector('svg'))b.insertAdjacentHTML('beforeend',I('dumbbell',20))}}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList.contains('xm')){t.classList.add('broken');const b=t.closest('.thumb,.xc-pic');if(b){b.classList.add('nopic');if(!b.querySelector('svg'))b.insertAdjacentHTML('beforeend',I('dumbbell',b.classList.contains('xc-pic')?36:20))}}},true);
 Object.assign(act,OB_ACT);
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('xm')){t.classList.remove('broken');const v=t.closest('.mviewer');if(v)v.classList.add('lit')}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=act[el.dataset.a];if(f)f(el.dataset,el,e)});
