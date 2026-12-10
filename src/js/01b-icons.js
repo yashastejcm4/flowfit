@@ -1,5 +1,10 @@
 /* ---------- Filled icon set: solid shapes for every object icon; plain marks (x, +, −, arrows, ticks) stay as bold strokes ---------- */
 Object.assign(ICONS,{
+ /* food macros: protein (shaker, veg-friendly), calories (flame), carbs (wheat), fat (oil drop) */
+ protein:'<path fill-rule="evenodd" d="M8.2 2.6h7.6v2.6l1.4 1.4v1.2H6.8V6.6l1.4-1.4zM6.6 9h10.8l-1 11.2a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8zm2.2 4.2v1.6h6.4v-1.6z"/>',
+ kcal:'<path fill-rule="evenodd" d="M12.6 2.2c.4 2.6 2 4.3 3.6 6 1.7 1.8 3.3 3.7 3.3 6.7A7.5 7.5 0 0 1 12 22.4a7.5 7.5 0 0 1-7.5-7.5c0-2.8 1.3-4.8 3-6.4.2 1.7 1 3 2.3 3.7-.3-3.8.9-7.4 2.8-10zM12 20.2a3.3 3.3 0 0 0 3.3-3.3c0-1.8-1.2-2.9-2.4-4.1-.3 1.3-1 2.2-2 2.7-.8-.5-1.3-1.1-1.6-1.9a4 4 0 0 0-.6 2.2 3.3 3.3 0 0 0 3.3 3.4z"/>',
+ carbs:'<path d="M11.2 12.5h1.6V22h-1.6z"/><ellipse cx="12" cy="4.4" rx="1.9" ry="3"/><ellipse cx="8.6" cy="8.6" rx="1.8" ry="3.2" transform="rotate(-38 8.6 8.6)"/><ellipse cx="15.4" cy="8.6" rx="1.8" ry="3.2" transform="rotate(38 15.4 8.6)"/><ellipse cx="8.6" cy="13.6" rx="1.8" ry="3.2" transform="rotate(-38 8.6 13.6)"/><ellipse cx="15.4" cy="13.6" rx="1.8" ry="3.2" transform="rotate(38 15.4 13.6)"/>',
+ fat:'<path fill-rule="evenodd" d="M12 2.4c2.9 3.6 6.8 8 6.8 12.2A6.8 6.8 0 0 1 12 21.4a6.8 6.8 0 0 1-6.8-6.8C5.2 10.4 9.1 6 12 2.4zm-3.5 12.3a.9.9 0 0 0-1.1.6 4.8 4.8 0 0 0 3.4 4 .9.9 0 1 0 .5-1.7 3 3 0 0 1-2.1-2.4.9.9 0 0 0-.7-.5z"/>',
  home:'<path d="M10.6 3.5a2.2 2.2 0 0 1 2.8 0l6.8 5.6c.5.4.8 1 .8 1.7V19a2 2 0 0 1-2 2h-4v-5.2a1.3 1.3 0 0 0-1.3-1.3h-3.4A1.3 1.3 0 0 0 9 15.8V21H5a2 2 0 0 1-2-2v-8.2c0-.7.3-1.3.8-1.7z"/>',
  dumbbell:'<rect x="1.8" y="9" width="3" height="6" rx="1.3"/><rect x="5.3" y="6" width="3.8" height="12" rx="1.6"/><rect x="8.6" y="10.8" width="6.8" height="2.4" rx="1"/><rect x="14.9" y="6" width="3.8" height="12" rx="1.6"/><rect x="19.2" y="9" width="3" height="6" rx="1.3"/>',
  grid:'<rect x="3.5" y="3.5" width="7.4" height="7.4" rx="2.2"/><rect x="13.1" y="3.5" width="7.4" height="7.4" rx="2.2"/><rect x="3.5" y="13.1" width="7.4" height="7.4" rx="2.2"/><rect x="13.1" y="13.1" width="7.4" height="7.4" rx="2.2"/>',
@@ -30,4 +35,4 @@ Object.assign(ICONS,{
  send:'<path d="M21.5 2.5 14.6 21.3a.8.8 0 0 1-1.5 0l-2.7-7.2-7.2-2.7a.8.8 0 0 1 0-1.5z"/>',
  search:'<path fill-rule="evenodd" d="M3.0 10.5a7.5 7.5 0 1 0 15.0 0a7.5 7.5 0 1 0 -15.0 0zM5.3 10.5a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0z"/><path d="M15.6 17.3a1.2 1.2 0 0 1 1.7-1.7l4.1 4.1a1.2 1.2 0 0 1-1.7 1.7z"/>'
 });
-const ICONF=new Set(["home", "dumbbell", "grid", "plan", "chart", "user", "calendar", "trophy", "target", "copy", "trash", "download", "upload", "clip", "camera", "image", "cup", "scale", "pencil", "clock", "flag", "layers", "heart", "ruler", "cake", "eye", "chat", "send", "search", "flame", "bolt", "coach", "star", "menu", "dots", "play", "pause"]);
+const ICONF=new Set(["protein", "kcal", "carbs", "fat", "home", "dumbbell", "grid", "plan", "chart", "user", "calendar", "trophy", "target", "copy", "trash", "download", "upload", "clip", "camera", "image", "cup", "scale", "pencil", "clock", "flag", "layers", "heart", "ruler", "cake", "eye", "chat", "send", "search", "flame", "bolt", "coach", "star", "menu", "dots", "play", "pause"]);

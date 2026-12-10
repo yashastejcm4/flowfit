@@ -47,8 +47,7 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
     const r=u.res||{},inp=(k,l,suf)=>`<label class="fd-f"><span>${l}</span><span class="fd-in"><input id="fd_${k}" inputmode="${k==='name'?'text':'decimal'}" value="${esc(r[k]==null?'':String(r[k]))}" data-k="${k}">${suf?`<em>${suf}</em>`:''}</span></label>`;
     card=`<div class="fd-card fd-res">${u.img?`<img class="fd-thumb" src="${u.img}" alt="">`:''}
       <label class="fd-f fd-name"><span>Food</span><span class="fd-in"><input id="fd_name" value="${esc(r.name||'')}" placeholder="Rice and dal" data-k="name"></span></label>
-      <div class="fd-grid">${inp('g','Weight','g')}${inp('kcal','Calories','')}${inp('p','Protein','g')}${inp('c','Carbs','g')}${inp('f','Fat','g')}
-        <label class="fd-f"><span>Meal</span><span class="fd-in"><select id="fd_meal">${['Breakfast','Lunch','Snack','Dinner'].map(m=>`<option${(r.meal||mealNow())===m?' selected':''}>${m}</option>`).join('')}</select></span></label></div>
+      <div class="fd-grid"><div class="fd-wide">${inp('p','Protein','g')}</div>${inp('g','Weight','g')}${inp('kcal','Calories','')}${inp('c','Carbs','g')}${inp('f','Fat','g')}</div>
       ${u.note?`<p class="fd-note">${esc(u.note)}</p>`:''}
       <button class="fd-mine tap${u.remembered?' on':''}" data-a="foodRemember">${I(u.remembered?'check':'plus',16)}<span>${u.remembered?'Saved to My foods':'Remember this food'}</span></button></div>`;
     actions=u.editId?`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodSave">Save changes</button><div class="fd-act2"><button class="btn btn-ghost btn-block tap" data-a="foodClose">Cancel</button><button class="btn btn-ghost btn-block tap fd-delb" data-a="foodDel" data-id="${u.editId}">${I('trash',16)} Delete</button></div></div>`
@@ -60,13 +59,40 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
   }
   if(!u.mode) actions=`<button class="btn btn-primary btn-block tap fd-photo" data-a="foodCam">${I('camera',20)}<span>Take a photo</span></button>
     <div class="fd-quick"><button class="btn btn-ghost tap" data-a="foodShake">${I('cup',18)}<span>Shake</span></button><button class="btn btn-ghost tap fd-up" data-a="foodGallery">${I('image',18)}<span>Upload</span></button><button class="btn btn-ghost tap" data-a="foodType">${I('pencil',18)}<span>Type it</span></button></div>`;
-  const meals=['Breakfast','Lunch','Snack','Dinner'].map(m=>{const its=list.filter(x=>x.meal===m);if(!its.length)return '';
-    return `<div class="flabel">${m} <span class="muted">· ${fnum(foodTotals(its).kcal)} kcal</span></div><section class="grp flat">${its.map(x=>`<div class="li fd-item"><button class="fd-open tap" data-a="foodEdit" data-id="${x.id}" aria-label="Edit ${esc(x.name)}"><span class="lt"><b>${esc(x.name)}</b><span>${x.g?fnum(x.g)+' g · ':''}${fnum(x.kcal)} kcal${x.mine?' · your label':''}</span></span><span class="fd-p">${fnum(x.p)} g protein</span></button><button class="fd-del tap" data-a="foodDel" data-id="${x.id}" aria-label="Delete ${esc(x.name)}">${I('x',16)}</button></div>`).join('')}</section>`}).join('');
+  const cards=list.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(fdCard).join('');
   return `<header class="hello"><div class="who"><h1>Food</h1><p class="muted fd-date">${esc(date)}</p></div>${topActs()}</header>
     <input type="file" id="foodFile" accept="image/*" hidden>
     <div id="fdTop">${card}${actions}</div>
-    <div id="fdList">${meals||`<p class="muted fd-empty">Nothing logged today. Take or upload a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
+    <div id="fdList">${cards?`<div class="flabel">Logged today</div><div class="fdc-list">${cards}</div>`:`<p class="muted fd-empty">Nothing logged today. Take or upload a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
 }
+
+/* ---- one logged food: photo on the left, protein first, then calories, carbs and fat in one row ---- */
+const fdTime=x=>x.at?new Date(x.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase():'';
+function fdTile(x){const t=FD_TH.get(x.id);if(t)return `<img src="${t}" alt="">`;if(x.th)fdThumbLoad(x.id);
+  return I(x.src==='shake'?'cup':x.src==='photo'?'image':'pencil',26)}
+function fdCard(x){return `<button class="fdc tap" data-a="foodEdit" data-id="${x.id}" aria-label="${esc(x.name)}, ${fnum(x.p)} g protein, ${fnum(x.kcal)} kcal, ${fnum(x.c)} g carbs, ${fnum(x.f)} g fat. Edit">
+  <span class="fdc-th" data-th="${x.id}">${fdTile(x)}</span>
+  <span class="fdc-bd"><span class="fdc-r1"><b>${esc(x.name)}</b><time>${fdTime(x)}</time></span>
+   <span class="fdc-p">${I('protein',20)}<b>${fnum(x.p)}</b><small>g protein</small></span>
+   <span class="fdc-m"><span>${I('kcal',14)}${fnum(x.kcal)}<em>kcal</em></span><span>${I('carbs',14)}${fnum(x.c)}<em>g</em></span><span>${I('fat',14)}${fnum(x.f)}<em>g</em></span></span></span></button>`}
+
+/* ---- food thumbnails: a 192 px square JPEG (~10 KB) kept on this phone in its own small database,
+   never in the main app data (that has a few-MB limit) and never sent anywhere. The full photo isn't kept. ---- */
+const FD_TH=new Map();let fdDb=null;
+function fdIdb(){return fdDb||(fdDb=new Promise((ok,no)=>{if(!window.indexedDB)return no();const r=indexedDB.open('flowfit-food',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('th');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+function fdTx(mode,fn){return fdIdb().then(db=>new Promise((ok,no)=>{const t=db.transaction('th',mode),st=t.objectStore('th'),r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)}))}
+function fdThumbMake(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const S0=192,c=document.createElement('canvas');c.width=c.height=S0;
+  const m=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-m)/2,sy=(im.naturalHeight-m)/2;
+  c.getContext('2d').drawImage(im,sx,sy,m,m,0,0,S0,S0);ok(c.toDataURL('image/jpeg',.72))};im.onerror=no;im.src=src})}
+function fdThumbSave(it,img){fdThumbMake(img).then(t=>{FD_TH.set(it.id,t);it.th=1;save();
+  const el=document.querySelector(`[data-th="${it.id}"]`);if(el)el.innerHTML=`<img src="${t}" alt="">`;return fdTx('readwrite',st=>st.put(t,it.id))}).catch(()=>{})}
+const fdThLoading=new Set();
+function fdThumbLoad(id){if(fdThLoading.has(id))return;fdThLoading.add(id);
+  fdTx('readonly',st=>st.get(id)).then(t=>{if(!t)return;FD_TH.set(id,t);const el=document.querySelector(`[data-th="${id}"]`);if(el)el.innerHTML=`<img src="${t}" alt="">`}).catch(()=>{}).finally(()=>fdThLoading.delete(id))}
+/* thumbnails whose food was deleted (and not undone) are cleared out a while after start */
+setTimeout(()=>{fdTx('readonly',st=>st.getAllKeys()).then(keys=>{const live=new Set(foodS().items.map(x=>x.id)),gone=(keys||[]).filter(k=>!live.has(k));
+  if(gone.length)fdTx('readwrite',st=>{gone.forEach(k=>st.delete(k))})}).catch(()=>{})},15000);
 
 /* ---- camera inside the card (no camera app) ---- */
 function camStop(){const s=ui.camStream;ui.camStream=null;if(s)s.getTracks().forEach(t=>t.stop())}
@@ -173,14 +199,14 @@ Object.assign(act,{
   foodTypeGo(){const t=(($('#fd_text')||{}).value||'').trim();if(!t){toast('Type what you ate');return}const u=ui.food={mode:'reading',text:t,img:null};
     if(!getKey()){foodRead(null,t);return}fdMorph(()=>render());foodRead(null,t)},
   foodSave(){const u=foodUi(),g=id=>(($('#'+id)||{}).value||'').trim(),n=id=>Math.max(0,Math.round(parseFloat(g(id))||0));
-    const x={name:g('fd_name')||'Food',g:n('fd_g'),kcal:n('fd_kcal'),p:n('fd_p'),c:n('fd_c'),f:n('fd_f'),meal:g('fd_meal')||mealNow(),src:u.img?'photo':u.text?'typed':'manual'};
+    const x={name:g('fd_name')||'Food',g:n('fd_g'),kcal:n('fd_kcal'),p:n('fd_p'),c:n('fd_c'),f:n('fd_f'),meal:mealNow(),src:u.img?'photo':u.text?'typed':'manual'};
     if(!x.kcal&&!x.p){toast('Add at least the calories');return}
     /* catch typos: protein, carbs or fat can't weigh more than the food itself, and the calories have to roughly add up */
     const macroK=x.p*4+x.c*4+x.f*9;
     if(x.g&&(x.p>x.g||x.c>x.g||x.f>x.g)){toast('Protein, carbs or fat is more than the food’s weight. Check the numbers.');return}
     if(x.kcal&&macroK>x.kcal*1.5+40){toast(`Those macros add up to about ${fnum(macroK)} kcal, not ${fnum(x.kcal)}. Check the numbers.`);return}
-    if(u.editId){const F=foodS(),it=F.items.find(y=>y.id===u.editId);if(it){const old={...it};Object.assign(it,{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f,meal:x.meal});save();ui.food={mode:null};buzz(12);fdMorph(()=>render());toast(`${x.name} updated`,()=>{Object.assign(it,old);save();render()})}return}
-    const k0=foodTotals(foodToday()).kcal,it=foodAdd({...x,mine:u.mine||undefined});ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
+    if(u.editId){const F=foodS(),it=F.items.find(y=>y.id===u.editId);if(it){const old={...it};Object.assign(it,{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f});save();ui.food={mode:null};buzz(12);fdMorph(()=>render());toast(`${x.name} updated`,()=>{Object.assign(it,old);save();render()})}return}
+    const k0=foodTotals(foodToday()).kcal,it=foodAdd({...x,mine:u.mine||undefined});if(u.img)fdThumbSave(it,u.img);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
   foodShake(){const s=foodS().shake,n=+s.scoops||1,k0=foodTotals(foodToday()).kcal,it=foodAdd({name:s.name+(n===1?'':` · ${n} scoops`),g:Math.round((s.g||0)*n),kcal:Math.round(s.kcal*n),p:Math.round(s.p*n),c:Math.round(s.c*n),f:Math.round(s.f*n),src:'shake'});buzz(15);render();fdCount(k0,0);toast(`Logged · ${it.name} · ${it.p} g protein`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
   foodDel(d){const F=foodS(),x=F.items.find(y=>y.id===d.id);if(!x)return;F.items=F.items.filter(y=>y.id!==d.id);save();if(ui.food&&ui.food.editId===d.id){ui.food={mode:null};fdMorph(()=>render())}else render();toast(`${x.name} deleted`,()=>{F.items.push(x);save();render()})},
   foodEdit(d){const x=foodS().items.find(y=>y.id===d.id);if(!x)return;ui.food={mode:'result',editId:x.id,res:{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f,meal:x.meal},note:x.g?'Change the weight and everything else follows.':''};buzz(6);fdMorph(()=>render());scrollTo({top:0,behavior:'smooth'})},
