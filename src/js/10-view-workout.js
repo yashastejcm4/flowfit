@@ -45,6 +45,7 @@ function exCard(e,i){
   let note='';
   if(ui.busy['set:'+e.id]) note=`<div class="note ai">${aiTag(true)}<span class="muted">Reading that set…</span></div>`;
   else if(e.sug&&nx>=0&&(e.sug.src==='ai'||Math.abs(e.sug.w-e.sets[nx].w)>0.01||e.sug.reps&&e.sug.r!==e.sets[nx].r)) note=`<div class="note ${e.sug.src==='ai'?'ai':e.sug.dir}">${e.sug.src==='ai'?aiTag():''}<span>${esc(e.sug.src==='ai'&&ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000?ui.coachSay.text:e.sug.why)}</span></div>`;
+  else if(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000) note=`<div class="note ai"><span class="ai-tag" role="img" aria-label="${ui.coachSay.src==='app'?'App':'Coach'}">${aiMark(20,'idle',ui.coachSay.src==='app')}</span><span>${esc(ui.coachSay.text)}</span></div>`;
   return `<section class="card exc ex open ${all?'allDone':''}" id="ex-${e.id}">${head}<div class="ex-body"><div class="ex-in">
    ${lp?`<div class="ex-last">Last time ${fmtW(lp.w)} ${U()} × ${(r=>r.length>4?r.slice(0,4).join(', ')+` +${r.length-4} more`:r.join(', '))(lp.sets.map(x=>x.r))}</div>`:''}
    ${targetLine(e,i)}
@@ -53,7 +54,7 @@ function exCard(e,i){
     <div><div class="stp-l">Reps</div><div class="stp" id="sr-${e.id}"><button class="tap" data-a="stepR" data-i="${i}" data-d="-1" aria-label="Fewer reps">${I('minus',18)}</button><input id="r-${e.id}" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" data-num="int" data-c="setR" data-i="${i}" value="${s.r}" aria-label="Reps for set ${c+1}"><button class="tap" data-a="stepR" data-i="${i}" data-d="1" aria-label="More reps">${I('plus',18)}</button></div></div>
    </div>
    <div class="sets">${(()=>{let k=-1;e.sets.forEach((y,q)=>{if(y.done)k=q});lastTick=k})(),''}${e.sets.map((x,j)=>`${x.drop?'<div class="dropw">':''}<div class="set ${j===c?'cur':''} ${x.done?'done':''}${x.drop?' drop':''}" data-a="pickSet" data-i="${i}" data-j="${j}">
-     <span class="n">${x.drop?'Drop':x.bonus?'Extra':'Set '+(j+1-e.sets.slice(0,j).filter(y=>y.drop).length)}</span><span class="w">${fmtW(x.w)} ${U()} × ${x.r}${x.done?(x.feel&&!(j===lastTick&&!e.sets.some(y=>y.drop&&!y.done))?` <span class="feelt">${{easy:'Easy',good:'Good',hard:'Hard'}[x.feel]}</span>`:''):x.rir!=null?` <span class="rir ${x.rir===0?'fail':''}">${rirText(x.rir)}</span>`:''}</span>
+     <span class="n">${x.drop?'Drop':x.bonus?'Extra':'Set '+(j+1-e.sets.slice(0,j).filter(y=>y.drop).length)}</span><span class="w"><span class="wv"${!x.done&&x.chgAt&&Date.now()-x.chgAt<4000?` data-chg="${e.id}:${j}:${x.chgAt}"`:''}>${fmtW(x.w)} ${U()} × ${x.r}</span>${x.done?(x.feel&&!(j===lastTick&&!e.sets.some(y=>y.drop&&!y.done))?` <span class="feelt">${{easy:'Easy',good:'Good',hard:'Hard'}[x.feel]}</span>`:''):x.rir!=null?` <span class="rir ${x.rir===0?'fail':''}">${rirText(x.rir)}</span>`:''}</span>
      ${j===nx&&(Math.abs(e.sug.w-x.w)>0.01||(e.sug.src==='ai'||e.sug.reps)&&e.sug.r!==x.r)?`<button class="sug ${e.sug.src==='ai'?'ai':e.sug.dir==='same'?'up':e.sug.dir} tap" data-a="useSug" data-i="${i}" aria-label="Use ${fmtW(e.sug.w)} ${U()} × ${e.sug.r||x.r} for the remaining sets">${tgMark(e.sug.dir==='same'?'hold':e.sug.dir,e.sug.src==='ai',`s:${e.id}:${e.sug.src}:${e.sug.w}:${e.sug.r}`,16)} ${fmtW(e.sug.w)}${e.sug.src==='ai'||e.sug.reps?` × ${e.sug.r}`:''}</button>`:x.done&&j===lastTick&&!e.sets.some(y=>y.drop&&!y.done)?`<button class="dropb tap" data-a="addDrop" data-i="${i}" aria-label="Add a drop set">Drop</button>`:'<span></span>'}
      <button class="check tap" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${x.done}" aria-label="Mark set ${j+1} done">${I('check',18)}</button></div>${x.done&&!x.feel&&ui.feel&&ui.feel.eid===e.id&&ui.feel.j===j?`<div class="feelrow" role="group" aria-label="How did set ${j+1} feel? Optional"><span>How did it feel?</span>${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,l])=>`<button class="tap" data-a="feel" data-i="${i}" data-j="${j}" data-v="${v}">${l}</button>`).join('')}</div>`:''}${x.drop?'</div>':''}`).join('')}</div>
    ${note}
@@ -180,6 +181,8 @@ function sayBubble(){const c=ui.coachSay;if(!c||Date.now()-c.t>150000)return '';
 /* during a workout: a small chip (timer + day) at the bottom right; the coach speaks in a bubble above it; tap the chip for everything else */
 const SAY_MS=8000;
 function chipSay(){const c=ui.coachSay;if(!c||c.hid||Date.now()-c.t>SAY_MS)return '';
+  /* a message about an exercise is shown in that exercise's card, so nothing floats over the sets */
+  if(c.eid&&S.active&&S.active.exercises.some(e=>e.id===c.eid))return '';
   clearTimeout(chipSay.t);chipSay.t=setTimeout(()=>{if(ui.coachSay===c&&ui.view==='workout')renderDock()},SAY_MS-(Date.now()-c.t)+30);
   return `<div class="wbub tap" id="wbub" data-k="${c.t}" data-a="sayHide" role="status">${aiMark(22,'idle',c.src==='app')}<span>${esc(c.text)}</span></div>`}
 function chipDock(a,resting){

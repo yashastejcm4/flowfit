@@ -45,3 +45,21 @@ p .link,.sm .link{min-height:0;display:inline;padding:0}
 
 /* with a panel open, messages show at the top so they never cover its buttons */
 #toast.top{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+
+/* coach line: the star sits beside the text, not on its own line */
+.note.ai{flex-direction:row!important;align-items:flex-start!important;gap:10px!important}
+.note.ai .ai-tag{flex:none;margin-top:-1px}
+/* set row: the suggestion pill never covers the weight; the "reps left" tag steps aside for it */
+.set .w{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.set:has(.sug) .rir{display:none}
+.sug{display:inline-flex;align-items:center;gap:4px;padding:0 12px 0 8px}
+.sug .tgm{color:var(--accent-ink)}
+/* coach bubble hides while its words are already on screen in the card */
+.wbub.gone{opacity:0;transform:translateY(8px);pointer-events:none}
+.wbub{transition:opacity .2s ease,transform .25s cubic-bezier(.22,1,.36,1)}
+/* a set the AI just changed: the new numbers slide in from the right */
+.wv{display:inline-block}
+
+/* during a workout the timer chip sits on a solid band above the tab bar: the list fades out under it instead of overlapping */
+body:has(#dock .wdock)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 196px);background:linear-gradient(to top,var(--bg) 0,var(--bg) 66%,transparent);z-index:25;pointer-events:none}
+body.kb::after{display:none}

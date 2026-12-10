@@ -40,7 +40,7 @@ function applyPlan(a,out,data){
     while(e.sets.length<want) e.sets.push({w:e.sets.at(-1).w,r:e.sets.at(-1).r,rir:2,done:false});
     while(e.sets.length>want&&!e.sets.at(-1).done) e.sets.pop();
     const w=fromDisp(p.weight), rirs=Array.isArray(p.effort)?p.effort:[], joint=a.check&&a.check.joint;
-    e.sets.forEach((x,k)=>{if(x.done||x.edited)return;x.w=w;x.r=p.reps;x.r0=p.reps;x.r0src='ai';const v=rirs[k];if(Number.isInteger(v)&&v>=0&&v<=5&&(v>0||failureOK(e.name)&&!joint))x.rir=v});
+    e.sets.forEach((x,k)=>{if(x.done||x.edited)return;if(Math.abs(x.w-w)>.01||x.r!==p.reps)x.chgAt=Date.now();x.w=w;x.r=p.reps;x.r0=p.reps;x.r0src='ai';const v=rirs[k];if(Number.isInteger(v)&&v>=0&&v<=5&&(v>0||failureOK(e.name)&&!joint))x.rir=v});
     if(Number.isInteger(p.rest)){const rt=restTarget(e.name,e.muscle);e.rest=clamp(p.rest,rt.min,rt.max)}
     e.tgApp=e.tgApp||e.tg; e.tg={...e.tg,w,r:p.reps,kind:'ai',why:typeof p.cue==='string'&&numbersOK(p.cue,data)?p.cue.trim().slice(0,140):'Planned by your coach'};
     n++});
@@ -157,7 +157,7 @@ function runNextSet(e,j,opt={}){
     const nn=e.sets.findIndex((x,k)=>k>j&&!x.done); if(nn<0) return;
     const nxt=e.sets[nn], fresh=Date.now()-t0<25000&&!nxt.edited;
     e.sug={w,r:out.reps,rir:out.effort,src:'ai',from:j,why:say||'Based on that set',dir:w>s.w+1e-9?'up':w<s.w-1e-9?'down':'same',applied:fresh};
-    if(fresh){e.sets.forEach((x,k)=>{if(k>=nn&&!x.done&&!x.edited){x.w=w;x.r=out.reps;x.r0=out.reps;x.r0src='ai'}});nxt.rir=out.effort}
+    if(fresh){e.sets.forEach((x,k)=>{if(k>=nn&&!x.done&&!x.edited){if(Math.abs(x.w-w)>.01||x.r!==out.reps)x.chgAt=Date.now();x.w=w;x.r=out.reps;x.r0=out.reps;x.r0src='ai'}});nxt.rir=out.effort}
     setRest(); if(say) coachSay(say,e.id);
   })
   .catch(()=>{if(bg)return;if(S.active===a&&remaining===0)maybeBonus(e,j);ui.cerr['set']={msg:'Coach unavailable for that set. Using the app’s suggestion.',code:'soft'};setTimeout(()=>{delete ui.cerr.set;rerender()},4000)})

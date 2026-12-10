@@ -30,3 +30,11 @@ Object.assign(act,{chipTap(){if(Date.now()-(ui.chipDragAt||0)<350)return;const c
 })();
 /* the ⋯ menu closes when you tap anywhere else */
 document.addEventListener('pointerdown',e=>{if(ui.woMenu==null)return;if(e.target.closest&&e.target.closest('.exm-w'))return;ui.woMenu=null;render()},true);
+/* AI changed a planned set: slide the new numbers in from the right, once */
+const chgSeen=new Set();
+function chgRun(){document.querySelectorAll('.wv[data-chg]').forEach(el=>{const k=el.dataset.chg;el.removeAttribute('data-chg');if(chgSeen.has(k)||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;chgSeen.add(k);
+  el.animate([{transform:'translateX(22px)',opacity:0,color:'var(--accent-fg)'},{transform:'translateX(-2px)',opacity:1,color:'var(--accent-fg)',offset:.55},{transform:'none',opacity:1,color:'var(--accent-fg)',offset:.75},{transform:'none',opacity:1}],{duration:1400,easing:'cubic-bezier(.22,1,.36,1)'})})}
+/* hide the floating coach bubble while the same words are visible in the exercise card */
+function bubSync(){const b=$('#wbub');if(!b)return;const n=[...document.querySelectorAll('.note')].find(x=>{const r=x.getBoundingClientRect();return r.height&&r.top>60&&r.bottom<innerHeight-150});b.classList.toggle('gone',!!n)}
+addEventListener('scroll',()=>requestAnimationFrame(bubSync),{passive:true});
+if(window.MutationObserver)new MutationObserver(()=>requestAnimationFrame(()=>{bubSync();if(document.querySelector('.wv[data-chg]'))chgRun()})).observe(document.documentElement,{childList:true,subtree:true});
