@@ -90,10 +90,13 @@ function foodShot(img){const u=foodUi(),live=u.mode==='live',fromHome=!u.mode;ca
 const FOOD_PROMPT=`You log food for a calorie tracker. Look at the photo.
 1. If a kitchen scale display is visible, read the exact number on it: that is the food weight in grams (assume the scale was zeroed for any bowl or plate). Otherwise estimate the weight.
 2. Name the food simply (Indian dishes are common: roti, dal, rice, sabzi, paneer and so on). If several foods share the plate, name them together, e.g. "Rice and dal".
-3. Give typical nutrition PER 100 g of this food as eaten (cooked), from standard food tables.
+3. Break the food into the ingredients you can actually see, and estimate how many grams of the total weight each one is. Their grams must add up to the total weight.
+   Water-heavy parts (onion, tomato, cucumber, carrot, chutney, curd, gravy, dal water, cooked rice) are heavy but low in calories; dry parts (puffed rice, sev, nuts, fried bits, oil, sugar) are light but dense. Weigh them honestly.
+   Never use the numbers for a dry packet mix or uncooked food for a dish that has been made up with fresh vegetables, water, milk or gravy (bhel, chaat, salad, curry, pongal, upma and so on).
+4. For each part, give typical nutrition PER 100 g of that part as it is in the dish (cooked), from standard food tables. A single plain food is one part.
 Reply with JSON only:
-{"name":string,"grams":number,"scale":boolean,"mixed":boolean,"sure":boolean,"per100":{"kcal":number,"protein":number,"carbs":number,"fat":number},"issue":""|"no_food"|"too_dark"|"blurry"|"scale_unreadable","note":string}
-scale = you read the grams from a scale display; mixed = more than one food; sure = you are confident about both the food and the weight; note = one short sentence on what you saw.
+{"name":string,"grams":number,"scale":boolean,"mixed":boolean,"sure":boolean,"parts":[{"name":string,"grams":number,"per100":{"kcal":number,"protein":number,"carbs":number,"fat":number}}],"issue":""|"no_food"|"too_dark"|"blurry"|"scale_unreadable","note":string}
+scale = you read the grams from a scale display; mixed = more than one food on the plate; sure = you are confident about both the food and the weight; note = one short sentence on what you saw.
 Your whole reply must be that one JSON object: start with { and end with }. No other text, no code fences.`;
 const FOOD_ISSUE={no_food:'No food found in the photo. Try again with the food in the middle.',too_dark:'Too dark to read. Turn on a light and retake.',blurry:'The photo is blurry. Hold still and retake.',scale_unreadable:'Couldn’t read the scale. Make sure the display is in the photo.'};
 /* the app does the maths: grams × per-100 g values, so the numbers always add up */
@@ -102,8 +105,13 @@ function foodParse(t,tare){const txt=String(t||''),m=txt.match(/\{[\s\S]*\}/);if
   /* tare only applies to a scale reading; an estimated weight is already the food alone */
   const useT=tare>0&&scale,bad=useT&&raw-tare<=0,g=useT&&!bad?raw-tare:raw;
   const mm=j.mine&&mineList().find(x=>x.name.toLowerCase()===String(j.mine).toLowerCase()),useM=mm&&!j.mixed;
-  const P=useM?{kcal:mm.kcal,protein:mm.p,carbs:mm.c,fat:mm.f}:(j.per100||{}),per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
-  const legacy=!j.per100&&!useM,n=k=>Math.max(0,Math.round((+j[k]||0)*(raw?g/raw:1)));
+  /* parts: each ingredient with its own grams and per-100 g values. Their grams are rescaled to the real weight,
+     so a watery dish (bhel, chaat, curry) is never priced as if it were all dry mix */
+  const parts=(Array.isArray(j.parts)?j.parts:[]).map(x=>({g:Math.max(0,+(x&&x.grams)||0),p:(x&&x.per100)||{}})).filter(x=>x.g>0),pg=parts.reduce((s,x)=>s+x.g,0);
+  const P=useM?{kcal:mm.kcal,protein:mm.p,carbs:mm.c,fat:mm.f}
+    :pg>0?Object.fromEntries(['kcal','protein','carbs','fat'].map(k=>[k,parts.reduce((s,x)=>s+Math.max(0,+x.p[k]||0)*x.g,0)/pg]))
+    :(j.per100||{}),per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
+  const legacy=!j.per100&&!pg&&!useM,n=k=>Math.max(0,Math.round((+j[k]||0)*(raw?g/raw:1)));
   const res={name:String(j.name||'').slice(0,60),g,kcal:legacy?n('kcal'):tot('kcal'),p:legacy?n('protein'):tot('protein'),c:legacy?n('carbs'):tot('carbs'),f:legacy?n('fat'):tot('fat'),meal:mealNow()};
   const issue=FOOD_ISSUE[j.issue]||'';
   const w=bad?`Check the tare: the scale reads ${raw} g but the tare is ${tare} g.`:useT?`Scale ${raw} g − tare ${tare} g = ${g} g.`:scale?`Scale read: ${g} g.`:'Weight estimated, check it.'+(tare?' No scale in the photo, so the tare wasn\'t used.':'');
@@ -127,7 +135,7 @@ async function foodAsk(img,text,tare){
   }
   const content=img?[{type:'text',text:promptM},{type:'image_url',image_url:{url:img}}]:promptM;
   const body={model:img?VISION_MODEL:model(),messages:[{role:'user',content}],temperature:.2,response_format:{type:'json_object'}};
-  if(!img){body.max_completion_tokens=600;body.include_reasoning=false;body.reasoning_effort='low'}else body.max_completion_tokens=300;
+  if(!img){body.max_completion_tokens=900;body.include_reasoning=false;body.reasoning_effort='low'}else body.max_completion_tokens=800;
   const {res}=await groqFetch('/chat/completions',body);const j=await res.json();
   return foodParse(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content,img?tare:0);
 }
