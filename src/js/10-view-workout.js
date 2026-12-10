@@ -7,13 +7,12 @@ const meBtn=()=>{const on=ui.streakShow&&Date.now()<ui.streakShow.until;
 const topActs=(x='')=>`<div class="hello-acts">${x}${meBtn()}</div>`;
 /* ---------- views: workout ---------- */
 function curIdx(e){const c=ui.curSet[e.id];if(c!=null&&c<e.sets.length)return c;const u=e.sets.findIndex(s=>!s.done);return u<0?e.sets.length-1:u}
-const TG_IC={up:'↑',hold:'→',down:'↓',new:'+'};
 const TG_W={up:'Go up',hold:'Same as last time',down:'Go lighter',new:'',coach:'',ai:''};
 function targetText(e){const tg=e.tg;if(!tg)return '';const reps=tg.lo===tg.hi?`${tg.lo}`:`${tg.lo}–${tg.hi}`;return tg.kind==='new'?`Find your weight · ${reps} reps`:`${fmtW(tg.w)} ${U()} × ${tg.r}`}
 function targetLine(e,i){
   const tg=e.tg; if(!tg) return '';
   const k='why:'+e.name, w=C().why&&C().why[e.name], wv=w&&w.date===todayISO()&&Math.abs(w.w-tg.w)<0.01&&w.r===tg.r, showWhy=ui.whyOpen===e.id;
-  return `<div class="tl"><button class="tchip k-${tg.kind} tap" data-a="toggleWhy" data-id="${e.id}" aria-expanded="${showWhy}"><span class="tic" aria-hidden="true">${TG_IC[tg.kind]||aiMark(22)}</span><b class="tn">${targetText(e)}</b>${TG_W[tg.kind]?`<span class="tw">${TG_W[tg.kind]}</span>`:''}<span class="chev ${showWhy?'up':''}">${I('chevD',14)}</span></button>
+  return `<div class="tl"><button class="tchip k-${tg.kind} tap" data-a="toggleWhy" data-id="${e.id}" aria-expanded="${showWhy}"><span class="tic" aria-hidden="true">${aiMark(22,'idle',!(tg.kind==='ai'||tg.kind==='coach'))}</span><b class="tn">${targetText(e)}</b>${TG_W[tg.kind]?`<span class="tw">${TG_W[tg.kind]}</span>`:''}<span class="chev ${showWhy?'up':''}">${I('chevD',14)}</span></button>
     ${ui.busy.plan&&!e.sets.some(x=>x.done)?`<span class="sm c-lime">Coach is planning…</span>`:''}</div>
     ${showWhy?`<div class="why-pop"><span class="sm muted">${esc(tg.why)}</span>${ui.busy[k]?skel(2):wv?`<div class="why-ai">${aiMark(18)}<span>${esc(w.text)}</span></div>`:coachReady()&&tg.kind!=='new'?`<button class="link tap" data-a="whyTarget" data-i="${i}" ${offBtn()}>Ask Coach why</button>`:''}${errLine(k)}</div>`:''}`;
 }
@@ -55,7 +54,7 @@ function exCard(e,i){
    </div>
    <div class="sets">${(()=>{let k=-1;e.sets.forEach((y,q)=>{if(y.done)k=q});lastTick=k})(),''}${e.sets.map((x,j)=>`${x.drop?'<div class="dropw">':''}<div class="set ${j===c?'cur':''} ${x.done?'done':''}${x.drop?' drop':''}" data-a="pickSet" data-i="${i}" data-j="${j}">
      <span class="n">${x.drop?'Drop':x.bonus?'Extra':'Set '+(j+1-e.sets.slice(0,j).filter(y=>y.drop).length)}</span><span class="w">${fmtW(x.w)} ${U()} × ${x.r}${x.done?(x.feel&&!(j===lastTick&&!e.sets.some(y=>y.drop&&!y.done))?` <span class="feelt">${{easy:'Easy',good:'Good',hard:'Hard'}[x.feel]}</span>`:''):x.rir!=null?` <span class="rir ${x.rir===0?'fail':''}">${rirText(x.rir)}</span>`:''}</span>
-     ${j===nx&&(Math.abs(e.sug.w-x.w)>0.01||(e.sug.src==='ai'||e.sug.reps)&&e.sug.r!==x.r)?`<button class="sug ${e.sug.src==='ai'?'ai':e.sug.dir==='same'?'up':e.sug.dir} tap" data-a="useSug" data-i="${i}" aria-label="Use ${fmtW(e.sug.w)} ${U()} × ${e.sug.r||x.r} for the remaining sets">${e.sug.src==='ai'?aiMark(14):e.sug.dir==='up'?'↑':e.sug.dir==='same'?'=':'↓'} ${fmtW(e.sug.w)}${e.sug.src==='ai'||e.sug.reps?` × ${e.sug.r}`:''}</button>`:x.done&&j===lastTick&&!e.sets.some(y=>y.drop&&!y.done)?`<button class="dropb tap" data-a="addDrop" data-i="${i}" aria-label="Add a drop set">Drop</button>`:'<span></span>'}
+     ${j===nx&&(Math.abs(e.sug.w-x.w)>0.01||(e.sug.src==='ai'||e.sug.reps)&&e.sug.r!==x.r)?`<button class="sug ${e.sug.src==='ai'?'ai':e.sug.dir==='same'?'up':e.sug.dir} tap" data-a="useSug" data-i="${i}" aria-label="Use ${fmtW(e.sug.w)} ${U()} × ${e.sug.r||x.r} for the remaining sets">${aiMark(14,'idle',e.sug.src!=='ai')} ${fmtW(e.sug.w)}${e.sug.src==='ai'||e.sug.reps?` × ${e.sug.r}`:''}</button>`:x.done&&j===lastTick&&!e.sets.some(y=>y.drop&&!y.done)?`<button class="dropb tap" data-a="addDrop" data-i="${i}" aria-label="Add a drop set">Drop</button>`:'<span></span>'}
      <button class="check tap" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${x.done}" aria-label="Mark set ${j+1} done">${I('check',18)}</button></div>${x.done&&!x.feel&&ui.feel&&ui.feel.eid===e.id&&ui.feel.j===j?`<div class="feelrow" role="group" aria-label="How did set ${j+1} feel? Optional"><span>How did it feel?</span>${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,l])=>`<button class="tap" data-a="feel" data-i="${i}" data-j="${j}" data-v="${v}">${l}</button>`).join('')}</div>`:''}${x.drop?'</div>':''}`).join('')}</div>
    ${note}
    <div class="ex-foot"><button class="efb tap" data-a="addSet" data-i="${i}">${I('plus',16)}Set</button>${e.sets.length>1&&!e.sets.at(-1).done?`<button class="efb tap" data-a="rmSet" data-i="${i}">${I('minus',16)}Set</button>`:''}<span class="grow"></span>
@@ -165,14 +164,15 @@ function viewWorkout(){
 const aiSpark=(cx,cy,R,k=.17,lean=-.14)=>{const c=R*k,P=(x,y)=>`${(cx+x+(-y)*lean).toFixed(2)} ${(cy+y).toFixed(2)}`;
   return `M${P(0,-R)}C${P(c,-c)} ${P(c,-c)} ${P(R,0)}C${P(c,c)} ${P(c,c)} ${P(0,R)}C${P(-c,c)} ${P(-c,c)} ${P(-R,0)}C${P(-c,-c)} ${P(-c,-c)} ${P(0,-R)}Z`};
 const AIM_CORE=aiSpark(50,50,48),AIM_MINI=aiSpark(50,50,46,.2);
-function aiMark(z=20,st='idle'){const id='aim'+z+st,depth=Math.max(2,Math.min(18,Math.round(z/9))),dz=z*.075/depth,small=z<20;
+/* solo = one big star: the app's own maths. The pair (big + small star) means the AI made it */
+function aiMark(z=20,st='idle',solo=false){const id='aim'+z+st+(solo?'s':''),depth=Math.max(2,Math.min(18,Math.round(z/9))),dz=z*.075/depth,small=z<20||solo;
   const grad=`<linearGradient id="${id}g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ecffc4"/><stop offset=".45" stop-color="#c6f46f"/><stop offset="1" stop-color="#94c62e"/></linearGradient>`;
   const svg=(inner,style='',cls='')=>`<svg viewBox="0 0 100 100" class="${cls}" style="${style}" aria-hidden="true">${inner}</svg>`;
   let L='';for(let i=depth;i>=1;i--){const t=i/depth;L+=svg(`<path d="${AIM_CORE}" fill="rgb(${Math.round(70+40*(1-t))},${Math.round(104+50*(1-t))},${Math.round(14+16*(1-t))})"/>`,`transform:translateZ(${(-i*dz).toFixed(2)}px)`)}
   const back=svg(`<defs>${grad}</defs><path d="${AIM_CORE}" fill="url(#${id}g)"/>`,`transform:translateZ(${(-(depth+1)*dz).toFixed(2)}px) rotateY(180deg);filter:brightness(.85)`);
   const front=svg(`<defs>${grad}<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="${id}c"><path d="${AIM_CORE}"/></clipPath></defs><path d="${AIM_CORE}" fill="url(#${id}g)"/>${small?'':`<g clip-path="url(#${id}c)"><path d="${AIM_CORE}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.6"/><rect class="sweep" x="10" y="-10" width="30" height="120" fill="url(#${id}s)" transform="translate(-120 0)" style="mix-blend-mode:soft-light"/></g>`}`,'backface-visibility:hidden','face');
   const md=Math.max(1,Math.round(depth/2)),mdz=z*.05/md;let ML='';if(!small)for(let i=md;i>=1;i--)ML+=svg(`<path d="${AIM_MINI}" fill="#6f9a1e"/>`,`transform:translateZ(${(-i*mdz).toFixed(2)}px)`);
-  return `<span class="aim" data-s="${st}" style="--z:${z}px" aria-hidden="true"><span class="halo"></span><span class="ring"></span><span class="rig">${back}${L}${front}</span>${small?'':`<span class="mini">${ML}${svg(`<defs>${grad}</defs><path d="${AIM_MINI}" fill="url(#${id}g)"/>`)}${svg(`<path d="${aiSpark(50,50,70,.1,0)}" fill="#fff"/>`,'','shine')}</span>`}</span>`}
+  return `<span class="aim${solo?' solo':''}" data-s="${st}" style="--z:${z}px" aria-hidden="true"><span class="halo"></span><span class="ring"></span><span class="rig">${back}${L}${front}</span>${small?'':`<span class="mini">${ML}${svg(`<defs>${grad}</defs><path d="${AIM_MINI}" fill="url(#${id}g)"/>`)}${svg(`<path d="${aiSpark(50,50,70,.1,0)}" fill="#fff"/>`,'','shine')}</span>`}</span>`}
 const aiTag=(busy)=>`<span class="ai-tag${busy?' think':''}" role="img" aria-label="Coach">${aiMark(20,busy?'think':'idle')}</span>`;
 function sayBubble(){const c=ui.coachSay;if(!c||Date.now()-c.t>150000)return '';if(c.eid&&S.active&&S.active.exercises.some(e=>e.id===c.eid&&isOpen(e)))return '';return `<div class="say" key="say-${c.t}">${aiTag()}<span>${esc(c.text)}</span></div>`}
 
@@ -181,7 +181,7 @@ function sayBubble(){const c=ui.coachSay;if(!c||Date.now()-c.t>150000)return '';
 const SAY_MS=8000;
 function chipSay(){const c=ui.coachSay;if(!c||c.hid||Date.now()-c.t>SAY_MS)return '';
   clearTimeout(chipSay.t);chipSay.t=setTimeout(()=>{if(ui.coachSay===c&&ui.view==='workout')renderDock()},SAY_MS-(Date.now()-c.t)+30);
-  return `<div class="wbub tap" id="wbub" data-k="${c.t}" data-a="sayHide" role="status">${aiMark(22)}<span>${esc(c.text)}</span></div>`}
+  return `<div class="wbub tap" id="wbub" data-k="${c.t}" data-a="sayHide" role="status">${aiMark(22,'idle',c.src==='app')}<span>${esc(c.text)}</span></div>`}
 function chipDock(a,resting){
   const C=2*Math.PI*11,frac=resting?(ui.restEnd-Date.now())/ui.restTotal:0,pump=pumpBar(a);
   const face=resting

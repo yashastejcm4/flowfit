@@ -76,7 +76,7 @@ function applyPre(){
 /* coach work that waits for a connection */
 function pend(k){const c=C();if(!c.pending)c.pending=[];if(!c.pending.includes(k))c.pending.push(k);save()}
 function flushPending(){const c=C();if(!online()||!coachReady()||!c.pending||!c.pending.length)return;const l=c.pending.splice(0);save();l.forEach((k,i)=>setTimeout(()=>k==='ahead'?planAhead():runByKey(k),i*1500))}
-function coachSay(text,eid){ui.coachSay={text:text.slice(0,200),eid,t:Date.now()};buzz(8);if(ui.view==='workout')requestAnimationFrame(()=>renderDock())}
+function coachSay(text,eid,src='ai'){ui.coachSay={text:text.slice(0,200),eid,src,t:Date.now()};buzz(8);if(ui.view==='workout')requestAnimationFrame(()=>renderDock())}
 /* The AI answers every set. Answers you can still use are shown; the rest (an earlier set you ticked together with
    later ones, or Hybrid mode when the app is sure) are asked in the background and only logged, so the built-in
    coach can be compared with the AI on every set. Asks run one at a time, so nothing is dropped. */

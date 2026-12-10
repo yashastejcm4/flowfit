@@ -125,7 +125,7 @@ document.addEventListener('visibilitychange',()=>{
   if(w&&w.hiddenAt){const away=now-w.hiddenAt;w.off+=away;w.hiddenAt=null;
     const over=ui.restEnd?now-ui.restEnd:0;
     if(over>30000&&away>20000){const e=a.exercises.find(x=>x.id===focusId()),nx=e&&e.sets.find(x=>!x.done);
-      coachSay(`Back with me? Rest ran ${mmss(over)} over. ${nx?`Next: ${fmtW(nx.w)} ${U()} × ${nx.r}${nx.rir!=null?', '+rirText(nx.rir):''}.`:'Let’s keep moving.'}`,e&&e.id)}}
+      coachSay(`Back with me? Rest ran ${mmss(over)} over. ${nx?`Next: ${fmtW(nx.w)} ${U()} × ${nx.r}${nx.rir!=null?', '+rirText(nx.rir):''}.`:'Let’s keep moving.'}`,e&&e.id,'app')}}
   if(live)wakeOn();render()});
 document.addEventListener('pointerdown',()=>{const a=S.active;if(a&&a.started&&(ui.view!=='workout'||ui.sheet)){const w=win();if(w)w.taps++}},{passive:true,capture:true});
 
