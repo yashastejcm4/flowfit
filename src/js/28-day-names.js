@@ -45,12 +45,13 @@ function render(){
   const main=$('#main'), html=V[ui.view]();
   if(lastView===null){for(const k in VSEC)delete VSEC[k]}
   let sec=VSEC[ui.view];
-  if(!sec){sec=document.createElement('section');sec.className='vsec';sec.dataset.v=ui.view;sec.innerHTML=html;VSEC[ui.view]=sec}
-  else if(lastView!==ui.view||sec.parentNode!==main)patch(sec,html);
+  if(!sec){sec=document.createElement('section');sec.className='vsec';sec.dataset.v=ui.view;sec.innerHTML=html;sec._h=html;VSEC[ui.view]=sec}
+  /* nothing changed since this screen was last drawn: skip the DOM diff entirely (the slowest part on phones) */
+  else if((lastView!==ui.view||sec.parentNode!==main)&&sec._h!==html){patch(sec,html);sec._h=html}
   if(sec.parentNode!==main){
     main.replaceChildren(sec); sec.classList.remove('enter'); void sec.offsetWidth;
     sec.classList.add('enter'); clearTimeout(render.t); render.t=setTimeout(()=>sec.classList.remove('enter'),1300);
-  } else if(lastView===ui.view)patch(sec,html);
+  } else if(lastView===ui.view&&sec._h!==html){patch(sec,html);sec._h=html}
   lastView=ui.view;
   updateNav(); renderDock(); save(); if(ui.view==='library')libObserve();
   if(ui.sheet&&LIVE_SHEETS.includes(ui.sheet)){const sh=$('#sheetRoot .sheet');if(sh)patch(sh,SHEETS[ui.sheet]())}
@@ -73,3 +74,9 @@ function padForDock(){const el=$('#dock').firstElementChild, open=ui.view==='wor
   const fl=$('#floor'),nv=document.querySelector('.navbar');if(fl&&nv){const top=(!open&&el&&!el.classList.contains('wdock')&&el.getBoundingClientRect().height)?el.getBoundingClientRect().top:nv.getBoundingClientRect().top;fl.style.height=Math.max(0,innerHeight-top+22)+'px'}}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>padForDock());const watch=()=>{const el=$('#dock').firstElementChild;if(el&&el!==watch.el){if(watch.el)ro.unobserve(watch.el);ro.observe(el);watch.el=el}};new MutationObserver(watch).observe($('#dock'),{childList:true});watch()}
 
+/* after the first screen shows, quietly build the other tabs in idle time so opening them later is instant */
+function prebuildTabs(){const V={library:viewLibrary,plan:viewPlan,food:viewFood,progress:viewProgress,profile:viewProfile},todo=Object.keys(V).filter(v=>v!==ui.view&&!VSEC[v]);
+  const step=(dl)=>{while(todo.length&&(!dl||dl.timeRemaining()>8)){const v=todo.shift();if(VSEC[v]||v===ui.view)continue;try{const h=V[v](),sec=document.createElement('section');sec.className='vsec';sec.dataset.v=v;sec.innerHTML=h;sec._h=h;VSEC[v]=sec}catch(e){}}
+    if(todo.length)(window.requestIdleCallback||(f=>setTimeout(f,200)))(step,{timeout:3000})};
+  (window.requestIdleCallback||(f=>setTimeout(f,800)))(step,{timeout:3000})}
+setTimeout(()=>{if(typeof lastView!=='undefined'&&lastView)prebuildTabs()},1200);
