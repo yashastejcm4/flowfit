@@ -1,8 +1,8 @@
 /* ---------- views: progress (plain language) ---------- */
 function viewProgress(){
   if(!['strength','overview','history'].includes(ui.ptab)) ui.ptab='strength';
-  const tabs=[['strength','Strength'],['overview','Coach'],['history','History']];
-  const h=`<div class="page-head"><div><h1>Progress</h1><p>${ui.ptab==='strength'?'Are you getting stronger?':ui.ptab==='overview'?'What your coach sees':'Every workout you’ve done'}</p></div>${topActs(coachReady()?`<button class="icon-round tap ask-c" data-a="openChat" aria-label="Ask the coach">${aiMark(22)}</button>`:'')}</div>
+  const tabs=[['strength','Strength'],['overview',coachReady()?'Coach':'Goal'],['history','History']];
+  const h=`<div class="page-head"><div><h1>Progress</h1><p>${ui.ptab==='strength'?'Are you getting stronger?':ui.ptab==='overview'?(coachReady()?'What your coach sees':'Your goal, weight and food'):'Every workout you’ve done'}</p></div>${topActs(coachReady()?`<button class="icon-round tap ask-c" data-a="openChat" aria-label="Ask the coach">${aiMark(22)}</button>`:'')}</div>
    <div class="tabs3" role="tablist">${tabs.map(([k,l])=>`<button class="tap" role="tab" aria-selected="${ui.ptab===k}" data-a="ptab" data-v="${k}">${l}</button>`).join('')}</div>`;
   return h+({strength:pStrength,overview:pOverview,history:pHistory}[ui.ptab])();
 }
@@ -34,7 +34,7 @@ function goalLine(){
    <div class="row spread"><span class="tn"><b>${done}</b> <span class="muted">of ${plan} workouts</span></span><span class="sm ${on?'c-lime':'muted'}">${left<0?'Goal date passed':on?'On track':`${Math.max(1,Math.round((plan-done)/Math.max(1,left/7)*10)/10)} a week to make it`}</span></div>
    <span class="wk-bar" style="display:block"><i style="width:${Math.min(100,Math.round(done/plan*100))}%"></i></span></section>`;
 }
-function pOverview(){return goalLine()+reportCard()+nutriCard()}
+function pOverview(){return goalLine()+(coachReady()?reportCard():'')+nutriCard()+(coachReady()?'':`<button class="link tap coach-on" data-a="openSettings" data-d="coach">${aiMark(16)} Turn on the AI coach for reports after every workout</button>`)}
 function latestSession(){return sorted().at(-1)}
 function reportFor(){const r=C().report,l=latestSession();return r&&l&&r.sid===l.id?r:null}
 function reportWhen(l){return `${WD[parseISO(l.date).getDay()].slice(0,1)+WD[parseISO(l.date).getDay()].slice(1).toLowerCase()} · ${esc(l.dayName)}`}

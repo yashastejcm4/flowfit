@@ -66,6 +66,7 @@ function renderDock(){
   if(dock.dataset.kind!==kind){dock.innerHTML=h;dock.dataset.kind=kind}else if(h)patch(dock,h);
   $('#shade').classList.toggle('on',shade);
   requestAnimationFrame(padForDock);
+  {const t=$('#toast');if(t&&t.firstElementChild&&typeof toastPos==='function')requestAnimationFrame(()=>toastPos(t))}
 }
 /* leave room for the whole bottom panel (rest timer, Coach note…) so the last exercise can always scroll above it */
 function padForDock(){const el=$('#dock').firstElementChild, open=ui.view==='workout'&&(ui.dockOpen||!!ui.finish);

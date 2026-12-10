@@ -1,6 +1,24 @@
 /* ================= first-run setup ================= */
 /* Only on a fresh install (no plan, no workouts, no saved name). Resumes at the same step; every step but the name can be skipped. */
-const OB_STEPS=['about','bmi','freq','day','done'];
+const OB_STEPS=['about','bmi','freq','pick','day','done'];
+/* ready-made plans: machine-friendly, beginner-safe, all exercises from the library; everything can be edited later */
+const OBX={
+  push:['Push',[['Machine Chest Press','Chest',3,8,12,120],['Incline Dumbbell Press','Chest',3,8,12,120],['Machine Shoulder Press','Shoulders',3,8,12,120],['Dumbbell Lateral Raise','Shoulders',3,12,15,75],['Tricep Pushdown','Triceps',3,10,15,75]]],
+  pull:['Pull',[['Lat Pulldown','Back',3,8,12,120],['Seated Cable Row','Back',3,8,12,120],['Reverse Pec Deck','Shoulders',3,12,15,75],['Dumbbell Curl','Biceps',3,10,12,75],['Hammer Curl','Biceps',2,10,12,75]]],
+  legs:['Legs',[['Leg Press','Legs',3,8,12,150],['Romanian Deadlift','Legs',3,8,12,150],['Leg Extension','Legs',3,10,15,90],['Lying Leg Curl','Legs',3,10,15,90],['Standing Calf Raise','Legs',3,12,15,60],['Cable Crunch','Core',3,12,15,60]]],
+  upper:['Upper body',[['Machine Chest Press','Chest',3,8,12,120],['Lat Pulldown','Back',3,8,12,120],['Machine Shoulder Press','Shoulders',3,8,12,120],['Seated Cable Row','Back',3,8,12,120],['Dumbbell Curl','Biceps',2,10,12,75],['Tricep Pushdown','Triceps',2,10,15,75]]],
+  lower:['Lower body',[['Leg Press','Legs',3,8,12,150],['Romanian Deadlift','Legs',3,8,12,150],['Leg Extension','Legs',3,10,15,90],['Lying Leg Curl','Legs',3,10,15,90],['Standing Calf Raise','Legs',3,12,15,60],['Cable Crunch','Core',3,12,15,60]]],
+  fullA:['Full body A',[['Leg Press','Legs',3,8,12,150],['Machine Chest Press','Chest',3,8,12,120],['Lat Pulldown','Back',3,8,12,120],['Machine Shoulder Press','Shoulders',2,8,12,120],['Dumbbell Curl','Biceps',2,10,12,75],['Tricep Pushdown','Triceps',2,10,15,75]]],
+  fullB:['Full body B',[['Romanian Deadlift','Legs',3,8,12,150],['Incline Dumbbell Press','Chest',3,8,12,120],['Seated Cable Row','Back',3,8,12,120],['Dumbbell Lateral Raise','Shoulders',3,12,15,75],['Hammer Curl','Biceps',2,10,12,75],['Cable Crunch','Core',2,12,15,60]]],
+  chestTri:['Chest & Triceps',[['Machine Chest Press','Chest',4,8,12,120],['Incline Dumbbell Press','Chest',3,8,12,120],['Pec Deck','Chest',3,10,15,75],['Tricep Pushdown','Triceps',3,10,15,75],['Overhead Dumbbell Tricep Extension','Triceps',3,10,12,75]]],
+  backBi:['Back & Biceps',[['Lat Pulldown','Back',4,8,12,120],['Seated Cable Row','Back',3,8,12,120],['Dumbbell Curl','Biceps',3,10,12,75],['Hammer Curl','Biceps',3,10,12,75],['Preacher Curl','Biceps',2,10,12,75]]],
+  shArms:['Shoulders & Arms',[['Machine Shoulder Press','Shoulders',4,8,12,120],['Dumbbell Lateral Raise','Shoulders',4,12,15,75],['Reverse Pec Deck','Shoulders',3,12,15,75],['Hammer Curl','Biceps',2,10,12,75],['Tricep Pushdown','Triceps',2,10,15,75]]],
+};
+const OB_PLANS=d=>d<=1?[['Full body',['fullA']]]:d===2?[['Full body',['fullA','fullB']],['Upper / Lower',['upper','lower']]]
+  :d===3?[['Push / Pull / Legs',['push','pull','legs']],['Full body',['fullA','fullB']],['Upper body only',['chestTri','backBi','shArms']]]
+  :d===4?[['Upper / Lower',['upper','lower']],['Push / Pull / Legs',['push','pull','legs']],['Body-part split',['chestTri','backBi','shArms','legs']]]
+  :[['Push / Pull / Legs',['push','pull','legs']],['Upper body only',['chestTri','backBi','shArms']],['Body-part split',['chestTri','backBi','shArms','legs']]];
+const obExCount=ks=>ks.reduce((t,k)=>t+OBX[k][1].length,0);
 function obActive(){
   if(S.ob) return true;
   if(S.setupDone) return false;
@@ -33,13 +51,16 @@ function obScreen(){
       <div class="ob-ticks"><span>Under</span><span>Normal</span><span>Over</span><span>Obese</span></div>
       <p class="ob-p">BMI is a rough guide. If you lift, muscle can push it up.</p></div>
       <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext">Next</button></div>`}
-  if(st==='freq'){const d=o.days||0,w=o.workouts||0,rot=d&&w?Array.from({length:d},(_,i)=>`Day ${i%w+1}`):[];
-    return obTop(true,true)+`<div class="ob-body"><h1 class="ob-h">How often do you train?</h1>
-      <div class="ob-l">Days per week</div><div class="ob-chips" role="group" aria-label="Days per week">${[1,2,3,4,5,6,7].map(n=>`<button class="ob-chip tap" aria-pressed="${d===n}" data-a="obDays" data-v="${n}">${n}</button>`).join('')}</div>
-      <div class="ob-l">Different workouts in your plan</div><div class="ob-chips" role="group" aria-label="Different workouts">${[1,2,3,4,5,6,7].map(n=>`<button class="ob-chip tap" aria-pressed="${w===n}" data-a="obWorkouts" data-v="${n}" ${!d||n>d?'disabled':''}>${n}</button>`).join('')}</div>
-      <div class="ob-rot">${rot.length?rot.map((x,i)=>`<span>${x}</span>`).join('<i>→</i>'):'<span class="muted">Pick how many days you train</span>'}</div>
+  if(st==='freq'){const d=o.days||0;
+    return obTop(true,true)+`<div class="ob-body"><h1 class="ob-h">How many days a week do you train?</h1>
+      <div class="ob-chips" role="group" aria-label="Days per week">${[1,2,3,4,5,6,7].map(n=>`<button class="ob-chip tap" aria-pressed="${d===n}" data-a="obDays" data-v="${n}">${n}</button>`).join('')}</div>
+      <p class="ob-p" style="margin-top:14px">${d?`${d} day${d>1?'s':''} a week. Next, pick a ready plan or build your own.`:'You can change this any time.'}</p>
       <button class="link tap ob-imp" data-a="obImport">I already have a plan → Import</button></div>
       <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" ${d?'':'disabled'}>Next</button></div>`}
+  if(st==='pick'){const P=OB_PLANS(o.days||3);
+    return obTop(true,false)+`<div class="ob-body"><h1 class="ob-h">Pick a plan</h1><p class="ob-p">Sets, reps and weights are filled in for you. You can change anything later on the Plan tab.</p>
+      <div class="ob-plans">${P.map(([name,ks],n)=>`<button class="ob-plan tap" data-a="obPlan" data-n="${n}"><span class="ob-pl-t"><b>${esc(name)}</b><small>${ks.length} workout${ks.length>1?'s':''} · ${obExCount(ks)} exercises</small></span><span class="ob-pl-d">${ks.map(k=>esc(OBX[k][0])).join(' → ')}</span></button>`).join('')}</div>
+      <button class="link tap ob-own" data-a="obOwn">Build my own instead</button></div>`}
   if(st==='day'){const i=o.day||0,d=S.plan[i];if(!d){o.step='done';return obScreen()}const last=i>=S.plan.length-1;
     const q=ui.obQ||'',res=q.trim()&&LIB?searchLib(q,{limit:8}).res:[];
     return obTop(true,true)+`<div class="ob-body"><div class="ob-daydots">${S.plan.map((x,j)=>`<i class="${j===i?'on':j<i?'past':''}"></i>`).join('')}</div>
@@ -53,8 +74,8 @@ function obScreen(){
   /* done */
   const n=S.plan.reduce((a,d)=>a+d.exercises.length,0),dpw=S.profile.freq||S.plan.length;
   return obTop(true,false)+`<div class="ob-body ob-doneb"><div class="ob-mark">${logoMark(64)}</div><h1 class="ob-h">You're set${S.profile.name?', '+esc(S.profile.name.split(' ')[0]):''}</h1>
-    ${S.plan.length?`<p class="ob-sum">${S.plan.length}-day plan · ${dpw} day${dpw>1?'s':''} a week · ${n} exercise${n===1?'':'s'}</p><div class="ob-names">${S.plan.map(d=>`<span>${esc(d.name)}</span>`).join('<i>·</i>')}</div>`:'<p class="ob-sum">No plan yet. You can build one on the Plan tab any time.</p>'}</div>
-    <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obFinish">${S.plan.length?'Start Day 1':'Go to Home'}</button></div>`;
+    ${S.plan.length&&!n?'<p class="ob-sum">Your days have no exercises yet. Add them on the Plan tab, or go back and pick a ready plan.</p>':S.plan.length?`<p class="ob-sum">${S.plan.length}-day plan · ${dpw} day${dpw>1?'s':''} a week · ${n} exercise${n===1?'':'s'}</p><div class="ob-names">${S.plan.map(d=>`<span>${esc(d.name)}</span>`).join('<i>·</i>')}</div>`:'<p class="ob-sum">No plan yet. You can build one on the Plan tab any time.</p>'}</div>
+    <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obFinish">${n?`Start ${esc((S.plan.find(hasEx)||S.plan[0]).name)}`:'Go to Home'}</button></div>`;
 }
 function obResHTML(q,res){if(!q.trim())return '';if(!LIB)return '<p class="ob-empty">Loading the exercise library…</p>';
   if(!res.length)return `<button class="ob-r tap" data-a="obAdd" data-n="${esc(q.trim())}" data-m="${esc(guessMus(q)||'Other')}"><b>Add “${esc(q.trim())}”</b><span>Not in the library · ${esc(guessMus(q)||'Other')}</span>${I('plus',18)}</button>`;
@@ -77,13 +98,14 @@ function obGo(step){S.ob.step=step;ui.obQ='';save();obRender();window.scrollTo(0
 function obNextStep(){const o=S.ob,st=o.step;
   if(st==='about')return obGo(obHasBody()?'bmi':'freq');
   if(st==='bmi')return obGo('freq');
-  if(st==='freq'){if(!o.days)return obGo('done');o.workouts=Math.min(o.workouts||o.days,o.days);obSizePlan();o.day=0;return obGo(S.plan.length?'day':'done')}
+  if(st==='freq'){if(!o.days)return obGo('done');return obGo('pick')}
   if(st==='day'){if((o.day||0)<S.plan.length-1){o.day=(o.day||0)+1;return obGo('day')}return obGo('done')}}
 function obPrevStep(){const o=S.ob,st=o.step;
   if(st==='bmi')return obGo('about');
   if(st==='freq')return obGo(obHasBody()?'bmi':'about');
-  if(st==='day'){if(o.day>0){o.day--;return obGo('day')}return obGo('freq')}
-  if(st==='done'){if(o.imported||!S.plan.length)return obGo('freq');o.day=S.plan.length-1;return obGo('day')}}
+  if(st==='pick')return obGo('freq');
+  if(st==='day'){if(o.day>0){o.day--;return obGo('day')}return obGo('pick')}
+  if(st==='done'){if(o.imported||!S.plan.length)return obGo('freq');if(o.tpl)return obGo('pick');o.day=S.plan.length-1;return obGo('day')}}
 function obSaveAbout(){const o=S.ob;obReadAbout();S.profile.name=(o.name||'').trim();
   if(o.cm)S.profile.height=Math.round(o.cm);
   if(o.kg){S.profile.weights=[{date:todayISO(),kg:Math.round(o.kg*10)/10}]}
@@ -96,6 +118,10 @@ const OB_ACT=({
   obWU(d){obReadAbout();S.ob.wu=d.v;save();obRender()},
   obHU(d){obReadAbout();S.ob.hu=d.v;save();obRender()},
   obDays(d){const n=+d.v;S.ob.days=n;S.ob.workouts=Math.min(S.ob.workoutsSet?S.ob.workouts:n,n);S.profile.freq=n;buzz(6);save();obRender()},
+  obPlan(d){const o=S.ob,ks=OB_PLANS(o.days||3)[+d.n][1];
+    S.plan=ks.map(k=>({id:uid(),name:OBX[k][0],auto:false,customName:true,exercises:OBX[k][1].map(([n,m,s,lo,hi,r])=>mkEx(n,m,s,lo,r,hi))}));
+    o.tpl=true;buzz(12);obGo('done')},
+  obOwn(){const o=S.ob;o.tpl=false;if(S.plan.length&&S.plan.some(d=>d.customName&&!d.auto))S.plan=[];o.workouts=Math.min(o.days||3,4);obSizePlan();o.day=0;buzz(6);obGo('day')},
   obWorkouts(d){if(!S.ob.days)return;S.ob.workouts=Math.min(+d.v,S.ob.days);S.ob.workoutsSet=true;buzz(6);save();obRender()},
   obImport(){openImport()},
   obAdd(d){const day=S.plan[S.ob.day||0];if(!day)return;day.exercises.push({...mkEx(d.n,MUSCLES.includes(d.m)?d.m:(guessMus(d.n)||'Other'),3,8,90,12)});
