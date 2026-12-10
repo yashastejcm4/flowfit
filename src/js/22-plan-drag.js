@@ -37,10 +37,12 @@ function drEnd(){if(!DR)return;clearTimeout(DR.t);cancelAnimationFrame(DR.raf);c
 document.addEventListener('click',e=>{if(window.__drDropped&&Date.now()-window.__drDropped<400&&e.target.closest('.exlist')){e.stopPropagation();e.preventDefault()}},true);
 /* ---- Android back gesture: closes the top layer first ---- */
 let navDepth=0, ignorePop=0, dockTracked=false;
-function ovOpen(){try{history.pushState({ov:1},'',location.href);navDepth++}catch(e){}}
+/* back-button stack: if a close is still unwinding, wait for it before adding the next layer */
+let pendingPush=0;
+function ovOpen(){if(ignorePop>0){pendingPush++;navDepth++;return}try{history.pushState({ov:1},'',location.href);navDepth++}catch(e){}}
 function ovClosed(){if(navDepth>0){navDepth--;ignorePop++;try{history.back()}catch(e){ignorePop--}}}
 window.addEventListener('popstate',()=>{
-  if(ignorePop>0){ignorePop--;return}
+  if(ignorePop>0){ignorePop--;if(!ignorePop&&pendingPush>0){for(;pendingPush>0;pendingPush--)try{history.pushState({ov:1},'',location.href)}catch(e){}}return}
   if(navDepth>0){navDepth--;
     if(ui.reel) closeReel(true);
     else if(ui.sheet) closeSheet({fromPop:true});

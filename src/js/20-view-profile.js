@@ -26,7 +26,7 @@ function viewProfile(){
    <div class="row"><input id="wLog" class="field grow" inputmode="decimal" data-num="dec" enterkeyhint="done" value="${w!=null?fmtW(w):''}" aria-label="Today's weight in ${U()}"><button class="btn btn-primary tap" style="flex:none" data-a="logWeight">Log weight</button></div>
    <div class="stats3">
     <div class="stat"><div class="k">Streak</div><div class="v">${st.cur}<small> best ${st.best}</small></div></div>
-    <div class="stat"><div class="k">Last 30 days</div><div class="v">${n30}<small> workouts</small></div></div>
+    <div class="stat"><div class="k">Last 30 days</div><div class="v">${n30}</div></div>
     <div class="stat"><div class="k">Best lift</div><div class="v">${(()=>{const pr=prList()[0];return pr?`${fmtW(pr.w)}<small> ${U()}</small>`:'—'})()}</div></div></div>
   </section>
 

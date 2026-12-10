@@ -1,0 +1,20 @@
+/* ===== Food tab: the top area morphs into the camera; reels speed button ===== */
+#fdTop{position:relative;z-index:1}
+.fd-card{animation:none}
+.fd-vid{opacity:0;transition:opacity .35s var(--ease)}
+.fd-vid.on,img.fd-vid{opacity:1}
+.fd-guide{border-color:var(--accent-line)}
+.fd-flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:3}
+.fd-ghost{position:fixed;margin:0!important;pointer-events:none;overflow:hidden}
+.fd-res>*,.fd-type>*{animation:fdup .32s var(--out,cubic-bezier(.22,1,.36,1)) both}
+@keyframes fdup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fd-res>.fd-thumb{animation:none}
+@media (prefers-reduced-motion:reduce){.fd-res>*,.fd-type>*{animation:none}.fd-vid{transition:none}}
+#fdList .grp{margin-bottom:var(--s5,20px)}
+.fd-quick{grid-template-columns:repeat(3,1fr)!important;gap:var(--s2)!important}
+.fd-quick .btn{padding-left:8px!important;padding-right:8px!important;gap:6px}
+
+/* reels: speed button next to mute */
+.reel-ctl-l{display:flex;align-items:center;gap:8px}
+.reel-spd{height:38px;min-width:46px;padding:0 10px;border-radius:999px;border:0;color:#fff;background:rgba(0,0,0,.42);font:inherit;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;transition:transform .12s var(--ease)}
+.reel-spd:active{transform:scale(.92)}

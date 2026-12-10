@@ -1,0 +1,21 @@
+/* ===== Polish pass (Dec 2026 audit) ===== */
+
+/* Set row: tighter gaps so weight, Drop and the tick fit on narrow phones */
+.set{gap:12px}
+.set .w{min-width:0}
+@media (max-width:380px){.set{gap:8px;padding-left:12px}}
+
+/* Pop-up messages sit just above the tab bar (and the workout chip), never over the page title */
+#toast{top:auto!important;bottom:var(--toast-b,96px)!important}
+@keyframes toastUp{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+#toast .toast{animation:toastUp .22s cubic-bezier(.22,1,.36,1)}
+
+/* No cut-off numbers */
+.lift .lt .tn{white-space:normal}
+.dock .ph{white-space:normal;overflow:visible;text-overflow:clip}
+
+/* Finger-sized tap areas (44px) without making things look bigger */
+.sw,.acc-dot,.set .dropb{position:relative;overflow:visible}
+.sw::before,.acc-dot::after,.set .dropb::after{content:"";position:absolute;inset:-8px}
+.acc-dot{width:32px!important;height:32px!important}
+

@@ -1,0 +1,46 @@
+/* ===== Theme: light edges, accent colour, solid scrims, small shared controls ===== */
+:root{--edge:rgba(255,255,255,.15)}
+:root[data-theme="light"]{--edge:rgba(0,0,0,.1)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--edge:rgba(0,0,0,.1)}}
+.navbar,.navbar.nav6{border:1px solid var(--edge)!important}
+
+/* accent colour */
+.app-look{display:flex;align-items:center;gap:8px}
+.app-look .seg button{padding-left:10px!important;padding-right:10px!important;min-width:0}
+.acc-dot{width:34px;height:34px;border-radius:50%;border:0;padding:0;flex:none;outline:1px solid var(--edge);outline-offset:3px;transition:transform .12s var(--ease),background-color .25s var(--ease)}
+.acc-dot:active{transform:scale(.92)}
+.acc-body{display:flex;flex-direction:column;align-items:center;gap:var(--s4)}
+.acc-wheel{position:relative;width:min(240px,64vw);aspect-ratio:1;border-radius:50%;touch-action:none;cursor:crosshair;
+  background:radial-gradient(closest-side,#fff,rgba(255,255,255,0)),conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red);box-shadow:inset 0 0 0 1px var(--edge)}
+.acc-knob{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none}
+.acc-hex{margin:0;display:flex;gap:8px;font-size:14px;color:var(--muted)}
+.acc-hex b{color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.acc-pre{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2);width:100%}
+.acc-pre button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-size:12px}
+.acc-pre i{width:40px;height:40px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg),0 0 0 2px transparent;transition:box-shadow .2s var(--ease),transform .12s var(--ease)}
+.acc-pre button[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--fg)}
+.acc-pre button[aria-pressed="true"] span{color:var(--fg)}
+.acc-pre button:active i{transform:scale(.92)}
+.acc-body .btn-block{width:100%}
+.app-look .acc-dot{width:28px;height:28px}
+
+/* speed: no live blur (slow on Android); solid scrims instead */
+#shade,#sheetRoot .shade,.navbar,.navbar.nav6,.reel-shade{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#shade{background:rgba(0,0,0,.55)}
+/* tab switch: a quick fade only; the screen never moves */
+@keyframes vsecIn{from{opacity:.55}to{opacity:1}}
+.vsec.enter{animation:vsecIn .14s ease-out!important;transform:none!important}
+.check{transition:background-color .16s ease,border-color .16s ease,transform .12s ease!important}
+@media (prefers-reduced-motion:reduce){.vsec.enter{animation:none}}
+
+/* settings: intro line, reminder editor, number steppers, full-width segments */
+.set-intro{margin:0 4px var(--s3);font-size:14px;line-height:1.5;color:var(--muted)}
+.rem-edit{display:flex;flex-direction:column;align-items:stretch!important;gap:10px}
+.rem-time{height:44px}
+.rem-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.rem-days button{height:40px;border-radius:999px;border:0;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:700}
+.rem-days button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.ms-in{gap:3px;min-width:64px}
+.ms-in input{width:auto!important;field-sizing:content;min-width:1ch;max-width:4ch}
+.ms-in span{font-size:13px;font-weight:600;color:var(--muted)}
+.seg.seg-full{display:flex;width:100%}.seg.seg-full button{flex:1}
