@@ -42,3 +42,6 @@ p .link,.sm .link{min-height:0;display:inline;padding:0}
 .form-grid{align-items:end}
 /* Sheet sync: Disconnect lines up with the buttons */
 .link.plain{padding-left:0;align-self:flex-start}
+
+/* with a panel open, messages show at the top so they never cover its buttons */
+#toast.top{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important}

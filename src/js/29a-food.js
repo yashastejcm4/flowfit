@@ -49,8 +49,10 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
       <label class="fd-f fd-name"><span>Food</span><span class="fd-in"><input id="fd_name" value="${esc(r.name||'')}" placeholder="Rice and dal" data-k="name"></span></label>
       <div class="fd-grid">${inp('g','Weight','g')}${inp('kcal','Calories','')}${inp('p','Protein','g')}${inp('c','Carbs','g')}${inp('f','Fat','g')}
         <label class="fd-f"><span>Meal</span><span class="fd-in"><select id="fd_meal">${['Breakfast','Lunch','Snack','Dinner'].map(m=>`<option${(r.meal||mealNow())===m?' selected':''}>${m}</option>`).join('')}</select></span></label></div>
-      ${u.note?`<p class="fd-note">${esc(u.note)}</p>`:''}</div>`;
-    actions=`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodSave">Save</button><button class="btn btn-ghost btn-block tap" data-a="${u.img?'foodRetake':'foodClose'}">${u.img?'Retake':'Cancel'}</button></div>`;
+      ${u.note?`<p class="fd-note">${esc(u.note)}</p>`:''}
+      <button class="fd-mine tap${u.remembered?' on':''}" data-a="foodRemember">${I(u.remembered?'check':'plus',16)}<span>${u.remembered?'Saved to My foods':'Remember this food'}</span></button></div>`;
+    actions=u.editId?`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodSave">Save changes</button><div class="fd-act2"><button class="btn btn-ghost btn-block tap" data-a="foodClose">Cancel</button><button class="btn btn-ghost btn-block tap fd-delb" data-a="foodDel" data-id="${u.editId}">${I('trash',16)} Delete</button></div></div>`
+      :`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodSave">Save</button><button class="btn btn-ghost btn-block tap" data-a="${u.img?'foodRetake':'foodClose'}">${u.img?'Retake':'Cancel'}</button></div>`;
   }else if(u.mode==='type'){
     card=`<div class="fd-card fd-type"><label class="fd-f"><span>What did you eat?</span><span class="fd-in"><input id="fd_text" placeholder="2 rotis and a bowl of dal" value="${esc(u.text||'')}" enterkeyhint="done"></span></label>
       <p class="fd-note">${getKey()?'The AI fills in the numbers. You can fix them before saving.':'Add your numbers on the next step. With an AI key in Settings, the AI fills them in.'}</p></div>`;
@@ -59,7 +61,7 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
   if(!u.mode) actions=`<button class="btn btn-primary btn-block tap fd-photo" data-a="foodCam">${I('camera',20)}<span>Take a photo</span></button>
     <div class="fd-quick"><button class="btn btn-ghost tap" data-a="foodShake">${I('cup',18)}<span>Shake</span></button><button class="btn btn-ghost tap fd-up" data-a="foodGallery">${I('image',18)}<span>Upload</span></button><button class="btn btn-ghost tap" data-a="foodType">${I('pencil',18)}<span>Type it</span></button></div>`;
   const meals=['Breakfast','Lunch','Snack','Dinner'].map(m=>{const its=list.filter(x=>x.meal===m);if(!its.length)return '';
-    return `<div class="flabel">${m} <span class="muted">· ${fnum(foodTotals(its).kcal)} kcal</span></div><section class="grp flat">${its.map(x=>`<div class="li fd-item"><div class="lt"><b>${esc(x.name)}</b><span>${x.g?fnum(x.g)+' g · ':''}${fnum(x.kcal)} kcal</span></div><span class="fd-p">${fnum(x.p)} g protein</span><button class="fd-del tap" data-a="foodDel" data-id="${x.id}" aria-label="Delete ${esc(x.name)}">${I('x',16)}</button></div>`).join('')}</section>`}).join('');
+    return `<div class="flabel">${m} <span class="muted">· ${fnum(foodTotals(its).kcal)} kcal</span></div><section class="grp flat">${its.map(x=>`<div class="li fd-item"><button class="fd-open tap" data-a="foodEdit" data-id="${x.id}" aria-label="Edit ${esc(x.name)}"><span class="lt"><b>${esc(x.name)}</b><span>${x.g?fnum(x.g)+' g · ':''}${fnum(x.kcal)} kcal${x.mine?' · your label':''}</span></span><span class="fd-p">${fnum(x.p)} g protein</span></button><button class="fd-del tap" data-a="foodDel" data-id="${x.id}" aria-label="Delete ${esc(x.name)}">${I('x',16)}</button></div>`).join('')}</section>`}).join('');
   return `<header class="hello"><div class="who"><h1>Food</h1><p class="muted fd-date">${esc(date)}</p></div>${topActs()}</header>
     <input type="file" id="foodFile" accept="image/*" hidden>
     <div id="fdTop">${card}${actions}</div>
@@ -99,24 +101,31 @@ function foodParse(t,tare){const txt=String(t||''),m=txt.match(/\{[\s\S]*\}/);if
   const raw=Math.max(0,Math.round(+j.grams||0)),scale=!!j.scale;tare=Math.max(0,Math.round(+tare||0));
   /* tare only applies to a scale reading; an estimated weight is already the food alone */
   const useT=tare>0&&scale,bad=useT&&raw-tare<=0,g=useT&&!bad?raw-tare:raw;
-  const P=j.per100||{},per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
-  const legacy=!j.per100,n=k=>Math.max(0,Math.round((+j[k]||0)*(raw?g/raw:1)));
+  const mm=j.mine&&mineList().find(x=>x.name.toLowerCase()===String(j.mine).toLowerCase()),useM=mm&&!j.mixed;
+  const P=useM?{kcal:mm.kcal,protein:mm.p,carbs:mm.c,fat:mm.f}:(j.per100||{}),per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
+  const legacy=!j.per100&&!useM,n=k=>Math.max(0,Math.round((+j[k]||0)*(raw?g/raw:1)));
   const res={name:String(j.name||'').slice(0,60),g,kcal:legacy?n('kcal'):tot('kcal'),p:legacy?n('protein'):tot('protein'),c:legacy?n('carbs'):tot('carbs'),f:legacy?n('fat'):tot('fat'),meal:mealNow()};
   const issue=FOOD_ISSUE[j.issue]||'';
   const w=bad?`Check the tare: the scale reads ${raw} g but the tare is ${tare} g.`:useT?`Scale ${raw} g − tare ${tare} g = ${g} g.`:scale?`Scale read: ${g} g.`:'Weight estimated, check it.'+(tare?' No scale in the photo, so the tare wasn\'t used.':'');
-  const how=issue?issue:w+(j.mixed?' Mixed plate, so the split is a guess.':'');
-  return {res,note:(how+' '+String(j.note||'')).trim().slice(0,240),sure:!issue&&!bad&&scale&&!!j.sure&&!j.mixed&&g>0&&res.kcal>0,issue:!!issue,raw,tare:useT&&!bad?tare:0}}
+  const how=issue?issue:w+(mm?` Used your label: ${mm.name}.`:'')+(j.mixed?' Mixed plate, so the split is a guess.':'');
+  return {res,note:(how+' '+String(j.note||'')).trim().slice(0,240),sure:!issue&&!bad&&scale&&!!j.sure&&!j.mixed&&g>0&&res.kcal>0,issue:!!issue,raw,tare:useT&&!bad?tare:0,mine:mm?mm.name:''}}
+/* the person's own foods (per 100 g, from their labels) */
+const mineList=()=>foodS().mine||[];
+function mineSave(m){const F=foodS(),L=F.mine||(F.mine=[]),i=L.findIndex(x=>x.name.toLowerCase()===m.name.toLowerCase()),o={id:i>=0?L[i].id:uid(),...m,name:m.name.slice(0,40)};if(i>=0)L[i]=o;else L.unshift(o);save();return o}
+function mineNote(){const L=mineList();if(!L.length)return '';
+  return `\nThe person's own foods, from their packet labels (per 100 g as bought): ${L.slice(0,25).map(x=>`"${x.name}": ${x.kcal} kcal, ${x.p} g protein, ${x.c} g carbs, ${x.f} g fat`).join('; ')}.\nIf the food (or the main ingredient) is one of these, use these numbers instead of food tables, and put its exact name in "mine" (otherwise "mine": ""). If it is cooked with water or milk, account for that in the per-100 g values.`}
 async function foodAsk(img,text,tare){
   const TN=img&&tare?`\nNote: this scale was NOT zeroed. Its reading includes a plate or bowl of about ${tare} g. Still put the raw number shown on the display in "grams"; the app takes the plate off.`:'';
   const prompt=img?FOOD_PROMPT.replace('(assume the scale was zeroed for any bowl or plate)',tare?'(the raw number on the display)':'(assume the scale was zeroed for any bowl or plate)')+TN:FOOD_PROMPT.replace(/Look at the photo\.\n1\.[^\n]*\n/,'The person describes what they ate.\n1. Use the weight they give; otherwise estimate a normal portion in grams.\n')+'\nThey ate: '+text;
+  const MN=mineNote(),promptM=MN?prompt.replace('Reply with JSON only:','Reply with JSON only (add "mine":string):')+MN:prompt;
   if(isClaude()){
-    const content=img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:prompt}]:[{type:'text',text:prompt}];
+    const content=img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:promptM}]:[{type:'text',text:promptM}];
     /* food (photo or typed) always goes to Haiku: quick and cheap, and plenty for reading a scale; the coach keeps its own model */
     const {res}=await groqFetch('/messages',{model:CLAUDE.models.fast,max_tokens:1200,messages:[{role:'user',content}]});const j=await res.json();
     const txt=(j.content||[]).map(b=>b.text||'').join('');if(!txt)throw new Error('empty reply'+(j.stop_reason?` (${j.stop_reason})`:''));
     return foodParse(txt,img?tare:0);
   }
-  const content=img?[{type:'text',text:prompt},{type:'image_url',image_url:{url:img}}]:prompt;
+  const content=img?[{type:'text',text:promptM},{type:'image_url',image_url:{url:img}}]:promptM;
   const body={model:img?VISION_MODEL:model(),messages:[{role:'user',content}],temperature:.2,response_format:{type:'json_object'}};
   if(!img){body.max_completion_tokens=600;body.include_reasoning=false;body.reasoning_effort='low'}else body.max_completion_tokens=300;
   const {res}=await groqFetch('/chat/completions',body);const j=await res.json();
@@ -128,15 +137,15 @@ async function foodRead(img,text){
   const tare=img?Math.round(+u.tare||0):0;
   if(tare){const F=foodS();F.tares=[tare,...(F.tares||[]).filter(n=>n!==tare)].slice(0,3);save()}
   try{const r=await foodAsk(img,text,tare);if(foodUi()!==u)return;const tl=r.tare?` (scale ${r.raw} − tare ${r.tare})`:'';
-    if(img&&r.sure&&!foodS().askFirst){const it=foodAdd({...r.res,src:'photo'}),k0=foodTotals(foodToday()).kcal-it.kcal;ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);
+    if(img&&r.sure&&!foodS().askFirst){const it=foodAdd({...r.res,src:'photo',mine:r.mine||undefined}),k0=foodTotals(foodToday()).kcal-it.kcal;ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);
       toast(`Logged · ${it.name} ${it.g} g${r.tare?` (−${r.tare} g plate)`:''} · ${it.kcal} kcal`,()=>{foodS().items=foodS().items.filter(x=>x.id!==it.id);save();ui.food={mode:'result',img,res:{...r.res},note:r.note};render()},'Edit');ev('food-ai',`${it.name} ${it.g} g ${it.kcal} kcal (photo, auto)${tl}`);return}
-    u.mode='result';u.res=r.res;u.note=r.note;ev('food-ai',`${r.res.name||'(nothing read)'} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}${tl}${r.issue?' · '+r.note.slice(0,80):''}`)}
+    u.mode='result';u.res=r.res;u.note=r.note;u.mine=r.mine||'';ev('food-ai',`${r.res.name||'(nothing read)'} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}${tl}${r.issue?' · '+r.note.slice(0,80):''}`)}
   catch(e){if(foodUi()!==u)return;u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=e&&e.code==='offline'?'No connection. Type the numbers, or retake when you\'re online.':'Couldn\'t read that one. Type the numbers, or retake.';ev('food-ai-error',String(e&&e.message||e).slice(0,120))}
   fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});
 }
 /* change the weight → scale the numbers with it */
 function foodRescale(newG){const u=foodUi(),r=u.res;if(!r||!r.g||!newG||newG===r.g)return;const k=newG/r.g;['kcal','p','c','f'].forEach(x=>{r[x]=Math.round((+r[x]||0)*k)});r.g=newG;render()}
-function foodAdd(x,undoable){const it={id:uid(),date:todayISO(),at:Date.now(),meal:x.meal||mealNow(),name:x.name||'Food',g:+x.g||0,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0,src:x.src||'manual'};
+function foodAdd(x,undoable){const it={id:uid(),date:todayISO(),at:Date.now(),meal:x.meal||mealNow(),name:x.name||'Food',g:+x.g||0,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0,src:x.src||'manual'};if(x.mine)it.mine=x.mine;
   foodS().items.push(it);save();return it}
 
 SHEETS.foodGoals=function(){const G=foodS().goals,sh=foodS().shake,f=(id,l,v,s)=>`<label class="fd-f"><span>${l}</span><span class="fd-in"><input id="${id}" inputmode="decimal" value="${v}"><em>${s}</em></span></label>`;
@@ -162,9 +171,15 @@ Object.assign(act,{
     const macroK=x.p*4+x.c*4+x.f*9;
     if(x.g&&(x.p>x.g||x.c>x.g||x.f>x.g)){toast('Protein, carbs or fat is more than the food’s weight. Check the numbers.');return}
     if(x.kcal&&macroK>x.kcal*1.5+40){toast(`Those macros add up to about ${fnum(macroK)} kcal, not ${fnum(x.kcal)}. Check the numbers.`);return}
-    const k0=foodTotals(foodToday()).kcal,it=foodAdd(x);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
+    if(u.editId){const F=foodS(),it=F.items.find(y=>y.id===u.editId);if(it){const old={...it};Object.assign(it,{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f,meal:x.meal});save();ui.food={mode:null};buzz(12);fdMorph(()=>render());toast(`${x.name} updated`,()=>{Object.assign(it,old);save();render()})}return}
+    const k0=foodTotals(foodToday()).kcal,it=foodAdd({...x,mine:u.mine||undefined});ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
   foodShake(){const s=foodS().shake,n=+s.scoops||1,k0=foodTotals(foodToday()).kcal,it=foodAdd({name:s.name+(n===1?'':` · ${n} scoops`),g:Math.round((s.g||0)*n),kcal:Math.round(s.kcal*n),p:Math.round(s.p*n),c:Math.round(s.c*n),f:Math.round(s.f*n),src:'shake'});buzz(15);render();fdCount(k0,0);toast(`Logged · ${it.name} · ${it.p} g protein`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
-  foodDel(d){const F=foodS(),x=F.items.find(y=>y.id===d.id);if(!x)return;F.items=F.items.filter(y=>y.id!==d.id);save();render();toast(`${x.name} deleted`,()=>{F.items.push(x);save();render()})},
+  foodDel(d){const F=foodS(),x=F.items.find(y=>y.id===d.id);if(!x)return;F.items=F.items.filter(y=>y.id!==d.id);save();if(ui.food&&ui.food.editId===d.id){ui.food={mode:null};fdMorph(()=>render())}else render();toast(`${x.name} deleted`,()=>{F.items.push(x);save();render()})},
+  foodEdit(d){const x=foodS().items.find(y=>y.id===d.id);if(!x)return;ui.food={mode:'result',editId:x.id,res:{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f,meal:x.meal},note:x.g?'Change the weight and everything else follows.':''};buzz(6);fdMorph(()=>render());scrollTo({top:0,behavior:'smooth'})},
+  foodRemember(){const u=foodUi(),g=id=>(($('#'+id)||{}).value||'').trim(),n=id=>Math.max(0,parseFloat(g(id))||0),w=n('fd_g'),name=g('fd_name');
+    if(!name){toast('Give the food a name first');return}if(!w){toast('Add the weight so it can work out per 100 g');return}
+    const k=100/w;mineSave({name,kcal:Math.round(n('fd_kcal')*k),p:Math.round(n('fd_p')*k*10)/10,c:Math.round(n('fd_c')*k*10)/10,f:Math.round(n('fd_f')*k*10)/10});u.remembered=1;buzz(10);
+    const b=$('.fd-mine');if(b){b.classList.add('on');b.innerHTML=I('check',16)+'<span>Saved to My foods</span>'}toast(`${name} saved. Next time it uses these numbers.`)},
   foodGoals(){ui.setBack=0;openSheet('foodGoals')},
   foodGoalsSave(){const n=id=>Math.max(0,Math.round(parseFloat((($('#'+id)||{}).value||''))||0)),F=foodS();
     F.goals={kcal:n('fg_kcal')||FOOD_GOALS.kcal,p:n('fg_p'),c:n('fg_c'),f:n('fg_f')};save();if(ui.setBack){ui.setBack=0;ui.setSec='food';openSheet('settings')}else closeSheet();render();toast('Goals saved')},
@@ -269,3 +284,53 @@ Object.assign(act,{
 });
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='shakeFiles'||!t.files||!t.files.length)return;
   const fs=[...t.files].slice(0,4);Promise.all(fs.map(f=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>ok(shrinkImg(im,im.naturalWidth,im.naturalHeight));im.onerror=()=>ok(null);im.src=fr.result};fr.readAsDataURL(f)}))).then(a=>{a=a.filter(Boolean);if(a.length)shakeRead(a)})});
+
+/* ---- My foods: your own packet labels, per 100 g. The AI uses these instead of food tables ---- */
+const MINE_PROMPT=`These photos show the nutrition label of a food packet (several photos may show parts of the same label). Read the values PER 100 g (as sold, not prepared). If only per serving is shown, convert to per 100 g using the serving size.
+Reply with JSON only, starting with { and ending with }:
+{"name":string,"kcal":number,"protein":number,"carbs":number,"fat":number,"note":string}
+name = short product name a person would say, e.g. "High-protein oats". note = one short sentence on what you read.`;
+async function labelAsk(imgs,prompt){let txt;
+  if(isClaude()){const content=[...imgs.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d.split(',')[1]}})),{type:'text',text:prompt}];
+    const {res}=await groqFetch('/messages',{model:CLAUDE.models.fast,max_tokens:800,messages:[{role:'user',content}]});const j=await res.json();txt=(j.content||[]).map(b=>b.text||'').join('')}
+  else{const {res}=await groqFetch('/chat/completions',{model:VISION_MODEL,messages:[{role:'user',content:[{type:'text',text:prompt},...imgs.slice(0,5).map(u=>({type:'image_url',image_url:{url:u}}))]}],temperature:.1,response_format:{type:'json_object'},max_completion_tokens:400});const j=await res.json();txt=j.choices&&j.choices[0].message.content}
+  const m=String(txt||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON: '+String(txt||'').slice(0,100));return JSON.parse(m[0])}
+const minePer=x=>`${fnum(x.p)} g protein · ${fnum(x.kcal)} kcal per 100 g`;
+SHEETS.mine=function(){const L=mineList();
+  return sheetHead('Food','My foods','shakeBack')+`<div class="sheet-body">
+   <p class="sm muted" style="margin:0 2px 14px;line-height:1.5">Foods you buy, from their packet labels. When a photo or typed meal has one of these, the app uses your numbers instead of general food tables.</p>
+   ${L.length?`<section class="grp">${L.map(x=>LINK2('mineOpen',x.id,esc(x.name),esc(minePer(x)))).join('')}</section>`:''}
+   <button class="btn btn-line btn-block tap" data-a="mineOpen" style="margin-top:12px">${I('plus',18)} Add a food</button></div>`};
+SHEETS.mineEdit=function(){const id=ui.mineId,x=(id&&mineList().find(y=>y.id===id))||ui.mineDraft||{},u=ui.mineRead||{},
+  f=(k,l,suf)=>`<label class="fd-f"><span>${l}</span><span class="fd-in"><input id="mf_${k}" inputmode="decimal" value="${x[k]==null?'':x[k]}"><em>${suf}</em></span></label>`;
+  return sheetHead('My foods',id?x.name:'Add a food','openMine')+`<div class="sheet-body">
+   <button class="btn btn-line btn-block tap" data-a="mineLabel" ${u.busy?'disabled':''}>${I('camera',18)} ${u.busy?'Reading the label…':'Read it from the label'}</button>
+   <p class="sm muted" style="margin:8px 2px 14px;line-height:1.5">${u.note?esc(u.note):'Photo the nutrition table on the packet. You can pick a few photos if it’s spread out.'}</p>
+   <label class="fd-f"><span>Name</span><span class="fd-in"><input id="mf_name" value="${esc(x.name||'')}" placeholder="High-protein oats" maxlength="40"></span></label>
+   <div class="flabel">Per 100 g</div>
+   <div class="fd-grid">${f('p','Protein','g')}${f('kcal','Calories','kcal')}${f('c','Carbs','g')}${f('f','Fat','g')}</div>
+   <button class="btn btn-primary btn-block tap" data-a="mineSave" style="margin-top:16px">Save</button>
+   ${id?`<button class="btn btn-ghost btn-block tap fd-delb" data-a="mineDel" style="margin-top:8px">${I('trash',16)} Delete</button>`:''}
+   <input type="file" id="mineFiles" accept="image/*" multiple hidden></div>`};
+async function mineRead(imgs){
+  if(!getKey()){toast('Add an AI key in Settings › Coach to read labels');return}
+  ui.mineRead={busy:1};renderSheet();
+  try{const j=await labelAsk(imgs,MINE_PROMPT),n=k=>Math.max(0,Math.round((+j[k]||0)*10)/10),cur=(ui.mineId&&mineList().find(y=>y.id===ui.mineId))||{};
+    ui.mineDraft={name:($('#mf_name')||{}).value||String(j.name||cur.name||'').slice(0,40),kcal:Math.round(n('kcal')),p:n('protein'),c:n('carbs'),f:n('fat')};
+    if(ui.mineId){const o=mineList().find(y=>y.id===ui.mineId);if(o)Object.assign(o,ui.mineDraft);save()}
+    ui.mineRead={note:`Filled in from the label. ${String(j.note||'').slice(0,120)} Check the numbers, then Save.`};ev('mine-label',`${ui.mineDraft.name}: ${ui.mineDraft.p} g protein, ${ui.mineDraft.kcal} kcal per 100 g`)}
+  catch(e){ui.mineRead={note:'Couldn’t read the label. Try a closer, brighter photo of the nutrition table, or type the numbers.'};ev('mine-label-error',String(e&&e.message||e).slice(0,120))}
+  renderSheet()}
+Object.assign(act,{
+  openMine(){ui.mineRead=null;ui.mineDraft=null;openSheet('mine')},
+  mineOpen(d){ui.mineId=d&&(d.d||d.id)||null;ui.mineRead=null;ui.mineDraft=null;openSheet('mineEdit')},
+  mineLabel(){const f=$('#mineFiles');if(f){f.value='';f.click()}},
+  mineSave(){const v=id=>(($('#'+id)||{}).value||'').trim(),n=id=>Math.max(0,Math.round((parseFloat(v(id))||0)*10)/10),m={name:v('mf_name'),kcal:Math.round(n('mf_kcal')),p:n('mf_p'),c:n('mf_c'),f:n('mf_f')};
+    if(!m.name){toast('Give it a name');return}if(!m.kcal&&!m.p){toast('Add at least the protein or calories');return}
+    if(m.p>100||m.c>100||m.f>100||m.p+m.c+m.f>101){toast('Per 100 g, protein + carbs + fat can’t go over 100 g. Check the numbers.');return}
+    if(ui.mineId){const L=mineList(),o=L.find(y=>y.id===ui.mineId);if(o){Object.assign(o,m);save()}}else mineSave(m);
+    buzz(10);toast(`${m.name} saved`);ui.mineDraft=null;openSheet('mine');render()},
+  mineDel(){const F=foodS(),o=(F.mine||[]).find(y=>y.id===ui.mineId);if(!o)return;F.mine=F.mine.filter(y=>y!==o);save();openSheet('mine');render();toast(`${o.name} deleted`,()=>{F.mine.unshift(o);save();renderSheet();render()})},
+});
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='mineFiles'||!t.files||!t.files.length)return;
+  const fs=[...t.files].slice(0,4);Promise.all(fs.map(f=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>ok(shrinkImg(im,im.naturalWidth,im.naturalHeight));im.onerror=()=>ok(null);im.src=fr.result};fr.readAsDataURL(f)}))).then(a=>{a=a.filter(Boolean);if(a.length)mineRead(a)})});

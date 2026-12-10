@@ -48,3 +48,16 @@
 .fd-tare.pop .ic-plate{animation:plateDip .42s cubic-bezier(.22,1,.36,1)}
 @keyframes plateDip{0%{transform:none}35%{transform:translateY(1.6px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.fd-tare.pop .ic-plate{animation:none}}
+
+/* logged food: the whole row opens it; the × still deletes */
+.fd-item{gap:4px}
+.fd-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left}
+.fd-open .lt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fd-open .lt b{font-weight:600}
+.fd-open .lt>span{font-size:13px;color:var(--muted)}
+.fd-open:active{opacity:.7}
+/* result card: remember this food */
+.fd-mine{display:inline-flex;align-items:center;gap:6px;margin-top:12px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:0;background:var(--surface-3);color:var(--fg);font:inherit;font-size:14px;font-weight:600;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.fd-mine.on{background:var(--accent-soft);color:var(--accent-fg)}
+.fd-act2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.fd-delb{color:var(--danger)!important;display:inline-flex;align-items:center;justify-content:center;gap:6px}
