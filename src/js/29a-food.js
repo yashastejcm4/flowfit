@@ -11,6 +11,17 @@ const fnum=n=>Math.round(+n||0).toLocaleString('en-US');
 function foodFix(){const F=foodS();let n=0;F.items.forEach(it=>{['p','c','f'].forEach(k=>{if(it.g&&it[k]>it.g*1.01){it[k]=Math.round(Math.max(0,(it.kcal-(k==='p'?0:it.p*4)-(k==='c'?0:it.c*4)-(k==='f'?0:it.f*9))/(k==='f'?9:4)));n++}})});if(n)save()}
 function foodUi(){return ui.food||(ui.food={mode:null})}
 
+/* ---- tare: forgot to zero the scale? say what the plate weighs and the app takes it off ---- */
+const tareTxt=u=>u.tare?`−${u.tare} g`:'Tare';
+function tarePill(u){return `<button class="fd-side fd-tare tap${u.tare?' on':''}" data-a="foodTare" aria-expanded="${!!u.tareOpen}" aria-label="${u.tare?`Tare ${u.tare} grams. Change`:'Tare: take off the plate weight'}">${u.tare?'':I('scale',18)}<span>${tareTxt(u)}</span></button>`}
+function tareRow(u){const rec=(foodS().tares||[]).filter(n=>n!==u.tare);
+  return `<div class="fd-tare-row${u.tareOpen?' open':''}" id="fdTareRow"><div class="fd-tare-wrap"><div class="fd-tare-in"><label class="fd-in"><span class="fd-minus">−</span><input id="fd_tare" inputmode="numeric" placeholder="Plate weight" value="${u.tare||''}" aria-label="Plate or bowl weight in grams"><em>g</em></label>
+    ${rec.map(n=>`<button class="fd-tchip tap" data-a="foodTareSet" data-g="${n}">${n} g</button>`).join('')}${u.tare?`<button class="fd-tchip clr tap" data-a="foodTareSet" data-g="0" aria-label="Clear tare">${I('x',14)}</button>`:''}</div>
+    <p class="fd-tare-hint">Scale not zeroed? Enter the plate or bowl weight and it's taken off the reading.</p></div></div>`}
+/* update the pill and row in place, so the live camera never restarts */
+function tareSync(){const u=foodUi(),b=$('.fd-tare');if(b){b.classList.toggle('on',!!u.tare);b.setAttribute('aria-expanded',String(!!u.tareOpen));b.innerHTML=(u.tare?'':I('scale',18))+`<span>${tareTxt(u)}</span>`}
+  const r=$('#fdTareRow');if(r){const open=r.classList.contains('open');r.outerHTML=tareRow(u);const n=$('#fdTareRow');if(n&&u.tareOpen&&!open){n.classList.remove('open');requestAnimationFrame(()=>n.classList.add('open'))}}}
+
 function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
   const F=foodS(),G=F.goals,list=foodToday(),T=foodTotals(list),u=foodUi();
   const d=new Date(),date=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
@@ -26,7 +37,7 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
       <div class="fd-guide" aria-hidden="true"></div><span class="fd-hint">Keep the scale number in the photo</span>
       <button class="fd-x tap" data-a="foodClose" aria-label="Close camera">${I('x',18)}</button></div>`;
     actions=`<div class="fd-shoot"><button class="fd-side tap" data-a="foodGallery" aria-label="Pick a photo">${I('image',22)}</button>
-      <button class="fd-shutter tap" data-a="foodShoot" aria-label="Take photo"><i></i></button><span class="fd-side"></span></div>`;
+      <button class="fd-shutter tap" data-a="foodShoot" aria-label="Take photo"><i></i></button>${tarePill(u)}</div>${tareRow(u)}`;
   }else if(u.mode==='reading'){
     card=u.img?`<div class="fd-card fd-cam"><img class="fd-vid" src="${u.img}" alt=""><div class="fd-reading"><span>Reading the photo…</span></div></div>`
       :`<div class="fd-card fd-type fd-wait"><span>Working out ${esc(u.text||'it')}…</span></div>`;
@@ -82,35 +93,42 @@ scale = you read the grams from a scale display; mixed = more than one food; sur
 Your whole reply must be that one JSON object: start with { and end with }. No other text, no code fences.`;
 const FOOD_ISSUE={no_food:'No food found in the photo. Try again with the food in the middle.',too_dark:'Too dark to read. Turn on a light and retake.',blurry:'The photo is blurry. Hold still and retake.',scale_unreadable:'Couldn’t read the scale. Make sure the display is in the photo.'};
 /* the app does the maths: grams × per-100 g values, so the numbers always add up */
-function foodParse(t){const raw=String(t||''),m=raw.match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON: '+raw.replace(/\s+/g,' ').slice(0,140));let j;try{j=JSON.parse(m[0])}catch(e){throw new Error('bad JSON: '+m[0].slice(0,140))}
-  const P=j.per100||{},g=Math.max(0,Math.round(+j.grams||0)),per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
-  const legacy=!j.per100,n=k=>Math.max(0,Math.round(+j[k]||0));
+function foodParse(t,tare){const txt=String(t||''),m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON: '+txt.replace(/\s+/g,' ').slice(0,140));let j;try{j=JSON.parse(m[0])}catch(e){throw new Error('bad JSON: '+m[0].slice(0,140))}
+  const raw=Math.max(0,Math.round(+j.grams||0)),scale=!!j.scale;tare=Math.max(0,Math.round(+tare||0));
+  /* tare only applies to a scale reading; an estimated weight is already the food alone */
+  const useT=tare>0&&scale,bad=useT&&raw-tare<=0,g=useT&&!bad?raw-tare:raw;
+  const P=j.per100||{},per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
+  const legacy=!j.per100,n=k=>Math.max(0,Math.round((+j[k]||0)*(raw?g/raw:1)));
   const res={name:String(j.name||'').slice(0,60),g,kcal:legacy?n('kcal'):tot('kcal'),p:legacy?n('protein'):tot('protein'),c:legacy?n('carbs'):tot('carbs'),f:legacy?n('fat'):tot('fat'),meal:mealNow()};
-  const issue=FOOD_ISSUE[j.issue]||'',scale=!!j.scale;
-  const how=issue?issue:(scale?`Scale read: ${g} g.`:'Weight estimated, check it.')+(j.mixed?' Mixed plate, so the split is a guess.':'');
-  return {res,note:(how+' '+String(j.note||'')).trim().slice(0,200),sure:!issue&&scale&&!!j.sure&&!j.mixed&&g>0&&res.kcal>0,issue:!!issue}}
-async function foodAsk(img,text){
-  const prompt=img?FOOD_PROMPT:FOOD_PROMPT.replace(/Look at the photo\.\n1\.[^\n]*\n/,'The person describes what they ate.\n1. Use the weight they give; otherwise estimate a normal portion in grams.\n')+'\nThey ate: '+text;
+  const issue=FOOD_ISSUE[j.issue]||'';
+  const w=bad?`Check the tare: the scale reads ${raw} g but the tare is ${tare} g.`:useT?`Scale ${raw} g − tare ${tare} g = ${g} g.`:scale?`Scale read: ${g} g.`:'Weight estimated, check it.'+(tare?' No scale in the photo, so the tare wasn\'t used.':'');
+  const how=issue?issue:w+(j.mixed?' Mixed plate, so the split is a guess.':'');
+  return {res,note:(how+' '+String(j.note||'')).trim().slice(0,240),sure:!issue&&!bad&&scale&&!!j.sure&&!j.mixed&&g>0&&res.kcal>0,issue:!!issue,raw,tare:useT&&!bad?tare:0}}
+async function foodAsk(img,text,tare){
+  const TN=img&&tare?`\nNote: this scale was NOT zeroed. Its reading includes a plate or bowl of about ${tare} g. Still put the raw number shown on the display in "grams"; the app takes the plate off.`:'';
+  const prompt=img?FOOD_PROMPT.replace('(assume the scale was zeroed for any bowl or plate)',tare?'(the raw number on the display)':'(assume the scale was zeroed for any bowl or plate)')+TN:FOOD_PROMPT.replace(/Look at the photo\.\n1\.[^\n]*\n/,'The person describes what they ate.\n1. Use the weight they give; otherwise estimate a normal portion in grams.\n')+'\nThey ate: '+text;
   if(isClaude()){
     const content=img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:prompt}]:[{type:'text',text:prompt}];
     /* food (photo or typed) always goes to Haiku: quick and cheap, and plenty for reading a scale; the coach keeps its own model */
     const {res}=await groqFetch('/messages',{model:CLAUDE.models.fast,max_tokens:1200,messages:[{role:'user',content}]});const j=await res.json();
     const txt=(j.content||[]).map(b=>b.text||'').join('');if(!txt)throw new Error('empty reply'+(j.stop_reason?` (${j.stop_reason})`:''));
-    return foodParse(txt);
+    return foodParse(txt,img?tare:0);
   }
   const content=img?[{type:'text',text:prompt},{type:'image_url',image_url:{url:img}}]:prompt;
   const body={model:img?VISION_MODEL:model(),messages:[{role:'user',content}],temperature:.2,response_format:{type:'json_object'}};
   if(!img){body.max_completion_tokens=600;body.include_reasoning=false;body.reasoning_effort='low'}else body.max_completion_tokens=300;
   const {res}=await groqFetch('/chat/completions',body);const j=await res.json();
-  return foodParse(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);
+  return foodParse(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content,img?tare:0);
 }
 async function foodRead(img,text){
   const u=foodUi();
   if(!getKey()){u.mode='result';u.res={name:text||'',meal:mealNow()};u.note='Add an AI key in Settings › Coach to have photos read for you. For now, type the numbers.';fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});return}
-  try{const r=await foodAsk(img,text);if(foodUi()!==u)return;
+  const tare=img?Math.round(+u.tare||0):0;
+  if(tare){const F=foodS();F.tares=[tare,...(F.tares||[]).filter(n=>n!==tare)].slice(0,3);save()}
+  try{const r=await foodAsk(img,text,tare);if(foodUi()!==u)return;const tl=r.tare?` (scale ${r.raw} − tare ${r.tare})`:'';
     if(img&&r.sure&&!foodS().askFirst){const it=foodAdd({...r.res,src:'photo'}),k0=foodTotals(foodToday()).kcal-it.kcal;ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);
-      toast(`Logged · ${it.name} ${it.g} g · ${it.kcal} kcal`,()=>{foodS().items=foodS().items.filter(x=>x.id!==it.id);save();ui.food={mode:'result',img,res:{...r.res},note:r.note};render()},'Edit');ev('food-ai',`${it.name} ${it.g} g ${it.kcal} kcal (photo, auto)`);return}
-    u.mode='result';u.res=r.res;u.note=r.note;ev('food-ai',`${r.res.name} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}`)}
+      toast(`Logged · ${it.name} ${it.g} g${r.tare?` (−${r.tare} g plate)`:''} · ${it.kcal} kcal`,()=>{foodS().items=foodS().items.filter(x=>x.id!==it.id);save();ui.food={mode:'result',img,res:{...r.res},note:r.note};render()},'Edit');ev('food-ai',`${it.name} ${it.g} g ${it.kcal} kcal (photo, auto)${tl}`);return}
+    u.mode='result';u.res=r.res;u.note=r.note;ev('food-ai',`${r.res.name} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}${tl}`)}
   catch(e){if(foodUi()!==u)return;u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=e&&e.code==='offline'?'No connection. Type the numbers, or retake when you\'re online.':'Couldn\'t read that one. Type the numbers, or retake.';ev('food-ai-error',String(e&&e.message||e).slice(0,120))}
   fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});
 }
@@ -127,7 +145,9 @@ Object.assign(act,{
   foodAskToggle(){const F=foodS();F.askFirst=!F.askFirst;save();renderSheet();render()},
   foodCam(){buzz(10);ui.food={mode:null};camStart('.fd-photo')},
   foodClose(){camStop();ui.food={mode:null};fdMorph(()=>render(),{to:'.fd-photo'})},
-  foodRetake(){ui.food={mode:null};camStart()},
+  foodRetake(){const t=ui.food&&ui.food.tare;ui.food={mode:null,tare:t||0};camStart()},
+  foodTare(){const u=foodUi();u.tareOpen=!u.tareOpen;buzz(6);tareSync();if(u.tareOpen&&!u.tare)setTimeout(()=>{const i=$('#fd_tare');i&&i.focus()},180)},
+  foodTareSet(d){const u=foodUi();u.tare=Math.max(0,Math.round(+d.g||0));buzz(8);if(!u.tare)u.tareOpen=false;tareSync()},
   foodShoot(){const v=$('#foodVid');if(!v||!v.videoWidth)return;buzz(15);foodShot(shrinkImg(v,v.videoWidth,v.videoHeight))},
   foodGallery(){const f=$('#foodFile');if(f){f.value='';f.click()}},
   foodType(){ui.food={mode:'type',text:''};fdMorph(()=>render(),{from:'.fd-quick .btn:last-child'});setTimeout(()=>{const i=$('#fd_text');i&&i.focus()},60)},
@@ -152,7 +172,9 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t&&t.id==='foodFile'&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>foodShot(shrinkImg(im,im.naturalWidth,im.naturalHeight));im.src=fr.result};fr.readAsDataURL(t.files[0])}
   if(t&&t.id==='fd_g'){foodRescale(Math.round(parseFloat(t.value)||0))}
+  if(t&&t.id==='fd_tare'){const u=foodUi();u.tare=Math.max(0,Math.min(5000,Math.round(parseFloat(t.value)||0)));if(u.tare&&!u.tareOpen)u.tareOpen=true;tareSync()}
 });
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='fd_tare'){const u=foodUi();u.tare=Math.max(0,Math.min(5000,Math.round(parseFloat(t.value)||0)));const b=$('.fd-tare');if(b){b.classList.toggle('on',!!u.tare);b.innerHTML=(u.tare?'':I('scale',18))+`<span>${tareTxt(u)}</span>`}}});
 /* the camera never stays on in the background */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ui.camStream){camStop();if(ui.food&&ui.food.mode==='live'){ui.food={mode:null};render()}}});
 

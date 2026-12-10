@@ -18,3 +18,25 @@
 .reel-ctl-l{display:flex;align-items:center;gap:8px}
 .reel-spd{height:38px;min-width:46px;padding:0 10px;border-radius:999px;border:0;color:#fff;background:rgba(0,0,0,.42);font:inherit;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;transition:transform .12s var(--ease)}
 .reel-spd:active{transform:scale(.92)}
+
+/* tare: pill beside the shutter, a small row under it */
+.fd-shoot{display:grid!important;grid-template-columns:1fr auto 1fr;gap:28px!important}
+.fd-shoot>:first-child{justify-self:end}
+.fd-shoot>:last-child{justify-self:start}
+.fd-tare{width:auto;min-width:44px;padding:0 14px;border-radius:999px;gap:6px;display:inline-flex!important;align-items:center;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .2s var(--ease),color .2s var(--ease),transform .12s var(--ease)}
+.fd-tare:active{transform:scale(.94)}
+.fd-tare.on{background:var(--accent);color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.fd-tare-row{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .26s var(--out,cubic-bezier(.22,1,.36,1)),opacity .2s ease,margin .26s var(--out,cubic-bezier(.22,1,.36,1));margin-top:calc(-1 * var(--s3))}
+.fd-tare-wrap{min-height:0;overflow:hidden;padding:2px 0}
+.fd-tare-row.open{grid-template-rows:1fr;opacity:1;margin-top:0}
+.fd-tare-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fd-tare-in .fd-in{flex:1 1 150px;display:flex;align-items:center;gap:6px;height:48px;padding:0 16px;border-radius:999px;background:var(--surface-2)}
+.fd-tare-in .fd-in input{flex:1;min-width:0;border:0;background:none;color:var(--fg);font:inherit;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;outline:0}
+.fd-tare-in .fd-in input::placeholder{color:var(--faint,var(--muted));font-weight:500}
+.fd-minus{font-size:18px;font-weight:700;color:var(--muted)}
+.fd-tare-in em{font-style:normal;font-size:14px;color:var(--muted)}
+.fd-tchip{height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--surface-2);color:var(--fg);font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.fd-tchip.clr{width:40px;padding:0;display:grid;place-items:center;color:var(--muted)}
+.fd-tchip:active{background:var(--surface-3)}
+.fd-tare-hint{margin:8px 4px 0;font-size:13px;line-height:1.4;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.fd-tare-row{transition:none}}
