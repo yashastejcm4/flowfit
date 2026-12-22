@@ -196,7 +196,7 @@ function foodShot(img,pick){const u=foodUi(),live=u.mode==='live',fromHome=!u.mo
 
 /* ---- AI: photo or text → food and numbers ---- */
 const FOOD_PROMPT=`You log food for a calorie tracker. Look at the photo.
-1. If a kitchen scale display is visible, read the exact number on it: that is the food weight in grams (assume the scale was zeroed for any bowl or plate). If there is no scale, estimate the weight of the food you can SEE: how much of the plate it covers and how high it is piled. Compare it with things whose size you know: steel thali 28-30 cm across, dinner plate 25-27 cm, small bowl (katori) 150 ml, roti 16-18 cm and 35-40 g, idli 40 g, tablespoon 15 ml, a hand, a phone, a spoon. Judge this plate; don't just give a standard serving.
+1. If a kitchen scale display is visible, read the exact number on it: that is the food weight in grams (assume the scale was zeroed for any bowl or plate). If there is no scale, estimate the weight of the food you can SEE: how much of the plate it covers and how high it is piled. Compare it with things whose size you know: steel thali 28-30 cm across, dinner plate 25-27 cm, small bowl (katori) 150 ml, roti 16-18 cm and 35-40 g, idli 40 g, tablespoon 15 ml, a hand, a phone, a spoon. Judge this plate; don't just give a standard serving. Photos make big or deep portions look smaller than they are, and protein foods (chicken, egg, fish, paneer, dal, soya) are the ones most often guessed too low, so look at their size and depth with care.
 2. Name the food simply (Indian dishes are common: roti, dal, rice, sabzi, paneer and so on). If several foods share the plate, name them together, e.g. "Rice and dal".
 3. Break the food into the ingredients you can actually see, and estimate how many grams of the total weight each one is. Their grams must add up to the total weight.
    Water-heavy parts (onion, tomato, cucumber, carrot, chutney, curd, gravy, dal water, cooked rice) are heavy but low in calories; dry parts (puffed rice, sev, nuts, fried bits, oil, sugar) are light but dense. Weigh them honestly.
@@ -223,10 +223,10 @@ function fdOwnNote(){const c={};foodS().items.forEach(x=>{if(x.sc||x.fx)c[x.name
 const FD_TAB=[
  [/^(basmati |sona masoori )?rice$/,130,2.7,28,.3],[/^brown rice$/,123,2.7,25.6,1],[/^(roti|chapati|chapathi|phulka)s?$/,260,8.6,50,2.5,38],[/^(rice )?idl(i|y|is|ies)$/,137,4.6,28,.4,40],
  [/^(curd|dahi|yogh?urt)$/,61,3.5,4.7,3.3],[/^milk$/,62,3.2,4.8,3.3],[/^(chicken )?eggs?$/,155,12.6,1.1,10.6,50],[/^egg whites?$/,52,10.9,.7,.2,33],[/^paneer( cubes)?$/,290,18.5,4,22],
- [/^(grilled )?chicken breast$/,165,31,0,3.6],[/^(chickpeas?|chana|kabuli chana)$/,164,8.9,27.4,2.6],[/^potato(es)?$/,87,1.9,20,.1],[/^(white )?bread( slices?)?$/,265,9,49,3.2,28],
+ [/^(grilled )?chicken breast$/,165,31,0,3.6],[/^(chickpeas?|chana|kabuli chana)$/,164,8.9,27.4,2.6],[/^soya? chunks?$/,115,17,11,.2],[/^(moong |mung )?(bean )?sprouts$/,30,3,6,.2],[/^potato(es)?$/,87,1.9,20,.1],[/^(white )?bread( slices?)?$/,265,9,49,3.2,28],
  [/^bananas?$/,89,1.1,22.8,.3,110],[/^apples?$/,52,.3,13.8,.2],[/^cucumbers?$/,15,.7,3.6,.1],[/^onions?$/,40,1.1,9.3,.1],[/^tomato(es)?$/,18,.9,3.9,.2],[/^carrots?$/,41,.9,9.6,.2],
- [/^(puffed rice|murmura|mandakki|puri)$/,390,7,88,.8],[/^peanuts?$/,567,25.8,16,49],[/^almonds?$/,579,21,21.6,50,1.2],[/^(cooking |vegetable |sunflower )?oil$/,884,0,0,100],[/^ghee$/,880,0,0,99.5],[/^butter$/,717,.9,.1,81],[/^sugar$/,387,0,100,0]];
-function fdTab(n){const k=fdNm(n).replace(/\b(cooked|steamed|boiled|plain|fresh|sliced|chopped|diced|grated|hard|whole|homemade|roasted)\b/g,'').replace(/ +/g,' ').trim();return FD_TAB.find(x=>x[0].test(k))||null}
+ [/^(puffed rice|murmura|mandakki)$/,390,7,88,.8],[/^(roasted )?peanuts?$/,567,25.8,16,49],[/^(roasted )?almonds?$/,579,21,21.6,50,1.2],[/^(cooking |vegetable |sunflower )?oil$/,884,0,0,100],[/^ghee$/,880,0,0,99.5],[/^butter$/,717,.9,.1,81],[/^sugar$/,387,0,100,0]];
+function fdTab(n){const k=fdNm(n).replace(/\b(cooked|steamed|boiled|plain|fresh|sliced|chopped|diced|grated|hard|whole|homemade)\b/g,'').replace(/ +/g,' ').trim();return FD_TAB.find(x=>x[0].test(k))||null}
 /* one part of the plate, checked: known plain foods get their real numbers, and calories must agree with protein, carbs and fat.
    Without a scale, counted pieces are pulled halfway to what one piece normally weighs. */
 function fdPart(q,scale){const T=fdTab(q.n),c=Math.round(+q.count||0);if(T){q.p={kcal:T[1],protein:T[2],carbs:T[3],fat:T[4]};if(!scale&&c>0&&c<=12&&T[5]&&q.g>0)q.g=Math.sqrt(q.g*c*T[5])}
