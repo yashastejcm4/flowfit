@@ -143,4 +143,4 @@ setInterval(()=>{
 if($('#splash'))playSplash();
 buildNav(); render();
 addEventListener('resize',()=>requestAnimationFrame(()=>{padForDock();updateNav()}));
-if(!S.profile.train&&!S.profile.trainSkip)setTimeout(()=>act.setupOpen(),600);
+if(!S.ob&&!S.profile.train&&!S.profile.trainSkip)setTimeout(()=>act.setupOpen(),600);

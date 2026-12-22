@@ -1,30 +1,11 @@
 /* ---- first-run setup ---- */
 #ob{display:none}body.ob-on #ob{display:block}body.ob-on #app,body.ob-on #nav,body.ob-on #dock,body.ob-on #shade{display:none}
-.ob-wrap{min-height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 20px 0}
-.ob-wrap.ob-in .ob-body{animation:obIn .38s var(--ease) both}@keyframes obIn{from{opacity:0;transform:translateY(10px)}}
-.ob-top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;height:56px}
 .ob-ic{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--fg)}
-.ob-skip{height:48px;font-size:13px;font-weight:600;color:var(--muted);justify-self:end}
-.ob-dots{display:flex;justify-content:center;gap:8px}.ob-dots i{width:6px;height:6px;border-radius:99px;background:var(--surface-3);transition:width .3s var(--ease),background .3s}.ob-dots i.past{background:var(--accent-line)}.ob-dots i.on{width:20px;background:var(--accent)}
 .ob-body{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px 0 24px}
 .ob-h{font-size:22px;line-height:1.15;font-weight:600;letter-spacing:-.005em;margin:4px 0 0}
 .ob-p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
-.ob-l{font-size:13px;font-weight:600;color:var(--muted);margin-top:8px}
 .ob-f{height:56px;font-size:17px}
-.ob-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px}.ob-row .ob-l{margin:0}
-.ob-seg{display:flex;background:var(--surface);border-radius:99px;padding:3px}.ob-seg button{min-width:56px;height:40px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted)}
-.ob-seg button[aria-pressed=true]{background:var(--surface-3);color:var(--fg)}
-.ob-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ob-u{position:relative}.ob-u span{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
-.ob-foot{position:sticky;bottom:0;padding:12px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 .ob-next{height:56px;font-size:15px}
-.ob-bmi{display:flex;align-items:baseline;gap:12px;margin-top:16px}.ob-big{font-size:64px;font-weight:600;letter-spacing:-.005em;line-height:1}.ob-cat{font-size:17px;font-weight:600;color:var(--accent-fg)}
-.ob-bar{position:relative;display:flex;gap:4px;height:12px;margin-top:20px}.ob-bar i{border-radius:99px;background:var(--surface-3)}.ob-bar i:nth-child(2){background:var(--accent)}
-.ob-bar b{position:absolute;top:-6px;width:4px;height:24px;margin-left:-2px;border-radius:8px;background:var(--fg);box-shadow:0 0 0 3px var(--bg);animation:obMark .6s var(--ease) both}@keyframes obMark{from{opacity:0;transform:translateY(-6px)}}
-.ob-ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:12px}
-.ob-chips{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.ob-chip{height:48px;border-radius:12px;background:var(--surface);font-size:15px;font-weight:600;color:var(--fg);transition:background .2s,color .2s,opacity .2s}
-.ob-chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.ob-chip:disabled{opacity:.3}
-.ob-imp{align-self:center;margin-top:auto;min-height:48px;font-size:15px}
 .ob-daydots{display:flex;gap:8px}.ob-daydots i{flex:1;height:4px;border-radius:99px;background:var(--surface-3)}.ob-daydots i.past{background:var(--accent-line)}.ob-daydots i.on{background:var(--accent)}
 .ob-dayhead{display:flex;align-items:center;gap:8px;min-height:56px}.ob-dayhead .ob-h{flex:1;margin:0}.ob-dayhead .field{flex:1}
 .ob-dn.swap{animation:obFade .3s var(--ease)}@keyframes obFade{from{opacity:.2}}
@@ -38,8 +19,6 @@
 .ob-grip{width:40px;height:48px;display:grid;place-items:center;color:var(--faint);touch-action:none;cursor:grab}.ob-grip svg{fill:currentColor;stroke:none}
 .ob-x{width:48px;height:48px;display:grid;place-items:center;color:var(--muted);border-radius:50%}
 .ob-empty{margin:4px 0;color:var(--muted);font-size:13px}
-.ob-doneb{justify-content:center;text-align:center;align-items:center}.ob-mark{margin-bottom:8px}
-.ob-sum{margin:0;font-size:15px;font-weight:600}.ob-names{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;color:var(--muted);font-size:15px}.ob-names i{font-style:normal;color:var(--faint)}
 @media (prefers-reduced-motion:reduce){.ob-wrap *{animation:none!important;transition:none!important}}
 .aim{--z:20px;position:relative;display:inline-block;width:var(--z);height:var(--z);flex:none;perspective:calc(var(--z)*4);vertical-align:middle}
 .aim .rig{position:absolute;left:4%;top:12%;width:80%;height:80%;transform-style:preserve-3d}

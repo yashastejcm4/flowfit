@@ -57,7 +57,7 @@ setTimeout(natApply,600);
 
 /* ---- workout-day reminder (Settings › App) ---- */
 const REM_WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-function remDefault(){const f=+S.profile.freq||3;return f>=6?[1,2,3,4,5,6]:f===5?[1,2,3,4,5]:f===4?[1,2,4,5]:f===2?[1,4]:[1,3,5]}
+function remDefault(){const D=S.profile.days;if(Array.isArray(D)&&D.length&&D.length===+S.profile.freq)return [...D].sort();const f=+S.profile.freq||3;return f>=6?[1,2,3,4,5,6]:f===5?[1,2,3,4,5]:f===4?[1,2,4,5]:f===2?[1,4]:[1,3,5]}
 function remS(){const r=S.settings.remind||(S.settings.remind={on:false,time:'18:00',days:remDefault()});return r}
 async function remSchedule(){const l=LN();if(!l)return;const r=remS(),ids=[0,1,2,3,4,5,6].map(d=>8100+d);
   try{await l.cancel({notifications:ids.map(id=>({id}))})}catch(e){}

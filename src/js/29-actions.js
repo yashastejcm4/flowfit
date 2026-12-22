@@ -108,7 +108,7 @@ const act={
     if(d.m==='replace'){S.plan=days;S.override=null;ui.planDay=0}else{ui.planDay=S.plan.length;S.plan.push(...days)}
     if(S.active&&!S.active.started) S.active=null;
     refreshDraft();closeSheet();ui.parsed=null;ui.importText='';ui.view='plan';try{history.replaceState(null,'','#plan')}catch(e){}
-    autoNameDays();if(S.ob){S.ob.imported=true;S.ob.step='done';ui.view='workout';S.profile.freq=S.profile.freq||Math.max(days.length,3)}
+    autoNameDays();if(S.ob){act.obFinish(false);return}
     render();buzz([15,40,25]);toast(`Imported ${days.length} day${days.length>1?'s':''}`,()=>{S.plan=JSON.parse(snap);refreshDraft();render()});
   },
   

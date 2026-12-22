@@ -1,0 +1,60 @@
+/* ===== First-run setup: one figure in the dark, three short screens. The figure's light is the progress. ===== */
+#ob{position:fixed;inset:0;z-index:35;background:#000;color:#fff;overflow:hidden}
+.ob-pic{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);width:min(100%,440px);aspect-ratio:941/1240;transform:translateX(-50%);transition:opacity .35s ease,translate .5s cubic-bezier(.22,1,.36,1)}
+.ob-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:opacity .7s cubic-bezier(.4,0,.2,1)}
+.ob-pic img:nth-child(n+2){opacity:0}
+#ob.ob-b .ob-pic{opacity:0}
+.ob-wrap{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top) 20px 0}
+.ob-top{flex:none;display:flex;justify-content:space-between;align-items:center;height:56px;margin:0 -10px}
+.ob-of{margin-left:auto;padding:0 10px;font-size:13px;color:rgba(255,255,255,.62)}
+/* the content sits at the bottom, where the figure fades out */
+#ob:not(.ob-b) .ob-wrap::before{content:"";position:absolute;left:0;right:0;bottom:0;height:min(540px,76%);pointer-events:none;background:linear-gradient(180deg,transparent 0,rgba(0,0,0,.72) 24%,#000 46%)}
+#ob .ob-body.ob-low{position:relative;justify-content:flex-end;gap:0;padding:0 0 18px}
+html:root:root:root:root:root:root #ob .ob-low .ob-h{font-size:26px!important;line-height:1.16;margin:0 0 18px;letter-spacing:-.035em;text-wrap:balance}
+.ob-foot{position:relative;flex:none;padding:0 0 max(18px,env(safe-area-inset-bottom))}
+#ob.ob-b .ob-foot{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(transparent,#000 30%)}
+#ob .ob-next{height:54px;transition:opacity .25s ease,filter .15s ease}#ob .ob-next:disabled{opacity:.32}
+html:root:root:root:root:root:root #ob .ob-low #obName{height:54px;border-radius:16px;padding:0 18px;font-size:17px;background:rgba(255,255,255,.085)!important}
+.ob-ms{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.ob-mh{display:flex;align-items:center;justify-content:space-between;height:34px;margin-bottom:8px;font-size:13px;color:rgba(255,255,255,.72)}
+html:root:root:root:root:root:root #ob .ob-seg{position:relative;display:flex;padding:2px;border-radius:99px;background:rgba(255,255,255,.075)!important;box-shadow:none!important}
+.ob-seg button{position:relative;z-index:1;min-width:34px;height:30px;padding:0 8px;border-radius:99px;font-size:12px;font-weight:600;color:rgba(255,255,255,.55)}.ob-seg button[aria-pressed=true]{color:#fff}
+.ob-seg button::after{content:"";position:absolute;inset:-8px 0}
+.ob-st{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;height:54px;padding:4px;border-radius:99px;background:rgba(255,255,255,.085)}
+.ob-st button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--g-up);box-shadow:var(--g-up-e);touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
+.ob-st button:active{filter:brightness(1.35)}
+.ob-st input{width:100%;min-width:0;padding:0;border:0;outline:0;background:none;color:#fff;text-align:center;font:600 19px/1 var(--display);letter-spacing:-.03em}
+.ob-q{margin:0 0 9px;font-size:13px;color:rgba(255,255,255,.72)}.ob-ch+.ob-q{margin-top:18px}
+.ob-ch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ob-ch button{height:52px;padding:0 4px;border-radius:16px;font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;color:#fff;background:rgba(255,255,255,.095);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);transition:background-color .22s ease,color .22s ease}
+.ob-ch button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.ob-say{min-height:20px;margin:16px 0 0;font-size:13px;line-height:20px;color:rgba(255,255,255,.72)}
+.ob-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.ob-wk button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:68px;padding:10px 0 6px;border-radius:99px;font-size:12px;font-weight:600;color:rgba(255,255,255,.78);background:rgba(255,255,255,.095);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);transition:background-color .22s ease,color .22s ease}
+.ob-wk i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);transition:background-color .22s ease}
+.ob-wk svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ob-wk path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .28s cubic-bezier(.4,0,.2,1),opacity .1s ease}
+.ob-wk [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.ob-wk [aria-pressed=true] i{background:#fff}.ob-wk [aria-pressed=true] path{stroke-dashoffset:0;opacity:1}
+.ob-plan3{margin-top:14px;padding:14px 16px 6px;border-radius:22px;background:linear-gradient(180deg,rgba(38,39,35,.94),rgba(22,23,20,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.ob-ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px}.ob-ph b{font:600 15px/20px var(--display);letter-spacing:-.02em}.ob-ph span{font-size:12px;color:rgba(255,255,255,.64)}
+.ob-pr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-top:1px solid rgba(255,255,255,.07)}
+.ob-pr div{min-width:0}.ob-pr b{display:block;font-size:14px;font-weight:600;line-height:18px}.ob-pr span{display:block;font-size:12px;line-height:16px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob-pr em{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--accent)}
+.ob-alt{display:flex;justify-content:center;gap:10px;margin:6px 0 -8px}.ob-alt button{height:44px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:600;color:rgba(255,255,255,.72)}.ob-alt button:disabled{opacity:.35}
+/* keyboard open or a short phone: tighter, so the button stays in reach */
+@media (max-height:690px){html:root:root:root:root:root:root #ob .ob-low .ob-h{font-size:22px!important;margin-bottom:12px}.ob-ms,.ob-ch+.ob-q{margin-top:12px}.ob-say{margin-top:10px}.ob-pr{min-height:42px}.ob-wk button{height:60px;padding-top:7px}.ob-wk i{width:26px;height:26px}#ob .ob-body.ob-low{padding-bottom:12px}}
+#ob.ob-w:not(.ob-b) .ob-wrap::before{height:72%;background:linear-gradient(180deg,transparent 0,rgba(0,0,0,.66) 17%,#000 42%)}
+/* ending */
+body.ob-fin #ob{display:block}
+.ob-pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}#ob.oe-live .ob-pic video{opacity:1}#ob.oe-live .ob-pic img{opacity:0!important;transition:opacity .01s linear .15s}
+#ob.oe-end .ob-wrap{opacity:0;pointer-events:none;transition:opacity .26s ease}
+.ob-end{position:absolute;left:0;right:0;bottom:max(9%,env(safe-area-inset-bottom));padding:0 24px;text-align:center;pointer-events:none}
+.ob-end::before{content:"";position:absolute;left:0;right:0;top:-90px;bottom:-40vh;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8) 80px,#000 170px);opacity:0;transition:opacity .5s ease}#ob.oe-on .ob-end::before{opacity:1}
+.oe-t{position:relative;font-family:var(--display);font-weight:600;letter-spacing:-.045em}
+.oe-t span{display:block;overflow:hidden;padding:0 0 .12em;margin-bottom:-.04em}.oe-t b{display:block;font-size:30px;line-height:1.16;font-weight:600;transform:translateY(112%);transition:transform .7s cubic-bezier(.22,1,.36,1)}.oe-t b.n{line-height:1.1;color:var(--accent);transition-delay:.09s}
+#ob.oe-on .oe-t b{transform:none}
+.ob-end>i{position:relative;display:block;width:44px;height:2px;margin:16px auto 14px;border-radius:2px;background:rgba(255,255,255,.28);transform:scaleX(0);transition:transform .6s cubic-bezier(.22,1,.36,1) .3s}#ob.oe-on .ob-end>i{transform:none}
+.ob-end p{position:relative;margin:0;font-size:15px;line-height:20px;color:rgba(255,255,255,.66);opacity:0;transition:opacity .45s ease .42s}.ob-end p b{font-weight:600;color:#fff}#ob.oe-on .ob-end p{opacity:1}
+#ob.oe-out{opacity:0;pointer-events:none;transition:opacity .42s ease}#ob.oe-out .ob-pic{translate:0 -14px}
+@media (prefers-reduced-motion:reduce){#ob *{transition:none!important}}
+@keyframes obIn{from{opacity:0;transform:translateY(8px)}}

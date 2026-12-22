@@ -38,7 +38,8 @@ function overdueDay(){const t=todayISO(),all=sorted();if(all.length<3)return nul
 const upcomingId=()=>S.active?nextDayAfter(S.active.dayId):plannedDayId();
 /* Which weekdays are rest days for a given number of workouts a week (0 = Sunday). Spread so training days don't bunch up. */
 const REST_WD={7:[],6:[0],5:[6,0],4:[3,6,0],3:[2,4,6,0],2:[2,3,5,6,0],1:[2,3,4,5,6,0]};
-const isRestWD=wd=>(REST_WD[clamp(S.profile.freq||S.plan.length||3,1,7)]||[]).includes(wd);
+/* the days picked in setup count, until the number of workouts a week is changed */
+const isRestWD=wd=>Array.isArray(S.profile.days)&&S.profile.days.length===S.profile.freq?!S.profile.days.includes(wd):(REST_WD[clamp(S.profile.freq||S.plan.length||3,1,7)]||[]).includes(wd);
 /* What a future date will hold if you keep training on your planned days: the rotation continues from your next workout.
    Skipping a day just pushes everything along, because the projection always starts from today. */
 function projectDay(target){

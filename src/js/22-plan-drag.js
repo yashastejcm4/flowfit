@@ -47,6 +47,7 @@ window.addEventListener('popstate',()=>{
     if(ui.stk) closeStreak(true);
     else if(ui.reel) closeReel(true);
     else if(ui.sheet) closeSheet({fromPop:true});
+    else if(S.ob&&S.ob.step!=='about') obPrevStep();
     else if(dockTracked){dockTracked=false;ui.dockOpen=false;ui.finish=null;renderDock()}}
 });
 /* full export: the whole app state, every Coach Q&A included; the API key lives elsewhere and is never in here */
