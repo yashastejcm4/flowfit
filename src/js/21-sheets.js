@@ -92,7 +92,7 @@ const SHEETS={
   dataset(){
     const hasDemo=S.sessions.some(s=>s.demo)||S.profile.weights.some(x=>x.demo);
     return sheetHead('Data','Backup and restore')+`<div class="sheet-body">
-     <p class="muted" style="margin:0;line-height:1.5">${accOn()?'Your data is saved on this phone and in your account.':'Your data is saved on this phone.'} A backup file has your plan, every set, your weigh-ins and coach answers.</p>
+     <p class="muted" style="margin:0;line-height:1.5">${saveOn()?'Your data is saved on this phone and online.':'Your data is saved on this phone only. If you lose the phone, a backup file brings it back.'} A backup file has your plan, every set, your weigh-ins and coach answers.</p>
      <section class="grp flat">
       ${LINK('saveBackupFile','Save backup file','')}
       ${LINK('copyBackup','Copy as text','')}
@@ -159,7 +159,7 @@ const SHEETS={
      <div class="form-grid" style="grid-template-columns:1fr 1fr"><div><label class="flabel" for="pH">Height (cm)</label><input id="pH" class="field tn" inputmode="numeric" value="${p.height}"></div><div><label class="flabel" for="pA">Age</label><input id="pA" class="field tn" inputmode="numeric" value="${p.age}"></div></div>
      <p class="err" id="pErr" hidden></p><button class="btn btn-primary btn-block tap" data-a="saveProfile">Save</button></div>`;
   },
-  tier(){const t=tierNow();return sheetHead('Flowfit','Free or Plus',ui.tierBack)+`<div class="sheet-body">${tierCards(t,'pickTier')}<p class="tr-note">${aiOn()?'Plus is on. AI is ready.':t==='plus'?TIER_SAY.plus:'Free has no AI. Everything else in the app is yours.'}</p></div>`},
+  tier(){const t=tierNow();return sheetHead('Flowfit','Free or Plus',ui.tierBack)+`<div class="sheet-body">${tierCards(t,'pickTier')}<p class="tr-note">${aiOn()?'Plus is on. AI and online saving are ready.':t==='plus'?TIER_SAY.plus:'Free has no AI, and your data stays on this phone only.'}</p></div>`},
   chat(){
     const c=C(), msgs=c.chat, lift=mainLifts().find(n=>liftStatus(n).key==='stalled');
     const sugg=[lift?`Why is my ${lift} stuck?`:'What should I focus on this week?','Is my plan balanced?','Should I train 4 days a week?'];

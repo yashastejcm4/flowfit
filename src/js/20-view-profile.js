@@ -32,7 +32,7 @@ function viewProfile(){
 
   <div class="sec"><h2>Settings</h2></div>
   <section class="grp">
-   ${LINK3('openAccount','','user','Account',esc(accOn()?`${ACC.plan==='plus'?'Plus':'Free'} · ${ACC.newer?'choose which data to keep':ACC.bkErr?'not saved online yet':ACC.saved?'saved online '+ago(ACC.saved):'saving online'}`:'Not signed in'))}
+   ${LINK3('openAccount','','user','Account',esc(accOn()?`${ACC.plan==='plus'?'Plus':'Free'} · ${ACC.newer?'choose which data to keep':!saveOn()?'saved on this phone only':ACC.bkErr?'not saved online yet':ACC.saved?'saved online '+ago(ACC.saved):'saving online'}`:'Not signed in'))}
    ${LINK3('openSettings','train','dumbbell','Training',esc([`${p.freq} days a week`,ph.key==='block'?`Week ${ph.wk} of ${ph.len}`:ph.key==='deload'?'Lighter week':'Steady'].join(' · ')))}
    ${LINK3('openSettings','food','food','Food',esc(`${fnum(foodS().goals.kcal)} kcal a day · shake ${fnum(foodS().shake.p)} g protein`))}
    ${LINK3('openSettings','coach','coach','Coach',c.on&&k?'AI coach on':'Built-in coach')}

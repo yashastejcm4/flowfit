@@ -10,3 +10,14 @@ crons = ["30 20 * * *"]
 binding = "DB"
 database_name = "flowfit"
 database_id = "PUT-DATABASE-ID-HERE"
+
+# floods from one address stop here: 30 sign-in tries and 300 requests a minute
+[[ratelimits]]
+name = "GATE_OPEN"
+namespace_id = "7101"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "GATE_ALL"
+namespace_id = "7102"
+simple = { limit = 300, period = 60 }

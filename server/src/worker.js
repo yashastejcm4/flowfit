@@ -1,5 +1,5 @@
 /* Flowfit server: accounts, online backup, workout rows and AI. The Claude key lives here and nowhere else. */
-import { PLANS, GROUP, GROUP_NAME, CAP_USER, CAP_ALL, MODELS, PRICE } from './plans.js';
+import { PLANS, GROUP, GROUP_NAME, CAP_USER, CAP_ALL, MODELS, PRICE, SAVE } from './plans.js';
 
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -20,18 +20,33 @@ const dayOf = (t = now()) => new Date(t + 19800000).toISOString().slice(0, 10);
 const mailOk = v => typeof v === 'string' && v.length <= 80 && /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>".]{2,}$/.test(v);
 const clean = v => String(v || '').trim().toLowerCase();
 
+/* stops reading as soon as it is too long, so nobody can fill the memory */
+async function readBytes(req, max) {
+  const L = []; let n = 0; if (req.body) for await (const c of req.body) { n += c.length; if (n > max) no(413, 'big', 'That is too much data.'); L.push(c) }
+  const out = new Uint8Array(n); let i = 0; for (const c of L) { out.set(c, i); i += c.length } return out;
+}
+const readMax = async (req, max) => new TextDecoder().decode(await readBytes(req, max));
 async function body(req, max = 20000) {
   const n = +req.headers.get('content-length') || 0; if (n > max) no(413, 'big', 'That is too much data.');
-  const t = await req.text(); if (t.length > max) no(413, 'big', 'That is too much data.');
+  const t = await readMax(req, max);
   try { const j = JSON.parse(t); if (j && typeof j === 'object') return j } catch (e) { }
   no(400, 'bad', 'That request was not readable.');
 }
 /* counts tries in a time window. Over the limit = stop */
-async function limit(env, k, max, secs) {
-  const t = now(), r = await env.DB.prepare('INSERT INTO hits(k,n,expires) VALUES(?1,1,?2) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN expires<?3 THEN 1 ELSE n+1 END, expires=CASE WHEN expires<?3 THEN ?2 ELSE expires END RETURNING n,expires').bind(k, t + secs * 1000, t).first();
+async function limit(env, k, max, secs, add = 1) {
+  const t = now(); let r = await env.DB.prepare('SELECT n,expires FROM hits WHERE k=?').bind(k).first();
+  /* already over: refuse without writing, so a flood can't use up the database */
+  if (!r || r.expires < t || r.n < max) r = await env.DB.prepare('INSERT INTO hits(k,n,expires) VALUES(?1,?4,?2) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN expires<?3 THEN ?4 ELSE n+?4 END, expires=CASE WHEN expires<?3 THEN ?2 ELSE expires END RETURNING n,expires').bind(k, t + secs * 1000, t, add).first(); else r.n++;
   if (r.n > max) { const m = Math.max(1, Math.ceil((r.expires - t) / 60000)); no(429, 'slow', `Too many tries. Try again in ${m > 90 ? Math.round(m / 60) + ' hours' : m + ' min'}.`) }
 }
-const ipOf = req => req.headers.get('cf-connecting-ip') || 'local';
+/* one home or phone has millions of IPv6 addresses, so the first half counts as one */
+const ipOf = req => { const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!ip.includes(':')) return ip; const [a, b] = ip.split('::'), L = a ? a.split(':') : [], R = b ? b.split(':') : []; if (b !== undefined) while (L.length + R.length < 8) L.push('0'); return [...L, ...R].slice(0, 4).join(':') };
+/* Cloudflare's own fast counter: a flood from one address stops here and never reaches the database */
+const gate = async (g, k) => { if (!g) return; let ok = true; try { ok = (await g.limit({ key: k })).success } catch (e) { } if (!ok) no(429, 'slow', 'Too many tries. Wait a minute and try again.') };
+/* what the owner can change in the app */
+async function settings(env) { const r = await env.DB.prepare('SELECT k,v FROM settings').all(), o = Object.fromEntries(r.results.map(x => [x.k, x.v])); return { signups: o.signups !== 'off', cap: +o.cap || CAP_ALL } }
+/* only Plus is saved online. Free stays on the phone */
+const saves = u => !!u.admin || u.plan !== 'free' && !!PLANS[u.plan];
 const passHash = (env, salt, pw) => hmac(env.PEPPER, 'pw:' + salt + ':' + pw);
 /* the phone never sends the password itself, only a slow hash of it (64 hex characters) */
 const pwOk = v => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
@@ -53,12 +68,12 @@ async function who(req, env) {
 }
 const isAdmin = u => { if (!u.admin) no(403, 'admin', 'Only the owner can do this.') };
 async function useOf(env, uid) {
-  const d = dayOf(), m = d.slice(0, 7), r = await env.DB.prepare("SELECT grp,SUM(CASE WHEN day=?2 THEN n ELSE 0 END) d,SUM(n) m FROM usage WHERE uid=?1 AND day LIKE ?3 GROUP BY grp").bind(uid, d, m + '-%').all(), o = {};
+  const d = dayOf(), m = d.slice(0, 7), r = await env.DB.prepare("SELECT grp,SUM(CASE WHEN day=?2 THEN n ELSE 0 END) d,SUM(n) m FROM usage WHERE uid=?1 AND day BETWEEN ?3 AND ?4 GROUP BY grp").bind(uid, d, m + '-01', m + '-31').all(), o = {};
   for (const x of r.results) o[x.grp] = [x.d, x.m]; return o;
 }
 async function me(env, u) {
   const plan = PLANS[u.plan] ? u.plan : 'free', b = await env.DB.prepare('SELECT rev,at FROM backups WHERE uid=? AND part=0').bind(u.id).first();
-  return { email: u.email, name: u.name, plan, wish: u.wish, admin: !!u.admin, ai: plan !== 'free' && !!env.ANTHROPIC_KEY, limits: PLANS[plan], used: await useOf(env, u.id), backup: b ? { rev: b.rev, at: b.at } : null };
+  return { email: u.email, name: u.name, plan, wish: u.wish, admin: !!u.admin, save: saves(u), ai: plan !== 'free' && !!env.ANTHROPIC_KEY, limits: PLANS[plan], used: await useOf(env, u.id), backup: b ? { rev: b.rev, at: b.at } : null };
 }
 
 /* ---------- codes by email ---------- */
@@ -70,7 +85,8 @@ async function makeCode(env, email, kind, dev) {
   return code;
 }
 async function sendCode(env, email, kind, dev, name) {
-  await limit(env, 'mail:' + email, 5, 3600); await limit(env, 'mailday:' + dayOf(), 90, 86400);
+  await limit(env, 'mail:' + email, 5, 3600); if (kind === 'verify') await limit(env, 'mailnew:' + dayOf(), 60, 86400);   /* the rest is kept for password resets */
+  await limit(env, 'mailday:' + dayOf(), 90, 86400);
   const code = await makeCode(env, email, kind, dev); let ok = false;
   try { const r = await fetch(env.MAIL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret: env.MAIL_SECRET, to: email, code, kind, name: name || '' }), redirect: 'follow' }); ok = r.ok && (await r.json()).ok === true } catch (e) { }
   if (!ok) no(502, 'mail', 'The email could not be sent. Try again in a minute.');
@@ -93,6 +109,7 @@ async function signup(req, env) {
   if (!name) no(400, 'name', 'Enter your name.'); if (!mailOk(email)) no(400, 'email', 'Check your email address.'); if (!pwOk(b.pw)) no(400, 'pw', 'Choose a password with at least 8 characters.');
   const old = await env.DB.prepare('SELECT id,active FROM users WHERE email=?').bind(email).first();
   if (old && old.active) no(409, 'exists', 'This email already has an account. Sign in instead.');
+  if (!old) { if (!(await settings(env)).signups) no(403, 'closed', 'Flowfit isn’t taking new people right now.'); await limit(env, 'upday:' + dayOf(), 200, 86400) }
   const salt = rand(16), pass = await passHash(env, salt, b.pw), wish = 'free', t = now(), on = mailOn(env) ? 0 : 1, id = old ? old.id : rand(9);
   await env.DB.prepare('INSERT INTO users(id,email,name,salt,pass,verified,active,wish,created,seen) VALUES(?1,?2,?3,?4,?5,0,?6,?7,?8,?8) ON CONFLICT(email) DO UPDATE SET name=?3,salt=?4,pass=?5,active=?6,seen=?8 WHERE active=0').bind(id, email, name, salt, pass, on, wish, t).run();
   if (!on) { await sendCode(env, email, 'verify', dev, name); return json({ ok: true, need: 'code' }) }
@@ -156,12 +173,13 @@ async function profile(req, env, u) {
 }
 
 /* ---------- backup: the newest copy of all the app data ---------- */
-const PART = 1500000, MAX_BACKUP = 12000000;
+const PART = 1500000, MAX_BACKUP = SAVE.backup;
+const paid = u => { if (!saves(u)) no(402, 'plan', 'Saving online is part of Plus.') };
 async function backupPut(req, env, u) {
-  await limit(env, 'bk:' + u.id, 120, 3600);
+  paid(u); await limit(env, 'bk:' + u.id, 60, 3600);
   const base = +req.headers.get('x-rev') || 0, force = req.headers.get('x-force') === '1';
   if ((+req.headers.get('content-length') || 0) > MAX_BACKUP) no(413, 'big', 'The backup is too big.');
-  const buf = await req.arrayBuffer(); if (!buf.byteLength || buf.byteLength > MAX_BACKUP) no(413, 'big', 'The backup is too big.');
+  const buf = (await readBytes(req, MAX_BACKUP)).buffer; if (!buf.byteLength || buf.byteLength > MAX_BACKUP) no(413, 'big', 'The backup is too big.');
   const cur = await env.DB.prepare('SELECT rev,at FROM backups WHERE uid=? AND part=0').bind(u.id).first();
   if (cur && cur.rev !== base && !force) return json({ ok: false, code: 'newer', error: 'Another phone saved newer data.', rev: cur.rev, at: cur.at }, 409);
   const rev = (cur ? cur.rev : 0) + 1, at = now(), parts = Math.ceil(buf.byteLength / PART), q = [env.DB.prepare('DELETE FROM backups WHERE uid=?').bind(u.id)];
@@ -177,18 +195,24 @@ async function backupGet(env, u) {
 /* ---------- rows: workouts, sets, targets... ---------- */
 const TABS = ['Workouts', 'Sets', 'Targets', 'Coach', 'Body', 'Decisions', 'Events', 'Model', 'Scorecard', 'Insights', 'Notes', 'Reels'];
 async function rowsPut(req, env, u) {
-  await limit(env, 'rw:' + u.id, 240, 3600);
-  const b = await body(req, 1800000), q = [], at = now(); let n = 0;
+  paid(u); await limit(env, 'rw:' + u.id, 240, 3600);
+  const b = await body(req, 1800000), q = [], at = now(); let n = 0, size = 0;
   for (const t of Array.isArray(b.tabs) ? b.tabs.slice(0, 20) : []) {
     if (!TABS.includes(t.name) || !Array.isArray(t.rows)) continue;
-    const L = t.rows.filter(r => Array.isArray(r) && r.length && r.length < 80 && r[0] != null && r[0] !== '').slice(0, 1000).map(r => [String(r[0]).slice(0, 120), r]); if (!L.length) continue; n += L.length;
-    q.push(env.DB.prepare("INSERT INTO rows(uid,tab,id,at,body) SELECT ?1,?2,json_extract(value,'$[0]'),?3,json_extract(value,'$[1]') FROM json_each(?4) WHERE true ON CONFLICT(uid,tab,id) DO UPDATE SET at=excluded.at,body=excluded.body").bind(u.id, t.name, at, JSON.stringify(L)));
+    const L = t.rows.filter(r => Array.isArray(r) && r.length && r.length < 80 && r[0] != null && r[0] !== '').slice(0, 1000).map(r => [String(r[0]).slice(0, 120), r]).filter(r => JSON.stringify(r[1]).length <= 40000); if (!L.length) continue; n += L.length;
+    const text = JSON.stringify(L); size += text.length;
+    q.push(env.DB.prepare("INSERT INTO rows(uid,tab,id,at,body) SELECT ?1,?2,json_extract(value,'$[0]'),?3,json_extract(value,'$[1]') FROM json_each(?4) WHERE true ON CONFLICT(uid,tab,id) DO UPDATE SET at=excluded.at,body=excluded.body").bind(u.id, t.name, at, text));
   }
-  if (q.length) await env.DB.batch(q); return json({ ok: true, n });
+  if (q.length) {
+    /* once a day: is this person's space full? */
+    const d = dayOf(); if (!await env.DB.prepare('SELECT 1 FROM hits WHERE k=?').bind('rwn:' + u.id + d).first()) { const s = await env.DB.prepare('SELECT COALESCE(SUM(LENGTH(body)),0) s FROM rows WHERE uid=?').bind(u.id).first(); if (s.s > SAVE.space) no(413, 'full', 'Your online space is full.') }
+    await limit(env, 'rwb:' + u.id + d, SAVE.dayBytes, 86400, size); await limit(env, 'rwn:' + u.id + d, SAVE.dayRows, 86400, n); await env.DB.batch(q);
+  }
+  return json({ ok: true, n });
 }
 /* video votes from everyone together (right, wrong, times watched, how much of it), so good ones come first. No names. */
 async function reels(env) {
-  const r = await env.DB.prepare("SELECT json_extract(body,'$[4]') k,json_extract(body,'$[5]') v,MAX(json_extract(body,'$[6]')) ch,SUM(json_extract(body,'$[16]')='right') u,SUM(json_extract(body,'$[16]')='wrong') d,SUM(COALESCE(json_extract(body,'$[16]'),'')='' AND COALESCE(json_extract(body,'$[11]'),'')<>'') n,AVG(CASE WHEN COALESCE(json_extract(body,'$[16]'),'')='' AND COALESCE(json_extract(body,'$[11]'),'')<>'' THEN json_extract(body,'$[11]') END) w FROM rows WHERE tab='Reels' GROUP BY k,v LIMIT 5000").all(), k = {};
+  const r = await env.DB.prepare("SELECT json_extract(body,'$[4]') k,json_extract(body,'$[5]') v,MAX(json_extract(body,'$[6]')) ch,SUM(json_extract(body,'$[16]')='right') u,SUM(json_extract(body,'$[16]')='wrong') d,SUM(COALESCE(json_extract(body,'$[16]'),'')='' AND COALESCE(json_extract(body,'$[11]'),'')<>'') n,AVG(CASE WHEN COALESCE(json_extract(body,'$[16]'),'')='' AND COALESCE(json_extract(body,'$[11]'),'')<>'' THEN json_extract(body,'$[11]') END) w FROM rows WHERE uid IN (SELECT id FROM users WHERE plan<>'free') AND tab='Reels' GROUP BY k,v LIMIT 5000").all(), k = {};
   for (const x of r.results) if (x.k && x.v) (k[x.k] = k[x.k] || {})[x.v] = { u: x.u || 0, d: x.d || 0, n: x.n || 0, w: Math.round(x.w || 0), ch: x.ch || '' };
   return json({ ok: true, k });
 }
@@ -211,15 +235,16 @@ async function ai(req, env, u, ctx) {
   const kind = req.headers.get('x-ai') || '', g = Object.hasOwn(GROUP, kind) ? GROUP[kind] : null; if (!g) no(400, 'bad', 'That request was not readable.');
   const plan = PLANS[u.plan] || PLANS.free, [dMax, mMax] = plan[g];
   if (!dMax) no(402, 'plan', 'This is part of Plus.'); if (!env.ANTHROPIC_KEY) no(503, 'off', 'AI is not set up yet.');
-  const b = aiBody(await body(req, 7000000), !!u.admin, g === 'food'), day = dayOf(), mon = day.slice(0, 7) + '-%';
-  const s = await env.DB.prepare('SELECT COALESCE(SUM(CASE WHEN uid=?1 THEN cost END),0) mine,COALESCE(SUM(cost),0) every,COALESCE(SUM(CASE WHEN uid=?1 AND grp=?3 THEN n END),0) m FROM usage WHERE day LIKE ?2').bind(u.id, mon, g).first();
-  if (s.every >= CAP_ALL) no(429, 'cap', 'AI is resting for this month. Your built-in coach still works.');
+  const b = aiBody(await body(req, 7000000), !!u.admin, g === 'food'), day = dayOf(), mon = day.slice(0, 7), cap = (await settings(env)).cap;
+  const s = await env.DB.prepare("SELECT COALESCE(SUM(cost),0) mine,COALESCE(SUM(CASE WHEN grp=?4 THEN n END),0) m,COALESCE((SELECT cost FROM usage WHERE uid='*' AND day=?5 AND grp='all'),0) every FROM usage WHERE uid=?1 AND day BETWEEN ?2 AND ?3").bind(u.id, mon + '-01', mon + '-31', g, mon).first();
+  if (s.every >= cap) no(429, 'cap', 'AI is resting for this month. Your built-in coach still works.');
   if (s.mine >= CAP_USER && !u.admin) no(429, 'cap', 'You have used all your AI for this month. It starts again on the 1st.');
   if (s.m >= mMax && !u.admin) no(429, 'month', `You have used all ${mMax} ${GROUP_NAME[g]}s for this month. It starts again on the 1st.`.replace('coachings', 'coaching calls'));
   const c = await env.DB.prepare('INSERT INTO usage(uid,day,grp,n) VALUES(?1,?2,?3,1) ON CONFLICT(uid,day,grp) DO UPDATE SET n=n+1 RETURNING n').bind(u.id, day, g).first();
   const back = () => env.DB.prepare('UPDATE usage SET n=MAX(0,n-1) WHERE uid=? AND day=? AND grp=?').bind(u.id, day, g).run();
   if (c.n > dMax && !u.admin) { await back(); no(429, 'day', `You have used all ${dMax} ${GROUP_NAME[g]}s for today. More tomorrow.`.replace('coachings', 'coaching calls')) }
-  const pay = x => env.DB.prepare('UPDATE usage SET cost=cost+? WHERE uid=? AND day=? AND grp=?').bind(costOf(b.model, x), u.id, day, g).run();
+  /* the row '*' holds what everyone together spent this month, so it never has to be added up again */
+  const pay = x => { const c = costOf(b.model, x); return env.DB.batch([env.DB.prepare('UPDATE usage SET cost=cost+? WHERE uid=? AND day=? AND grp=?').bind(c, u.id, day, g), env.DB.prepare("INSERT INTO usage(uid,day,grp,n,cost) VALUES('*',?1,'all',1,?2) ON CONFLICT(uid,day,grp) DO UPDATE SET n=n+1,cost=cost+?2").bind(mon, c)]) };
   let r; try { r = await fetch((env.AI_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(b) }) } catch (e) { await back(); no(502, 'ai', 'AI could not be reached. Try again shortly.') }
   if (!r.ok) { await back(); const t = await r.text(); console.log('claude', r.status, t.slice(0, 300)); no(r.status === 429 || r.status === 529 ? 503 : 502, 'ai', r.status === 429 || r.status === 529 ? 'AI is busy. Try again in a minute.' : 'AI could not answer this time.') }
   if (!b.stream) { const j = await r.json(); await pay(j.usage || {}); return json({ content: j.content, stop_reason: j.stop_reason }) }
@@ -237,13 +262,19 @@ async function claim(req, env, u) {
   await env.DB.prepare("UPDATE users SET admin=1,plan='plus',wish='plus' WHERE id=?").bind(u.id).run(); u.admin = 1; u.plan = 'plus'; return json({ ok: true, me: await me(env, u) });
 }
 async function people(env) {
-  const m = dayOf().slice(0, 7) + '-%', r = await env.DB.batch([
+  const m = dayOf().slice(0, 7), set = await settings(env), r = await env.DB.batch([
     env.DB.prepare('SELECT id,email,name,plan,wish,blocked,admin,verified,active,created,seen FROM users ORDER BY seen DESC LIMIT 500'),
-    env.DB.prepare('SELECT uid,SUM(n) n,SUM(cost) cost FROM usage WHERE day LIKE ? GROUP BY uid').bind(m),
-    env.DB.prepare("SELECT uid,COUNT(*) n,MAX(json_extract(body,'$[1]')) last FROM rows WHERE tab='Workouts' GROUP BY uid"),
-    env.DB.prepare('SELECT uid,at,SUM(LENGTH(body)) size FROM backups GROUP BY uid')]);
+    env.DB.prepare('SELECT uid,SUM(n) n,SUM(cost) cost FROM usage WHERE day BETWEEN ? AND ? GROUP BY uid').bind(m + '-01', m + '-31'),
+    env.DB.prepare("SELECT uid,COUNT(*) n,MAX(json_extract(body,'$[1]')) last FROM rows WHERE uid IN (SELECT id FROM users) AND tab='Workouts' GROUP BY uid"),
+    env.DB.prepare('SELECT uid,at,SUM(LENGTH(body)) size FROM backups GROUP BY uid'),
+    env.DB.prepare("SELECT cost FROM usage WHERE uid='*' AND day=? AND grp='all'").bind(m)]);
   const by = L => Object.fromEntries(L.results.map(x => [x.uid, x])), a = by(r[1]), w = by(r[2]), b = by(r[3]);
-  return json({ ok: true, mail: mailOn(env), cap: CAP_ALL, spent: r[1].results.reduce((t, x) => t + x.cost, 0), people: r[0].results.map(x => ({ ...x, ai: a[x.id] ? a[x.id].n : 0, cost: a[x.id] ? a[x.id].cost : 0, workouts: w[x.id] ? w[x.id].n : 0, last: w[x.id] ? w[x.id].last : null, saved: b[x.id] ? b[x.id].at : null, size: b[x.id] ? b[x.id].size : 0 })) });
+  return json({ ok: true, mail: mailOn(env), cap: set.cap, signups: set.signups, disk: (r[4].meta && r[4].meta.size_after) || 0, spent: r[4].results[0] ? r[4].results[0].cost : 0, people: r[0].results.map(x => ({ ...x, ai: a[x.id] ? a[x.id].n : 0, cost: a[x.id] ? a[x.id].cost : 0, workouts: w[x.id] ? w[x.id].n : 0, last: w[x.id] ? w[x.id].last : null, saved: b[x.id] ? b[x.id].at : null, size: b[x.id] ? b[x.id].size : 0 })) });
+}
+async function adminSettings(req, env) {
+  const b = await body(req), q = [], put = (k, v) => q.push(env.DB.prepare('INSERT INTO settings(k,v) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET v=?2').bind(k, String(v)));
+  if (typeof b.signups === 'boolean') put('signups', b.signups ? 'on' : 'off'); if (b.cap !== undefined) { const c = +b.cap; if (!(c >= 5 && c <= 200)) no(400, 'bad', 'Choose between $5 and $200.'); put('cap', c) }
+  if (q.length) await env.DB.batch(q); return json({ ok: true, ...await settings(env) });
 }
 async function adminSet(req, env, u) {
   const b = await body(req), t = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(String(b.id || '')).first(); if (!t) no(404, 'none', 'That person is not there any more.');
@@ -257,7 +288,7 @@ async function adminSet(req, env, u) {
 async function adminRows(url, env) {
   const tab = url.searchParams.get('tab') || '', since = +url.searchParams.get('since') || 0, off = Math.max(0, +url.searchParams.get('off') || 0), uid = url.searchParams.get('uid') || '';
   if (!TABS.includes(tab)) return json({ ok: true, tabs: TABS });
-  const r = await env.DB.prepare(`SELECT u.name who,r.body FROM rows r JOIN users u ON u.id=r.uid WHERE r.tab=?1 AND r.at>=?2 ${uid ? 'AND r.uid=?4' : ''} ORDER BY r.uid,r.id LIMIT 1000 OFFSET ?3`).bind(...[tab, since, off, ...(uid ? [uid] : [])]).all();
+  const r = await env.DB.prepare(`SELECT u.name who,r.body FROM users u CROSS JOIN rows r ON r.uid=u.id WHERE r.tab=?1 AND r.at>=?2 ${uid ? 'AND r.uid=?4' : ''} ORDER BY r.uid,r.id LIMIT 1000 OFFSET ?3`).bind(...[tab, since, off, ...(uid ? [uid] : [])]).all();
   return json({ ok: true, rows: r.results.map(x => [x.who, ...JSON.parse(x.body)]), more: r.results.length === 1000 });
 }
 
@@ -267,6 +298,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), p = url.pathname, m = req.method;
     try {
+      await gate(env.GATE_ALL, ipOf(req)); if (m === 'POST' && Object.hasOwn(OPEN, p)) await gate(env.GATE_OPEN, ipOf(req));
       if (p === '/' && m === 'GET') return json({ ok: true, app: 'Flowfit', ready: !!(env.PEPPER && env.DB), mail: mailOn(env), ai: !!env.ANTHROPIC_KEY });
       if (!env.PEPPER) no(503, 'setup', 'The server is not set up yet.');
       if (m === 'POST' && Object.hasOwn(OPEN, p)) return await OPEN[p](req, env);
@@ -285,6 +317,7 @@ export default {
         case 'POST /owner': return await claim(req, env, u);
         case 'GET /admin/people': isAdmin(u); return await people(env);
         case 'POST /admin/set': isAdmin(u); return await adminSet(req, env, u);
+        case 'POST /admin/settings': isAdmin(u); return await adminSettings(req, env);
         case 'GET /admin/rows': isAdmin(u); return await adminRows(url, env);
       }
       no(404, 'none', 'There is nothing here.');

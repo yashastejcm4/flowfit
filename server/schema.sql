@@ -14,3 +14,5 @@ CREATE INDEX IF NOT EXISTS usage_day ON usage(day);
 CREATE TABLE IF NOT EXISTS backups(uid TEXT NOT NULL, part INTEGER NOT NULL, rev INTEGER NOT NULL, parts INTEGER NOT NULL, at INTEGER NOT NULL, body BLOB NOT NULL, PRIMARY KEY(uid,part));
 -- every workout, set, target and so on as one row: what used to go to Google Sheets
 CREATE TABLE IF NOT EXISTS rows(uid TEXT NOT NULL, tab TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY(uid,tab,id)) WITHOUT ROWID;
+-- what the owner changes in the app: new sign-ups on or off, the monthly AI limit
+CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);

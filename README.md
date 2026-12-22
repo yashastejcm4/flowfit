@@ -21,7 +21,7 @@ Flowfit is a workout logging app built for speed. Open it, log your set, put the
 - Progress charts: estimated 1-rep max, PRs, bodyweight average, sets per muscle
 - Consistency grid and streaks that allow rest days
 - Optional AI coach and food photos (Plus). Every AI request goes through our own server, which holds the Claude key, checks the plan and counts the limits. There is no key in the app.
-- Accounts with email and password. The full backup and every workout, set and target are saved on Cloudflare (`server/`).
+- Accounts with email and password. On Plus, the full backup and every workout, set and target are saved on Cloudflare (`server/`). On Free they stay on the phone.
 - Backup and restore as a file, plus a second copy saved in Android storage. Backups include every Coach question and answer (Profile → AI Coach → Coach history)
 
 ## AI coach and privacy
