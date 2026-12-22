@@ -50,12 +50,12 @@ window.addEventListener('popstate',()=>{
     else if(S.ob&&S.ob.step!=='about') obPrevStep();
     else if(dockTracked){dockTracked=false;ui.dockOpen=false;ui.finish=null;renderDock()}}
 });
-/* full export: the whole app state, every Coach Q&A included; the API key lives elsewhere and is never in here */
+/* full export: the whole app state, every Coach Q&A included; the sign-in is kept elsewhere and is never in here */
 function backupText(){const o={...S,exportedAt:new Date().toISOString(),exportedFrom:'Flowfit'};delete o.active;if(S.active)o.activeWorkout=S.active;return JSON.stringify(o,null,1)}
-async function saveBackupFile(){
-  const name=`flowfit-backup-${todayISO()}.json`, txt=backupText();
+const saveBackupFile=()=>fileOut(`flowfit-backup-${todayISO()}.json`,backupText());
+async function fileOut(name,txt){
   try{if(window.__saveFile){await window.__saveFile(name,txt);return}}catch(e){toast('Couldn’t share the file. Copied instead.');try{await navigator.clipboard.writeText(txt)}catch(_){openSheet('backup')}return}
-  try{const b=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Backup saved')}catch(e){openSheet('backup')}
+  try{const b=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('File saved')}catch(e){openSheet('backup')}
 }
 function grabSetup(){const u=ui.setup;if(!u)return;const v=(id,k)=>{const el=$('#'+id);if(el)u[k]=el.value};v('setupProtect','protect');v('setupGoalDate','goalDate');v('setupGoalText','goalText')}
 /* ---- app updates: new builds are published as GitHub releases ---- */
@@ -66,17 +66,17 @@ const updInfo=()=>{try{return JSON.parse(localStorage.getItem(UPDK))||null}catch
 const updReady=()=>{const u=updInfo();return !!(u&&u.url&&myBuild()&&u.latest>myBuild())};
 async function checkUpdate(manual){
   if(ui.updBusy)return; ui.updBusy=true; if(manual)render();
-  try{const r=await fetchT(`https://api.github.com/repos/${REPO}/releases/latest`,10000); if(!r.ok)throw 0;
-    const j=await r.json(), n=parseInt(String(j.tag_name||'').replace(/\D/g,''),10)||0, a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+  try{const r=await fetchT(`https://api.github.com/repos/${REPO}/releases/${DEV?'latest':'tags/flowfit-app'}`,10000); if(!r.ok)throw 0;
+    const j=await r.json(), n=parseInt(String(DEV?j.tag_name:(/build (\d+)/.exec(j.name||'')||[])[1]||'').replace(/\D/g,''),10)||0, a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
     const u={checked:Date.now(),latest:n,url:a?a.browser_download_url:null}; try{localStorage.setItem(UPDK,JSON.stringify(u))}catch(e){}
-    if(manual)toast(!myBuild()?'This copy isn’t from a GitHub build':n>myBuild()?`Build ${n} is ready to install`:'You’re on the latest version');
-    else if(n>myBuild()&&myBuild())toast(`Flowfit build ${n} is out. Update in Profile`);
-  }catch(e){if(manual)toast('Couldn’t check for updates. Are you online?')}
+    if(manual)toast(!myBuild()?'This is a test copy':n>myBuild()?`Version ${n} is ready to install`:'You’re on the latest version');
+    else if(n>myBuild()&&myBuild())toast(`Flowfit ${n} is out. Update in Settings › Data`);
+  }catch(e){if(manual)toast('Couldn’t check for updates. Check your connection.')}
   finally{ui.updBusy=false;render()}
 }
 function updLine(){
   const b=myBuild(), u=updInfo(), ready=updReady();
-  const sub=ui.updBusy?'Checking…':ready?`Build ${u.latest} is ready. It downloads, then tap Install. Your data stays.`:b?`Build ${b}${u&&u.checked?' · up to date':''}`:'Test copy (not from GitHub)';
+  const sub=ui.updBusy?'Checking…':ready?`Version ${u.latest} is ready. It downloads, then tap Install. Your data stays.`:b?`Version ${b}${u&&u.checked?' · up to date':''}`:'Test copy';
   return LI('App version',esc(sub),ready?`<button class="btn btn-primary btn-sm tap" style="flex:none" data-a="updInstall">Update</button>`:`<button class="btn btn-ghost btn-sm tap" style="flex:none" data-a="updCheck" ${ui.updBusy?'disabled':''}>Check</button>`);
 }
 /* index to move an exercise to when its machine is busy: right after the next one you haven't finished */

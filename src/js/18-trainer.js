@@ -55,7 +55,7 @@ function runSessionPlan(){
     const out=await coachJSON('session',SCH_SESSION,planMsgs(data,false));
     if(S.active!==a) return;
     const used=applyPlan(a,out,data); markUsed('session',used?`yes: ${used} exercise${used>1?'s':''}`:'no: outside the safe range');
-    if(!used) throw new CoachErr('bad','Coach couldn’t plan today. Using the app’s targets.');
+    if(!used) throw new CoachErr('bad','The coach couldn’t plan today. Using the app’s targets.');
     if(typeof out.say==='string'&&out.say.trim()&&numbersOK(out.say,data)){a.say=out.say.trim().slice(0,200);coachSay(out.say.trim(),null)}
   });
 }
@@ -160,6 +160,6 @@ function runNextSet(e,j,opt={}){
     if(fresh){e.sets.forEach((x,k)=>{if(k>=nn&&!x.done&&!x.edited){if(Math.abs(x.w-w)>.01||x.r!==out.reps)x.chgAt=Date.now();x.w=w;x.r=out.reps;x.r0=out.reps;x.r0src='ai'}});nxt.rir=out.effort}
     setRest(); if(say) coachSay(say,e.id);
   })
-  .catch(()=>{if(bg)return;if(S.active===a&&remaining===0)maybeBonus(e,j);ui.cerr['set']={msg:'Coach unavailable for that set. Using the app’s suggestion.',code:'soft'};setTimeout(()=>{delete ui.cerr.set;rerender()},4000)})
+  .catch(()=>{if(bg)return;if(S.active===a&&remaining===0)maybeBonus(e,j);ui.cerr['set']={msg:'The coach couldn’t answer for that set. Using the app’s suggestion.',code:'soft'};setTimeout(()=>{delete ui.cerr.set;rerender()},4000)})
   .finally(()=>{if(!bg){delete ui.busy[key];rerender()}});
 }

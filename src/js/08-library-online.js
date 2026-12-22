@@ -67,7 +67,6 @@ const TRUST=Object.fromEntries([
 const trustTier=ch=>TRUST[String(ch||'').trim().toLowerCase()]||0;
 const TRUST_TOP=['Jeff Nippard','Renaissance Periodization','Jeremy Ethier','Eugene Teo','Squat University','Scott Herman Fitness'];
 const GIMMICK=/\b(fail|fails|funny|prank|pov|transformation|react|reaction|challenge|meme|vs\.? girl|gone wrong|motivation|aesthetic|shredded in|day in the life)\b|😂|🤣/i;
-const ytKey=()=>{try{return localStorage.getItem('flowfit.ytkey')||''}catch(e){return ''}};
 const REELS=()=>S.reels||(S.reels={});
 function reelCover(name,title){const A=mtok(name),B=mtok(title);return A.length?A.filter(w=>B.includes(w)||w.length>=4&&B.some(b=>b.length>=4&&lev1(w,b))).length/A.length:0}
 /* native request from the phone (Capacitor 7 core HTTP) — lets us read YouTube's own results like the app does */
@@ -85,13 +84,7 @@ async function ytShorts(q){
   return ids.slice(0,9).map((id,i)=>{const o=meta[i]||{};return {id,title:o.title||'',ch:o.author_name||'',chUrl:o.author_url||'',chId:'',sec:0,views:0,isShort:true,yt:true,pos:i,tier:trustTier(o.author_name)}});
 }
 async function reelCandidates(q,sortViews=true){
-  const enc=encodeURIComponent(q), key=ytKey(); let out=[];
-  if(key){try{
-    const r=await fetchT(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&videoEmbeddable=true${sortViews?'&order=viewCount':''}&maxResults=25&q=${encodeURIComponent(q+' #shorts')}&key=${encodeURIComponent(key)}`,8000);
-    if(r.ok){const j=await r.json(), ids=(j.items||[]).map(x=>x.id&&x.id.videoId).filter(Boolean);
-      if(ids.length){const r2=await fetchT(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,statistics,snippet&id=${ids.join(',')}&key=${encodeURIComponent(key)}`,8000);
-        if(r2.ok){const j2=await r2.json();out=(j2.items||[]).map(x=>{const d=(x.contentDetails&&x.contentDetails.duration||'').match(/PT(?:(\d+)M)?(?:(\d+)S)?/)||[];return {id:x.id,title:x.snippet.title||'',ch:x.snippet.channelTitle||'',chId:x.snippet.channelId||'',sec:(+d[1]||0)*60+(+d[2]||0),views:+(x.statistics&&x.statistics.viewCount)||0}})}}}
-  }catch(e){}}
+  const enc=encodeURIComponent(q); let out=[];
   for(const b of YT_PIPED){if(out.length)break;try{const r=await fetchT(`${b}/search?q=${enc}&filter=videos`,7000);if(!r.ok)continue;const j=await r.json();out=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')&&x.isShort).map(x=>({id:x.url.split('v=')[1].slice(0,11),title:x.title||'',ch:x.uploaderName||'',chId:String(x.uploaderUrl||'').split('/channel/')[1]||'',sec:x.duration||0,views:x.views||0,isShort:true}))}catch(e){}}
   for(const b of YT_INV){if(out.length)break;try{const r=await fetchT(`${b}/api/v1/search?q=${enc}&type=video&duration=short${sortViews?'&sort=views':''}&fields=videoId,title,author,authorId,lengthSeconds,viewCount`,7000);if(!r.ok)continue;const j=await r.json();if(Array.isArray(j))out=j.filter(x=>(x.lengthSeconds||0)>0&&x.lengthSeconds<=60&&/#shorts?\b/i.test(x.title||'')).map(x=>({id:x.videoId,title:x.title||'',ch:x.author||'',chId:x.authorId||'',sec:x.lengthSeconds||0,views:x.viewCount||0,isShort:true}))}catch(e){}}
   for(const b of YT_PIPED){if(out.length)break;try{const r=await fetchT(`${b}/search?q=${enc}&filter=videos`,7000);if(!r.ok)continue;const j=await r.json();out=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')&&x.isShort).map(x=>({id:x.url.split('v=')[1].slice(0,11),title:x.title||'',ch:x.uploaderName||'',chId:String(x.uploaderUrl||'').split('/channel/')[1]||'',sec:x.duration||0,views:x.views||0,isShort:true}))}catch(e){}}
@@ -162,9 +155,9 @@ const ICO_YT='<svg width="30" height="21" viewBox="0 0 30 21" aria-hidden="true"
 function ytCmd(func,args,box){const b=box||$('#reelVp .reel-box.cur'),f=b&&b.querySelector('iframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
 const curReel=()=>{const st=ui.reel;return st&&st.list&&st.list[st.i]||null};
 const ytThumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const reelLoadHTML=st=>`<div class="reel-load"><div class="reel-sh"></div><div class="reel-ld"><span class="reel-spark">${I('coach',16)}</span><span id="reelStage">${esc(st.stage||'Searching reels…')}</span></div><div class="reel-bar"><i></i></div></div>`;
+const reelLoadHTML=st=>`<div class="reel-load"><div class="reel-sh"></div><div class="reel-ld"><span class="reel-spark">${I('coach',16)}</span><span id="reelStage">${esc(st.stage||'Finding videos…')}</span></div><div class="reel-bar"><i></i></div></div>`;
 /* one reel layer: blurred thumbnail underneath (so it's never blank), the player on top */
-function reelBoxHTML(st,v,cls){return `<div class="reel-box ${cls||''}"><div class="reel-bg" style="background-image:url('${esc(ytThumb(v.id))}')"></div>${`<iframe src="${esc(reelEmbed(v.id))}" title="${esc(st.for)} reel" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>${reelLoadHTML({stage:'Loading…'})}
+function reelBoxHTML(st,v,cls){return `<div class="reel-box ${cls||''}"><div class="reel-bg" style="background-image:url('${esc(ytThumb(v.id))}')"></div>${`<iframe src="${esc(reelEmbed(v.id))}" title="${esc(st.for)} video" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>${reelLoadHTML({stage:'Loading…'})}
   <div class="reel-tap" data-a="reelTap"></div><div class="reel-paused" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></div>
   <div class="reel-ui">
     <div class="reel-tl" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100"><div class="reel-track"><i class="reel-tli"></i><b class="reel-knob"></b></div><span class="reel-time"></span></div>
@@ -172,7 +165,7 @@ function reelBoxHTML(st,v,cls){return `<div class="reel-box ${cls||''}"><div cla
     <a class="reel-yt" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener" aria-label="Open on YouTube">${ICO_YT}</a></div></div>`}</div>`.replace('<div class="reel-box ','<div data-id="'+esc(v.id)+'" class="reel-box ')}
 const REEL_RATES=[1,1.5,.5];
 const reelRateTxt=st=>`${(st&&st.rate)||1}×`.replace('0.5','.5');
-function reelSrcHTML(v){return v&&v.ch?`<a class="reel-src tap" data-a="reelCh" href="${esc(v.chUrl?v.chUrl:v.chId?`https://www.youtube.com/channel/${v.chId}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(v.ch)}`)}" target="_blank" rel="noopener"><span class="reel-srcl">Source</span><span class="reel-srcn">${esc(v.ch)}</span>${v.tier?`<span class="reel-ok" title="Evidence-based coach">${I('check',11)}</span>`:''}</a>`:''}
+function reelSrcHTML(v){return v&&v.ch?`<a class="reel-src tap" data-a="reelCh" href="${esc(v.chUrl?v.chUrl:v.chId?`https://www.youtube.com/channel/${v.chId}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(v.ch)}`)}" target="_blank" rel="noopener"><span class="reel-srcl">Source</span><span class="reel-srcn">${esc(v.ch)}</span>${v.tier?`<span class="reel-ok" title="Evidence-based channel">${I('check',11)}</span>`:''}</a>`:''}
 function reelDotsHTML(st){const n=st.list?st.list.length:0;return n>1?st.list.map((x,j)=>`<i class="${j===st.i?'on':''}"></i>`).join(''):''}
 function renderReel(){
   document.documentElement.classList.toggle('reel-open',!!ui.reel);
@@ -182,10 +175,10 @@ function renderReel(){
   const v=st.state==='ready'&&curReel();
   const inner=st.state==='loading'?`<div class="reel-box cur">${reelLoadHTML(st)}</div>`
     :v?reelBoxHTML(st,v,'cur')
-    :`<div class="reel-box cur empty"><p>${online()?'Couldn’t load a reel for this one.':'You’re offline. Reels need internet.'}</p><a class="btn btn-primary tap" href="${esc(reelSearchUrl(st.for))}" target="_blank" rel="noopener">Search on YouTube</a></div>`;
+    :`<div class="reel-box cur empty"><p>${online()?'Couldn’t load a video for this one.':'You’re offline. Videos need the internet.'}</p><a class="btn btn-primary tap" href="${esc(reelSearchUrl(st.for))}" target="_blank" rel="noopener">Search on YouTube</a></div>`;
   const shell=r.querySelector('.reel');
   if(!shell){
-    r.innerHTML=`<div class="reel-shade" data-a="reelClose"></div><div class="reel" role="dialog" aria-modal="true" aria-label="${esc(st.for)} reel"><div class="reel-vp" id="reelVp">${inner}<div class="reel-dots" id="reelDots">${reelDotsHTML(st)}</div><button class="reel-x tap" data-a="reelClose" aria-label="Close">${I('x',18)}</button><div class="reel-vote" id="reelVote">${reelVoteHTML()}</div></div><div class="reel-srcw" id="reelSrc">${reelSrcHTML(v)}</div></div>`;
+    r.innerHTML=`<div class="reel-shade" data-a="reelClose"></div><div class="reel" role="dialog" aria-modal="true" aria-label="${esc(st.for)} video"><div class="reel-vp" id="reelVp">${inner}<div class="reel-dots" id="reelDots">${reelDotsHTML(st)}</div><button class="reel-x tap" data-a="reelClose" aria-label="Close">${I('x',18)}</button><div class="reel-vote" id="reelVote">${reelVoteHTML()}</div></div><div class="reel-srcw" id="reelSrc">${reelSrcHTML(v)}</div></div>`;
   } else {
     const vp=$('#reelVp'); vp.querySelectorAll('.reel-box').forEach(x=>x.remove()); vp.insertAdjacentHTML('afterbegin',inner);
     const nb=vp.querySelector('.reel-box.cur'); nb.classList.add('fadein');
@@ -239,7 +232,7 @@ function reelLearn(how){
     m.s=Math.max(-3,Math.min(3,(m.s||0)+dv));m.w=(m.w||0)+sec;m.n=(m.n||0)+1;
     reelRow(st,v,{sec,full,skip,how})}
   const R=REELS()[mkey(st.for)]; if(R&&(full||sec>=8)){const w=R.watch||(R.watch={});w[v.id]=(w[v.id]||0)+sec;R.fav=Object.keys(w).sort((a,b)=>w[b]-w[a])[0]}
-  ev('reel',`${st.for} · ${v.ch||'?'}${v.tier?' (trusted)':''} · watched ${Math.round(sec)}s${st.dur?' of '+Math.round(st.dur)+'s':''}${full?' · finished':''}${skip?' · skipped':''}${st.unmuted?' · unmuted':''}${st.chTap?' · opened channel':''} · reel ${st.i+1}/${st.list.length}`);
+  ev('reel',`${st.for} · ${v.ch||'?'}${v.tier?' (trusted)':''} · watched ${Math.round(sec)}s${st.dur?' of '+Math.round(st.dur)+'s':''}${full?' · finished':''}${skip?' · skipped':''}${st.unmuted?' · unmuted':''}${st.chTap?' · opened channel':''} · video ${st.i+1}/${st.list.length}`);
   save();
 }
 const REEL_EASE='cubic-bezier(.22,.8,.24,1)';
@@ -283,19 +276,19 @@ function reelWarm(name){if(!online()||typeof inFrame!=='undefined'&&inFrame)retu
     if(reelWarm.player)return;reelWarm.player=1;const f=document.createElement('iframe');f.src=reelEmbed(v.id).replace('autoplay=1','autoplay=0');f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;border:0;z-index:-1';document.body.appendChild(f);setTimeout(()=>f.remove(),9000)},500)}
 async function openReel(name){
   const k=mkey(name), have=REELS()[k], fresh=have&&have.v7&&have.list&&have.list.length&&reelOrder(k,have.list).length; reelCrowdSoon();
-  ui.reel={for:name,k,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Searching reels…',muted:true,rate:1}; ovOpen(); renderReel(); buzz(8);
+  ui.reel={for:name,k,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Finding videos…',muted:true,rate:1}; ovOpen(); renderReel(); buzz(8);
   if(fresh) return;
   const list=online()?await findReels(name):[];
   if(ui.reel&&ui.reel.for===name){ui.reel.state='ready';ui.reel.list=list;ui.reel.i=0;ui.reel.stage='Loading…';renderReel()}
 }
-async function reelCrowdSoon(force){const u=sheetUrl()||SHEET_BUILTIN,c=S.reelCrowd;if(!online()||!force&&c&&Date.now()-(c.at||0)<6*36e5)return;
-  try{const r=await fetchT(u+'?a=reels',9000);const j=await r.json();if(j&&j.ok&&j.k){S.reelCrowd={at:Date.now(),k:j.k};save()}}catch(e){}}
+async function reelCrowdSoon(force){const c=S.reelCrowd;if(!accOn()||TRIAL||!online()||!force&&c&&Date.now()-(c.at||0)<6*36e5)return;
+  try{const j=await api('/reels',{ms:9000});if(j&&j.k){S.reelCrowd={at:Date.now(),k:j.k};save()}}catch(e){}}
 function closeReel(fromPop){if(!ui.reel)return;reelLearn('close');clearTimeout(ui.reel.showT);ui.reel=null;renderReel();if(!fromPop)ovClosed()}
 function mediaSheet(){
   const name=ui.mediaFor, k=mkey(name), m=M()[k], yt=`https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery(name))}`;
   const head=sheetHead('Exercise',esc(name));
   const ytLink=`<div class="ytrow join"><button class="btn tap yt-go" data-a="reelOpen">Play video</button><svg class="yt-neck" viewBox="0 -26 60 52" aria-hidden="true"><path d="M22 -13.6A8.970 8.970 0 0 0 38 -13.600L38 13.600A8.970 8.970 0 0 0 22 13.600Z"/></svg><button class="btn ytplay tap" data-a="reelOpen" tabindex="-1" aria-hidden="true"><i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.800a1 1 0 0 0 1.500.9l10.200-6.400a1 1 0 0 0 0-1.800L9.500 4.700A1 1 0 0 0 8 5.600z" fill="currentColor"/></svg></i></button></div><a class="link tap yt-more" href="${yt}" target="_blank" rel="noopener">Search on YouTube</a>`;
-  if(!guidesOn()) return head+`<div class="sheet-body"><p class="muted" style="margin:0">Exercise guides are turned off in Profile → Settings.</p>${ytLink}</div>`;
+  if(!guidesOn()) return head+`<div class="sheet-body"><p class="muted" style="margin:0">Exercise guides are off. Turn them on in Settings › App.</p>${ytLink}</div>`;
   if(ui.mediaState==='loading'||!LIB&&ui.mediaState!=='error') return head+`<div class="sheet-body"><div class="mviewer skel"></div>${skel(4)}</div>`;
   if(!LIB) return head+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">${inFrame?'Exercise pictures load from free online libraries once the app runs on your phone. This web preview blocks other websites.':'Couldn’t reach the exercise library. Check your connection and try again.'}</p>${inFrame?'':`<button class="btn btn-primary btn-block tap" data-a="openMedia" data-n="${esc(name)}">Try again</button>`}${ytLink}</div>`;
   if(ui.mediaPick){
@@ -321,7 +314,7 @@ function mTabs(x,L,ytLink,credit){
   const t=ui.mTab==='mus'?'mus':'how', pics=x?x.imgs.slice(0,2):[];
   const how=`${pics.length?`<div class="mviewer${(x.from||x.src)==='r'?' rep':''}">${pics.map((p,i)=>`<img class="xm f${i}" src="${esc(p)}" alt="${i?'End':'Start'} position">`).join('')}<span class="msrc">${pics.length>1?'Start and end position':''}</span></div>`:''}
     ${ytLink}
-    ${x&&x.steps.length?`<div><div class="flabel">Steps</div><ol class="steps">${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:x&&x.src==='w'?skel(3):`<p class="muted" style="margin:0;line-height:1.5">No pictures or steps for this one yet. Play a reel to see the form.</p>`}
+    ${x&&x.steps.length?`<div><div class="flabel">Steps</div><ol class="steps">${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:x&&x.src==='w'?skel(3):`<p class="muted" style="margin:0;line-height:1.5">No pictures or steps for this one yet. Play a video to see the form.</p>`}
     ${x&&x.tips.length?`<div><div class="flabel">Tips</div><ul class="tips">${x.tips.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
     ${credit?`<p class="faint" style="margin:0;font-size:12px;line-height:1.5">${credit} Pictures and steps come from the same exercise.</p>`:''}`;
   return `<div class="mseg" role="tablist" data-t="${t}"><i class="seg-ind" aria-hidden="true"></i><button class="tap" role="tab" aria-selected="${t==='how'}" data-a="mTab" data-v="how">How to do it</button><button class="tap" role="tab" aria-selected="${t==='mus'}" data-a="mTab" data-v="mus">Muscles worked</button></div>

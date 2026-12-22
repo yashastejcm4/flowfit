@@ -43,14 +43,14 @@ function libObserve(){const t=$('#libSent');if(libObserve.t===t)return;if(libObs
   libObserve.o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))requestAnimationFrame(()=>{libMore();libObserve.t=null;libObserve()})},{rootMargin:'0px 0px 700px 0px'});libObserve.o.observe(t)}
 function libSet(){const l=$('#libList');if(l)l.innerHTML=libListHTML();libObserve();libPlaySync();const h=$('.vsec[data-v="library"] .page-head p');if(h&&LIB)h.textContent=libBrowse(null).length.toLocaleString()+' exercises · tap one to see how'}
 /* when what you typed is clearly one exercise, the search icon turns into a play button for its form reel */
-const SRCH_PLAY=`<button class="srch-play tap" data-a="libPlay" aria-label="Play a form reel" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle class="sp-c"/><path class="sp-h" d="M16.2 16.2 20.5 20.5" pathLength="1"/><path class="sp-t" d="M10.3 8.6v6.8l5.6-3.4z"/></svg></button>`;
+const SRCH_PLAY=`<button class="srch-play tap" data-a="libPlay" aria-label="Play a form video" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle class="sp-c"/><path class="sp-h" d="M16.2 16.2 20.5 20.5" pathLength="1"/><path class="sp-t" d="M10.3 8.6v6.8l5.6-3.4z"/></svg></button>`;
 function libPlayFor(q){q=String(q||'').trim();if(!LIB||q.length<3)return null;const s=searchLib(q,{prefix:true,limit:1,min:.5}),t=s.res[0];if(!t)return null;
   const words=xnorm(q).length;if(t.sc>=1.2)return t.r.name;if(words>=2&&t.sc>=.75)return s.fixed||q.replace(/\b\w/g,c=>c.toUpperCase());return null}
-function libPlaySync(){const w=$('#libSrch');if(!w)return;const n=libPlayFor(ui.libQ);ui.libPlayN=n;w.classList.toggle('ready',!!n);const b=w.querySelector('.srch-play');if(b){b.tabIndex=n?0:-1;b.setAttribute('aria-label',n?`Play a form reel: ${n}`:'Search')}}
+function libPlaySync(){const w=$('#libSrch');if(!w)return;const n=libPlayFor(ui.libQ);ui.libPlayN=n;w.classList.toggle('ready',!!n);const b=w.querySelector('.srch-play');if(b){b.tabIndex=n?0:-1;b.setAttribute('aria-label',n?`Play a form video: ${n}`:'Search')}}
 function viewLibrary(){
   if(!LIB&&!libP&&Date.now()-libFail>=60000) loadLib().then(()=>{if(ui.view==='library'){if($('#libList'))libSet();else render()}}).catch(()=>{libFail=Date.now();if(ui.view==='library')render()});
   const total=LIB?libBrowse(null).length:0;
-  return `<div class="page-head"><div><h1>Exercises</h1><p>${total?'Tap any exercise to see how it’s done':'Every exercise, with how-tos and reels'}</p></div>${topActs()}</div>
+  return `<div class="page-head"><div><h1>Exercises</h1><p>${total?'Tap any exercise to see how it’s done':'Every exercise, with steps and videos'}</p></div>${topActs()}</div>
     <div class="srch${libPlayFor(ui.libQ)?' ready':''}" id="libSrch">${SRCH_PLAY}<input id="libQ" class="field" type="search" placeholder="Search exercises" value="${esc(ui.libQ||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"></div>
     ${musRowHTML()}
     <div id="libList">${libListHTML()}</div>`;

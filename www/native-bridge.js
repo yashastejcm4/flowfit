@@ -4,12 +4,14 @@
   if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform()) return;
   const P = Cap.Plugins || {};
   const { App, Haptics, StatusBar, Preferences, LocalNotifications, SplashScreen } = P;
-  const KEY = 'ironsplit.v1', GKEY = 'ironsplit.groqkey';
+  const KEY = 'ironsplit.v1', AKEY = 'flowfit.account';
   document.documentElement.classList.add('native');
 
   /* 1. Device storage: every save is mirrored to app storage, restored if the WebView cache was cleared */
   if (Preferences) {
     try {
+      /* the sign-in first, so a phone that lost its web cache doesn't ask for it again */
+      if (!accOn()) { const a = await Preferences.get({ key: AKEY }); if (a && a.value) { try { const o = JSON.parse(a.value); if (o && o.token) { ACC = o; localStorage.setItem(AKEY, a.value); if (S.ob && !window.__fresh) S.ob = null; render(); } } catch (e) {} } }
       if (window.__fresh) {
         const r = await Preferences.get({ key: KEY });
         if (r && r.value) {
@@ -20,10 +22,11 @@
           render();
         }
       }
-      if (!getKey()) { const k = await Preferences.get({ key: GKEY }); if (k && k.value) { setKey(k.value); render(); } }
+      if (API_URL) Preferences.remove({ key: 'ironsplit.groqkey' }).catch(() => {});
       let t = null;
       window.__onSave = () => { clearTimeout(t); t = setTimeout(() => Preferences.set({ key: KEY, value: JSON.stringify(S) }).catch(() => {}), 400); };
-      window.__onKey = v => { (v ? Preferences.set({ key: GKEY, value: v }) : Preferences.remove({ key: GKEY })).catch(() => {}); };
+      window.__onAcc = v => { Preferences.set({ key: AKEY, value: v }).catch(() => {}); };
+      if (accOn()) window.__onAcc(JSON.stringify(ACC));
       window.__onSave();
     } catch (e) {}
   }

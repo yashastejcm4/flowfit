@@ -1,50 +1,23 @@
-/* ---------- coach (Groq or Claude, picked by key prefix) ---------- */
-const GROQ={url:'https://api.groq.com/openai/v1',models:{smart:'openai/gpt-oss-120b',fast:'openai/gpt-oss-20b'}};
-const CLAUDE={url:'https://api.anthropic.com/v1',models:{smart:'claude-sonnet-5-5',fast:'claude-haiku-5-5'}};
-const isClaudeKey=k=>/^sk-ant-/.test(k||'');
-const isClaude=()=>isClaudeKey(getKey());
-const PROV=()=>isClaude()?'Claude':'Groq';
-const API=()=>isClaude()?CLAUDE:GROQ;
-const KEYK='ironsplit.groqkey';
-/* Free has no AI at all: without a key every AI feature stays off (see 20a-tier.js) */
-const getKey=()=>{if(S.profile.tier==='free')return '';try{return localStorage.getItem(KEYK)||''}catch(e){return ''}};
-const setKey=k=>{try{k?localStorage.setItem(KEYK,k):localStorage.removeItem(KEYK)}catch(e){}try{window.__onKey&&window.__onKey(k)}catch(e){}};
+/* ---------- AI coach: every question goes to our server, which asks Claude (29f-account.js) ---------- */
+const HAIKU='claude-haiku-5-5',SONNET='claude-sonnet-5-5';
 const inFrame=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 function C(){if(!S.coach)S.coach={on:true,model:'fast',body:true,hidePrompt:false,checkin:null,fixes:{},targets:null,review:null,chat:[]};
   /* Haiku (Fast) is the default from Dec 2026: switch everyone once; they can pick Smart again in settings */
   if(!S.coach.fastDef){S.coach.fastDef=1;S.coach.model='fast'}return S.coach}
-const coachReady=()=>C().on&&!!getKey();
+const coachReady=()=>C().on&&aiOn();
 const online=()=>navigator.onLine!==false;
 class CoachErr extends Error{constructor(code,msg,extra){super(msg);this.code=code;Object.assign(this,extra||{})}}
 let qChain=Promise.resolve();
 function queued(fn){const p=qChain.then(fn,fn);qChain=p.catch(()=>{});return p}
-async function groqFetch(path,body,{signal,stream}={}){
-  const key=getKey();
-  if(!key) throw new CoachErr('nokey','Add your Groq or Claude key in Profile › Coach.');
-  if(!online()) throw new CoachErr('offline','No connection. Your stats are still up to date.');
-  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort('timeout'),stream?60000:25000);
-  if(signal){if(signal.aborted)ctl.abort('cancel');else signal.addEventListener('abort',()=>ctl.abort('cancel'))}
-  let res;
-  const auth=isClaudeKey(key)?{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'Authorization':'Bearer '+key};
-  try{res=await fetch(API().url+path,{method:body?'POST':'GET',headers:Object.assign(auth,body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined,signal:ctl.signal})}
-  catch(e){clearTimeout(to);
-    if(ctl.signal.aborted&&ctl.signal.reason==='cancel') throw new CoachErr('cancel','Stopped.');
-    if(ctl.signal.aborted) throw new CoachErr('timeout','Coach took too long. Try again.');
-    throw new CoachErr('network',inFrame?`Couldn’t reach ${PROV()}. This web preview blocks outside connections; Coach works in the Android app.`:`Couldn’t reach ${PROV()}. Check your connection.`)}
-  if(res.ok){if(!stream)clearTimeout(to);return {res,done:()=>clearTimeout(to)}}
-  clearTimeout(to);
-  let detail=''; try{detail=(await res.json())?.error?.message||''}catch(e){}
-  if(res.status===401) throw new CoachErr('auth',`Your ${PROV()} key was rejected. Check it in Profile › Coach.`);
-  if(res.status===429){const ra=parseFloat(res.headers.get('retry-after')), m=ra?Math.max(1,Math.ceil(ra/60)):0;throw new CoachErr('rate',m?`Coach limit reached. Try again in ${m} min.`:'Coach limit reached. Try again in about a minute.',{wait:ra||60})}
-  if(isClaudeKey(key)&&res.status!==429&&detail) throw new CoachErr(res.status===401?'auth':res.status===400?'bad':'other','Claude: '+detail.slice(0,200),{detail});
-  if(res.status===400) throw new CoachErr('bad',detail?`Groq: ${detail.slice(0,200)}`:'Coach couldn’t answer this time.',{detail});
-  if(res.status===404) throw new CoachErr('model',`This ${PROV()} model isn’t available on your account. Try the Fast model.`,{detail});
-  if(res.status>=500) throw new CoachErr('server',`${PROV()} is having trouble. Try again shortly.`);
-  throw new CoachErr('other',`Coach request failed (${res.status})${detail?': '+detail.slice(0,160):''}.`,{detail});
+/* kind = what it is for (17-coach, 18-trainer, 29a-food): the server counts it towards that limit */
+async function aiAsk(kind,body,{signal,stream}={}){
+  if(!aiOn())throw new CoachErr('nokey',aiOffTxt());
+  try{return await api('/ai',{body:{...body,model:useSonnet()?'smart':'fast'},headers:{'X-AI':kind},signal,res:stream?'stream':true,ms:stream?60000:40000})}
+  catch(e){if(e.code==='plan'){ACC.ai=false;accFresh(true)}throw new CoachErr(({day:'rate',month:'rate',cap:'rate',ai:'server',slow:'rate'})[e.code]||e.code,e.message,{limit:e.code})}
 }
-const model=()=>API().models[C().model]||API().models.smart;
-/* the name people see: Haiku / Sonnet with a Claude key, Fast / Smart with Groq */
-const modelName=()=>isClaude()?(C().model==='fast'?'Haiku':'Sonnet'):(C().model==='fast'?'Fast':'Smart');
+/* only the owner can use Sonnet; the server checks this too */
+const useSonnet=()=>!!(ACC.admin&&C().model==='smart');
+const model=()=>useSonnet()?SONNET:HAIKU;
 /* Claude Messages API: system prompt goes top-level, consecutive same-role turns are merged */
 function toClaude(messages){
   const system=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n'), out=[];
@@ -53,9 +26,9 @@ function toClaude(messages){
   if(!out.length||out[0].role!=='user')out.unshift({role:'user',content:'Go ahead.'});
   return {system,messages:out};
 }
-const deltaText=j=>isClaude()?(j.type==='content_block_delta'&&j.delta?.type==='text_delta'?j.delta.text:''):j.choices?.[0]?.delta?.content;
+const deltaText=j=>j.type==='content_block_delta'&&j.delta?.type==='text_delta'?j.delta.text:'';
 /* every Coach question and answer is kept (and exported with backups) */
-function clog(o){if(!Array.isArray(S.coachLog))S.coachLog=[];S.coachLog.push({at:Date.now(),date:todayISO(),provider:PROV(),model:model(),...o});if(S.coachLog.length>400)S.coachLog.splice(0,S.coachLog.length-400);save()}
+function clog(o){if(!Array.isArray(S.coachLog))S.coachLog=[];S.coachLog.push({at:Date.now(),date:todayISO(),provider:'Claude',model:model(),...o});if(S.coachLog.length>400)S.coachLog.splice(0,S.coachLog.length-400);save()}
 const askText=messages=>{const u=[...messages].reverse().find(m=>m.role==='user');return u?String(u.content).split('\n\nDATA:')[0].slice(0,1200):''};
 /* does a Coach message mention only the weight the app is using? */
 /* record whether the app actually used the last Coach answer of this kind */
@@ -64,37 +37,21 @@ const errObj=e=>({code:e&&e.code||'other',msg:e&&e.message||String(e),detail:e&&
 function coachJSON(name,schema,messages,{effort='medium',temp=0.4}={}){
   return queued(async()=>{
     let lastErr=null;
-    for(let attempt=0;attempt<3;attempt++){
+    for(let attempt=0;attempt<2;attempt++){
       try{
         let out;
-        if(isClaude()){
-          /* Sonnet 5.5 refuses a forced tool (tool_choice "tool"/"any"), so the tool is offered with "auto" and the prompt
-             says to call it. If a model answers in plain text instead, the JSON in that text is used. Sonnet thinks first, so it gets more room. */
-          const cm=toClaude(messages);cm.system=(cm.system?cm.system+'\n\n':'')+`Always give your answer by calling the "${name}" tool, exactly once, with every required field. Do not answer in plain text.`;
-          const {res}=await groqFetch('/messages',Object.assign(cm,{model:model(),max_tokens:C().model==='fast'?2500:8000,
-            tools:[{name,description:'Return the answer. Always call this.',input_schema:schema}],tool_choice:{type:'auto'}}));
-          const j=await res.json(), t=(j.content||[]).find(b=>b.type==='tool_use'&&b.name===name);
-          if(t) out=t.input;
-          else{const txt=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),m=txt.match(/\{[\s\S]*\}/);if(!m)throw new SyntaxError('no tool output');out=JSON.parse(m[0])}
-        }else if(attempt<2){
-          const {res}=await groqFetch('/chat/completions',{model:model(),messages,temperature:temp,max_completion_tokens:2500,reasoning_effort:C().model==='fast'?'low':effort,include_reasoning:false,
-            response_format:{type:'json_schema',json_schema:{name,strict:true,schema}}});
-          const j=await res.json(); out=JSON.parse(j?.choices?.[0]?.message?.content||'');
-        }else{
-          /* last try: plain JSON mode, no extra settings (works when strict schemas or reasoning settings are refused) */
-          const m2=messages.map(m=>({role:m.role,content:m.content})), u=[...m2].reverse().find(m=>m.role==='user');
-          if(u)u.content+='\n\nReply with only a JSON object that matches this JSON schema:\n'+JSON.stringify(schema);
-          const {res}=await groqFetch('/chat/completions',{model:model(),messages:m2,max_completion_tokens:2500,response_format:{type:'json_object'}});
-          const j=await res.json(), txt=String(j?.choices?.[0]?.message?.content||''), a=txt.indexOf('{'), b=txt.lastIndexOf('}');
-          out=JSON.parse(a>=0&&b>a?txt.slice(a,b+1):txt);
-        }
+        /* Sonnet refuses a forced tool, so the tool is offered and the prompt says to call it. If a model answers in plain text, the JSON in it is used. */
+        const cm=toClaude(messages);cm.system=(cm.system?cm.system+'\n\n':'')+`Always give your answer by calling the "${name}" tool, exactly once, with every required field. Do not answer in plain text.`;
+        const {res}=await aiAsk(name,Object.assign(cm,{max_tokens:useSonnet()?8000:2500,tools:[{name,description:'Return the answer. Always call this.',input_schema:schema}]}));
+        const j=await res.json(), t=(j.content||[]).find(b=>b.type==='tool_use'&&b.name===name);
+        if(t) out=t.input;
+        else{const txt=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),m=txt.match(/\{[\s\S]*\}/);if(!m)throw new SyntaxError('no tool output');out=JSON.parse(m[0])}
         clog({kind:name,ask:askText(messages),answer:JSON.parse(JSON.stringify(out)),attempt:attempt+1});
         return out;
       }catch(e){
         lastErr=e;
-        const retry=e instanceof SyntaxError||e.code==='bad';
-        if(retry&&attempt<(isClaude()?1:2)) continue;
-        const ce=e instanceof SyntaxError?new CoachErr('bad','Coach couldn’t answer this time.',{detail:String(e.message||e)}):e;
+        if(e instanceof SyntaxError&&attempt<1) continue;
+        const ce=e instanceof SyntaxError?new CoachErr('bad','The coach couldn’t answer this time.',{detail:String(e.message||e)}):e;
         if(ce.code!=='cancel'){clog({kind:name,ask:askText(messages),error:errObj(ce),attempt:attempt+1});ev('ai-error',`${name}: ${ce.message||ce}`)}
         throw ce;
       }
@@ -104,11 +61,7 @@ function coachJSON(name,schema,messages,{effort='medium',temp=0.4}={}){
 }
 function coachStream(messages,onText,signal){
   return queued(async()=>{
-    let r;
-    if(isClaude()) r=await groqFetch('/messages',Object.assign(toClaude(messages),{model:model(),stream:true,max_tokens:1500}),{signal,stream:true});
-    else try{r=await groqFetch('/chat/completions',{model:model(),messages,stream:true,temperature:0.6,max_completion_tokens:1500,reasoning_effort:'low',include_reasoning:false},{signal,stream:true})}
-      catch(e){if(e.code!=='bad')throw e; /* Groq refused a setting: ask again with the plain request */
-        r=await groqFetch('/chat/completions',{model:model(),messages,stream:true,max_completion_tokens:1500},{signal,stream:true})}
+    const r=await aiAsk('chat',Object.assign(toClaude(messages),{stream:true,max_tokens:1500}),{signal,stream:true});
     const {res,done}=r;
     let buf='',text='';
     if(!res.body||!res.body.getReader){const all=await res.text();done();all.split('\n').forEach(l=>{l=l.trim();if(!l.startsWith('data:'))return;const d=l.slice(5).trim();if(d==='[DONE]')return;try{const dl=deltaText(JSON.parse(d));if(dl)text+=dl}catch(e){}});onText(text);return text}
@@ -238,7 +191,7 @@ function actList(src){
 const skel=(n=3)=>`<div class="skel-wrap">${Array.from({length:n},(_,i)=>`<div class="skel" style="width:${[92,78,64,85][i%4]}%"></div>`).join('')}</div>`;
 function errLine(key){
   const e=ui.cerr[key]; if(!e) return '';
-  return `<div class="cerr"><span>${esc(e.msg)}</span><div class="row">${e.code==='auth'||e.code==='nokey'?`<button class="link tap" data-a="coachSetup">Open settings</button>`:''}${(e.code==='rate'||e.code==='model')&&C().model==='smart'?`<button class="link tap" data-a="coachFast" data-k="${esc(key)}">Use ${isClaude()?'Haiku':'Fast model'}</button>`:''}${['bad','timeout','server','network','other','offline'].includes(e.code)?`<button class="link tap" data-a="coachRetry" data-k="${esc(key)}">Try again</button>`:''}</div></div>`;
+  return `<div class="cerr"><span>${esc(e.msg)}</span><div class="row">${e.code==='nokey'?`<button class="link tap" data-a="openAccount">Open account</button>`:''}${['bad','timeout','server','network','other','offline'].includes(e.code)?`<button class="link tap" data-a="coachRetry" data-k="${esc(key)}">Try again</button>`:''}</div></div>`;
 }
 const madeAt=ts=>{const d=new Date(ts);return `${WD[d.getDay()].slice(0,1)+WD[d.getDay()].slice(1).toLowerCase()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const offBtn=()=>online()?'':'disabled';
@@ -247,11 +200,11 @@ function fixBlock(name,st){
   const key='fix:'+name, f=C().fixes[name], valid=f&&f.n===st.L.length;
   if(ui.busy[key]) return `<div class="fix">${skel(3)}</div>`;
   if(valid) return `<div class="fix"><div class="row" style="gap:8px">${aiMark(20)}<b>Coach</b></div>${f.cause?`<p class="coach-sum">${esc(f.cause)}</p>`:''}${actCards(f.options,'fix:'+name)}<span class="meta">${madeAt(f.made)}</span></div>`;
-  return `<div><button class="btn btn-line btn-block tap" data-a="runFix" data-n="${esc(name)}" ${offBtn()}>${aiMark(20)} ${online()?'Ask Coach for a fix':'Offline'}</button>${errLine(key)}</div>`;
+  return `<div><button class="btn btn-line btn-block tap" data-a="runFix" data-n="${esc(name)}" ${offBtn()}>${aiMark(20)} ${online()?'Ask the coach for a fix':'Offline'}</button>${errLine(key)}</div>`;
 }
 async function runCoach(key,fn){
   if(ui.busy[key]) return; ui.busy[key]=true; delete ui.cerr[key]; rerender();
-  try{await fn();buzz(15)}catch(e){if(e.code!=='cancel')ui.cerr[key]={msg:e.message||'Coach couldn’t answer this time.',code:e.code||'other'}}
+  try{await fn();buzz(15)}catch(e){if(e.code!=='cancel')ui.cerr[key]={msg:e.message||'The coach couldn’t answer this time.',code:e.code||'other'}}
   finally{delete ui.busy[key];rerender()}
 }
 const rerender=()=>{render();if(ui.sheet)renderSheet()};
@@ -261,7 +214,7 @@ function runCheckin(){return runCoach('checkin',async()=>{
   const out=await coachJSON('checkin',SCH.checkin,ask(`Write this week's check-in. "summary": 2-3 sentences, under 60 words, about consistency, strength and balance. "actions": at most 3, most useful first; empty if nothing should change. ${ACT_HELP}`,data));
   const actions=(out.actions||[]).map(a=>validAction(a)).filter(Boolean).slice(0,3);
   const summary=typeof out.summary==='string'&&numbersOK(out.summary,data)?out.summary.trim():'';
-  if(!summary&&!actions.length) throw new CoachErr('bad','Coach couldn’t answer this time.');
+  if(!summary&&!actions.length) throw new CoachErr('bad','The coach couldn’t answer this time.');
   const prev=C().checkin, wk=weekStart(todayISO());
   C().checkin={week:wk,made:Date.now(),summary,actions,refreshes:prev&&prev.week===wk?(prev.refreshes||0)+1:0};
 })}
@@ -270,7 +223,7 @@ function runFix(name){return runCoach('fix:'+name,async()=>{
   const out=await coachJSON('fix',SCH.fix,ask(`The lift "${name}" is ${st.key} (${st.why}). "cause": the likely reason in 1-2 sentences based on DATA. "options": 1-2 actions for "${name}" only. ${ACT_HELP}`,data));
   const options=(out.options||[]).map(a=>validAction(a,name)).filter(Boolean).slice(0,2);
   const cause=typeof out.cause==='string'&&numbersOK(out.cause,data)?out.cause.trim():'';
-  if(!cause&&!options.length) throw new CoachErr('bad','Coach couldn’t answer this time.');
+  if(!cause&&!options.length) throw new CoachErr('bad','The coach couldn’t answer this time.');
   C().fixes[name]={n:st.L.length,made:Date.now(),cause,options};
 })}
 function runRecap(sid){return runCoach('recap:'+sid,async()=>{
@@ -295,7 +248,7 @@ function runTargets(){return runCoach('targets',async()=>{
     const cur=r1(toDisp(c)), w=snapW(ex,x.weight,cur); if(!(w>=Math.min(cur*0.9,cur-st)-0.06&&w<=cur+st+0.06))return;
     const lo=(pe?pe.reps:x.reps)-3, hi=(pe?(pe.repsHi||pe.reps):x.reps)+5; if(x.reps<Math.max(1,lo)||x.reps>hi)return;
     items.push({exercise:ex,w:fromDisp(w),r:x.reps,reason:String(x.reason||'').trim().slice(0,80)})});
-  if(!items.length) throw new CoachErr('bad','Coach couldn’t suggest targets this time.');
+  if(!items.length) throw new CoachErr('bad','The coach couldn’t suggest targets this time.');
   C().targets={date:todayISO(),dayId:a.dayId,sig:planSig(),items};
 })}
 function runReview(){return runCoach('review',async()=>{
@@ -308,7 +261,7 @@ function runReview(){return runCoach('review',async()=>{
     const d=S.plan[(c.day||0)-1], e=d&&d.exercises.find(x=>x.name.toLowerCase()===String(c.exercise||'').toLowerCase());
     return e&&Number.isInteger(c.value)&&c.value>=1&&c.value<=2?{...base,day:c.day,exercise:e.name,value:c.value}:null}).filter(Boolean).slice(0,3);
   const summary=typeof out.summary==='string'&&numbersOK(out.summary,data)?out.summary.trim():'';
-  if(!summary&&!changes.length) throw new CoachErr('bad','Coach couldn’t answer this time.');
+  if(!summary&&!changes.length) throw new CoachErr('bad','The coach couldn’t answer this time.');
   C().review={sig:planSig(),made:Date.now(),summary,changes};
 })}
 function runWhy(e){
@@ -318,7 +271,7 @@ function runWhy(e){
     const out=await coachJSON('why',{type:'object',additionalProperties:false,required:['explain'],properties:{explain:{type:'string'}}},
       ask(`Explain in 2 short sentences (under 40 words) why today's target for "${name}" is DATA.todayTarget.weight × DATA.todayTarget.reps, using this lifter's recent sessions. End with one practical cue for hitting it.`,data),{effort:'low'});
     const t=typeof out.explain==='string'?out.explain.trim():'';
-    if(!t||!numbersOK(t,data)) throw new CoachErr('bad','Coach couldn’t explain this one. The reason above is how the app set it.');
+    if(!t||!numbersOK(t,data)) throw new CoachErr('bad','The coach couldn’t explain this one. The reason above is how the app set it.');
     C().why=C().why||{}; C().why[name]={date:todayISO(),w:tg.w,r:tg.r,text:t.slice(0,300)};
   });
 }

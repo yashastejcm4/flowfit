@@ -14,8 +14,16 @@ html:root .tr-c[aria-pressed=true],html:root #ob .tr-c[aria-pressed=true]{box-sh
 .tr-c li .tr-ck{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6;color:inherit!important}
 #ob .tr-say{min-height:40px;margin-top:12px}
 .tr-note{margin:0;font-size:13px;line-height:19px;color:var(--muted)}
-/* setup, first screen: email under the name */
-html:root:root:root:root:root:root #ob .ob-low #obMail{height:54px;border-radius:16px;padding:0 18px;margin-top:10px;font-size:17px;background:rgba(255,255,255,.085)!important}
+/* setup: account */
+html:root:root:root:root:root:root #ob .ob-low .ob-f{height:54px;border-radius:16px;padding:0 18px;font-size:17px;background:rgba(255,255,255,.085)!important}
+html:root:root:root:root:root:root #ob .ob-low :is(.ob-f+.ob-f,.ob-pw,.ob-sub+.ob-f){margin-top:10px}
+.ob-pw{position:relative}html:root:root:root:root:root:root #ob .ob-pw .ob-f{padding-right:76px}
+.ob-pw button{position:absolute;right:5px;top:5px;height:44px;padding:0 14px;border-radius:12px;font-size:13px;font-weight:600;color:rgba(255,255,255,.72)}
+html:root:root:root:root:root:root #ob .ob-low .ob-code{font:600 26px/1 var(--display)!important;letter-spacing:.32em;text-align:center;padding-left:calc(18px + .32em)}.ob-code::placeholder{opacity:.28}
+.ob-sub{margin:-8px 0 8px;font-size:14px;line-height:20px;color:rgba(255,255,255,.72)}.ob-sub b{font-weight:600;color:#fff}
+.ob-lk{display:inline;position:relative;padding:0;font:inherit;font-weight:600;color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px}.ob-lk::after{content:"";position:absolute;inset:-14px -8px}
+#ob .ob-ms.first{margin:-6px 0 18px}
+.prv p{margin:0 0 14px;line-height:1.55;color:var(--muted)}.prv b{color:var(--fg);font-weight:600}
 .ob-err{margin:8px 2px 0;font-size:13px;line-height:18px;color:#ffb4a8}
 @media (max-height:690px){.tr-c{padding:12px 10px 12px 12px}.tr-c ul{gap:7px}.tr-p{margin-bottom:8px}}
 .fd-quick.two{grid-template-columns:1fr 1.45fr!important}

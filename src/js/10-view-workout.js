@@ -18,8 +18,8 @@ function targetText(e){const tg=e.tg;if(!tg)return '';const reps=tg.lo===tg.hi?`
 function targetLine(e,i){
   const tg=e.tg; if(!tg) return '';
   const k='why:'+e.name, w=C().why&&C().why[e.name], wv=w&&w.date===todayISO()&&Math.abs(w.w-tg.w)<0.01&&w.r===tg.r, showWhy=ui.whyOpen===e.id;
-  return `<div class="tl"><button class="tchip k-${tg.kind} tap" data-a="toggleWhy" data-id="${e.id}" aria-expanded="${showWhy}"><span class="tic" aria-hidden="true">${tgMark(tgDir(e),tg.kind==='ai'||tg.kind==='coach',`t:${e.id}:${tg.kind}:${tg.w}:${tg.r}`,22)}</span><b class="tn">${targetText(e)}</b>${ui.busy.plan&&!e.sets.some(x=>x.done)?'<span class="tw c-lime">Coach is planning…</span>':tgWord(e)?`<span class="tw">${tgWord(e)}</span>`:''}<span class="chev ${showWhy?'up':''}">${I('chevD',14)}</span></button></div>
-    ${showWhy?`<div class="why-pop"><span class="sm muted">${esc(tg.why)}</span>${ui.busy[k]?skel(2):wv?`<div class="why-ai">${aiMark(18)}<span>${esc(w.text)}</span></div>`:coachReady()&&tg.kind!=='new'?`<button class="link tap" data-a="whyTarget" data-i="${i}" ${offBtn()}>Ask Coach why</button>`:''}${errLine(k)}</div>`:''}`;
+  return `<div class="tl"><button class="tchip k-${tg.kind} tap" data-a="toggleWhy" data-id="${e.id}" aria-expanded="${showWhy}"><span class="tic" aria-hidden="true">${tgMark(tgDir(e),tg.kind==='ai'||tg.kind==='coach',`t:${e.id}:${tg.kind}:${tg.w}:${tg.r}`,22)}</span><b class="tn">${targetText(e)}</b>${ui.busy.plan&&!e.sets.some(x=>x.done)?'<span class="tw c-lime">The coach is planning…</span>':tgWord(e)?`<span class="tw">${tgWord(e)}</span>`:''}<span class="chev ${showWhy?'up':''}">${I('chevD',14)}</span></button></div>
+    ${showWhy?`<div class="why-pop"><span class="sm muted">${esc(tg.why)}</span>${ui.busy[k]?skel(2):wv?`<div class="why-ai">${aiMark(18)}<span>${esc(w.text)}</span></div>`:coachReady()&&tg.kind!=='new'?`<button class="link tap" data-a="whyTarget" data-i="${i}" ${offBtn()}>Ask the coach why</button>`:''}${errLine(k)}</div>`:''}`;
 }
 /* the exercise you're on: the one you last ticked a set on (if it has sets left), else the next unfinished one after it */
 function focusId(){const a=S.active;if(!a)return null;const L=a.exercises,open=x=>!x.skipped&&x.sets.some(s=>!s.done);
@@ -154,14 +154,14 @@ function viewWorkout(){
   if(!S.profile.name&&!S.nameAsked)h+=`<section class="card name-ask"><label for="homeName">What should we call you?</label><div class="row"><input id="homeName" class="field" maxlength="24" autocomplete="given-name" placeholder="Your name"><button class="btn btn-primary btn-sm tap" data-a="homeName">Save</button></div><button class="name-x tap" data-a="homeNameSkip" aria-label="Not now">${I('x',16)}</button></section>`;
   const done=S.sessions.filter(s=>s.date===sel);
   if(!S.plan.length&&!done.length&&sel===t){
-    return h+`<section class="card empty"><div class="brand-hero sm">${logoMark(48)}</div><span class="badge">No plan yet</span><h3>Set up your plan</h3><p>Paste your plan or build your days by hand. Today's workout shows up here once you have one.</p><div class="row wrap"><button class="btn btn-primary btn-sm tap" data-a="openImport">${I('download',18)} Import plan</button><button class="btn btn-ghost btn-sm tap" data-a="nav" data-v="plan">Build by hand</button></div></section>`;
+    return h+`<section class="card empty"><div class="brand-hero sm">${logoMark(48)}</div><span class="badge">No plan yet</span><h3>Set up your plan</h3><p>Paste your plan or build your days by hand. Today’s workout shows up here once you have one.</p><div class="row wrap"><button class="btn btn-primary btn-sm tap" data-a="openImport">${I('download',18)} Import plan</button><button class="btn btn-ghost btn-sm tap" data-a="nav" data-v="plan">Build by hand</button></div></section>`;
   }
   if(sel===t&&S.active){
     const a=S.active, live=a.exercises.filter(e=>!e.skipped);
     {const od=!a.started&&overdueDay();if(od&&od.id===a.dayId)h+=`<p class="od-note">${I('flag',16)}<span>${esc(od.name)} comes first today. ${od._never?'It hasn’t been done yet.':`Last done ${od._gap} days ago.`}</span></p>`}
     if(heroOn())h+=heroHome(a);else{
     if(!a.started)h+=`<button class="link tap home-back" data-a="heroBack">${I('chevL',16)} Overview</button>`;
-    h+=`<div class="sec"><h2>Today's exercises</h2><span class="sm muted">${live.length} exercise${live.length===1?'':'s'}${a.exercises.length>live.length?` · ${a.exercises.length-live.length} skipped`:''}</span></div>`;
+    h+=`<div class="sec"><h2>Today’s exercises</h2><span class="sm muted">${live.length} exercise${live.length===1?'':'s'}${a.exercises.length>live.length?` · ${a.exercises.length-live.length} skipped`:''}</span></div>`;
     h+=a.exercises.map(exCard).join('');
     }
     /* every set ticked: finish right here, one tap */
@@ -176,7 +176,7 @@ function viewWorkout(){
       if(!nd)h+=`<section class="card empty"><span class="badge">Planned</span><h3>Nothing planned</h3><p>Add exercises to your plan to see what comes next.</p></section>`;
       else if(pj.rest)h+=heroPlain('rest-day','Rest day',`Next up: ${esc(nd.name)}`);
       else h+=heroPlain(heroPic(nd.exercises),esc(nd.name),`Planned for ${wd}`,heroRows(nd.exercises,false))}
-    else if(S.plan.length) h+=`<section class="card empty"><span class="badge">Nothing to train</span><h3>Your days have no exercises yet</h3><p>Add exercises to at least one day and today's workout will show up here.</p><div><button class="btn btn-primary btn-sm tap" data-a="nav" data-v="plan">Open plan</button></div></section>`;
+    else if(S.plan.length) h+=`<section class="card empty"><span class="badge">Nothing to train</span><h3>Your days have no exercises yet</h3><p>Add exercises to at least one day and today’s workout will show up here.</p><div><button class="btn btn-primary btn-sm tap" data-a="nav" data-v="plan">Open plan</button></div></section>`;
   }
   return h;
 }
@@ -247,12 +247,12 @@ function dockWorkout(){
 `;
   else more=`<div class="row spread"><span class="sm muted">${ld?'Last done '+fmtD(ld):'First time on this day'}</span><span class="sm muted">${muscles.join(' · ')}</span></div>
      <div class="dock-sum tn">${live.length} exercise${live.length===1?'':'s'} · ${total} sets · ~${(leftText(a).match(/(\d+) min/)||[])[1]||(d?dayMins(d):'—')} min</div>
-     <div class="phase-box"><b>${esc(phaseLine(phaseNow()))}</b><span class="sm muted">${esc(effortText(phaseNow()))}${aiMode()?'. Coach plans your sets when you start.':''}</span></div>
-     <button class="btn btn-ghost btn-block tap" data-a="openChange">${I('repeat',18)} Change today's workout</button>`;
+     <div class="phase-box"><b>${esc(phaseLine(phaseNow()))}</b><span class="sm muted">${esc(effortText(phaseNow()))}${aiMode()?'. The coach plans your sets when you start.':''}</span></div>
+     <button class="btn btn-ghost btn-block tap" data-a="openChange">${I('repeat',18)} Change today’s workout</button>`;
   if(a.started&&!open) return chipDock(a,resting);
   if(!open&&!a.started&&(heroOn()||ui.sel!==todayISO())) return '';
   return `<div class="dock ${open?'open':''}"><div class="dock-grab" aria-hidden="true"></div>
-   <div class="dock-main"><button class="info" data-a="dockToggle" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} today's workout details"><div class="row" style="gap:8px"><span class="badge solid">Day ${di||'–'}</span>${a.started?`<span class="live"><span data-tick="el">${mmss(wElapsed(a))}</span></span>`:`<span class="sm muted">${ui.sel===todayISO()?'Ready':'Today'}</span>`}<span class="chev ${open?'up':''}">${I('chevD',16)}</span></div><div class="t">${esc(a.dayName)}</div><div class="ph">${esc(phaseLine(phaseNow()))}</div></button>
+   <div class="dock-main"><button class="info" data-a="dockToggle" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} today’s workout details"><div class="row" style="gap:8px"><span class="badge solid">Day ${di||'–'}</span>${a.started?`<span class="live"><span data-tick="el">${mmss(wElapsed(a))}</span></span>`:`<span class="sm muted">${ui.sel===todayISO()?'Ready':'Today'}</span>`}<span class="chev ${open?'up':''}">${I('chevD',16)}</span></div><div class="t">${esc(a.dayName)}</div><div class="ph">${esc(phaseLine(phaseNow()))}</div></button>
     ${a.started?`<div class="fin-w"><button class="icon-round tap pz" data-a="pauseToggle" aria-label="${a.pausedAt?'Resume workout':'Pause workout'}">${I(a.pausedAt?'play':'pause',20)}</button><button class="btn btn-primary tap" data-a="finish">Finish</button></div>`:ui.finish==='ready'?'':`<button class="btn btn-primary tap" data-a="start">Start ${I('chevR',18)}</button>`}</div>
    ${resting?`<div class="rest"><div class="ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" data-tick="ring" cx="22" cy="22" r="19" stroke-dasharray="${Cc.toFixed(1)}" stroke-dashoffset="${(Cc*(1-frac)).toFixed(1)}"/></svg></div><div class="grow"><div class="sm muted">Rest</div><div class="tt" data-tick="rest">${mmss(ui.restEnd-Date.now())}</div></div><button class="btn btn-ghost btn-sm tap" data-a="restAdd">+15s</button><button class="btn btn-ghost btn-sm tap" data-a="restSkip">Skip</button></div>`:''}
    ${fb||pumpBar(a)}

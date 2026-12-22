@@ -1,9 +1,8 @@
 /* ---------- actions ---------- */
 const act={
   homeName(){const v=(($('#homeName')||{}).value||'').trim();if(!v){const i=$('#homeName');if(i)i.focus();return}S.profile.name=v;S.nameAsked=true;render();toast(`Nice to meet you, ${v.split(' ')[0]}`)},
-  trackToggle(){S.settings.share=!trackOn();buzz(8);render();toast(trackOn()?'Sharing is on. Thank you':'Sharing is off');if(trackOn())syncSoon(2000)},
   homeNameSkip(){S.nameAsked=true;render()},
-  devTap(){const t=Date.now();ui.devT=(ui.devT||[]).filter(x=>t-x<3000);ui.devT.push(t);if(ui.devT.length<7)return;ui.devT=[];
+  devTap(){if(!DEV)return;const t=Date.now();ui.devT=(ui.devT||[]).filter(x=>t-x<3000);ui.devT.push(t);if(ui.devT.length<7)return;ui.devT=[];
     S.settings.dev=!S.settings.dev;save();render();toast(S.settings.dev?'Developer options on':'Developer options off');buzz(20)},
   splashSlowToggle(){S.settings.splashSlow=!S.settings.splashSlow;save();render();buzz(8);playSplash()},
   nav(d){if(d.v!=='food'&&ui.camStream){camStop();ui.food={mode:null}}if(ui.view===d.v){window.scrollTo({top:0,behavior:'smooth'});return}ui.view=d.v;updateNav();ui.dockOpen=false;ui.finish=null;ui.confirm=null;ui.resetArm=false;try{history.replaceState(null,'','#'+d.v)}catch(e){}
@@ -113,14 +112,13 @@ const act={
   },
   
   editProfile(){openSheet('profile')},
-  openTier(){buzz(6);if(ui.sheet&&ui.sheet!=='tier'){closeSheet();setTimeout(()=>openSheet('tier'),260);return}openSheet('tier')},
-  pickTier(d){if(S.profile.tier===d.v)return;S.profile.tier=d.v;buzz(10);save();render();renderSheet()},
+  openTier(){buzz(6);ui.tierBack=ui.sheet==='account'?'openAccount':undefined;openSheet('tier')},
+  pickTier(d){if(ACC.plan==='plus'||tierNow()===d.v)return;S.profile.tier=d.v;buzz(10);if(accOn()){ACC.wish=d.v;accSave();api('/profile',{body:{wish:d.v}}).then(j=>accTake(j.me)).catch(()=>{})}save();render();renderSheet()},
   saveProfile(){const n=$('#pName').value.trim(),h=parseInt($('#pH').value,10),a=parseInt($('#pA').value,10),err=$('#pErr');
     if(!n){err.textContent='Enter a name.';err.hidden=false;return}
-    const ml=$('#pMail');if(ml&&!obMail(ml.value)){err.textContent='Check your email. It should look like name@gmail.com';err.hidden=false;return}
     if(!(h>=100&&h<=250)){err.textContent='Height should be in centimetres, between 100 and 250.';err.hidden=false;return}
     if(!(a>=10&&a<=100)){err.textContent='Age should be between 10 and 100.';err.hidden=false;return}
-    Object.assign(S.profile,{name:n,height:h,age:a});if(ml)S.profile.email=ml.value.trim().toLowerCase();closeSheet();render();toast('Profile saved')},
+    Object.assign(S.profile,{name:n,height:h,age:a});if(accOn())api('/profile',{body:{name:n}}).then(j=>accTake(j.me)).catch(()=>{});closeSheet();render();toast('Profile saved')},
   logWeight(){const v=parseFloat(($('#wLog').value||'').replace(',','.'));
     if(!(v>0&&v<1000)){toast(`Enter your weight in ${U()}`);buzz([10,40,10]);return}
     const kg=fromDisp(v),t=todayISO();S.profile.weights=S.profile.weights.filter(x=>x.date!==t);S.profile.weights.push({date:t,kg});render();buzz(15);toast(`Logged ${fmtW(kg)} ${U()}`)},
@@ -131,14 +129,6 @@ const act={
   saveBackupFile(){saveBackupFile()},
   updCheck(){checkUpdate(true)},
   setCoachMode(d){S.settings.coachMode=d.v;ev('coach-mode',d.v);buzz(10);save();render();toast({ai:'AI coaches every set',hybrid:'Hybrid: the app coaches, AI steps in for unusual sets',builtin:'Built-in coach: no AI during workouts'}[d.v])},
-  openSheetSync(){openSheet('sheetsync')},
-  async shSave(){const v=(($('#shUrl')||{}).value||'').trim();
-    if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(v)){toast('Paste the link that starts with https://script.google.com/');buzz([10,40,10]);return}
-    try{localStorage.setItem(SHK,v)}catch(e){}
-    try{const r=await fetchT(v,15000);const j=await r.json();if(!j||!j.ok)throw 0;toast('Connected. Sending your data…');closeSheet();syncSheets(true,true)}
-    catch(e){ui.syncErr='Saved, but the test failed. Check the link and that the script is deployed for “Anyone”.';render()}},
-  shAll(){syncSheets(true,true)},
-  shOff(){try{localStorage.removeItem(SHK)}catch(e){}S.sync={};ui.syncErr=null;closeSheet();render();toast('Disconnected from Google Sheets')},
   updInstall(){const u=updInfo();if(!u||!u.url)return;buzz(15);toast('Downloading. Open the file when it finishes, then tap Install');setTimeout(()=>{if(isNative())location.href=u.url;else window.open(u.url,'_blank')},400)},
   openLog(){openSheet('coachlog')},
   editSess(d){const s=S.sessions.find(x=>x.id===d.id);if(!s)return;ui.editSess={id:s.id,ex:JSON.parse(JSON.stringify(s.exercises))};buzz(6);openSheet('editsess')},
@@ -233,7 +223,6 @@ const act={
     const go=()=>{if(ui.reel!==st)return;if(!st.list.length){st.state='ready';renderReel();toast('No more videos for this one yet');return}renderReel();toast('Thanks. Showing another one')};
     if(b){const f=b.querySelector('iframe');b.style.transition='opacity .22s ease,transform .22s ease';b.style.opacity='0';b.style.transform='scale(.96)';setTimeout(()=>{if(f)f.src='about:blank';go()},220)}else go()},
   reelTap(){const st=ui.reel;if(!st||Date.now()-(st.swipedAt||0)<450)return;ytCmd(st.paused?'playVideo':'pauseVideo');st.paused=!st.paused;const b=$('#reelVp .reel-box.cur');if(b)b.classList.toggle('paused',st.paused)},
-  ytKeySave(){const v=($('#ytKeyIn')||{}).value||'';try{v.trim()?localStorage.setItem('flowfit.ytkey',v.trim()):localStorage.removeItem('flowfit.ytkey')}catch(e){}for(const k in REELS())if(!REELS()[k].pin)delete REELS()[k];toast(v.trim()?'YouTube key saved':'YouTube key removed');renderSheet()},
   openCredits(){openSheet('credits')},
   mediaPick(){ui.mediaPick=true;ui.mediaQ='';renderSheet()},
   mediaBack(){ui.mediaPick=false;renderSheet()},
@@ -273,7 +262,6 @@ const act={
   openLift(d){ui.progEx=d.n;buzz(6);openSheet('lift')},
   openReport(){openSheet('report')},
   openDay(d){if(ui.sheet){closeSheet();setTimeout(()=>act.openDay(d),150);return}ui.view='workout';ui.sel=d.d;try{history.replaceState(null,'','#workout')}catch(e){}render();setTimeout(()=>{const el=document.querySelector('#main .sec ~ .card[id^="s-"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},120)},
-  coachSetup(){if(ui.sheet){closeSheet();setTimeout(()=>act.coachSetup(),150);return}ui.view='profile';try{history.replaceState(null,'','#profile')}catch(e){}if(!C().on)C().on=true;render();setTimeout(()=>{openSheet('coachset');setTimeout(()=>{const k=$('#gkey');if(k&&!k.value)k.focus()},300)},120)},
   
   
   runFix(d){runFix(d.n)},
@@ -281,7 +269,6 @@ const act={
   runReview(){runReview()},
   openReview(){openSheet('review');const r=C().review;if(!(r&&(r.sig===planSig()||Date.now()-(r.made||0)<3*864e5))&&!ui.busy.review&&online())runReview()},
   coachRetry(d){runByKey(d.k)},
-  coachFast(d){C().model='fast';delete ui.cerr[d.k];runByKey(d.k)},
   coachApply(d){const list=actList(d.src),a=list&&list[+d.i];if(!a||a.state)return;
     let res;if(d.src==='review'){if(a.type==='note'){a.state='applied';rerender();return}
       const day=S.plan[a.day-1],e=day&&day.exercises.find(x=>x.name===a.exercise);if(!e){a.state='dismissed';rerender();toast('That exercise is no longer on this day');return}
@@ -295,7 +282,7 @@ const act={
   chatRetry(){const m=C().chat;if(!m.length||!m.at(-1).err)return;m.pop();const u=m.length&&m.at(-1).role==='user'?m.pop():null;if(u)act.chatSuggest({q:u.content});else renderSheet()},
   chatSend(){
     const inp=$('#chatIn'),q=(inp&&inp.value||'').trim();if(!q||ui.busy.chat)return;
-    if(!coachReady()){toast('Add your Groq or Claude key in Profile first');return}
+    if(!coachReady()){toast(noAI()?aiOffTxt():'The AI coach is off');return}
     const c=C();c.chat.push({role:'user',content:q.slice(0,800),at:Date.now()});const last={role:'assistant',content:'',pending:true};c.chat.push(last);
     inp.value='';ui.busy.chat=true;ui.chatCtl=new AbortController();renderSheet();scrollChat();
     const hist=c.chat.filter(m=>!m.pending&&!m.err).slice(-10).map(({role,content})=>({role,content}));
@@ -306,7 +293,7 @@ const act={
         const small=[{role:'system',content:msgs[0].content.split('\n\nDATA:\n')[0]+'\n\nDATA:\n'+JSON.stringify(coachData({weeks:3,limit:3}))},...hist.slice(-4)];
         return new Promise(r=>setTimeout(r,900)).then(()=>coachStream(small,onT,sig))})
       .then(t=>{last.content=t||'Stopped.';last.at=Date.now();clog({kind:'chat',ask:q,answer:last.content})})
-      .catch(e=>{last.content=e.message||'Coach couldn’t answer this time.';last.err=true;last.at=Date.now();if(e.detail)last.detail=String(e.detail).slice(0,400);if(e.code!=='cancel')clog({kind:'chat',ask:q,error:errObj(e)})})
+      .catch(e=>{last.content=e.message||'The coach couldn’t answer this time.';last.err=true;last.at=Date.now();if(e.detail)last.detail=String(e.detail).slice(0,400);if(e.code!=='cancel')clog({kind:'chat',ask:q,error:errObj(e)})})
       .finally(()=>{delete last.pending;ui.busy.chat=false;ui.chatCtl=null;if(c.chat.length>200)c.chat.splice(0,c.chat.length-200);save();if(ui.sheet==='chat'){renderSheet();scrollChat()}buzz(10)});
   },
   chatStop(){if(ui.chatCtl)ui.chatCtl.abort()},
@@ -314,18 +301,6 @@ const act={
   coachToggle(){C().on=!C().on;render()},
   coachBody(){C().body=!C().body;render()},
   coachModel(d){C().model=d.v;render()},
-  keyShow(){ui.showKey=!ui.showKey;render()},
-  keySave(){const v=($('#gkey')&&$('#gkey').value||'').trim();
-    if(!v){ui.keyStatus={kind:'err',msg:'Paste your Groq or Claude API key first.'};render();return}
-    if(!/^gsk_[A-Za-z0-9]{20,}$/.test(v)&&!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(v)){ui.keyStatus={kind:'err',msg:'That doesn’t look like a Groq or Claude key. Groq keys start with gsk_, Claude keys with sk-ant-.'};buzz([10,40,10]);render();return}
-    setKey(v);ui.keyStatus={kind:'info',msg:'Key saved. Tap Test key to check it.'};buzz(15);render();toast('Key saved')},
-  async keyTest(){if(!getKey())return;ui.keyStatus={kind:'busy',msg:''};render();
-    try{const {res}=await groqFetch('/models');const j=await res.json().catch(()=>({}));const ids=(j.data||[]).map(m=>m.id);
-      const has=ids.includes(API().models.smart);ui.keyStatus={kind:'ok',msg:has||!ids.length?'Connected. Coach is ready.':`Connected, but ${API().models.smart} isn’t on your account. Use ${isClaude()?'Haiku':'the Fast model'}.`};buzz(20)}
-    catch(e){ui.keyStatus={kind:'err',msg:e.message}}
-    render()},
-  askRmKey(){ui.confirm='rmkey';render()},
-  rmKey(){setKey('');clearCoachAnswers();C().chat=[];ui.confirm=null;ui.keyStatus=null;render();toast('Key removed')}
 };
 ['start','feel','useSug','setupOpen','whyTarget','finish','keepGoing','askDiscard','discard','saveWorkout','stepW','stepR','pickSet','tick','addSet','rmSet','skip','openChange'].forEach(k=>{const f=act[k];act[k]=(...a)=>{if(S.active)return f(...a)}});
 function applyReady(r){

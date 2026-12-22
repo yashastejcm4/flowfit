@@ -134,7 +134,7 @@ function decRow(d){const sc=decScore(d),a=d.app||{},ai=d.ai||{},did=d.did||{},s=
   return [d.id,d.date,hhmm(d.at),d.ex,d.setNo,s.w,s.r,s.tr||'',s.rir!=null?s.rir:'',s.feel||'',s.strain!=null?s.strain:'',s.rest!=null?s.rest:'',s.setSec!=null?s.setSec:'',s.min!=null?s.min:'',s.ready||'',s.block||'',
     say(a),a.w!=null?a.w:'',a.r!=null?a.r:'',a.why||'',say(ai),ai.w!=null?ai.w:'',ai.r!=null?ai.r:'',ai.rest!=null?ai.rest:'',ai.say||'',
     did.action==='stopped'?'Stopped':did.action==='drop'?'Drop set':did.action==='extra'?'Extra set':did.action?'Next set':'',did.w!=null?did.w:'',did.r!=null?did.r:'',sc.agree==null?'':sc.agree?'yes':'no',sc.appErr!=null?sc.appErr:'',sc.aiErr!=null?sc.aiErr:'',sc.followedApp==null?'':sc.followedApp?'yes':'no',sc.followedAi==null?'':sc.followedAi?'yes':'no',s.read||'',d.aiRead||'',a.pred!=null?a.pred:'',a.conf||'',a.code||'',ai.code||'',d.ai?(ai.bg?'yes':'no'):'']}
-const SYNC_V=6; /* bump when sheet columns change: everything is re-sent once */
+const SYNC_V=7; /* bump when the columns change: everything is re-sent once */
 function pendingRows(all){
   const y=SY(); all=all||y.v!==SYNC_V; y.d=y.d||{}; y.e=y.e||0; const out={Workouts:[],Sets:[],Targets:[],Coach:[],Body:[],Decisions:[],Events:[],Model:[],Scorecard:[],Insights:[],Notes:[]}, mark={s:{},b:{},c:y.c,d:{},e:y.e,m:null,sc:null};
   S.sessions.filter(s=>!s.demo).forEach(s=>{const h=hsh(s);if(!all&&y.s[s.id]===h)return;const r=sessionRows(s);Object.keys(r).forEach(k=>out[k].push(...r[k]));mark.s[s.id]=h});
@@ -153,28 +153,6 @@ function pendingRows(all){
   if(all||n0||y.m!==mh){out.Model=M;mark.m=mh} if(all||n0||y.sc!==sh){out.Scorecard=SC;mark.sc=sh}
   const n=Object.values(out).reduce((a,r)=>a+r.length,0);
   return {out,mark,n:n0||((y.m!==mh||y.sc!==sh||y.ins!==ih||y.no!==nh)?out.Model.length+out.Scorecard.length+out.Insights.length+out.Notes.length:0)};
-}
-let syncTimer=null;
-function syncSoon(ms=4000){if(!sheetUrl())return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncSheets(false),ms)}
-async function syncSheets(all,manual){
-  const url=sheetUrl(); if(!url){if(manual)toast('Add your Google Sheets link first');return}
-  if(ui.syncing)return; if(!online()){if(manual)toast('Offline. It syncs when you’re back online');return}
-  const {out,mark,n}=pendingRows(all); if(!n){if(manual)toast('Everything is already in your sheet');ui.syncErr=null;return}
-  ui.syncing=true; if(manual)render();
-  try{
-    const mine=!!ownSheet(), who=whoTag(), pre=mine?'':installId().slice(0,6)+':';
-    const tabs=Object.keys(out).filter(k=>out[k].length).map(k=>{const H=SHEET_TABS[k],W=H.length-1;return {name:PERSON_TABS.includes(k)?`${k} ${personTab()}`:k,header:H,rows:out[k].map(r=>{const a=r.map(cell).slice(0,W);while(a.length<W)a.push('');a[0]=pre+a[0];a.push(who);return a})}});
-    const res=await fetchT(url,30000,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'Flowfit',build:myBuild(),sentAt:new Date().toISOString(),tabs})});
-    const j=await res.json(); if(!j||!j.ok)throw new Error(j&&j.error||'The sheet didn’t accept the data');
-    const y=SY(); Object.assign(y.s,mark.s); Object.assign(y.b,mark.b); y.d=y.d||{}; Object.assign(y.d,mark.d); y.c=Math.max(y.c,mark.c); y.e=Math.max(y.e||0,mark.e); if(mark.r)y.r=Math.max(y.r||0,mark.r); if(mark.del)y.del=Math.max(y.del||0,mark.del); if(mark.ins)y.ins=mark.ins; if(mark.no)y.no=mark.no; if(mark.m)y.m=mark.m; if(mark.sc)y.sc=mark.sc; y.last=Date.now(); y.v=SYNC_V; ui.syncErr=null; save();
-    if(manual)toast(`Sent ${n} row${n>1?'s':''} to Google Sheets`);
-  }catch(e){ui.syncErr=String(e&&e.message||e).slice(0,160);if(manual)toast('Couldn’t reach your sheet. Check the link');}
-  finally{ui.syncing=false;render()}
-}
-function sheetLine(){
-  const u=sheetUrl(), y=SY(), p=u?pendingRows(false).n:0;
-  const sub=!u?'Send every workout, set, target and Coach answer to your own sheet':ui.syncing?'Syncing…':ui.syncErr?`Last try failed: ${ui.syncErr}`:p?`${p} row${p>1?'s':''} waiting${y.last?` · last sync ${fmtD(iso(new Date(y.last)))} ${hhmm(y.last)}`:''}`:y.last?`All synced · ${fmtD(iso(new Date(y.last)))} ${hhmm(y.last)}`:'Connected';
-  return LINK('openSheetSync','Google Sheets',esc(sub),u?'':'Connect');
 }
 function setInc(name,v){incs()[stepKey(name)]=fromDisp(v);refreshDraft();closeSheet();render();buzz(15);toast(`${name}: goes up in ${v} ${U()} steps`)}
 function openSheet(name){

@@ -2,7 +2,6 @@
 /* S.food = {items:[{id,date,at,meal,name,g,kcal,p,c,f,src}], goals:{kcal,p,c,f}, shake:{name,g,kcal,p,c,f}} */
 const FOOD_GOALS={kcal:2500,p:120,c:300,f:70};
 const FOOD_SHAKE={name:'Protein shake',g:40,kcal:157,p:32,c:3,f:2};
-const VISION_MODEL='meta-llama/llama-4-scout-17b-16e-instruct';   /* Groq's vision model; change here if Groq renames it */
 function foodS(){if(!S.food)S.food={items:[],goals:{...FOOD_GOALS},shake:{...FOOD_SHAKE}};if(!S.food.goals)S.food.goals={...FOOD_GOALS};if(!S.food.shake)S.food.shake={...FOOD_SHAKE};return S.food}
 const foodToday=()=>foodS().items.filter(x=>x.date===todayISO());
 const mealNow=()=>{const h=new Date().getHours();return h<11?'Breakfast':h<16?'Lunch':h<19?'Snack':'Dinner'};
@@ -17,7 +16,7 @@ function tarePill(u){return `<button class="fd-side fd-tare tap${u.tare?' on':''
 function tareRow(u){const rec=(foodS().tares||[]).filter(n=>n!==u.tare);
   return `<div class="fd-tare-row${u.tareOpen?' open':''}" id="fdTareRow"><div class="fd-tare-wrap"><div class="fd-tare-in"><label class="fd-in"><span class="fd-minus">−</span><input id="fd_tare" inputmode="numeric" placeholder="Plate weight" value="${u.tare||''}" aria-label="Plate or bowl weight in grams"><em>g</em></label>
     ${rec.map(n=>`<button class="fd-tchip tap" data-a="foodTareSet" data-g="${n}">${n} g</button>`).join('')}${u.tare?`<button class="fd-tchip clr tap" data-a="foodTareSet" data-g="0" aria-label="Clear tare">${I('x',14)}</button>`:''}</div>
-    <p class="fd-tare-hint">Scale not zeroed? Enter the plate or bowl weight and it's taken off the reading.</p></div></div>`}
+    <p class="fd-tare-hint">Scale not zeroed? Enter the plate or bowl weight and it’s taken off the reading.</p></div></div>`}
 /* update the pill and row in place, so the live camera never restarts */
 function tarePillSync(){const u=foodUi(),b=$('.fd-tare');if(!b)return;const was=b.classList.contains('on');b.classList.toggle('on',!!u.tare);b.setAttribute('aria-expanded',String(!!u.tareOpen));b.querySelector('span').textContent=tareTxt(u);
   if(u.tare&&!was){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
@@ -50,7 +49,7 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
       :`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodSave">Save</button><button class="btn btn-ghost btn-block tap" data-a="${u.img?'foodRetake':'foodClose'}">${u.img?'Retake':'Cancel'}</button></div>`;
   }else if(u.mode==='type'){
     card=`<div class="fd-card fd-type"><label class="fd-f"><span>What did you eat?</span><span class="fd-in"><input id="fd_text" placeholder="2 rotis and a bowl of dal" value="${esc(u.text||'')}" enterkeyhint="done"></span></label>
-      <p class="fd-note">${getKey()?'The AI fills in the numbers. You can fix them before saving.':aiOffTxt('Add your numbers on the next step. With Plus, AI fills them in for you.','Add your numbers on the next step. With an AI key in Settings, the AI fills them in.')}</p></div>`;
+      <p class="fd-note">${aiOn()?'AI fills in the numbers. You can fix them before saving.':'You add the numbers on the next step. With Plus, AI fills them in for you.'}</p></div>`;
     actions=`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodTypeGo">Next</button><button class="btn btn-ghost btn-block tap" data-a="foodClose">Cancel</button></div>`;
   }
   if(!u.mode&&noAI()) actions=`<button class="btn btn-primary btn-block tap fd-photo" data-a="foodType">${I('keyboard',20)}<span>Add food</span></button>
@@ -187,29 +186,22 @@ async function foodAsk(img,text,tare){
   const TN=img&&tare?`\nNote: this scale was NOT zeroed. Its reading includes a plate or bowl of about ${tare} g. Still put the raw number shown on the display in "grams"; the app takes the plate off.`:'';
   const prompt=img?FOOD_PROMPT.replace('(assume the scale was zeroed for any bowl or plate)',tare?'(the raw number on the display)':'(assume the scale was zeroed for any bowl or plate)')+TN:FOOD_PROMPT.replace(/Look at the photo\.\n1\.[^\n]*\n/,'The person describes what they ate.\n1. Use the weight they give; otherwise estimate a normal portion in grams.\n')+'\nThey ate: '+text;
   const MN=mineNote(),promptM=MN?prompt.replace('Reply with JSON only:','Reply with JSON only (add "mine":string):')+MN:prompt;
-  if(isClaude()){
-    const content=img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:promptM}]:[{type:'text',text:promptM}];
-    /* food (photo or typed) always goes to Haiku: quick and cheap, and plenty for reading a scale; the coach keeps its own model */
-    const {res}=await groqFetch('/messages',{model:CLAUDE.models.fast,max_tokens:1200,messages:[{role:'user',content}]});const j=await res.json();
-    const txt=(j.content||[]).map(b=>b.text||'').join('');if(!txt)throw new Error('empty reply'+(j.stop_reason?` (${j.stop_reason})`:''));
-    return foodParse(txt,img?tare:0);
-  }
-  const content=img?[{type:'text',text:promptM},{type:'image_url',image_url:{url:img}}]:promptM;
-  const body={model:img?VISION_MODEL:model(),messages:[{role:'user',content}],temperature:.2,response_format:{type:'json_object'}};
-  if(!img){body.max_completion_tokens=900;body.include_reasoning=false;body.reasoning_effort='low'}else body.max_completion_tokens=800;
-  const {res}=await groqFetch('/chat/completions',body);const j=await res.json();
-  return foodParse(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content,img?tare:0);
+  const content=img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:promptM}]:[{type:'text',text:promptM}];
+  /* food always goes to Haiku (the server makes sure): quick and cheap, and plenty for reading a scale */
+  const {res}=await aiAsk('food',{max_tokens:1200,messages:[{role:'user',content}]});const j=await res.json();
+  const txt=(j.content||[]).map(b=>b.text||'').join('');if(!txt)throw new Error('empty reply'+(j.stop_reason?` (${j.stop_reason})`:''));
+  return foodParse(txt,img?tare:0);
 }
 async function foodRead(img,text){
   const u=foodUi();
-  if(!getKey()){u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=noAI()?'Type in the numbers from the packet or a quick search.':aiOffTxt('','Add an AI key in Settings › Coach to have photos read for you. For now, type the numbers.')+(S.profile.tier==='plus'?' For now, type the numbers.':'');fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});return}
+  if(!aiOn()){u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=accOn()&&ACC.wish==='plus'?'AI isn’t on for your account yet. Type the numbers for now.':'Type the numbers from the packet, or your best guess.';fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});return}
   const tare=img?Math.round(+u.tare||0):0;
   if(tare){const F=foodS();F.tares=[tare,...(F.tares||[]).filter(n=>n!==tare)].slice(0,3);save()}
   try{const r=await foodAsk(img,text,tare);if(foodUi()!==u)return;const tl=r.tare?` (scale ${r.raw} − tare ${r.tare})`:'';
     if(img&&r.sure&&!foodS().askFirst){const it=foodAdd({...r.res,src:'photo',mine:r.mine||undefined}),k0=foodTotals(foodToday()).p-it.p;fdThumbSave(it,img);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);
       toast(`Logged · ${it.name} ${it.g} g${r.tare?` (−${r.tare} g plate)`:''} · ${it.kcal} kcal`,()=>{foodS().items=foodS().items.filter(x=>x.id!==it.id);save();ui.food={mode:'result',img,res:{...r.res},note:r.note};render()},'Edit');ev('food-ai',`${it.name} ${it.g} g ${it.kcal} kcal (photo, auto)${tl}`);return}
     u.mode='result';u.res=r.res;u.note=r.note;u.mine=r.mine||'';ev('food-ai',`${r.res.name||'(nothing read)'} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}${tl}${r.issue?' · '+r.note.slice(0,80):''}`)}
-  catch(e){if(foodUi()!==u)return;u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=e&&e.code==='offline'?'No connection. Type the numbers, or retake when you\'re online.':'Couldn\'t read that one. Type the numbers, or retake.';ev('food-ai-error',String(e&&e.message||e).slice(0,120))}
+  catch(e){if(foodUi()!==u)return;u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=e&&e.code==='offline'?'No connection. Type the numbers, or retake it when you’re online.':e&&(e.code==='rate'||e.code==='nokey')?e.message+' Type the numbers for now.':'Couldn’t read that one. Type the numbers, or retake it.';ev('food-ai-error',String(e&&e.message||e).slice(0,120))}
   fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});
 }
 /* change the weight → scale the numbers with it */
@@ -234,7 +226,7 @@ Object.assign(act,{
   foodGallery(){const f=$('#foodFile');if(f){f.value='';f.click()}},
   foodType(){ui.food={mode:'type',text:''};fdMorph(()=>render(),{from:'.fd-quick .btn:last-child'});setTimeout(()=>{const i=$('#fd_text');i&&i.focus()},60)},
   foodTypeGo(){const t=(($('#fd_text')||{}).value||'').trim();if(!t){toast('Type what you ate');return}const u=ui.food={mode:'reading',text:t,img:null};
-    if(!getKey()){foodRead(null,t);return}fdMorph(()=>render());foodRead(null,t)},
+    if(!aiOn()){foodRead(null,t);return}fdMorph(()=>render());foodRead(null,t)},
   foodSave(){const u=foodUi(),g=id=>(($('#'+id)||{}).value||'').trim(),n=id=>Math.max(0,Math.round(parseFloat(g(id))||0));
     const x={name:g('fd_name')||'Food',g:n('fd_g'),kcal:n('fd_kcal'),p:n('fd_p'),c:n('fd_c'),f:n('fd_f'),meal:mealNow(),src:u.img?'photo':u.text?'typed':'manual'};
     if(!x.kcal&&!x.p){toast('Add at least the calories');return}
@@ -330,12 +322,10 @@ Reply with JSON only, starting with { and ending with }:
 {"name":string,"servingG":number,"kcal":number,"protein":number,"carbs":number,"fat":number,"note":string}
 name = brand and product, short. note = one short sentence, e.g. "Per 33 g scoop from the table."`;
 async function shakeRead(imgs){
-  if(!getKey()){if(noAI()){act.openTier();return}toast(aiOffTxt('','Add an AI key in Settings › Coach to read labels'));return}
+  if(!aiOn()){act.openTier();return}
   ui.shakeRead={busy:1};renderSheet();
   try{let txt;
-    if(isClaude()){const content=[...imgs.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d.split(',')[1]}})),{type:'text',text:LABEL_PROMPT}];
-      const {res}=await groqFetch('/messages',{model:CLAUDE.models.fast,max_tokens:800,messages:[{role:'user',content}]});const j=await res.json();txt=(j.content||[]).map(b=>b.text||'').join('')}
-    else{const {res}=await groqFetch('/chat/completions',{model:VISION_MODEL,messages:[{role:'user',content:[{type:'text',text:LABEL_PROMPT},...imgs.slice(0,5).map(u=>({type:'image_url',image_url:{url:u}}))]}],temperature:.1,response_format:{type:'json_object'},max_completion_tokens:400});const j=await res.json();txt=j.choices&&j.choices[0].message.content}
+    txt=await labelTxt(imgs,LABEL_PROMPT);
     const m=String(txt||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON: '+String(txt||'').slice(0,100));const j=JSON.parse(m[0]),n=k=>Math.max(0,Math.round((+j[k]||0)*10)/10);
     const s=foodS().shake;if(j.name)s.name=String(j.name).slice(0,40);s.p=n('protein');s.kcal=Math.round(n('kcal'));s.c=n('carbs');s.f=n('fat');if(j.servingG)s.g=Math.round(+j.servingG);save();
     ui.shakeRead={note:`Filled in from the label. ${String(j.note||'').slice(0,120)} Check the numbers, then Save.`};ev('shake-label',`${s.name}: ${s.p} g protein, ${s.kcal} kcal per scoop`)}
@@ -361,10 +351,9 @@ const MINE_PROMPT=`These photos show the nutrition label of a food packet (sever
 Reply with JSON only, starting with { and ending with }:
 {"name":string,"kcal":number,"protein":number,"carbs":number,"fat":number,"note":string}
 name = short product name a person would say, e.g. "High-protein oats". note = one short sentence on what you read.`;
-async function labelAsk(imgs,prompt){let txt;
-  if(isClaude()){const content=[...imgs.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d.split(',')[1]}})),{type:'text',text:prompt}];
-    const {res}=await groqFetch('/messages',{model:CLAUDE.models.fast,max_tokens:800,messages:[{role:'user',content}]});const j=await res.json();txt=(j.content||[]).map(b=>b.text||'').join('')}
-  else{const {res}=await groqFetch('/chat/completions',{model:VISION_MODEL,messages:[{role:'user',content:[{type:'text',text:prompt},...imgs.slice(0,5).map(u=>({type:'image_url',image_url:{url:u}}))]}],temperature:.1,response_format:{type:'json_object'},max_completion_tokens:400});const j=await res.json();txt=j.choices&&j.choices[0].message.content}
+async function labelTxt(imgs,prompt){const content=[...imgs.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d.split(',')[1]}})),{type:'text',text:prompt}];
+  const {res}=await aiAsk('label',{max_tokens:800,messages:[{role:'user',content}]});const j=await res.json();return (j.content||[]).map(b=>b.text||'').join('')}
+async function labelAsk(imgs,prompt){const txt=await labelTxt(imgs,prompt);
   const m=String(txt||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON: '+String(txt||'').slice(0,100));return JSON.parse(m[0])}
 const minePer=x=>`${fnum(x.p)} g protein · ${fnum(x.kcal)} kcal per 100 g`;
 SHEETS.mine=function(){const L=mineList();
@@ -376,7 +365,7 @@ SHEETS.mineEdit=function(){const id=ui.mineId,x=(id&&mineList().find(y=>y.id===i
   f=(k,l,suf)=>`<label class="fd-f"><span>${l}</span><span class="fd-in"><input id="mf_${k}" inputmode="decimal" value="${x[k]==null?'':x[k]}"><em>${suf}</em></span></label>`;
   return sheetHead('My foods',id?x.name:'Add a food','openMine')+`<div class="sheet-body">
    <button class="btn btn-line btn-block tap" data-a="mineLabel" ${u.busy?'disabled':''}>${I('camera',18)} ${u.busy?'Reading the label…':'Read it from the label'}</button>
-   <p class="sm muted" style="margin:8px 2px 14px;line-height:1.5">${u.note?esc(u.note):'Photo the nutrition table on the packet. You can pick a few photos if it’s spread out.'}</p>
+   <p class="sm muted" style="margin:8px 2px 14px;line-height:1.5">${u.note?esc(u.note):'Take a photo of the nutrition table on the packet. You can pick a few photos if it’s spread out.'}</p>
    <label class="fd-f"><span>Name</span><span class="fd-in"><input id="mf_name" value="${esc(x.name||'')}" placeholder="High-protein oats" maxlength="40"></span></label>
    <div class="flabel">Per 100 g</div>
    <div class="fd-grid">${f('p','Protein','g')}${f('kcal','Calories','kcal')}${f('c','Carbs','g')}${f('f','Fat','g')}</div>
@@ -384,7 +373,7 @@ SHEETS.mineEdit=function(){const id=ui.mineId,x=(id&&mineList().find(y=>y.id===i
    ${id?`<button class="btn btn-ghost btn-block tap fd-delb" data-a="mineDel" style="margin-top:8px">${I('trash',16)} Delete</button>`:''}
    <input type="file" id="mineFiles" accept="image/*" multiple hidden></div>`};
 async function mineRead(imgs){
-  if(!getKey()){if(noAI()){act.openTier();return}toast(aiOffTxt('','Add an AI key in Settings › Coach to read labels'));return}
+  if(!aiOn()){act.openTier();return}
   ui.mineRead={busy:1};renderSheet();
   try{const j=await labelAsk(imgs,MINE_PROMPT),n=k=>Math.max(0,Math.round((+j[k]||0)*10)/10),cur=(ui.mineId&&mineList().find(y=>y.id===ui.mineId))||{};
     ui.mineDraft={name:($('#mf_name')||{}).value||String(j.name||cur.name||'').slice(0,40),kcal:Math.round(n('kcal')),p:n('protein'),c:n('carbs'),f:n('fat')};

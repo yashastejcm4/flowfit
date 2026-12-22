@@ -1,0 +1,89 @@
+name: Flowfit (public) APK
+
+# Only runs when started by hand: this is the app friends get.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Use the Android SDK already on the runner
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" 
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Install
+        run: npm install
+
+      - name: Build the web app from src/
+        run: node scripts/build.mjs --min --public --release
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Native parts (camera, live workout notification, widgets, our MainActivity)
+        run: python3 scripts/android-native.py && grep -c ActionReceiver android/app/src/main/AndroidManifest.xml
+
+      - name: This one is the public Flowfit
+        run: python3 scripts/android-variant.py public ${{ github.run_number }}
+
+      - name: App icon and splash from assets/
+        run: npx capacitor-assets generate --android
+
+      - name: Launch screen matches the in-app splash (sharp logo, same background)
+        run: python3 scripts/android-splash.py
+
+      - name: Stamp the build number into the app (used by "Check for updates")
+        run: echo "window.FLOWFIT_BUILD=${{ github.run_number }};window.FLOWFIT_SHA='${GITHUB_SHA::7}';" > www/build.js
+
+      - name: Copy web app into Android
+        run: npx cap sync android
+
+      - name: Sign with Flowfit's fixed key, so each new APK installs over the old one
+        env:
+          KS: ${{ secrets.FLOWFIT_KEYSTORE }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/flowfit.keystore"
+            echo "SIGN_ARGS=-Pandroid.injected.signing.store.file=$RUNNER_TEMP/flowfit.keystore -Pandroid.injected.signing.store.password=android -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android" >> "$GITHUB_ENV"
+            echo "Fixed signing key in place"
+          else
+            echo "::error::FLOWFIT_KEYSTORE secret is not set"; exit 1
+          fi
+
+      - name: Build release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -x lintVitalRelease $SIGN_ARGS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flowfit-public-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish on the fixed link (flowfit-app)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Flowfit.apk
+          T="Flowfit (build ${{ github.run_number }})"
+          gh release view flowfit-app >/dev/null 2>&1 || gh release create flowfit-app --title "$T" --notes "Flowfit for Android. Download Flowfit.apk and open it." --latest=false
+          gh release upload flowfit-app Flowfit.apk --clobber
+          gh release edit flowfit-app --title "$T" --latest=false

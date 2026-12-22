@@ -15,7 +15,7 @@ function defaultState(){
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 /* preview only: page.html#setup shows the first-run setup with empty data and saves nothing */
-const TRIAL=location.hash==='#setup'&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const TRIAL=(location.hash==='#setup'||location.hash==='#signin')&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 if(!S||S.v!==1||TRIAL){S=defaultState();S.plan=[];S.override=null;S.profile.name='';S.ob={step:'about'};window.__fresh=true}
 /* Saving writes the whole app data to the phone (it grows to a few MB). Doing that on every tap made taps feel slow,
    so saves are batched: written ~0.4 s after the last change, when the phone is idle, and straight away when the app goes to the background. */

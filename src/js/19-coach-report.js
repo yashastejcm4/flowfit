@@ -16,7 +16,7 @@ function runReport(){return runCoach('report',async()=>{
   const nextWeek=(out.nextWeek||[]).map(a=>validAction(a)).filter(Boolean).slice(0,3);
   const focus=(out.focusOptions||[]).filter(f=>typeof f.label==='string'&&f.label.trim()&&ok(f.why)).slice(0,3).map(f=>({label:f.label.trim().slice(0,30),why:f.why.trim().slice(0,110)}));
   const headline=ok(out.headline)?out.headline.trim().slice(0,80):'Your latest workout';
-  if(!wins.length&&!nextWeek.length&&!ok(out.summary)) throw new CoachErr('bad','Coach couldn’t write the report this time.');
+  if(!wins.length&&!nextWeek.length&&!ok(out.summary)) throw new CoachErr('bad','The coach couldn’t write the report this time.');
   const prevR=C().report;
   C().report={sid:l.id,made:Date.now(),headline,summary:ok(out.summary)?out.summary.trim().slice(0,300):'',wins,watch,nextWeek,focus,refreshes:prevR&&prevR.sid===l.id?(prevR.refreshes||0)+1:0};
 })}

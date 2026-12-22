@@ -20,21 +20,21 @@ Flowfit is a workout logging app built for speed. Open it, log your set, put the
 - Import a plan from plain text, like `Bench Press 4x8`
 - Progress charts: estimated 1-rep max, PRs, bodyweight average, sets per muscle
 - Consistency grid and streaks that allow rest days
-- Optional AI coach powered by Groq (free) or Claude — paste either API key. With Claude you pick the coach model (Haiku or Sonnet); food photos always use Haiku to keep it cheap. Keys stay on the phone and are never in the code
-- Sync to your own Google Sheet: every workout, set, target (with the numbers behind it), Coach question and answer, and weigh-in. Setup: paste `sheets/Code.gs` into your sheet's Apps Script, deploy as a web app, and paste the link into Profile → Settings → Google Sheets
+- Optional AI coach and food photos (Plus). Every AI request goes through our own server, which holds the Claude key, checks the plan and counts the limits. There is no key in the app.
+- Accounts with email and password. The full backup and every workout, set and target are saved on Cloudflare (`server/`).
 - Backup and restore as a file, plus a second copy saved in Android storage. Backups include every Coach question and answer (Profile → AI Coach → Coach history)
 
 ## AI coach and privacy
 
-The coach is optional. To use it, create a free key at [console.groq.com](https://console.groq.com) and paste it in Profile → AI Coach. The key is stored only on your device and is never included in backups. Training data is sent to Groq only when you use a coach feature. Without a key, the app's built-in rules do everything.
+AI works for accounts the owner has set to Plus in Flowfit Dev › Settings › Account › People. Everyone else gets the built-in coach, which is free and works offline.
 
 Exercise pictures are loaded from public exercise databases when you're online.
 
 ## Data sharing and developer options
 
-Settings › Data › **Share my training data** (on by default) sends your name, workouts, body weight and coach answers to the Flowfit developer's Google Sheet, to improve the coach. Anyone can turn it off.
+Name, email, workouts, body weight, food log and AI questions are saved to the person’s account so nothing is lost with the phone. The maker of Flowfit can see them. Anyone can delete their account and everything in it in Settings › Account. The password never leaves the phone in readable form.
 
-Developer options (coach mode, your own Sheets link and sync status) are hidden. Tap **App version** in Settings › Data seven times to show or hide them.
+Two apps come from this code: **Flowfit** (public, `--public`) and **Flowfit Dev** (developer tools and the People page). In Flowfit Dev, tap **App version** in Settings › Data seven times for more developer options.
 
 ## Project structure
 
@@ -45,7 +45,7 @@ src/index.html      page shell
 src/css/NN-*.css    styles, loaded in file-name order
 src/js/NN-*.js      app code, loaded in file-name order (one shared page scope, no imports)
 www/                built app plus data, fonts and pictures (what goes into the APK)
-sheets/Code.gs      Google Sheets receiver (Apps Script)
+server/             Cloudflare Worker + D1 database: accounts, backup, rows, AI (tests: `cd server && npm test`)
 scripts/            build, Android launch screen, and native patch (android-native.py)
 native/android-app  Java: MainActivity, FlowfitNative plugin, notification, widget, alarm and button receivers
 native/android-res  widget layout and icons copied into the Android project

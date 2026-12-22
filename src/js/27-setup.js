@@ -1,5 +1,6 @@
 /* ================= first-run setup ================= */
-/* Four screens, only on a fresh install (no plan, no workouts, no saved name): name, email and size; goal; days; Free or Plus. Resumes at the same step.
+/* Four screens, only on a fresh install (no plan, no workouts, no saved name): account (name, email, password); size and goal; days; Free or Plus.
+   The public app can't be used without an account; signing in on a new phone brings everything back and skips the rest. Resumes at the same step.
    One figure stands behind them and lights up with every answer (img/setup). */
 /* ready-made plans: machine-friendly, beginner-safe, all exercises from the library; everything can be edited later */
 const OBX={
@@ -31,40 +32,58 @@ function obWeek(ks){const m=ks.map(()=>[]),t=new Date().getDay();let k=0;for(let
 const OB_WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const obFood=o=>{const r5=x=>Math.round(x/5)*5,p=r5(o.kg*1.8),f=r5(o.kg*.9),kcal=Math.round(o.kg*(o.goal==='cut'?26:o.goal==='strength'?32:35)/50)*50;return {kcal,p,f,c:Math.max(50,r5((kcal-4*p-9*f)/4))}};
 function obActive(){
-  if(S.ob){const o=S.ob;if(!['about','goal','week','day','tier'].includes(o.step)){if(o.step==='done'&&S.plan.some(hasEx)){obDone();document.body.classList.remove('ob-on');return false}o.step=obWho()?'goal':'about'}
+  if(!DEV&&API_URL&&!accOn()){if(!S.ob){if(S.setupDone||S.sessions.length||S.profile.name)askSignIn();else S.ob={step:'about'}}else if(S.ob.step!=='about'&&S.ob.step!=='code')S.ob.step='about'}
+  if(S.ob){const o=S.ob;if(!['about','code','goal','week','day','tier'].includes(o.step)){if(o.step==='done'&&S.plan.some(hasEx)){obDone();document.body.classList.remove('ob-on');return false}o.step='about'}
     if(!(o.kg>0))o.kg=70;if(!(o.cm>0))o.cm=170;return true}
   if(S.setupDone) return false;
   if(!S.plan.length&&!S.sessions.length&&!S.profile.name&&!S.active){S.ob={step:'about'};return obActive()}
   S.setupDone=true; return false;
 }
 const obMail=v=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;.]{2,}$/.test((v||'').trim());
-/* name and email are both needed */
-const obWho=()=>!!((S.ob.name||'').trim()&&obMail(S.ob.email));
+/* everything on the first screen is needed (just the email to reset a password). The password is only ever in memory */
+const obWho=()=>{const o=S.ob,m=o.mode||'new';return obMail(o.email)&&(m==='forgot'||(ui.obPw||'').length>=(m==='new'?8:1))&&(m!=='new'||!!(o.name||'').trim())};
+const obCodeOk=()=>/^\d{6}$/.test(ui.obCode||'')&&(S.ob.code!=='reset'||(ui.obPw||'').length>=8);
 const obUnit=()=>S.ob.wu||S.settings.unit||'kg';
 const obHU=()=>S.ob.hu||'cm';
 const obFirst=()=>{const n=(S.ob.name||'').trim().split(/\s+/)[0]||'';return n.length>14?'':n};
 const obKg=()=>obUnit()==='lb'?Math.round(S.ob.kg/0.45359237):Math.round(S.ob.kg*10)/10;
 const obCm=()=>{if(obHU()==='cm')return Math.round(S.ob.cm);const i=Math.round(S.ob.cm/2.54);return `${Math.floor(i/12)}′${i%12}″`};
 /* how lit the figure is: [half lit, fully lit]. Every answer turns the light up a little. */
-function obGlow(){const o=S.ob;if(o.step==='about')return [((o.name||'').trim()?.15:0)+(obMail(o.email)?.15:0),0];
+function obGlow(){const o=S.ob;if(o.step==='about')return [((o.name||'').trim()||o.mode==='in'?.1:0)+(obMail(o.email)?.1:0)+((ui.obPw||'').length>=8?.1:0),0];
+  if(o.step==='code')return [.3,0];
   if(o.step==='goal')return [.3+(o.goal?.35:0)+(o.exp?.35:0),0];
   if(o.step==='week')return [1,[0,.6,.8][o.wd.length]??1];return [1,1]}
-function obTop(){const i=['about','goal','week','tier'].indexOf(S.ob.step);
-  return `<div class="ob-top">${i===0?'<span></span>':`<button class="ob-ic tap" data-a="obBack" aria-label="Back">${I('chevL',22)}</button>`}${i>=0?`<span class="ob-of tn">${i+1} of 4</span>`:''}</div>`}
+function obTop(){const o=S.ob,i=['about','goal','week','tier'].indexOf(o.step),back=o.step==='code'||i!==0&&!(i===1&&accOn());
+  return `<div class="ob-top">${back?`<button class="ob-ic tap" data-a="obBack" aria-label="Back">${I('chevL',22)}</button>`:'<span></span>'}${i>=0&&(o.mode||'new')==='new'?`<span class="ob-of tn">${i+1} of 4</span>`:''}</div>`}
 const obStp=(k,label,id,val,unit,us,typed)=>`<div class="ob-m"><div class="ob-mh"><span>${label}</span><div class="ob-seg" role="group" aria-label="${label} unit">${us.map(([u,l])=>`<button class="tap" aria-pressed="${unit===u}" data-a="${k==='kg'?'obWU':'obHU'}" data-v="${u}">${l}</button>`).join('')}</div></div>
   <div class="ob-st"><button class="tap" data-a="obStep" data-k="${k}" data-d="-1" aria-label="Less ${label.toLowerCase()}">${I('minus',20)}</button><input id="${id}" class="tn" value="${val}" aria-label="${label}" ${typed?'inputmode="decimal" data-num="dec" enterkeyhint="done"':'readonly tabindex="-1"'}><button class="tap" data-a="obStep" data-k="${k}" data-d="1" aria-label="More ${label.toLowerCase()}">${I('plus',20)}</button></div></div>`;
 const obPick=(k,label,list)=>`<div class="ob-q" id="obq-${k}">${label}</div><div class="ob-ch" role="group" aria-labelledby="obq-${k}">${list.map(([v,l])=>`<button class="tap" aria-pressed="${S.ob[k]===v}" data-a="obPick" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
-const OB_GOAL={muscle:'8 to 12 reps, with enough food to grow.',cut:'Keep your muscle, shorter rests, a little less food.',strength:'Heavier weights, fewer reps, longer rests.'};
-const OB_EXP={new:'Fewer sets and easy machines to start.',mid:'A full plan with a normal number of sets.',adv:'Extra sets on your main lifts.'};
+const OB_GOAL={muscle:'8 to 12 reps, with enough food to grow.',cut:'Keeps your muscle, with shorter rests and a little less food.',strength:'Heavier weights, fewer reps, longer rests.'};
+const OB_EXP={new:'Fewer sets and easier machines to start.',mid:'A full plan with a normal number of sets.',adv:'Extra sets on your main lifts.'};
 const obNextBtn=(label,ok)=>`<div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" id="obNextBtn" ${ok?'':'disabled'}>${label}</button></div>`;
 function obScreen(){
   const o=S.ob, st=o.step, nm=obFirst();
-  if(st==='about')return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">What should we call you?</h1>
-      <input id="obName" class="field ob-f" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" value="${esc(o.name||'')}" placeholder="Your name" aria-label="Your name">
-      <input id="obMail" class="field ob-f" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" maxlength="80" value="${esc(o.email||'')}" placeholder="Your email" aria-label="Your email" aria-describedby="obMailE"><p class="ob-err" id="obMailE" role="alert" ${o.email&&!obMail(o.email)&&o.mailSeen?'':'hidden'}>Check your email. It should look like name@gmail.com</p>
-      <div class="ob-ms">${obStp('kg','Weight','obW',obKg(),obUnit(),[['kg','kg'],['lb','lb']],true)}${obStp('cm','Height','obH',obCm(),obHU(),[['cm','cm'],['ft','ft']],obHU()==='cm')}</div></div>`+obNextBtn('Next',obWho());
-  if(st==='goal'){const say=o.exp&&o.goal?OB_EXP[o.exp]:o.goal?OB_GOAL[o.goal]:'Two taps, and your plan fits you.';
+  if(st==='about'){const md=o.mode||'new',busy=!!ui.obBusy,fld=(id,t,v,ph,x)=>`<input id="${id}" class="field ob-f" ${t} value="${esc(v||'')}" placeholder="${ph}" aria-label="${ph}" ${x||''}>`,
+      mail=fld('obMail','type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="80" enterkeyhint="'+(md==='forgot'?'done':'next')+'"',o.email,'Your email'),
+      pw=`<div class="ob-pw">${fld('obPw',`type="${ui.obSee?'text':'password'}" autocomplete="${md==='new'?'new-password':'current-password'}" autocapitalize="none" spellcheck="false" maxlength="100" enterkeyhint="done"`,ui.obPw,md==='new'?'Password, 8 or more characters':'Your password')}<button class="tap" data-a="obSee" aria-pressed="${!!ui.obSee}">${ui.obSee?'Hide':'Show'}</button></div>`,
+      err=`<p class="ob-err" id="obErr" role="alert" ${ui.obErr?'':'hidden'}>${esc(ui.obErr||'')}</p>`;
+    const T={new:['Create your account','Next'],in:['Welcome back','Sign in'],forgot:['Forgot your password?','Send me a code']}[md];
+    return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">${T[0]}</h1>${md==='forgot'?'<p class="ob-sub">Type your email. You get a code to choose a new password.</p>':''}
+      ${md==='new'?fld('obName','autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30"',o.name,'Your name'):''}${mail}${md==='forgot'?'':pw}${err}
+      ${md==='new'?'<p class="ob-say">Your workouts are saved to your account. <button class="ob-lk tap" data-a="openPrivacy">Privacy</button></p>':md==='in'?'<p class="ob-say"><button class="ob-lk tap" data-a="obMode" data-v="forgot">Forgot password?</button></p>':''}</div>
+      <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" id="obNextBtn" ${obWho()&&!busy?'':'disabled'}>${busy?'One moment…':T[1]}</button>
+      <div class="ob-alt">${md==='new'?`<button class="tap" data-a="obMode" data-v="in">I already have an account</button>`:md==='in'?`<button class="tap" data-a="obMode" data-v="new">Create an account</button>`:`<button class="tap" data-a="obMode" data-v="in">Back to sign in</button>`}${DEV&&!TRIAL?`<button class="tap" data-a="obLocal">${o.only?'Not now':'Skip'}</button>`:''}</div></div>`}
+  if(st==='code'){const rs=o.code==='reset',busy=!!ui.obBusy;
+    return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">${rs?'Choose a new password':'Check your email'}</h1>
+      <p class="ob-sub">${rs&&o.by==='owner'?'Ask the person who gave you Flowfit for a 6-digit reset code.':`We sent a 6-digit code to <b>${esc(o.email||'')}</b>. Look in spam too.`}</p>
+      <input id="obCode" class="field ob-f ob-code tn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" placeholder="000000" aria-label="6-digit code" value="${esc(ui.obCode||'')}">
+      ${rs?`<div class="ob-pw"><input id="obPw" class="field ob-f" type="${ui.obSee?'text':'password'}" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="100" enterkeyhint="done" value="${esc(ui.obPw||'')}" placeholder="New password, 8 or more characters" aria-label="New password"><button class="tap" data-a="obSee" aria-pressed="${!!ui.obSee}">${ui.obSee?'Hide':'Show'}</button></div>`:''}
+      <p class="ob-err" id="obErr" role="alert" ${ui.obErr?'':'hidden'}>${esc(ui.obErr||'')}</p></div>
+      <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" id="obNextBtn" ${obCodeOk()&&!busy?'':'disabled'}>${busy?'One moment…':rs?'Save and sign in':'Next'}</button>
+      ${o.by==='owner'?'':`<div class="ob-alt"><button class="tap" data-a="obResend" ${busy?'disabled':''}>Send a new code</button></div>`}</div>`}
+  if(st==='goal'){const say=o.exp&&o.goal?OB_EXP[o.exp]:o.goal?OB_GOAL[o.goal]:'Your answers shape your plan and food goals.';
     return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">What’s your goal${nm?`, ${esc(nm)}`:''}?</h1>
+      <div class="ob-ms first">${obStp('kg','Weight','obW',obKg(),obUnit(),[['kg','kg'],['lb','lb']],true)}${obStp('cm','Height','obH',obCm(),obHU(),[['cm','cm'],['ft','ft']],obHU()==='cm')}</div>
       ${obPick('goal','I want to',[['muscle','Build muscle'],['cut','Lose fat'],['strength','Get stronger']])}
       ${obPick('exp','I’ve been training for',[['new','Just starting'],['mid','6+ months'],['adv','2+ years']])}
       <p class="ob-say" aria-live="polite">${say}</p></div>`+obNextBtn('Next',o.goal&&o.exp)}
@@ -106,20 +125,21 @@ function obRender(){const el=$('#ob');if(ui.obEnd)return false;if(!obActive()){i
 function obGo(step,back){S.ob.step=step;ui.obQ='';obRender.back=!!back;if(!back)ovOpen();save();obRender()}
 function obPrevStep(){const o=S.ob,st=o.step;buzz(6);
   if(st==='tier'){if(o.own==='built')return obGo('day',true);if(o.own)S.plan=[];o.own='';return obGo('week',true)}
-  if(st==='goal')return obGo('about',true);
+  if(st==='code'){ui.obCode='';ui.obErr='';return obGo('about',true)}
+  if(st==='goal')return accOn()?null:obGo('about',true);
   if(st==='week')return obGo('goal',true);
   if(st==='day'){o.rename=false;if(o.day>0){o.day--;return obGo('day',true)}S.plan=[];return obGo('week',true)}}
 /* a new person has no weekday habit yet: suggest spread-out days, they can change them */
 const obDays0=exp=>exp==='adv'?[1,2,4,5]:[1,3,5];
 /* saves everything and opens Home. build: use the plan made from the answers (not when they built or imported their own) */
 function obDone(build){const o=S.ob;if(!o)return;if(!o.wd||!o.wd.length)o.wd=obDays0(o.exp);if(build)S.plan=obBuild();
-  const P=S.profile;P.name=(o.name||'').trim();if(obMail(o.email))P.email=o.email.trim().toLowerCase();if(o.tier)P.tier=o.tier;P.height=Math.round(o.cm);P.weights=[{date:todayISO(),kg:Math.round(o.kg*10)/10}];P.freq=o.wd.length;P.days=[...o.wd];
+  const P=S.profile;P.name=(o.name||'').trim();if(obMail(o.email))P.email=o.email.trim().toLowerCase();if(o.tier){P.tier=o.tier;if(accOn()){ACC.wish=o.tier;accSave();api('/profile',{body:{name:P.name,wish:o.tier}}).then(j=>accTake(j.me)).catch(()=>{})}}P.height=Math.round(o.cm);P.weights=[{date:todayISO(),kg:Math.round(o.kg*10)/10}];P.freq=o.wd.length;P.days=[...o.wd];
   P.train={...(P.train||{}),exp:o.exp||'new',goal:o.goal||'muscle',where:'gym',mins:60};S.settings.unit=obUnit();
   /* the coach starts from exactly this plan and adds sets later, as the body recovers well */
   if(build){const v=vol();VGROUPS.forEach(m=>{v[m]=Math.round(weeklyPlanned(m))})}
   if(o.kg)foodS().goals=obFood(o);
   S.ob=null;S.setupDone=true;ui.view='workout';ui.sel=todayISO();S.active=null;S.override=P.days.includes(new Date().getDay())&&hasEx(S.plan[0])?{date:todayISO(),dayId:S.plan[0].id}:null;
-  lastView=null;saveNow();
+  lastView=null;saveNow();if(accOn())bkSoon(3000);
   setTimeout(()=>{const n=navDepth;if(n>0&&!ui.sheet){navDepth=0;ignorePop++;try{history.go(-n)}catch(e){ignorePop--}}},350)}
 /* The ending: the figure comes to life (a 3 s clip whose first frame is the picture already on screen), gives a thumbs up,
    the words rise in, and Home opens by itself. Home is built behind it meanwhile. A tap skips it. */
@@ -142,12 +162,30 @@ function obNudge(k,d){const o=S.ob;if(!o)return;if(k==='kg'){const u=obUnit()===
   const i=$(k==='kg'?'#obW':'#obH');if(i)i.value=k==='kg'?obKg():obCm();save()}
 const OB_ACT=({
   openSettings(d){ui.setSec=d.d;buzz(6);openSheet('settings')},
-  obNext(){const o=S.ob,st=o.step;buzz(8);
-    if(st==='about'){if(!obWho())return;return obGo('goal')}
+  async obNext(){const o=S.ob,st=o.step;if(ui.obBusy)return;buzz(8);
+    if(st==='about'||st==='code'){if(st==='about'?!obWho():!obCodeOk())return;
+      if(!HASACC)return obGo('goal');   /* a test copy with no server */
+      if(st==='about'&&accOn()&&(o.mode||'new')==='new')return obGo('goal');
+      ui.obBusy=true;ui.obErr='';document.activeElement&&document.activeElement.blur();obRender();
+      const wait=on=>{ui.obBusy=false;if(on)ui.obErr=on;if(S.ob)obRender()},email=o.email.trim().toLowerCase(),dev=myPhone(),md=o.mode||'new';
+      try{let j;
+        if(st==='code')j=o.code==='reset'?await api('/reset',{body:{email,code:ui.obCode,dev,pw:await pwHash(ui.obPw,email)}}):await api('/verify',{body:{email,code:ui.obCode,dev}});
+        else if(md==='forgot'){j=await api('/forgot',{body:{email,dev}});o.code='reset';o.by=j.by;ui.obPw='';ui.obCode='';wait();return obGo('code')}
+        else j=await api(md==='in'?'/login':'/signup',{body:{name:(o.name||'').trim(),email,dev,pw:await pwHash(ui.obPw,email)}});
+        if(j.need==='code'){o.code='verify';o.by='mail';ui.obCode='';wait();return obGo('code')}
+        ui.obCode='';await signedIn(j);wait()}
+      catch(e){if(e.code==='exists')o.mode='in';wait(e.message||'Something went wrong. Try again.')}
+      return}
     if(st==='goal'){if(!o.goal||!o.exp)return;if(!o.wd)o.wd=obDays0(o.exp);return obGo('week')}
     if(st==='week'){if(o.wd.length){o.own='';obGo('tier')}return}
     if(st==='tier'){if(o.tier)act.obFinish(!o.own);return}
     if((o.day||0)<S.plan.length-1){o.day=(o.day||0)+1;o.rename=false;return obGo('day')}o.own='built';obGo('tier')},
+  obMode(d){S.ob.mode=d.v;ui.obErr='';ui.obPw='';buzz(6);save();obRender();const w=$('#ob .ob-body');if(w&&MO.on())moIn(w,0,8,240)},
+  obSee(){ui.obSee=!ui.obSee;obRender()},
+  async obResend(){const o=S.ob;if(ui.obBusy)return;ui.obBusy=true;ui.obErr='';obRender();try{const email=o.email.trim().toLowerCase(),dev=myPhone();
+      if(o.code==='reset')await api('/forgot',{body:{email,dev}});else if(ui.obPw)await api('/login',{body:{email,dev,pw:await pwHash(ui.obPw,email)}});else{ui.obBusy=false;o.mode='in';ui.obErr='Type your password again to get a new code.';return obGo('about',true)}
+      toast('A new code is on its way')}catch(e){ui.obErr=e.message}ui.obBusy=false;obRender()},
+  obLocal(){const o=S.ob;ui.obErr='';if(o.only){S.ob=null;save();document.body.classList.remove('ob-on');lastView=null;return render()}o.email=obMail(o.email)?o.email:'';if(!(o.name||'').trim())o.name='Tester';obGo('goal')},
   obBack(){if(S.ob.step==='about')return;if(navDepth>0)history.back();else obPrevStep()},
   obPick(d){S.ob[d.k]=d.v;if(d.k==='exp'&&!S.ob.wdSet)S.ob.wd=null;save();obRender()},
   obStep(d){if(obHold.used){obHold.used=false;return}obNudge(d.k,+d.d)},
@@ -168,12 +206,16 @@ const openImport=()=>act.openImport();
 document.addEventListener('input',e=>{if(e.target.id!=='libQ')return;ui.libQ=e.target.value;ui.libN=40;clearTimeout(ui.libT);ui.libT=setTimeout(libSet,60)});
 document.addEventListener('input',e=>{if(e.target.id==='resetTxt'){const b=$('#resetGo');if(b)b.disabled=e.target.value.trim().toUpperCase()!=='DELETE'}});
 document.addEventListener('input',e=>{if(!S.ob)return;const t=e.target;
-  if(t.id==='obName'||t.id==='obMail'){S.ob[t.id==='obName'?'name':'email']=t.value;save();const b=$('#obNextBtn');if(b)b.disabled=!obWho();if(obMail(S.ob.email))$('#obMailE').hidden=true;const p=document.querySelectorAll('.ob-pic img')[1];if(p)p.style.opacity=obGlow()[0]}
+  if(t.id==='obName'||t.id==='obMail'||t.id==='obPw'||t.id==='obCode'){
+    if(t.id==='obPw')ui.obPw=t.value;else if(t.id==='obCode'){t.value=t.value.replace(/\D/g,'').slice(0,6);ui.obCode=t.value}else{S.ob[t.id==='obName'?'name':'email']=t.value;save()}
+    const b=$('#obNextBtn');if(b)b.disabled=S.ob.step==='code'?!obCodeOk():!obWho();const er=$('#obErr');if(er&&!er.hidden){ui.obErr='';er.hidden=true}
+    const p=document.querySelectorAll('.ob-pic img')[1];if(p)p.style.opacity=obGlow()[0];
+    if(t.id==='obCode'&&t.value.length===6&&S.ob.code!=='reset')act.obNext()}
   if(t.id==='obW'){const v=parseFloat(t.value.replace(',','.'));if(v>0)S.ob.kg=clamp(obUnit()==='lb'?v*0.45359237:v,30,250)}
   if(t.id==='obH'){const v=parseFloat(t.value);if(v>0)S.ob.cm=clamp(v,120,230)}
   if(t.id==='obQ'){ui.obQ=t.value;const run=()=>{const r=$('#obRes');if(r)r.innerHTML=obResHTML(ui.obQ,ui.obQ.trim()&&LIB?searchLib(ui.obQ,{limit:8}).res:[])};if(!LIB)loadLib().then(run).catch(()=>{});run()}});
-document.addEventListener('keydown',e=>{if(!S.ob||e.key!=='Enter')return;const t=e.target;if(t.id==='obDayName'){e.preventDefault();act.obRenameSave()}else if(t.id==='obName'&&!obMail(S.ob.email)){e.preventDefault();$('#obMail').focus()}else if(t.id==='obName'||t.id==='obMail'||t.id==='obW'||t.id==='obH'){e.preventDefault();t.blur()}});
-document.addEventListener('focusout',e=>{if(!S.ob)return;if(e.target.id==='obMail'){S.ob.mailSeen=true;$('#obMailE').hidden=!S.ob.email||obMail(S.ob.email)}if(e.target.id==='obW')e.target.value=obKg();if(e.target.id==='obH')e.target.value=obCm();if(/^ob[WH]$/.test(e.target.id))save()});
+document.addEventListener('keydown',e=>{if(!S.ob||e.key!=='Enter')return;const t=e.target;if(t.id==='obDayName'){e.preventDefault();act.obRenameSave()}else if(/^ob(Name|Mail|Pw|Code|W|H)$/.test(t.id)){e.preventDefault();const L=[...document.querySelectorAll('#ob .ob-low input.field')],n=L[L.indexOf(t)+1];if(n&&!n.value)n.focus();else{t.blur();if(t.id==='obPw'||t.id==='obCode')act.obNext()}}});
+document.addEventListener('focusout',e=>{if(!S.ob)return;if(e.target.id==='obMail'&&S.ob.email&&!obMail(S.ob.email)){ui.obErr='Check your email. It should look like name@gmail.com';const er=$('#obErr');if(er){er.textContent=ui.obErr;er.hidden=false}}if(e.target.id==='obW')e.target.value=obKg();if(e.target.id==='obH')e.target.value=obCm();if(/^ob[WH]$/.test(e.target.id))save()});
 /* hold minus or plus to keep going */
 const obHold={used:false,t:0};
 document.addEventListener('pointerdown',e=>{const b=S.ob&&e.target.closest('[data-a="obStep"]');obHold.used=false;clearTimeout(obHold.t);if(!b)return;let n=0;

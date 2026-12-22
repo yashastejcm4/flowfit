@@ -35,7 +35,7 @@ function goalLine(){
    <div class="row spread"><span class="tn"><b>${done}</b> <span class="muted">of ${plan} workouts</span></span><span class="sm ${on?'c-lime':'muted'}">${left<0?'Goal date passed':on?'On track':(()=>{const need=(plan-done)/Math.max(1,left/7),can=done+Math.round(S.profile.freq*left/7);return need<=S.profile.freq+.2?`${Math.ceil(need)} a week to make it`:`About ${Math.min(plan,can)} is still possible`})()}</span></div>
    <span class="wk-bar" style="display:block"><i style="width:${Math.min(100,Math.round(done/plan*100))}%"></i></span></section>`;
 }
-function pOverview(){return goalLine()+(coachReady()?reportCard():'')+weightCard()+nutriCard()+(coachReady()?'':noAI()?`<button class="card coach-card tap" data-a="openTier">${aiMark(26)}<span class="grow"><b>Flowfit Plus</b><span>AI food photos and an AI coach, ₹99 a month.</span></span>${I('chevR',16)}</button>`:S.profile.tier==='plus'?'':`<button class="card coach-card tap" data-a="openSettings" data-d="coach">${aiMark(26)}<span class="grow"><b>Turn on the AI coach</b><span>Get a short report after every workout. It’s free.</span></span>${I('chevR',16)}</button>`)}
+function pOverview(){return goalLine()+(coachReady()?reportCard():'')+weightCard()+nutriCard()+(coachReady()||!noAI()?'':`<button class="card coach-card tap" data-a="openTier">${aiMark(26)}<span class="grow"><b>Flowfit Plus</b><span>${tierNow()==='plus'?'You picked Plus. AI isn’t on yet.':'AI food photos and an AI coach, ₹99 a month.'}</span></span>${I('chevR',16)}</button>`)}
 /* body weight over the last 12 weeks */
 function weightCard(){const from=addDays(todayISO(),-84),L=[...S.profile.weights].filter(w=>w.date>=from).sort((a,b)=>a.date<b.date?-1:1);if(!L.length)return '';
   const last=L.at(-1),d=toDisp(last.kg)-toDisp(L[0].kg),ch=Math.abs(d)<.05?'No change':`${d>0?'Up':'Down'} ${fmtW(Math.abs(last.kg-L[0].kg))} ${U()}`;
@@ -47,7 +47,7 @@ function reportFor(){const r=C().report,l=latestSession();return r&&l&&r.sid===l
 function reportWhen(l){return `${WD[parseISO(l.date).getDay()].slice(0,1)+WD[parseISO(l.date).getDay()].slice(1).toLowerCase()} · ${esc(l.dayName)}`}
 function reportCard(){
   const c=C(), l=latestSession();
-  if(!c.on||!getKey()) return `<section class="card coach-cta"><div class="row"><span class="aim-badge">${aiMark(30)}</span><div class="grow"><b>Your coach report</b><div class="sm muted">After every workout, your coach tells you what improved and what to do next. Add your Groq or Claude key to turn it on.</div></div></div><button class="btn btn-primary btn-sm tap" data-a="coachSetup">Set up Coach</button></section>`;
+  if(!c.on||!aiOn()) return '';
   if(!l) return `<section class="card"><div class="card-top"><h3>Coach report</h3></div><p class="muted" style="margin:0">Finish your first workout and your coach writes your report here.</p></section>`;
   const r=reportFor(); let body;
   if(ui.busy.report) body=`<span class="sm muted">Your coach is reviewing ${esc(l.dayName)}…</span>${skel(3)}`;
@@ -61,7 +61,7 @@ function reportCard(){
   return `<section class="card"><div class="card-top"><h3>Coach report</h3><span class="sm muted">${reportWhen(l)}</span></div>${body}${errLine('report')}</section>`;
 }
 function reportFull(){
-  const r=reportFor(), l=latestSession(); if(!r||!l) return !coachReady()?`<p class="muted" style="margin:0">Your coach writes a report after each workout once Coach is set up.</p><button class="btn btn-primary btn-block tap" data-a="coachSetup">Set up Coach</button>`:!l?'<p class="muted" style="margin:0">Your first report appears after you save a workout.</p>':`<p class="muted" style="margin:0">No report for your last workout yet.</p><button class="btn btn-primary btn-block tap" data-a="runReport" ${offBtn()}>Write my report</button>`;
+  const r=reportFor(), l=latestSession(); if(!r||!l) return !coachReady()?`<p class="muted" style="margin:0">With AI on, your coach writes a report after each workout.</p>`:!l?'<p class="muted" style="margin:0">Your first report appears after you save a workout.</p>':`<p class="muted" style="margin:0">No report for your last workout yet.</p><button class="btn btn-primary btn-block tap" data-a="runReport" ${offBtn()}>Write my report</button>`;
   const f=C().focus, list=(arr,cls)=>arr.map(w=>`<li><i class="d ${cls}"></i><span>${esc(w.text)}</span></li>`).join('');
   return `<h2 class="rep-h">${esc(r.headline)}</h2>${r.summary?`<p class="muted" style="margin:0;line-height:1.5">${esc(r.summary)}</p>`:''}
    ${r.wins.length?`<div class="rep-sec"><span class="lbl">Went well</span><ul class="rep3 plain">${list(r.wins,'ok')}</ul></div>`:''}

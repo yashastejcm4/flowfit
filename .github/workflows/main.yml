@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Flowfit Dev APK
 
 on:
   push:
@@ -39,6 +39,9 @@ jobs:
 
       - name: Native parts (camera, live workout notification, widgets, our MainActivity)
         run: python3 scripts/android-native.py && grep -c ActionReceiver android/app/src/main/AndroidManifest.xml
+
+      - name: This one is Flowfit Dev (developer tools, People page)
+        run: python3 scripts/android-variant.py dev ${{ github.run_number }}
 
       - name: App icon and splash from assets/
         run: npx capacitor-assets generate --android
@@ -82,4 +85,4 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk flowfit.apk
           TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" flowfit.apk --title "Flowfit (build ${{ github.run_number }})" --notes "Latest Flowfit APK, built from ${GITHUB_SHA::7}." --latest
+          gh release create "$TAG" flowfit.apk --title "Flowfit Dev (build ${{ github.run_number }})" --notes "Flowfit Dev, for testing. Friends use the other release, flowfit-app, built from ${GITHUB_SHA::7}." --latest

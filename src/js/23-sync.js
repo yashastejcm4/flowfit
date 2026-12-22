@@ -1,15 +1,6 @@
-/* ---- Google Sheets sync: everything goes to the user's own sheet through a small Apps Script link ---- */
-const SHK='flowfit.sheetUrl';
-/* Flowfit's shared sheet is built in, so every phone with the app sends its data there unless tracking is turned off */
-const SHEET_BUILTIN='https://script.google.com/macros/s/AKfycbwoGkkjhIZiBDef0mI6MLCeKFaQ4J-3c2PBLOKxVsEkdFSl7ibHDaiXEVosPqSVx7uV7w/exec';
-const ownSheet=()=>{try{return localStorage.getItem(SHK)||''}catch(e){return ''}};
-/* developer options (coach mode, own sheet link): hidden until App version is tapped 7 times */
-const devOn=()=>!!(S.settings&&S.settings.dev);
-/* sharing is off until you turn it on. The developer's own phone keeps what it had */
-const trackOn=()=>{const g=S.settings;if(!g)return false;if(g.share===undefined)g.share=!!(typeof devOn==='function'&&devOn()&&!g.noTrack);return g.share===true};
-const sheetUrl=()=>trackOn()?(ownSheet()||SHEET_BUILTIN):'';
-const installId=()=>S.installId||(S.installId=uid());
-const whoTag=()=>((S.profile.name||'').trim()||'Someone')+' · '+installId().slice(0,4);
+/* ---- rows: what each finished workout, set and target looks like as a table row. Sent to the server by 29f-account.js ---- */
+/* developer options: only in Flowfit Dev, hidden until App version is tapped 7 times */
+const devOn=()=>DEV&&!!(S.settings&&S.settings.dev);
 function SY(){if(!S.sync||typeof S.sync!=='object')S.sync={};const y=S.sync;y.s=y.s||{};y.b=y.b||{};y.c=y.c||0;return y}
 const hsh=x=>{const t=JSON.stringify(x);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
 const cell=v=>{if(v==null)return '';if(typeof v==='number')return isFinite(v)?Math.round(v*100)/100:'';if(typeof v==='boolean')return v?'yes':'';let t=typeof v==='string'?v:JSON.stringify(v);if(/^[=+\-@]/.test(t))t="'"+t;return t.slice(0,45000)};
@@ -28,10 +19,7 @@ const SHEET_TABS={
 };
 SHEET_TABS.Insights=['ID','Exercise','Times done','Usual sets','Usual rest (s)','Reps lost per set','Best set','Set calls','App within 1 rep %','AI within 1 rep %','App reps off (avg)','AI reps off (avg)','Closer','You followed app %','You followed AI %','Updated'];
 SHEET_TABS.Notes=['ID','Exercise','What the AI is told','Reps correction','Goes heavier','Goes lighter','Keeps going after stop','Extra set rate','Trainee matches AI %','Pairs','Updated'];
-const PERSON_TABS=['Scorecard','Insights','Model','Notes'];
-const personTab=()=>((S.profile.name||'').replace(/[^A-Za-z ]/g,'').trim().slice(0,18))||'Someone';
 SHEET_TABS.Reels=['ID','Date','Time','Exercise','Exercise key','Video','Channel','Trusted coach','Place in list','Watched (s)','Length (s)','Watched %','Finished','Quick skip','Unmuted','Opened channel','Vote','Score now','Link'];
-Object.values(SHEET_TABS).forEach(h=>{if(h[h.length-1]!=='User')h.push('User')});
 const COACH_KIND={chat:'You asked',trainer:'Next set',session:'Workout plan',targets:'Today’s targets',report:'Coach report',recap:'Workout recap',checkin:'Weekly check-in',fix:'Fix for a lift',review:'Split review',why:'Why this target'};
 const shortAsk=t=>{t=String(t||'');const m=t.match(/^(.*?[.?!])(\s|$)/);return (m?m[1]:t).slice(0,200)};
 function answerTxt(kind,o){

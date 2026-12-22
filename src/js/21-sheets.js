@@ -83,32 +83,23 @@ const SHEETS={
      ${p.mode==='block'?`<div class="row wrap" style="gap:8px">${ph.key!=='deload'?`<button class="btn btn-ghost btn-sm tap" data-a="progEasy">Take a lighter week now</button>`:''}<button class="btn btn-ghost btn-sm tap" data-a="progRestart">Restart from week 1</button></div>`:''}</div>`;
   },
   coachset(){
-    const c=C(), k=getKey(), ks=ui.keyStatus;
+    const c=C();
     return sheetHead('Coach','AI coach')+`<div class="sheet-body">
-     <section class="grp flat">${LI('AI coach',c.on?(k?'Suggests weight and reps for every set':'On, but needs a key below'):'Off. The built-in coach handles your sets.',SWITCH('coachToggle',c.on,'AI coach on or off'))}</section>
-     ${c.on?`<div><label class="flabel" for="gkey">AI key</label><p class="sm muted" style="margin:0 0 8px;line-height:1.5">Needs a free key from console.groq.com. It takes about 2 minutes. <a class="link" href="https://console.groq.com/keys" target="_blank" rel="noopener">How to get a key</a></p><div class="row"><input id="gkey" class="field grow" type="${ui.showKey?'text':'password'}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_… or sk-ant-…" value="${esc(k)}"><button class="sq tap" data-a="keyShow" aria-label="${ui.showKey?'Hide key':'Show key'}">${I('eye',18)}</button></div></div>
-     <div class="row"><button class="btn btn-primary btn-sm grow tap" data-a="keySave">Save key</button><button class="btn btn-ghost btn-sm grow tap" data-a="keyTest" ${k&&!(ks&&ks.kind==='busy')?'':'disabled'}>${ks&&ks.kind==='busy'?'Testing…':'Test key'}</button></div>
-     ${ks&&ks.msg?`<span class="sm ${ks.kind==='ok'?'c-lime':ks.kind==='err'?'c-danger':'muted'}">${esc(ks.msg)}</span>`:''}
-     <section class="grp flat">
-      ${isClaude()
-        ?LI('Claude model','Haiku 5.5 is quick and cheap. Sonnet 5.5 thinks harder and costs about 20 times more per answer. Food photos always use Haiku.',`<div class="seg" role="group"><button class="tap" aria-pressed="${c.model==='fast'}" data-a="coachModel" data-v="fast">Haiku</button><button class="tap" aria-pressed="${c.model==='smart'}" data-a="coachModel" data-v="smart">Sonnet</button></div>`)
-        :LI('Model','Fast is quick and cheap. Smart thinks harder.',`<div class="seg" role="group"><button class="tap" aria-pressed="${c.model==='smart'}" data-a="coachModel" data-v="smart">Smart</button><button class="tap" aria-pressed="${c.model==='fast'}" data-a="coachModel" data-v="fast">Fast</button></div>`)}
-      ${LI('Use my body weight','For food and progress advice',SWITCH('coachBody',c.body,'Use my body weight'))}
-     </section>
-     ${k?(ui.confirm==='rmkey'?`<p class="err">Remove the key? Saved coach answers and the chat are cleared too.</p><div class="row"><button class="btn btn-sm tap" style="background:var(--danger);color:#fff" data-a="rmKey">Remove key</button><button class="btn btn-ghost btn-sm tap" data-a="cancelConfirm">Keep</button></div>`:`<div><button class="link danger tap" data-a="askRmKey">Remove key</button></div>`):''}
-     <p class="faint" style="margin:0;font-size:12px;line-height:1.5">A Claude key from console.anthropic.com also works. Your key stays on this phone and is never included in backups.</p>`:''}</div>`;
+     <section class="grp flat">${LI('AI coach',c.on?'Suggests weight and reps for every set':'Off. The built-in coach handles your sets.',SWITCH('coachToggle',c.on,'AI coach on or off'))}
+      ${c.on?LI('Use my body weight','For food and progress advice',SWITCH('coachBody',c.body,'Use my body weight')):''}
+      ${c.on&&ACC.admin?LI('Claude model','Haiku is quick and cheap. Sonnet thinks harder and costs about 20 times more. Food photos always use Haiku.',`<div class="seg" role="group"><button class="tap" aria-pressed="${c.model!=='smart'}" data-a="coachModel" data-v="fast">Haiku</button><button class="tap" aria-pressed="${c.model==='smart'}" data-a="coachModel" data-v="smart">Sonnet</button></div>`):''}</section></div>`;
   },
   dataset(){
     const hasDemo=S.sessions.some(s=>s.demo)||S.profile.weights.some(x=>x.demo);
     return sheetHead('Data','Backup and restore')+`<div class="sheet-body">
-     <p class="muted" style="margin:0;line-height:1.5">Your data is saved on this phone. A backup has your plan, every set, your weigh-ins and coach answers. Your AI key is never included.</p>
+     <p class="muted" style="margin:0;line-height:1.5">${accOn()?'Your data is saved on this phone and in your account.':'Your data is saved on this phone.'} A backup file has your plan, every set, your weigh-ins and coach answers.</p>
      <section class="grp flat">
       ${LINK('saveBackupFile','Save backup file','')}
       ${LINK('copyBackup','Copy as text','')}
       ${LINK('openRestore','Restore from a backup','')}
-      ${hasDemo?LINK('clearDemo','Remove sample data',''):LINK('loadDemo','Try sample data','6 weeks of made-up workouts. Remove any time.')}
+      ${hasDemo?LINK('clearDemo','Remove sample data',''):!DEV?'':LINK('loadDemo','Try sample data','6 weeks of made-up workouts. Remove any time.')}
      </section>
-     ${ui.resetArm?`<p class="err">This deletes your plan, every workout and all weigh-ins. It can't be undone. Type DELETE to confirm.</p><input id="resetTxt" class="field" autocomplete="off" autocapitalize="characters" placeholder="DELETE" aria-label="Type DELETE to confirm"><div class="row"><button class="btn btn-sm grow tap" id="resetGo" style="background:var(--danger);color:#fff" data-a="reset" disabled>Delete everything</button><button class="btn btn-ghost btn-sm grow tap" data-a="resetCancel">Cancel</button></div>`:`<div><button class="link danger tap" data-a="resetArm">Reset all data</button></div>`}</div>`;
+     ${ui.resetArm?`<p class="err">This deletes your plan, every workout and all weigh-ins. It can’t be undone. Type DELETE to confirm.</p><input id="resetTxt" class="field" autocomplete="off" autocapitalize="characters" placeholder="DELETE" aria-label="Type DELETE to confirm"><div class="row"><button class="btn btn-sm grow tap" id="resetGo" style="background:var(--danger);color:#fff" data-a="reset" disabled>Delete everything</button><button class="btn btn-ghost btn-sm grow tap" data-a="resetCancel">Cancel</button></div>`:`<div><button class="link danger tap" data-a="resetArm">Reset all data</button></div>`}</div>`;
   },
   import(){
     if(ui.imp==='paste') return sheetHead('Import plan','Paste your plan','impMenu')+`<div class="sheet-body">
@@ -123,7 +114,7 @@ const SHEETS={
     return sheetHead('Import plan','Bring in a workout')+`<div class="sheet-body">
       <button class="opt tap" data-a="impPaste"><span class="ic">${I('clip',24)}</span><div><b>Paste a plan</b><span>From your notes, a message or your coach.</span></div></button>
       <button class="opt tap" data-a="impUpload"><span class="ic">${I('upload',24)}</span><div><b>Upload a file</b><span>A .txt or .md file with your plan.</span></div></button>
-      <div class="foot-note">Plans are saved on this device</div></div>`;
+      <div class="foot-note">Your plan is saved on this phone</div></div>`;
   },
   exercise(){
     const isNew=ui.editEx==null, d=S.plan[ui.planDay];
@@ -165,19 +156,17 @@ const SHEETS={
     const p=S.profile;
     return sheetHead('Profile','Edit details')+`<div class="sheet-body">
      <div><label class="flabel" for="pName">Name</label><input id="pName" class="field" value="${esc(p.name)}"></div>
-     ${p.tier||p.email?`<div><label class="flabel" for="pMail">Email</label><input id="pMail" class="field" type="email" inputmode="email" autocapitalize="none" value="${esc(p.email||'')}"></div>`:''}
      <div class="form-grid" style="grid-template-columns:1fr 1fr"><div><label class="flabel" for="pH">Height (cm)</label><input id="pH" class="field tn" inputmode="numeric" value="${p.height}"></div><div><label class="flabel" for="pA">Age</label><input id="pA" class="field tn" inputmode="numeric" value="${p.age}"></div></div>
      <p class="err" id="pErr" hidden></p><button class="btn btn-primary btn-block tap" data-a="saveProfile">Save</button></div>`;
   },
-  tier(){const t=S.profile.tier;return sheetHead('Flowfit','Free or Plus')+`<div class="sheet-body">${tierCards(t,'pickTier')}<p class="tr-note">${t==='plus'?getKey()?'AI is on for you.':TIER_SAY.plus:'Free has no AI. Everything else in the app is yours.'}</p></div>`},
+  tier(){const t=tierNow();return sheetHead('Flowfit','Free or Plus',ui.tierBack)+`<div class="sheet-body">${tierCards(t,'pickTier')}<p class="tr-note">${aiOn()?'Plus is on. AI is ready.':t==='plus'?TIER_SAY.plus:'Free has no AI. Everything else in the app is yours.'}</p></div>`},
   chat(){
     const c=C(), msgs=c.chat, lift=mainLifts().find(n=>liftStatus(n).key==='stalled');
     const sugg=[lift?`Why is my ${lift} stuck?`:'What should I focus on this week?','Is my plan balanced?','Should I train 4 days a week?'];
-    if(!coachReady()&&S.profile.tier) return sheetHead('Coach','Ask Coach')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">${aiOffTxt('Asking the coach is part of Plus.','')}</p>${noAI()?'<button class="btn btn-primary btn-block tap" data-a="openTier">See Plus</button>':''}</div>`;
-    if(!coachReady()) return sheetHead('Coach','Ask Coach')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">Coach answers questions about your training once it has a free Groq or Claude key. It takes about a minute to set up.</p><button class="btn btn-primary btn-block tap" data-a="coachSetup">Set up Coach</button></div>`;
-    return sheetHead('Coach','Ask Coach')+`<div class="sheet-body">
+    if(!coachReady()) return sheetHead('Coach','Ask the coach')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">${noAI()?esc(aiOffTxt()):'The AI coach is off. Turn it on in Settings › Coach.'}</p>${noAI()?'<button class="btn btn-primary btn-block tap" data-a="openTier">See Plus</button>':''}</div>`;
+    return sheetHead('Coach','Ask the coach')+`<div class="sheet-body">
      <div class="msgs" id="msgs">${msgs.length?msgs.map((m,i)=>`${m.role==='user'&&m.at&&iso(new Date(m.at))!==todayISO()&&(!msgs[i-2]||!msgs[i-2].at||iso(new Date(msgs[i-2].at))!==iso(new Date(m.at)))?`<div class="msg-day">${fmtD(iso(new Date(m.at)))} · with your numbers from that day</div>`:''}<div class="msg ${m.role==='user'?'me':'ai'} ${m.err?'bad':''}" ${m.pending?'id="msg-live"':''}>${m.pending&&!m.content?'<span class="typing"><i></i><i></i><i></i></span>':m.role==='user'||m.err||m.pending?esc(m.content):mdLite(m.content)}${m.err&&i===msgs.length-1&&!ui.busy.chat?` <button class="link tap" data-a="chatRetry">Try again</button>`:''}</div>`).join('')
-       :`<div class="empty-chat"><span class="sm muted">Ask about your training. Coach sees your last 6 weeks.</span>${sugg.map(q=>`<button class="chip tap" data-a="chatSuggest" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}</div>
+       :`<div class="empty-chat"><span class="sm muted">Ask about your training. The coach sees your last 6 weeks.</span>${sugg.map(q=>`<button class="chip tap" data-a="chatSuggest" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}</div>
      <div class="chatbar"><input id="chatIn" class="field grow" placeholder="${online()?'Ask a question':'Offline'}" autocomplete="off" ${online()?'':'disabled'}>${ui.busy.chat?`<button class="sq tap" data-a="chatStop" aria-label="Stop">${I('x',18)}</button>`:`<button class="btn btn-primary tap" style="width:54px;padding:0" data-a="chatSend" aria-label="Send" ${online()?'':'disabled'}>${I('send',18)}</button>`}</div>
      ${msgs.length&&!ui.busy.chat?`<div><button class="link plain tap" data-a="chatClear">Clear chat</button></div>`:''}</div>`;
   },
@@ -186,7 +175,7 @@ const SHEETS={
     let b;
     if(ui.busy.review) b=`<span class="sm muted">Checking your plan against the last 4 weeks…</span>${skel(4)}`;
     else if(valid) b=`${r.summary?`<p class="coach-sum">${esc(r.summary)}</p>`:''}${r.changes.length?actCards(r.changes.map(x=>x.type==='note'?{...x,type:'recover',exercise:null,value:null,state:x.state}:{...x}),'review'):'<span class="sm muted">No changes suggested.</span>'}<div class="row spread"><span class="meta">${madeAt(r.made)}</span><button class="link tap" data-a="runReview" ${offBtn()}>Run again</button></div>`;
-    else b=`<span class="sm muted">Coach compares your days with the sets each muscle actually got in the last 4 weeks.</span><button class="btn btn-primary btn-block tap" data-a="runReview" ${offBtn()}>${online()?'Review my plan':'Offline'}</button>`;
+    else b=`<span class="sm muted">The coach compares your days with the sets each muscle actually got in the last 4 weeks.</span><button class="btn btn-primary btn-block tap" data-a="runReview" ${offBtn()}>${online()?'Review my plan':'Offline'}</button>`;
     return sheetHead('Coach','Plan review')+`<div class="sheet-body">${b}${errLine('review')}</div>`;
   },
   media(){return mediaSheet()},
@@ -196,12 +185,9 @@ const SHEETS={
      ${LI('RepDB','Main library: ~700 exercises with start and end pictures, steps and tips · Exercise data by RepDB (repdb.co) · '+(R?`${R.list.length} saved on this phone`:'downloads the first time you’re online'))}
      ${LI('free-exercise-db','873 exercises with start and end photos · public domain (Unlicense) · built into the app')}
      ${LI('wger','Extra exercises found online when the others don’t have it · wger.de · CC-BY-SA 4.0')}
-     ${LI('YouTube','Reels are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
+     ${LI('YouTube','Videos are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
     </section>
-    <label class="flabel" for="ytKeyIn">Your YouTube API key (optional)</label>
-    <input id="ytKeyIn" class="field" type="password" autocomplete="off" placeholder="Only if the free search stops working" value="${esc(ytKey())}">
-    <button class="btn btn-ghost btn-block tap" data-a="ytKeySave">Save key</button>
-    <p class="faint" style="margin:0;font-size:12px;line-height:1.5">The key stays on this phone and is not in backups or Google Sheets. Get one free from Google Cloud → YouTube Data API v3.</p></div>`},
+    </div>`},
   swap(){
     const a=S.active, e=a&&a.exercises[ui.swapI]; if(!e) return sheetHead('Swap','Exercise')+'<div class="sheet-body"></div>';
     const {own,lib}=swapOptions(e), sel=ui.swapSel;
@@ -216,10 +202,10 @@ const SHEETS={
     const t=ui.setup||{}, p=prog(), grp=(k,label,opts)=>`<div><div class="flabel">${label}</div><div class="optgrid">${opts.map(([v,l,sub])=>`<button class="opt2 tap ${t[k]===v?'on':''}" data-a="setupPick" data-k="${k}" data-v="${v}"><b>${l}</b>${sub?`<span>${sub}</span>`:''}</button>`).join('')}</div></div>`;
     return sheetHead('About you','Set up your coaching')+`<div class="sheet-body">
      <div class="brand-hero">${logoMark(64)}</div>
-     <p class="muted" style="margin:0;line-height:1.5;text-align:center">A few answers so targets fit you. Change them any time in Profile.</p>
+     <p class="muted" style="margin:0;line-height:1.5;text-align:center">A few answers so targets fit you. Change them any time in Settings.</p>
      ${grp('exp','How long have you been lifting?',[['new','Under 6 months'],['mid','6–24 months'],['adv','2+ years']])}
      ${grp('goal','Main goal',[['muscle','Build muscle'],['strength','Get stronger'],['both','Both'],['cut','Lose fat, keep strength'],['recomp','Lean and fit','Build muscle, lose belly fat']])}
-     <div class="form-grid" style="grid-template-columns:1fr 1.4fr"><div><label class="flabel" for="setupGoalDate">Goal date</label><input id="setupGoalDate" class="field tn" type="date" value="${esc(t.goalDate||'')}"></div><div><label class="flabel" for="setupGoalText">What's the goal?</label><input id="setupGoalText" class="field" maxlength="80" placeholder="e.g. Look fit in a t-shirt" value="${esc(t.goalText||'')}"></div></div>
+     <div class="form-grid" style="grid-template-columns:1fr 1.4fr"><div><label class="flabel" for="setupGoalDate">Goal date</label><input id="setupGoalDate" class="field tn" type="date" value="${esc(t.goalDate||'')}"></div><div><label class="flabel" for="setupGoalText">What’s the goal?</label><input id="setupGoalText" class="field" maxlength="80" placeholder="e.g. Look fit in a t-shirt" value="${esc(t.goalText||'')}"></div></div>
      ${grp('effort','How hard do you train now?',[['easy','Stop well before it gets hard'],['close','Go close to my limit'],['failure','Go to failure often']])}
      ${grp('where','Where do you train?',[['gym','Full gym'],['machines','Mostly machines'],['home','Home, dumbbells']])}
      ${grp('mins','Session length',[['45','45 min'],['60','60 min'],['90','90 min']])}
@@ -229,24 +215,16 @@ const SHEETS={
      <button class="btn btn-primary btn-block tap" data-a="setupSave">Save</button>
      <button class="link plain tap" data-a="setupLater">${S.profile.train?'Cancel':'Later'}</button></div>`;
   },
-  sheetsync(){const u=sheetUrl();
-    return sheetHead('Google Sheets','Sync to your sheet')+`<div class="sheet-body">
-     <p class="muted" style="margin:0;line-height:1.5">Every finished workout, every set, each target with the numbers behind it, every Coach question and answer, and your weigh-ins go to your own Google Sheet. If you’re offline it waits and sends later.</p>
-     <div><label class="flabel" for="shUrl">Your sheet’s web app link</label><input id="shUrl" class="field" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(u)}"></div>
-     ${ui.syncErr?`<span class="sm c-danger" style="line-height:1.45">${esc(ui.syncErr)}</span>`:''}
-     <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn btn-primary tap" data-a="shSave">Save and test</button>${u?`<button class="btn btn-ghost tap" data-a="shAll" ${ui.syncing?'disabled':''}>${ui.syncing?'Syncing…':'Sync everything'}</button>`:''}</div>
-     ${u?`<button class="link plain tap" data-a="shOff">Disconnect</button>`:''}
-     <p class="faint sm" style="margin:0;line-height:1.5">The link stays on this phone and isn’t included in backups. Your API key is never sent.</p></div>`},
   coachlog(){
     const L=(S.coachLog||[]).slice().reverse().slice(0,150);
     const KIND={chat:'You asked',checkin:'Weekly check-in',fix:'Fix for a lift',recap:'Workout recap',targets:'Today’s targets',review:'Split review',why:'Why this target',session:'Session plan',trainer:'Set decision',report:'Coach report'};
     const flat=v=>typeof v==='string'||typeof v==='number'?String(v):Array.isArray(v)?v.map(flat).filter(Boolean).join('\n'):v&&typeof v==='object'?Object.entries(v).filter(([k])=>!['effort','rest'].includes(k)).map(([,x])=>flat(x)).filter(Boolean).join(' · '):'';
     const when=x=>{const d=new Date(x.at);return `${x.date?fmtD(x.date):''} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
     return sheetHead('Coach','Coach messages')+`<div class="sheet-body">
-     <p class="muted" style="margin:0;line-height:1.5">Everything you asked Coach and everything it answered, newest first. It’s all included when you save a backup.</p>
+     <p class="muted" style="margin:0;line-height:1.5">Everything you asked the coach and everything it answered, newest first. It’s all included when you save a backup.</p>
      ${L.length?L.map(x=>`<div class="act"><div class="row spread"><span class="ty">${esc(KIND[x.kind]||x.kind)}</span><span class="sm faint tn">${esc(when(x))}</span></div>
        ${x.kind==='chat'?`<b style="font-size:15px">${esc(x.ask)}</b>`:''}
-       ${x.error?`<span class="sm c-danger" style="line-height:1.45">${esc(x.error.msg)}${x.error.detail&&!String(x.error.msg).includes(String(x.error.detail).slice(0,40))?` (${esc(String(x.error.detail).slice(0,200))})`:''}</span>`:`<span class="sm" style="white-space:pre-wrap;line-height:1.5">${esc(flat(x.answer).slice(0,1500))}</span>`}</div>`).join(''):`<p class="muted" style="margin:0">Nothing yet. Ask Coach something and it shows up here.</p>`}</div>`},
+       ${x.error?`<span class="sm c-danger" style="line-height:1.45">${esc(x.error.msg)}${x.error.detail&&!String(x.error.msg).includes(String(x.error.detail).slice(0,40))?` (${esc(String(x.error.detail).slice(0,200))})`:''}</span>`:`<span class="sm" style="white-space:pre-wrap;line-height:1.5">${esc(flat(x.answer).slice(0,1500))}</span>`}</div>`).join(''):`<p class="muted" style="margin:0">Nothing yet. Ask the coach something and it shows up here.</p>`}</div>`},
   inc(){const n=ui.incName||'', cur=stepFor(n), u=U(), opts=u==='lb'?[2.5,5,10,15,20]:[1,1.25,2,2.5,4.5,5,7,10];
     return sheetHead(esc(n),'Weight jump')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">How much the weight goes up by on this machine.</p>
      ${!hasInc(n)&&learnedStep(n)?`<p class="sm" style="margin:0;line-height:1.5"><span class="c-lime">Learned from your logs: ${learnedStep(n)} ${u}.</span> Pick another if that’s wrong.</p>`:''}

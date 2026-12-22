@@ -8,13 +8,13 @@ const TRAIN_L={exp:{new:'Under 6 months',mid:'6–24 months',adv:'2+ years'},goa
 function phaseShort(ph){return ph.key==='block'?`Week ${ph.wk} of ${ph.len} · ${ph.len-ph.wk>0?`lighter week in ${ph.len-ph.wk+1} weeks`:'lighter week next'}`:ph.key==='deload'?'Lighter week now':'Steady, same effort every week'}
 function stepper(a,k,val,unit,step,label){return `<div class="mini-step"><button class="tap" data-a="${a}" data-d="${-step}" aria-label="Less ${label}">${I('minus',16)}</button><label class="ms-in"><input class="tn" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" data-num="int" data-c="msSet" data-k="${k}" value="${val}" aria-label="${label}"><span>${unit}</span></label><button class="tap" data-a="${a}" data-d="${step}" aria-label="More ${label}">${I('plus',16)}</button></div>`}
 function viewProfile(){
-  const p=S.profile, w=curWeight(), t=todayISO(), st=streaks(), tr=p.train, pg=prog(), ph=phaseNow(), c=C(), k=getKey();
+  const p=S.profile, w=curWeight(), t=todayISO(), st=streaks(), tr=p.train, pg=prog(), ph=phaseNow(), c=C(), k=aiOn();
   const bmi=w&&p.height?w/((p.height/100)**2):null;
   const bestVol=S.sessions.reduce((m,s)=>Math.max(m,sessVol(s)),0);
   const n30=S.sessions.filter(s=>diffDays(s.date,t)<30&&s.date<=t).length;
   const c30=Math.min(100,Math.round(n30/(p.freq*30/7)*100));
   const about=tr?[TRAIN_L.goal[tr.goal],TRAIN_L.exp[tr.exp],TRAIN_L.where[tr.where]&&`${TRAIN_L.where[tr.where]}, ${tr.mins||60} min`].filter(Boolean).join(' · '):'Goal, experience and where you train';
-  const coachSub=!c.on?'Off':k?`On · ${modelName()}`:'Add a free key to start';
+  const coachSub=!c.on?'Off':k?(useSonnet()?'On · Sonnet':'On'):aiOffTxt();
   return `<div class="prof"><div class="avatar-l" aria-hidden="true">${(p.name||'').trim()?esc(p.name.trim().charAt(0).toUpperCase()):I('user',26)}</div><div class="grow"><div class="sm muted">Training ${p.freq} day${p.freq===1?'':'s'} a week</div><h1>${esc(p.name||'Add your name')}</h1></div><button class="icon-round tap" data-a="editProfile" aria-label="Edit profile">${I('pencil',18)}</button></div>
 
   <section class="card">
@@ -32,18 +32,18 @@ function viewProfile(){
 
   <div class="sec"><h2>Settings</h2></div>
   <section class="grp">
+   ${LINK3('openAccount','','user','Account',esc(accOn()?`${ACC.plan==='plus'?'Plus':'Free'} · ${ACC.newer?'choose which data to keep':ACC.bkErr?'not saved online yet':ACC.saved?'saved online '+ago(ACC.saved):'saving online'}`:'Not signed in'))}
    ${LINK3('openSettings','train','dumbbell','Training',esc([`${p.freq} days a week`,ph.key==='block'?`Week ${ph.wk} of ${ph.len}`:ph.key==='deload'?'Lighter week':'Steady'].join(' · ')))}
    ${LINK3('openSettings','food','food','Food',esc(`${fnum(foodS().goals.kcal)} kcal a day · shake ${fnum(foodS().shake.p)} g protein`))}
-   ${LINK3('openSettings','coach','coach','Coach',esc(c.on&&k?'AI coach on':noAI()?'Built-in coach':p.tier?'Built-in coach · AI not on yet':'Built-in coach · AI optional'))}
-   ${p.tier?LINK3('openTier','','star','Free or Plus',p.tier==='plus'?'You picked Plus':'You’re on Free'):''}
+   ${LINK3('openSettings','coach','coach','Coach',c.on&&k?'AI coach on':'Built-in coach')}
    ${LINK3('openSettings','app','phone','App',esc([S.settings.unit,S.settings.theme==='auto'?'Auto theme':S.settings.theme==='dark'?'Dark':'Light',isNative()&&S.settings.remind&&S.settings.remind.on?'Reminder '+remFmt(S.settings.remind.time):''].filter(Boolean).join(' · ')))}
    ${LINK3('openSettings','data','data','Data','Backup, restore, updates')}
   </section>`;
 }
 function profSettings(sec){
-  const p=S.profile, tr=p.train, pg=prog(), ph=phaseNow(), c=C(), k=getKey();
+  const p=S.profile, tr=p.train, pg=prog(), ph=phaseNow(), c=C(), k=aiOn();
   const about=tr?[TRAIN_L.goal[tr.goal],TRAIN_L.exp[tr.exp],TRAIN_L.where[tr.where]&&`${TRAIN_L.where[tr.where]}, ${tr.mins||60} min`].filter(Boolean).join(' · '):'Goal, experience and where you train';
-  const coachSub=!c.on?'Off':k?`On · ${modelName()}`:'Add a free key to start';
+  const coachSub=!c.on?'Off':k?(useSonnet()?'On · Sonnet':'On'):aiOffTxt();
   const all=`  <div class="sec"><h2>Training</h2></div>
   <section class="grp">
    ${LINK('setupOpen','Your profile',esc(about)+(tr&&tr.protect?`<br>Protect: ${esc(tr.protect)}`:''),tr?'':'Set up')}
@@ -62,12 +62,12 @@ function profSettings(sec){
    ${LI('Always ask before saving','Off: a clear photo of your scale saves in one tap',SWITCH('foodAskToggle',!!foodS().askFirst,'Always ask before saving'))}
   </section>
   <div class="sec" id="coach-settings"><h2>Coach</h2></div>
-  <p class="set-intro">The built-in coach is free and works offline.${noAI()?'':' Turn on AI for more detailed advice.'}</p>
+  <p class="set-intro">The built-in coach is free and works offline.${noAI()?' Plus adds AI.':''}</p>
   <section class="grp">
    ${devOn()?`<div class="li col"><div class="lt"><b>Who coaches your sets</b><span>Both calls are logged either way, so the built-in coach keeps learning</span></div>
     <div class="mode-opts" role="group" aria-label="Coach mode">${[['ai','AI','Every set'],['hybrid','Hybrid','AI for unusual sets'],['builtin','Built-in','No AI, offline']].map(([v,l,d])=>`<button class="tap" aria-pressed="${coachMode()===v}" data-a="setCoachMode" data-v="${v}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
-    ${coachMode()!=='builtin'&&!(c.on&&k)?`<span class="sm muted">AI needs Coach on and a key. Until then the built-in coach runs everything. <button class="link tap" data-a="openCoachSet">Add a key</button></span>`:''}</div>`:''}
-   ${noAI()?LINK('openTier','AI coach','Part of Plus'):LINK('openCoachSet','AI coach',esc(coachSub))}
+    ${coachMode()!=='builtin'&&!(c.on&&k)?`<span class="sm muted">This needs Plus and the AI coach turned on. Until then the built-in coach runs everything.</span>`:''}</div>`:''}
+   ${noAI()?LINK('openTier','AI coach',esc(aiOffTxt())):LINK('openCoachSet','AI coach',esc(coachSub))}
    ${(S.coachLog||[]).length?LINK('openLog','Coach messages','',`${S.coachLog.length}`):''}
   </section>
 
@@ -83,10 +83,8 @@ function profSettings(sec){
 
   <div class="sec"><h2>Data</h2></div>
   <section class="grp">
-   ${LI('Share my training data','Off unless you turn it on. Sends your workouts and body weight to Flowfit to improve the coach.',SWITCH('trackToggle',trackOn(),'Share my training data'))}
-   ${devOn()&&trackOn()?sheetLine():''}
    ${devOn()?LI('Slow-motion logo','Plays the opening animation 3× slower',SWITCH('splashSlowToggle',!!S.settings.splashSlow,'Slow-motion logo')):''}
-   <div class="dev-tap" data-a="devTap">${updLine()}</div>${devOn()?'<p class="hint sm muted">Developer options are on. Tap App version 7 times to turn them off.</p>':''}
+   ${DEV?`<div class="dev-tap" data-a="devTap">${updLine()}</div>`:updLine()}${devOn()?'<p class="hint sm muted">Developer options are on. Tap App version 7 times to turn them off.</p>':''}
    ${LINK('openDataSet','Backup and restore','Save or bring back all your data')}
   </section>`;
   const parts=all.split(/(?=<div class="sec")/).filter(x=>x.trim()),i={train:0,food:1,coach:2,app:3,data:4}[sec]||0;
