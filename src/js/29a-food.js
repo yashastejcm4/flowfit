@@ -31,7 +31,7 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
   if(u.mode==='live'||u.mode==='starting'){
     card=`<div class="fd-card fd-cam"><video id="foodVid" class="fd-vid${u.playing?' on':''}" playsinline muted autoplay></video>
       <div class="fd-load" aria-live="polite"><i></i>Starting camera…</div>
-      <div class="fd-guide" aria-hidden="true"></div><span class="fd-hint" id="fdHint">${camHint()}</span>
+      <div class="fd-guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="fd-hint" id="fdHint">${camHint()}</span>
       ${flashBtn()}<button class="fd-x tap" data-a="foodClose" aria-label="Close camera">${I('x',18)}</button></div>`;
     actions=`<div class="fd-shoot"><button class="fd-side tap" data-a="foodGallery" aria-label="Pick a photo">${I('image',22)}</button>
       <button class="fd-shutter tap" data-a="foodShoot" aria-label="Take photo"><i></i></button>${tarePill(u)}</div>${tareRow(u)}`;
@@ -84,11 +84,49 @@ function fdTotals(T,G){
 const fdTime=x=>x.at?new Date(x.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase():'';
 function fdTile(x){const t=FD_TH.get(x.id);if(t)return `<img src="${t}" alt="">`;if(x.th)fdThumbLoad(x.id);
   return I(x.src==='shake'?'cup':x.src==='photo'?'image':'food',26)}
-function fdCard(x){return `<button class="fdc tap" data-a="foodEdit" data-id="${x.id}" aria-label="${esc(x.name)}, ${fnum(x.p)} g protein, ${fnum(x.kcal)} kcal, ${fnum(x.c)} g carbs, ${fnum(x.f)} g fat. Edit">
+function fdCard(x){const open=ui.fdOpen===x.id;return `<div class="fdc${open?' open':''}" data-id="${x.id}">
+  <button class="fdc-h" data-a="foodOpen" data-id="${x.id}" aria-expanded="${open}" aria-label="${esc(x.name)}, ${fnum(x.p)} g protein, ${fnum(x.kcal)} kcal, ${fnum(x.c)} g carbs, ${fnum(x.f)} g fat. ${open?'Close':'Open to change it'}">
   <span class="fdc-th" data-th="${x.id}">${fdTile(x)}</span>
   <span class="fdc-bd"><span class="fdc-r1"><b>${esc(x.name)}</b><time>${fdTime(x)}</time></span>
    <span class="fdc-p">${I('protein',20)}<b>${fnum(x.p)}</b><small>g protein</small></span>
-   <span class="fdc-m"><span>${I('kcal',14)}${fnum(x.kcal)}<em>kcal</em></span><span>${I('carbs',14)}${fnum(x.c)}<em>g</em></span><span>${I('fat',14)}${fnum(x.f)}<em>g</em></span></span></span></button>`}
+   <span class="fdc-m"><span>${I('kcal',14)}${fnum(x.kcal)}<em>kcal</em></span><span>${I('carbs',14)}${fnum(x.c)}<em>g</em></span><span>${I('fat',14)}${fnum(x.f)}<em>g</em></span></span></span></button>${open?fdMore(x):''}</div>`}
+
+/* ---- a logged food opens where it is: tap the card, change what's wrong, tap it again. Every change counts at once ----
+   x.parts = the ingredients the AI saw: [{n:name, g:grams, k,p,c,f per 100 g}]. x.adj = what was typed over the sum of them. */
+const FDK=['kcal','p','c','f'],fdPer=(q,k)=>+q[k==='kcal'?'k':k]||0;
+const fdSum=(L,k)=>L.reduce((s,q)=>s+fdPer(q,k)*q.g/100,0);
+const fdStepG=g=>g<30?5:g<150?10:20;
+function fdCalc(x){if(!x.parts)return;x.g=Math.round(x.parts.reduce((s,q)=>s+q.g,0));FDK.forEach(k=>{x[k]=x.g?Math.max(0,Math.round(fdSum(x.parts,k)+((x.adj||{})[k]||0))):0})}
+const fdStep=(id,i,g,what)=>`<span class="fdx-st"><button class="tap" data-a="foodPart" data-id="${id}" data-i="${i}" data-d="-1" aria-label="Less ${esc(what)}" ${g<=0?'disabled':''}>${I('minus',14)}</button><label><input inputmode="numeric" data-num="int" data-fp="${i}" data-id="${id}" value="${fnum(g).replace(/,/g,'')}" aria-label="${esc(what)}, grams"><em>g</em></label><button class="tap" data-a="foodPart" data-id="${id}" data-i="${i}" data-d="1" aria-label="More ${esc(what)}">${I('plus',14)}</button></span>`;
+function fdMore(x){const L=x.parts||[],many=L.length>1,saved=mineList().some(m=>m.name.toLowerCase()===String(x.name).toLowerCase());
+  const num=(k,l)=>`<label class="fdx-n"><span>${l}</span><span class="fd-in"><input inputmode="numeric" data-num="int" data-fk="${k}" data-id="${x.id}" value="${Math.round(+x[k]||0)}"></span></label>`;
+  return `<div class="fdx"><label class="fdx-name"><span class="sr">Food name</span><span class="fd-in"><input data-fk="name" data-id="${x.id}" value="${esc(x.name)}" maxlength="60" enterkeyhint="done"></span></label>
+   ${many?`<div class="fdx-l"><span>Ingredients</span><b class="tn">${fnum(x.g)} g</b></div>${L.map((q,i)=>`<div class="fdx-r${q.g<=0?' off':''}"><span>${esc(q.n)}</span>${fdStep(x.id,i,q.g,q.n)}</div>`).join('')}`
+     :`<div class="fdx-r"><span>Weight</span>${fdStep(x.id,-1,x.g||0,'weight')}</div>`}
+   <div class="fdx-g">${num('p','Protein')}${num('kcal','Calories')}${num('c','Carbs')}${num('f','Fat')}</div>
+   <div class="fdx-b"><button class="tap fdx-del" data-a="foodDel" data-id="${x.id}">${I('trash',15)}<span>Delete</span></button>${x.g?`<button class="tap${saved?' on':''}" data-a="foodKeep" data-id="${x.id}">${I(saved?'check':'plus',15)}<span>${saved?'In My foods':'Add to My foods'}</span></button>`:''}<button class="tap fdx-ok" data-a="foodOpen" data-id="${x.id}">Done</button></div></div>`}
+const fdItem=id=>foodS().items.find(y=>y.id===id);
+/* the card's edge moves together with the cards under it: opening uncovers the new part, closing covers it again */
+function fdFlow(change){const H=new Map(),on=MO.on()&&ui.view==='food';
+  if(on)document.querySelectorAll('#fdList .fdc').forEach(e=>H.set(e.dataset.id,[e.offsetHeight,e.classList.contains('open')?e.querySelector('.fdx').cloneNode(true):null]));
+  const y0=scrollY;change();if(!on)return;const T={duration:340,easing:MO.ease},dy=scrollY-y0;
+  /* the page got shorter and moved: everything above the cards glides along too */
+  if(Math.abs(dy)>1)document.querySelectorAll('#main .vsec>header,#fdTop,#fdList>.flabel').forEach(e=>e.animate([{translate:`0 ${dy}px`},{translate:'0 0'}],T));
+  document.querySelectorAll('#fdList .fdc').forEach(e=>{const h=H.get(e.dataset.id);if(!h)return;const d=e.offsetHeight-h[0];if(Math.abs(d)<24)return;
+    if(d>0){e.animate([{clipPath:`inset(0 0 ${d}px 0 round 18px)`},{clipPath:'inset(0 0 0 0 round 18px)'}],T);const m=e.querySelector('.fdx');if(m)m.animate([{opacity:0},{opacity:1}],{duration:240,delay:60,easing:'ease-out',fill:'backwards'})}
+    else if(h[1]){const g=document.createElement('div');g.className='fdc-ghost';g.setAttribute('aria-hidden','true');g.inert=true;g.style.height=h[0]+'px';h[1].style.marginTop=e.offsetHeight+'px';h[1].querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));g.appendChild(h[1]);e.appendChild(g);
+      h[1].animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'});g.animate([{clipPath:'inset(0 0 0 0 round 18px)'},{clipPath:`inset(0 0 ${-d}px 0 round 18px)`}],{...T,fill:'forwards'}).onfinish=()=>g.remove()}})}
+/* an open card that would end under the bottom bar comes up into view, never higher than its own top */
+function fdSee(id){const e=document.querySelector(`#fdList .fdc[data-id="${id}"]`),n=document.querySelector('.navbar');if(!e||!n)return;const r=e.getBoundingClientRect(),low=r.bottom-(n.getBoundingClientRect().top-14),up=Math.min(low,r.top-18);if(up>4)window.scrollBy({top:up,behavior:MO.on()?'smooth':'auto'})}
+let fdWas=null;
+function fdShut(){const id=ui.fdOpen,w=fdWas,x=id&&fdItem(id);ui.fdOpen=null;fdWas=null;
+  if(x&&w&&JSON.stringify(w)!==JSON.stringify(x))toast(`${x.name} updated`,()=>{const y=fdItem(id);if(!y)return;Object.keys(y).forEach(k=>{if(!(k in w))delete y[k]});Object.assign(y,JSON.parse(JSON.stringify(w)));save();render()})}
+/* grams of one ingredient (i), or of the whole food (-1) */
+function fdSetG(x,i,g){g=Math.max(0,Math.min(5000,Math.round(g)));
+  if(i>=0){if(!x.parts||!x.parts[i])return;x.parts[i].g=g;fdCalc(x)}
+  else if(x.parts&&x.parts.length===1){x.parts[0].g=g;fdCalc(x)}
+  else{const b=ui.fdBase&&ui.fdBase.id===x.id?ui.fdBase:(ui.fdBase={id:x.id,g:x.g,v:FDK.map(k=>+x[k]||0)});if(b.g>0)FDK.forEach((k,n)=>{x[k]=Math.round(b.v[n]*g/b.g)});else if(g)b.g=0;x.g=g}
+  save();render()}
 
 /* ---- food thumbnails: a 192 px square JPEG (~10 KB) kept on this phone in its own small database,
    never in the main app data (that has a few-MB limit) and never sent anywhere. The full photo isn't kept. ---- */
@@ -114,7 +152,7 @@ const flashMode=()=>(S.settings&&S.settings.flash)||'auto';
 const FLASH_L={auto:'Auto',on:'On',off:'Off'};
 function flashBtn(){const t=ui.torch||{},m=flashMode();if(!t.ok)return '';
   return `<button class="fd-flashb tap${t.on?' lit':''}" id="fdFlash" data-a="foodFlash" aria-label="Flash: ${FLASH_L[m]}">${I(m==='off'?'flashOff':'flash',18)}<span>${FLASH_L[m]}</span></button>`}
-function camHint(){const t=ui.torch||{};return t.dark&&!t.on?'Too dark. Turn on a light or use the flash':t.dark&&t.on&&flashMode()==='auto'?'Low light, flash on':'Keep the scale number in the photo'}
+function camHint(){const t=ui.torch||{};return t.dark&&!t.on?'Too dark. Use the flash':t.dark&&t.on&&flashMode()==='auto'?'Low light, flash on':'Keep the scale in the photo'}
 function camUi(){const b=$('#fdFlash'),h=$('#fdHint');if(h)h.textContent=camHint();
   if(b)b.outerHTML=flashBtn();else{const x=$('.fd-cam .fd-x');if(x&&(ui.torch||{}).ok)x.insertAdjacentHTML('beforebegin',flashBtn())}}
 function torchSet(on){const t=ui.torch;if(!t||!t.track||!t.ok)return;t.on=!!on;t.track.applyConstraints({advanced:[{torch:!!on}]}).catch(()=>{t.on=false;camUi()});camUi()}
@@ -167,12 +205,13 @@ function foodParse(t,tare){const txt=String(t||''),m=txt.match(/\{[\s\S]*\}/);if
   const mm=j.mine&&mineList().find(x=>x.name.toLowerCase()===String(j.mine).toLowerCase()),useM=mm&&!j.mixed;
   /* parts: each ingredient with its own grams and per-100 g values. Their grams are rescaled to the real weight,
      so a watery dish (bhel, chaat, curry) is never priced as if it were all dry mix */
-  const parts=(Array.isArray(j.parts)?j.parts:[]).map(x=>({g:Math.max(0,+(x&&x.grams)||0),p:(x&&x.per100)||{}})).filter(x=>x.g>0),pg=parts.reduce((s,x)=>s+x.g,0);
+  const parts=(Array.isArray(j.parts)?j.parts:[]).map(x=>({n:String((x&&x.name)||'').slice(0,40),g:Math.max(0,+(x&&x.grams)||0),p:(x&&x.per100)||{}})).filter(x=>x.g>0),pg=parts.reduce((s,x)=>s+x.g,0);
   const P=useM?{kcal:mm.kcal,protein:mm.p,carbs:mm.c,fat:mm.f}
     :pg>0?Object.fromEntries(['kcal','protein','carbs','fat'].map(k=>[k,parts.reduce((s,x)=>s+Math.max(0,+x.p[k]||0)*x.g,0)/pg]))
     :(j.per100||{}),per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
   const legacy=!j.per100&&!pg&&!useM,n=k=>Math.max(0,Math.round((+j[k]||0)*(raw?g/raw:1)));
   const res={name:String(j.name||'').slice(0,60),g,kcal:legacy?n('kcal'):tot('kcal'),p:legacy?n('protein'):tot('protein'),c:legacy?n('carbs'):tot('carbs'),f:legacy?n('fat'):tot('fat'),meal:mealNow()};
+  if(pg>0&&!useM&&g>0)res.parts=parts.map(x=>({n:x.n||'Food',g:Math.round(x.g*g/pg),k:Math.max(0,+x.p.kcal||0),p:Math.max(0,+x.p.protein||0),c:Math.max(0,+x.p.carbs||0),f:Math.max(0,+x.p.fat||0)}));
   const issue=FOOD_ISSUE[j.issue]||'';
   const w=bad?`Check the tare: the scale reads ${raw} g but the tare is ${tare} g.`:useT?`Scale ${raw} g − tare ${tare} g = ${g} g.`:scale?`Scale read: ${g} g.`:'Weight estimated, check it.'+(tare?' No scale in the photo, so the tare wasn\'t used.':'');
   const how=issue?issue:w+(mm?` Used your label: ${mm.name}.`:'')+(j.mixed?' Mixed plate, so the split is a guess.':'');
@@ -199,14 +238,14 @@ async function foodRead(img,text){
   if(tare){const F=foodS();F.tares=[tare,...(F.tares||[]).filter(n=>n!==tare)].slice(0,3);save()}
   try{const r=await foodAsk(img,text,tare);if(foodUi()!==u)return;const tl=r.tare?` (scale ${r.raw} − tare ${r.tare})`:'';
     if(img&&r.sure&&!foodS().askFirst){const it=foodAdd({...r.res,src:'photo',mine:r.mine||undefined}),k0=foodTotals(foodToday()).p-it.p;fdThumbSave(it,img);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);
-      toast(`Logged · ${it.name} ${it.g} g${r.tare?` (−${r.tare} g plate)`:''} · ${it.kcal} kcal`,()=>{foodS().items=foodS().items.filter(x=>x.id!==it.id);save();ui.food={mode:'result',img,res:{...r.res},note:r.note};render()},'Edit');ev('food-ai',`${it.name} ${it.g} g ${it.kcal} kcal (photo, auto)${tl}`);return}
+      toast(`Logged · ${it.name} ${it.g} g${r.tare?` (−${r.tare} g plate)`:''} · ${it.kcal} kcal`,()=>{if(ui.fdOpen!==it.id)act.foodOpen({id:it.id})},'Edit');ev('food-ai',`${it.name} ${it.g} g ${it.kcal} kcal (photo, auto)${tl}`);return}
     u.mode='result';u.res=r.res;u.note=r.note;u.mine=r.mine||'';ev('food-ai',`${r.res.name||'(nothing read)'} ${r.res.g} g ${r.res.kcal} kcal${img?' (photo)':' (typed)'}${tl}${r.issue?' · '+r.note.slice(0,80):''}`)}
   catch(e){if(foodUi()!==u)return;u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=e&&e.code==='offline'?'No connection. Type the numbers, or retake it when you’re online.':e&&(e.code==='rate'||e.code==='nokey')?e.message+' Type the numbers for now.':'Couldn’t read that one. Type the numbers, or retake it.';ev('food-ai-error',String(e&&e.message||e).slice(0,120))}
   fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});
 }
 /* change the weight → scale the numbers with it */
-function foodRescale(newG){const u=foodUi(),r=u.res;if(!r||!r.g||!newG||newG===r.g)return;const k=newG/r.g;['kcal','p','c','f'].forEach(x=>{r[x]=Math.round((+r[x]||0)*k)});r.g=newG;render()}
-function foodAdd(x,undoable){const it={id:uid(),date:todayISO(),at:Date.now(),meal:x.meal||mealNow(),name:x.name||'Food',g:+x.g||0,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0,src:x.src||'manual'};if(x.mine)it.mine=x.mine;
+function foodRescale(newG){const u=foodUi(),r=u.res;if(!r||!r.g||!newG||newG===r.g)return;const k=newG/r.g;['kcal','p','c','f'].forEach(x=>{r[x]=Math.round((+r[x]||0)*k)});if(r.parts)r.parts.forEach(q=>{q.g=Math.round(q.g*k)});r.g=newG;render()}
+function foodAdd(x,undoable){const it={id:uid(),date:todayISO(),at:Date.now(),meal:x.meal||mealNow(),name:x.name||'Food',g:+x.g||0,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0,src:x.src||'manual'};if(x.mine)it.mine=x.mine;if(x.parts&&x.parts.length){it.parts=x.parts;it.adj={};FDK.forEach(k=>{it.adj[k]=Math.round((it[k]-fdSum(it.parts,k))*10)/10})}
   foodS().items.push(it);save();return it}
 
 SHEETS.foodGoals=function(){const G=foodS().goals,sh=foodS().shake,f=(id,l,v,s)=>`<label class="fd-f"><span>${l}</span><span class="fd-in"><input id="${id}" inputmode="decimal" value="${v}"><em>${s}</em></span></label>`;
@@ -235,9 +274,13 @@ Object.assign(act,{
     if(x.g&&(x.p>x.g||x.c>x.g||x.f>x.g)){toast('Protein, carbs or fat is more than the food’s weight. Check the numbers.');return}
     if(x.kcal&&macroK>x.kcal*1.5+40){toast(`Those macros add up to about ${fnum(macroK)} kcal, not ${fnum(x.kcal)}. Check the numbers.`);return}
     if(u.editId){const F=foodS(),it=F.items.find(y=>y.id===u.editId);if(it){const old={...it};Object.assign(it,{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f});save();ui.food={mode:null};buzz(12);fdMorph(()=>render());toast(`${x.name} updated`,()=>{Object.assign(it,old);save();render()})}return}
-    const k0=foodTotals(foodToday()).p,it=foodAdd({...x,mine:u.mine||undefined});if(u.img)fdThumbSave(it,u.img);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
+    const k0=foodTotals(foodToday()).p,it=foodAdd({...x,mine:u.mine||undefined,parts:u.res&&u.res.parts&&Math.abs(u.res.g-x.g)<2?u.res.parts:undefined});if(u.img)fdThumbSave(it,u.img);ui.food={mode:null};buzz(20);fdMorph(()=>render(),{to:'.fd-photo'});fdCount(k0,180);toast(`${x.name} saved`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
   foodShake(){const s=foodS().shake,n=+s.scoops||1,k0=foodTotals(foodToday()).p,it=foodAdd({name:s.name+(n===1?'':` · ${n} scoops`),g:Math.round((s.g||0)*n),kcal:Math.round(s.kcal*n),p:Math.round(s.p*n),c:Math.round(s.c*n),f:Math.round(s.f*n),src:'shake'});buzz(15);render();fdCount(k0,0);toast(`Logged · ${it.name} · ${it.p} g protein`,()=>{const F=foodS();F.items=F.items.filter(y=>y.id!==it.id);save();render()})},
-  foodDel(d){const F=foodS(),x=F.items.find(y=>y.id===d.id);if(!x)return;F.items=F.items.filter(y=>y.id!==d.id);save();if(ui.food&&ui.food.editId===d.id){ui.food={mode:null};fdMorph(()=>render())}else render();toast(`${x.name} deleted`,()=>{F.items.push(x);save();render()})},
+  foodDel(d){const F=foodS(),x=F.items.find(y=>y.id===d.id);if(!x)return;F.items=F.items.filter(y=>y.id!==d.id);if(ui.fdOpen===d.id){ui.fdOpen=null;fdWas=null}save();if(ui.food&&ui.food.editId===d.id){ui.food={mode:null};fdMorph(()=>render())}else render();toast(`${x.name} deleted`,()=>{F.items.push(x);save();render()})},
+  foodOpen(d){const x=fdItem(d.id);if(!x)return;buzz(6);const a=document.activeElement;if(a&&a.blur&&a.closest&&a.closest('.fdx'))a.blur();
+    fdFlow(()=>{const was=ui.fdOpen;if(was)fdShut();ui.fdBase=null;if(was!==d.id){ui.fdOpen=d.id;fdWas=JSON.parse(JSON.stringify(x))}render()});if(ui.fdOpen)setTimeout(()=>fdSee(ui.fdOpen),30)},
+  foodPart(d){const x=fdItem(d.id),i=+d.i;if(!x)return;const g=i>=0?x.parts[i].g:x.g||0,s=fdStepG(+d.d<0?g-1:g);buzz(6);fdSetG(x,i,+d.d<0?Math.ceil(g/s-1)*s:Math.floor(g/s+1)*s)},
+  foodKeep(d){const x=fdItem(d.id);if(!x||!x.g)return;const k=100/x.g,r=n=>Math.round((+n||0)*k*10)/10;mineSave({name:x.name,kcal:Math.round(x.kcal*k),p:r(x.p),c:r(x.c),f:r(x.f)});buzz(10);render();toast(`${x.name} saved. Next time it uses these numbers.`)},
   foodEdit(d){const x=foodS().items.find(y=>y.id===d.id);if(!x)return;ui.food={mode:'result',editId:x.id,res:{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f,meal:x.meal},note:x.g?'Change the weight and everything else follows.':''};buzz(6);fdMorph(()=>render());scrollTo({top:0,behavior:'smooth'})},
   foodRemember(){const u=foodUi(),g=id=>(($('#'+id)||{}).value||'').trim(),n=id=>Math.max(0,parseFloat(g(id))||0),w=n('fd_g'),name=g('fd_name');
     if(!name){toast('Give the food a name first');return}if(!w){toast('Add the weight so it can work out per 100 g');return}
@@ -251,6 +294,9 @@ Object.assign(act,{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t&&t.id==='foodFile'&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>foodShot(shrinkImg(im,im.naturalWidth,im.naturalHeight));im.src=fr.result};fr.readAsDataURL(t.files[0])}
+  if(t&&t.dataset&&t.dataset.id&&(t.dataset.fp!=null||t.dataset.fk)){const x=fdItem(t.dataset.id);if(x){if(t.dataset.fp!=null)fdSetG(x,+t.dataset.fp,+t.value||0);
+    else if(t.dataset.fk==='name'){x.name=t.value.trim()||x.name;save();render()}
+    else{const k=t.dataset.fk;x[k]=Math.max(0,Math.round(+t.value||0));ui.fdBase=null;if(x.parts){x.adj=x.adj||{};x.adj[k]=x[k]-fdSum(x.parts,k)}save();render()}}}
   if(t&&t.id==='fd_g'){foodRescale(Math.round(parseFloat(t.value)||0))}
   if(t&&t.id==='fd_tare'){const u=foodUi();u.tare=Math.max(0,Math.min(5000,Math.round(parseFloat(t.value)||0)));if(u.tare&&!u.tareOpen)u.tareOpen=true;tareSync()}
 });

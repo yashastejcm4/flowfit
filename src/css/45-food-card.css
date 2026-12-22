@@ -1,0 +1,33 @@
+/* ===== Food: a logged food opens where it is (js: fdMore in 29a-food.js) ===== */
+#main .fdc{display:block;position:relative;padding:0}
+html:root:root:root #main .fdc:active{transform:none!important}
+.fdc-h{display:flex;gap:12px;width:100%;padding:10px;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.fdx{padding:2px 12px 12px}
+.fdx .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fdx-name{display:block;margin-bottom:10px}
+.fdx-l{display:flex;justify-content:space-between;align-items:baseline;padding:6px 2px 2px;font-size:13px;color:var(--muted)}
+.fdx-l b{font-weight:600;color:var(--fg)}
+.fdx-r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding-left:2px;font-size:15px}
+.fdx-r+.fdx-r{border-top:1px solid var(--g-line)}
+.fdx-r>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdx-r.off>span:first-child{color:var(--faint);text-decoration:line-through}
+.fdx-st{display:flex;align-items:center;flex:none}
+.fdx-st button{width:44px;height:44px;border:0;padding:0;background:none;display:grid;place-items:center;color:var(--fg);border-radius:50%}
+.fdx-st button svg{box-sizing:content-box;padding:9px;border-radius:50%;background:var(--g-tint)}
+.fdx-st button:disabled{opacity:.3}
+.fdx-st label{display:flex;align-items:baseline;justify-content:center;width:62px;font-weight:600;font-variant-numeric:tabular-nums}
+.fdx-st input{width:36px;height:40px;padding:0;border:0;background:none;color:var(--fg);font:inherit;text-align:right;outline:none;border-radius:8px}
+.fdx-st em{font-style:normal;font-weight:400;font-size:13px;color:var(--muted);margin-left:3px}
+.fdx-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.fdx-n{font-size:12px;color:var(--muted)}.fdx-n>span:first-child{display:block;margin:0 0 5px 2px}
+.fdx-n .fd-in{padding:0 4px}.fdx-n input{text-align:center}
+.fdx-b{display:flex;align-items:center;gap:4px;margin:10px -4px -4px}
+.fdx-b button{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px;border:0;background:none;border-radius:999px;font:inherit;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.fdx-b .fdx-ok{margin-left:auto;padding:0 20px;height:40px;background:var(--fg);color:var(--bg);font-weight:600}
+.fdx-b .on{color:var(--accent-fg)}
+.fdc-ghost{position:absolute;inset:0 0 auto;border-radius:18px;background:var(--g-glass);pointer-events:none;overflow:hidden}
+/* camera: nothing covers the bottom, where the scale's number is. The hint sits at the top, and only the corners are marked */
+.fd-guide{inset:66px 18px 18px;border:0!important}
+.fd-guide i{position:absolute;width:26px;height:26px;border:2.5px solid rgba(255,255,255,.85);border-right:0;border-bottom:0;border-radius:10px 0 0 0;left:0;top:0}
+.fd-guide i:nth-child(2){left:auto;right:0;transform:rotate(90deg)}.fd-guide i:nth-child(3){top:auto;bottom:0;transform:rotate(-90deg)}.fd-guide i:nth-child(4){left:auto;right:0;top:auto;bottom:0;transform:rotate(180deg)}
+.fd-cam .fd-hint{top:17px!important;bottom:auto!important;max-width:calc(100% - 180px)!important;white-space:nowrap}
