@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Flowfit photo test</title>
+<style>
+:root{color-scheme:light dark;--bg:#eceee8;--card:#fff;--fg:#14160f;--mut:#5d6156;--well:#eef0ea;--line:#dfe2d9;--ac:#dcf25b;--ink:#14160f;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0c09;--card:#171913;--fg:#f2f4ec;--mut:#9da194;--well:#22251d;--line:#2a2d24;--bad:#ff8a80}}
+:root[data-theme=dark]{--bg:#0b0c09;--card:#171913;--fg:#f2f4ec;--mut:#9da194;--well:#22251d;--line:#2a2d24;--bad:#ff8a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 16px 48px}h1{font-size:26px;line-height:1.2;margin:0 0 4px;font-weight:700;letter-spacing:-.02em}h2{font-size:14px;font-weight:500;color:var(--mut);margin:28px 0 10px}
+p{margin:0}.m{color:var(--mut)}.card{background:var(--card);border-radius:22px;padding:16px}.sum{margin-top:18px}
+.sum b{font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.g strong{display:block;font-size:18px;font-variant-numeric:tabular-nums}.g span{font-size:12px;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ph{position:relative;aspect-ratio:1;border-radius:18px;background:var(--well);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;overflow:hidden;cursor:pointer}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.ph:focus-within{outline:2px solid var(--fg);outline-offset:2px}.ph span{font-size:13px;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.row input{width:96px;height:44px;border:0;border-radius:12px;background:var(--well);color:var(--fg);font:600 16px Inter,system-ui,sans-serif;text-align:center}
+button{font:600 15px Inter,system-ui,sans-serif;border:0;border-radius:999px;min-height:50px;cursor:pointer;color:var(--fg);background:var(--well)}button.go{width:100%;margin-top:14px;background:var(--ac);color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+#msg{margin-top:12px;font-size:14px}#msg.bad{color:var(--bad)}.it{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.it:first-child{border:0}.it div{flex:1;min-width:0}.it strong{display:block;overflow-wrap:anywhere}.it small{color:var(--mut);font-size:13px}.it em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}.it button{min-height:44px;width:44px;background:none;color:var(--mut);font-size:20px}
+</style></head><body><main>
+<h1>Photo test</h1><p class="m">Two photos of the same meal: one without a scale, one on it. This shows how far off Haiku really is.</p>
+<section class="card sum" id="sum"></section>
+<h2>New meal</h2>
+<section class="card"><div class="two"><label class="ph" id="a"><strong>1. No scale</strong><span>Whole plate, from slightly above</span><input type="file" accept="image/*" aria-label="Photo without a scale"></label><label class="ph" id="b"><strong>2. On the scale</strong><span>The number must be readable</span><input type="file" accept="image/*" aria-label="Photo on the scale"></label></div>
+<div class="row"><label for="tare">Empty plate weighs<br><small class="m">Leave empty if the scale was zeroed</small></label><input id="tare" inputmode="numeric" placeholder="0 g"></div>
+<button class="go" id="go" disabled>Test this meal</button><p id="msg" class="m" role="status"></p></section>
+<h2>Tested meals</h2><section class="card" id="list"></section>
+</main><script>
+/*APP*/
+let ROWS=[],db=null,sample=null,busy=false;const $=s=>document.querySelector(s),P={a:null,b:null};
+/* the app's own food code reads past meals through these */
+const foodS=()=>({items:ROWS.map(r=>({name:r.trueName||r.name,g:r.g,sc:1})),mine:[]}),mealNow=()=>'',mineList=()=>[],MODEL='claude-haiku-5-5';
+const off=(x,t)=>t>0?Math.abs(x-t)/t*100:0,avg=L=>L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):null,el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+function draw(){const s=$('#sum'),n=ROWS.length,L=$('#list');s.replaceChildren();
+  if(!n)s.append(el('p','No meals yet. About 30 gives a fair answer.','m'));
+  else{const k=avg(ROWS.map(r=>off(r.kcal,r.tk)));s.append(el('b',k+'%'),el('p',`average calorie error without a scale, over ${n} meal${n>1?'s':''}`,'m'));const g=el('div',null,'g');
+    for(const [v,l] of [[avg(ROWS.map(r=>off(r.p,r.tp)))+'%','protein error'],[avg(ROWS.map(r=>off(r.est,r.g)))+'%','weight error'],[`${ROWS.filter(r=>off(r.kcal,r.tk)<=20).length} of ${n}`,'within 20%']]){const d=el('div');d.append(el('strong',v),el('span',l));g.append(d)}s.append(g);
+    const raw=el('p',`Haiku alone, before the app’s fixes: ${avg(ROWS.map(r=>off(r.rawK,r.tk)))}% on calories.`,'m');raw.style.cssText='margin-top:12px;font-size:13px';s.append(raw)}
+  L.replaceChildren();if(!n)L.append(el('p','They show up here.','m'));
+  [...ROWS].reverse().forEach(r=>{const i=el('div',null,'it'),d=el('div');d.append(el('strong',r.trueName||r.name),el('small',`Guessed ${r.est} g, really ${r.g} g · ${r.kcal} vs ${r.tk} kcal · ${r.p} vs ${r.tp} g protein`));const x=el('button','×');x.setAttribute('aria-label','Remove '+r.name);x.onclick=async()=>{if(!db)return;try{await db.doc('meals/'+r.id).delete();ROWS=ROWS.filter(y=>y.id!==r.id);draw()}catch(e){say('Couldn’t remove that one.',1)}};i.append(d,el('em',Math.round(off(r.kcal,r.tk))+'%'),x);L.append(i)})}
+const say=(t,b)=>{const m=$('#msg');m.textContent=t;m.className=b?'bad':'m'},ready=()=>{$('#go').disabled=busy||!P.a||!P.b||!sample};
+for(const k of ['a','b'])$('#'+k+' input').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*z);c.height=Math.round(im.naturalHeight*z);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>{P[k]=b;const o=$('#'+k+' img');if(o)o.remove();const i=new Image();i.alt='';i.src=URL.createObjectURL(b);$('#'+k).insertBefore(i,$('#'+k+' input'));ready()},'image/jpeg',.82)};im.onerror=()=>say('That photo could not be opened. Try a JPG.',1);im.src=u};
+async function ask(blob,tare,past){const pr=(tare?FOOD_PROMPT.replace('(assume the scale was zeroed for any bowl or plate)','(the raw number on the display)')+`\nNote: this scale was NOT zeroed. Its reading includes a plate or bowl of about ${tare} g. Still put the raw number shown on the display in "grams"; the app takes the plate off.`:FOOD_PROMPT)+(past?fdOwnNote():'');
+  const r=await sample(pr,{images:[blob],model:MODEL,modelTier:'quick',effort:'high',cache:false});return {t:r.text,m:r.modelApplied}}
+$('#go').onclick=async()=>{if(busy)return;busy=true;ready();const tare=Math.max(0,Math.round(+String($('#tare').value).replace(/[^\d.]/g,'')||0));
+  try{const lim=await sample.limits();if(!lim.images)throw {say:'Photos can’t be sent to Claude from this view. Open the page in a browser.'};
+    say('Reading the photo without a scale…');const A=await ask(P.a,0,true);say('Reading the scale…');const B=await ask(P.b,tare,false);
+    const j=JSON.parse(A.t.match(/\{[\s\S]*\}/)[0]),a=foodParse(A.t,0,true),b=foodParse(B.t,tare,true);
+    if(a.issue)throw {say:'Photo 1: '+a.note};if(b.issue)throw {say:'Photo 2: '+b.note};if(!b.scale)throw {say:'No scale number found in photo 2. Take it again with the number clear.'};if(b.bad)throw {say:'The plate weighs more than the scale shows. Check that number.'};if(a.scale)throw {say:'Photo 1 shows a scale. It must be without one.'};
+    const Q=(j.parts||[]).filter(q=>q&&q.grams>0),pg=Q.reduce((s,q)=>s+q.grams,0),rk=pg?Math.round(Q.reduce((s,q)=>s+(+((q.per100||{}).kcal)||0)*q.grams,0)/pg*j.grams/100):a.res.kcal;
+    const id='m'+Date.now().toString(36),o={at:Date.now(),name:a.res.name,trueName:b.res.name,g:b.res.g,tk:b.res.kcal,tp:b.res.p,raw:Math.round(+j.grams||0),typical:Math.round(+j.typical||0),rawK:rk,est:a.res.g,kcal:a.res.kcal,p:a.res.p,tare:b.tare||0,model:JSON.stringify(A.m||'').slice(0,120),parts:JSON.stringify(Q).slice(0,3000)};
+    let kept=true;try{if(!db)throw 0;await db.doc('meals/'+id).set(o)}catch(e){kept=false}ROWS.push({...o,id});draw();P.a=P.b=null;document.querySelectorAll('.ph img').forEach(x=>x.remove());document.querySelectorAll('.ph input').forEach(x=>x.value='');say(kept?'Done. Next meal when you’re ready.':'Done, but it could not be saved. It will be gone when you close this page.',!kept)}
+  catch(e){const c=e&&e.code;say(e&&e.say||(c==='not_granted'?'Allow this page to use Claude, then try again.':c==='rate_limited'?'Too many at once. Wait a bit and try again.':'That didn’t work. Try again.'),1)}
+  busy=false;ready()};
+draw();(async()=>{const use=n=>window.claude&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null);
+  use('sample').then(s=>{sample=s;ready();if(!s)say('Open this page in claude.ai, signed in, to run a test.',1)});
+  db=await use('db');if(!db)return;try{const s=await db.collection('meals').get();const old=s.docs.map(d=>({...d.data(),id:d.id})),h=new Set(old.map(r=>r.id));ROWS=[...old,...ROWS.filter(r=>!h.has(r.id))].sort((a,b)=>a.at-b.at);draw()}catch(e){say('Saved meals could not be loaded.',1)}})();
+</script></body></html>
