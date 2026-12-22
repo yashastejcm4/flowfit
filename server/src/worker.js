@@ -225,7 +225,9 @@ async function reels(env) {
 /* ---------- AI: checks the plan and the limits, then asks Claude ---------- */
 const costOf = u => { const p = PRICE; return ((u.input_tokens || 0) * p[0] + (u.output_tokens || 0) * p[1] + (u.cache_creation_input_tokens || 0) * p[2] + (u.cache_read_input_tokens || 0) * p[3]) / 1e6 };
 function aiBody(b, food) {
-  const o = { model: MODEL, messages: b.messages, max_tokens: Math.min(Math.max(1, +b.max_tokens || 1200), 2500) };
+  const o = { model: MODEL, messages: b.messages, max_tokens: Math.min(Math.max(1, +b.max_tokens || 1200), food ? 6000 : 2500) };
+  /* how hard Haiku thinks. Thinking counts towards max_tokens, so food gets more room */
+  if (food && ['low', 'medium', 'high'].includes(b.effort)) o.output_config = { effort: b.effort };
   if (!Array.isArray(b.messages) || !b.messages.length || b.messages.length > 60) no(400, 'bad', 'That request was not readable.');
   if (typeof b.system === 'string' && b.system) o.system = b.system; if (Array.isArray(b.tools) && b.tools.length === 1) { o.tools = b.tools; o.tool_choice = { type: 'auto' } } if (b.stream === true) o.stream = true;
   let text = (o.system || '').length + (o.tools ? JSON.stringify(o.tools).length : 0), pics = 0;

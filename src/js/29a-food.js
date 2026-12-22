@@ -129,12 +129,12 @@ function fdShut(){const id=ui.fdOpen,w=fdWas,x=id&&fdItem(id);ui.fdOpen=null;fdW
 /* the weight changes: everything in the food changes with it */
 function fdSetG(x,g){g=Math.max(0,Math.min(5000,Math.round(g)));const b=ui.fdBase&&ui.fdBase.id===x.id?ui.fdBase:(ui.fdBase={id:x.id,g:x.g,v:FDK.map(k=>+x[k]||0),q:(x.parts||[]).map(q=>q.g),a:{...(x.adj||{})}});
   if(b.g>0){const r=g/b.g;FDK.forEach((k,n)=>{x[k]=Math.round(b.v[n]*r)});if(x.parts){x.parts.forEach((q,n)=>{q.g=Math.round(b.q[n]*r*10)/10});x.adj={};FDK.forEach(k=>{x.adj[k]=(b.a[k]||0)*r})}}else if(g)b.g=0;
-  x.g=g;delete x.gs;save();render()}
+  x.g=g;if(x.gs){delete x.gs;x.fx=1}save();render()}
 /* "Something wrong?": say it in your own words, the AI corrects the food and the app does the maths again */
 async function fdFixAsk(x,say){const L=x.parts&&x.parts.length?x.parts:[{n:x.name,g:x.g,k:x.g?x.kcal*100/x.g:0,p:x.g?x.p*100/x.g:0,c:x.g?x.c*100/x.g:0,f:x.g?x.f*100/x.g:0}],r=n=>Math.round(n*10)/10;
   const now={name:x.name,grams:x.g,parts:L.map(q=>({name:q.n,grams:Math.round(q.g),per100:{kcal:r(q.k),protein:r(q.p),carbs:r(q.c),fat:r(q.f)}}))};
   const prompt=`A calorie tracker logged this food:\n${JSON.stringify(now)}\nThe person says what is wrong with it: ${JSON.stringify(say)}\nCorrect it. Change only what they mention and keep the rest. If they swap one food for another, keep its grams. If they remove or add something, or say it was more or less, change the grams of that part and the total. Parts' grams must add up to "grams". Values are per 100 g as eaten.\n${FOOD_PROMPT.slice(FOOD_PROMPT.indexOf('Reply with JSON only'))}`;
-  const {res}=await aiAsk('food',{max_tokens:1000,messages:[{role:'user',content:[{type:'text',text:prompt}]}]}),j=await res.json();return foodParse((j.content||[]).map(b=>b.text||'').join(''),0)}
+  const {res}=await aiAsk('food',{max_tokens:3000,effort:'medium',messages:[{role:'user',content:[{type:'text',text:prompt}]}]}),j=await res.json();return foodParse((j.content||[]).map(b=>b.text||'').join(''),0)}
 
 /* ---- food thumbnails: a 192 px square JPEG (~10 KB) kept on this phone in its own small database,
    never in the main app data (that has a few-MB limit) and never sent anywhere. The full photo isn't kept. ---- */
@@ -188,7 +188,7 @@ async function camStart(from){
   }catch(e){u.mode=null;fdMorph(()=>render(),{to:'.fd-photo'});toast('Camera not available. Pick a photo instead.');setTimeout(()=>{const f=$('#foodFile');f&&f.click()},250)}
 }
 /* a photo as a JPEG data URL, longest side ≤ 1024 px (enough for the AI, small to send) */
-function shrinkImg(src,w,h){const k=Math.min(1,768/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+function shrinkImg(src,w,h){const k=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
 /* the photo is taken (or picked): it stays on screen until ✓ */
 function foodShot(img,pick){const u=foodUi(),live=u.mode==='live',fromHome=!u.mode;camStop();u.img=img;u.pick=pick?1:0;u.tareOpen=false;u.mode='check';if(live)render();else fdMorph(()=>render(),fromHome?{from:'.fd-up'}:{});
   const c=$('.fd-cam');if(live&&c&&c.animate&&!fdReduce()){const f=document.createElement('i');f.className='fd-flash';c.appendChild(f);f.animate([{opacity:.75},{opacity:0}],{duration:320,easing:'ease-out'}).onfinish=()=>f.remove()}
@@ -201,9 +201,11 @@ const FOOD_PROMPT=`You log food for a calorie tracker. Look at the photo.
 3. Break the food into the ingredients you can actually see, and estimate how many grams of the total weight each one is. Their grams must add up to the total weight.
    Water-heavy parts (onion, tomato, cucumber, carrot, chutney, curd, gravy, dal water, cooked rice) are heavy but low in calories; dry parts (puffed rice, sev, nuts, fried bits, oil, sugar) are light but dense. Weigh them honestly.
    Never use the numbers for a dry packet mix or uncooked food for a dish that has been made up with fresh vegetables, water, milk or gravy (bhel, chaat, salad, curry, pongal, upma and so on).
+   Oil and ghee soak in and can't be seen. If a food is normally cooked with them (sabzi, dal tadka, paratha, fried food), count the usual home amount in that part's fat.
+   If a food comes in pieces (roti, idli, egg, vada), count them and put the number in "count"; otherwise "count" is 0.
 4. For each part, give typical nutrition PER 100 g of that part as it is in the dish (cooked), from standard food tables. A single plain food is one part.
 Reply with JSON only:
-{"name":string,"grams":number,"typical":number,"scale":boolean,"mixed":boolean,"sure":boolean,"parts":[{"name":string,"grams":number,"per100":{"kcal":number,"protein":number,"carbs":number,"fat":number}}],"issue":""|"no_food"|"too_dark"|"blurry"|"scale_unreadable","note":string}
+{"name":string,"grams":number,"typical":number,"scale":boolean,"mixed":boolean,"sure":boolean,"parts":[{"name":string,"count":number,"grams":number,"per100":{"kcal":number,"protein":number,"carbs":number,"fat":number}}],"issue":""|"no_food"|"too_dark"|"blurry"|"scale_unreadable","note":string}
 typical = grams of a normal home serving of this food, whatever the photo shows; scale = you read the grams from a scale display; mixed = more than one food on the plate; sure = you are confident about both the food and the weight; note = one short sentence on what you saw.
 Your whole reply must be that one JSON object: start with { and end with }. No other text, no code fences.`;
 const FOOD_ISSUE={no_food:'No food found in the photo. Try again with the food in the middle.',too_dark:'Too dark to read. Turn on a light and retake.',blurry:'The photo is blurry. Hold still and retake.',scale_unreadable:'Couldn’t read the scale. Make sure the display is in the photo.'};
@@ -212,19 +214,33 @@ const FOOD_ISSUE={no_food:'No food found in the photo. Try again with the food i
    the person's own weighed plates. So the AI's look at the photo is mixed with those, and every plate weighed on a scale makes
    the next photo without one better. Mixed as ratios, so "half" and "double" pull equally. */
 const fdNm=s=>String(s||'').toLowerCase().replace(/[^a-z\u0900-\u0cff]+/g,' ').trim();
-function fdUsual(name){const k=fdNm(name),L=foodS().items.filter(x=>x.sc&&x.g>0&&fdNm(x.name)===k).slice(-12).map(x=>x.g).sort((a,b)=>a-b);return L.length?{n:L.length,g:L[L.length>>1]}:null}
+function fdUsual(name){const k=fdNm(name),L=foodS().items.filter(x=>(x.sc||x.fx)&&x.g>0&&fdNm(x.name)===k).slice(-12).map(x=>x.g).sort((a,b)=>a-b);return L.length?{n:L.length,g:L[L.length>>1]}:null}
 function fdWeigh(seen,typical,own){if(!(seen>0))return 0;const o=own&&own.g>0,b=o?own.g:typical>0?typical:0;if(!b)return seen;const w=o?Math.min(.7,own.n/(own.n+1.5)):.35;return Math.round(Math.exp((1-w)*Math.log(seen)+w*Math.log(b)))}
-function fdOwnNote(){const c={};foodS().items.forEach(x=>{if(x.sc)c[x.name]=(c[x.name]||0)+1});const L=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,20);
+function fdOwnNote(){const c={};foodS().items.forEach(x=>{if(x.sc||x.fx)c[x.name]=(c[x.name]||0)+1});const L=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,20);
   return L.length?`\nMeals this person often eats: ${L.map(n=>`"${n}"`).join(', ')}. If this is the same dish as one of them, use exactly that name.`:''}
+/* ---- plain foods the app knows by itself, per 100 g as eaten: [kcal, protein, carbs, fat, grams of one piece].
+   Only foods whose numbers hardly change from kitchen to kitchen. Gravies, sabzis and snacks stay with the AI. Standard food-table values. */
+const FD_TAB=[
+ [/^(basmati |sona masoori )?rice$/,130,2.7,28,.3],[/^brown rice$/,123,2.7,25.6,1],[/^(roti|chapati|chapathi|phulka)s?$/,260,8.6,50,2.5,38],[/^(rice )?idl(i|y|is|ies)$/,137,4.6,28,.4,40],
+ [/^(curd|dahi|yogh?urt)$/,61,3.5,4.7,3.3],[/^milk$/,62,3.2,4.8,3.3],[/^(chicken )?eggs?$/,155,12.6,1.1,10.6,50],[/^egg whites?$/,52,10.9,.7,.2,33],[/^paneer( cubes)?$/,290,18.5,4,22],
+ [/^(grilled )?chicken breast$/,165,31,0,3.6],[/^(chickpeas?|chana|kabuli chana)$/,164,8.9,27.4,2.6],[/^potato(es)?$/,87,1.9,20,.1],[/^(white )?bread( slices?)?$/,265,9,49,3.2,28],
+ [/^bananas?$/,89,1.1,22.8,.3,110],[/^apples?$/,52,.3,13.8,.2],[/^cucumbers?$/,15,.7,3.6,.1],[/^onions?$/,40,1.1,9.3,.1],[/^tomato(es)?$/,18,.9,3.9,.2],[/^carrots?$/,41,.9,9.6,.2],
+ [/^(puffed rice|murmura|mandakki|puri)$/,390,7,88,.8],[/^peanuts?$/,567,25.8,16,49],[/^almonds?$/,579,21,21.6,50,1.2],[/^(cooking |vegetable |sunflower )?oil$/,884,0,0,100],[/^ghee$/,880,0,0,99.5],[/^butter$/,717,.9,.1,81],[/^sugar$/,387,0,100,0]];
+function fdTab(n){const k=fdNm(n).replace(/\b(cooked|steamed|boiled|plain|fresh|sliced|chopped|diced|grated|hard|whole|homemade|roasted)\b/g,'').replace(/ +/g,' ').trim();return FD_TAB.find(x=>x[0].test(k))||null}
+/* one part of the plate, checked: known plain foods get their real numbers, and calories must agree with protein, carbs and fat.
+   Without a scale, counted pieces are pulled halfway to what one piece normally weighs. */
+function fdPart(q,scale){const T=fdTab(q.n),c=Math.round(+q.count||0);if(T){q.p={kcal:T[1],protein:T[2],carbs:T[3],fat:T[4]};if(!scale&&c>0&&c<=12&&T[5]&&q.g>0)q.g=Math.sqrt(q.g*c*T[5])}
+  else{const v=k=>Math.max(0,+q.p[k]||0),m=4*v('protein')+4*v('carbs')+9*v('fat'),k=v('kcal');if(m>0&&!/beer|wine|whisk|rum|vodka|gin\b|liquor/i.test(q.n)&&(k<m*.75||k>m*1.25))q.p={...q.p,kcal:Math.round(m)}}return q}
 /* the app does the maths: grams × per-100 g values, so the numbers always add up */
 function foodParse(t,tare,pic){const txt=String(t||''),m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON: '+txt.replace(/\s+/g,' ').slice(0,140));let j;try{j=JSON.parse(m[0])}catch(e){throw new Error('bad JSON: '+m[0].slice(0,140))}
-  const seen=Math.max(0,Math.round(+j.grams||0)),scale=!!j.scale,raw=pic&&!scale?fdWeigh(seen,+j.typical||0,fdUsual(j.name)):seen;tare=Math.max(0,Math.round(+tare||0));
+  const said=Math.max(0,Math.round(+j.grams||0)),scale=!!j.scale;
+  /* parts: each ingredient with its own grams and per-100 g values. Their grams are rescaled to the real weight,
+     so a watery dish (bhel, chaat, curry) is never priced as if it were all dry mix */
+  const P0=(Array.isArray(j.parts)?j.parts:[]).map(x=>({n:String((x&&x.name)||'').slice(0,40),g:Math.max(0,+(x&&x.grams)||0),count:x&&x.count,p:(x&&x.per100)||{}})).filter(x=>x.g>0),g0=P0.reduce((s,x)=>s+x.g,0),parts=P0.map(x=>fdPart(x,scale||!pic)),pg=parts.reduce((s,x)=>s+x.g,0);
+  const seen=pic&&!scale&&g0>0?Math.round(said*pg/g0):said,raw=pic&&!scale?fdWeigh(seen,+j.typical||0,fdUsual(j.name)):seen;tare=Math.max(0,Math.round(+tare||0));
   /* tare only applies to a scale reading; an estimated weight is already the food alone */
   const useT=tare>0&&scale,bad=useT&&raw-tare<=0,g=useT&&!bad?raw-tare:raw;
   const mm=j.mine&&mineList().find(x=>x.name.toLowerCase()===String(j.mine).toLowerCase()),useM=mm&&!j.mixed;
-  /* parts: each ingredient with its own grams and per-100 g values. Their grams are rescaled to the real weight,
-     so a watery dish (bhel, chaat, curry) is never priced as if it were all dry mix */
-  const parts=(Array.isArray(j.parts)?j.parts:[]).map(x=>({n:String((x&&x.name)||'').slice(0,40),g:Math.max(0,+(x&&x.grams)||0),p:(x&&x.per100)||{}})).filter(x=>x.g>0),pg=parts.reduce((s,x)=>s+x.g,0);
   const P=useM?{kcal:mm.kcal,protein:mm.p,carbs:mm.c,fat:mm.f}
     :pg>0?Object.fromEntries(['kcal','protein','carbs','fat'].map(k=>[k,parts.reduce((s,x)=>s+Math.max(0,+x.p[k]||0)*x.g,0)/pg]))
     :(j.per100||{}),per=k=>Math.max(0,+P[k]||0),tot=k=>Math.round(per(k)*g/100);
@@ -245,8 +261,8 @@ async function foodAsk(img,text,tare){
   const prompt=img?FOOD_PROMPT.replace('(assume the scale was zeroed for any bowl or plate)',tare?'(the raw number on the display)':'(assume the scale was zeroed for any bowl or plate)')+TN:FOOD_PROMPT.replace(/Look at the photo\.\n1\.[^\n]*\n/,'The person describes what they ate.\n1. Use the weight they give; otherwise estimate a normal portion in grams.\n')+'\nThey ate: '+text;
   const MN=mineNote()+(img?fdOwnNote():''),promptM=mineNote()?prompt.replace('Reply with JSON only:','Reply with JSON only (add "mine":string):')+MN:prompt+MN;
   const content=img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:promptM}]:[{type:'text',text:promptM}];
-  /* food always goes to Haiku (the server makes sure): quick and cheap, and plenty for reading a scale */
-  const {res}=await aiAsk('food',{max_tokens:1200,messages:[{role:'user',content}]});const j=await res.json();
+  /* Haiku only. It is the one model that got clearly better with more effort (Dec 2026 study), so photos get high */
+  const {res}=await aiAsk('food',{max_tokens:6000,effort:img?'high':'medium',messages:[{role:'user',content}]});const j=await res.json();
   const txt=(j.content||[]).map(b=>b.text||'').join('');if(!txt)throw new Error('empty reply'+(j.stop_reason?` (${j.stop_reason})`:''));
   return foodParse(txt,img?tare:0,!!img);
 }
@@ -308,7 +324,7 @@ Object.assign(act,{
   async foodFixGo(d){const x=fdItem(d.id),f=ui.fdFix,i=$('#fdFixIn'),t=(i&&i.value||'').trim();if(!x||!f||f.busy)return;if(!t){i&&i.focus();return}
     Object.assign(f,{t,busy:1,err:''});if(i)i.blur();render();
     try{const r=await fdFixAsk(x,t);if(!fdItem(x.id))return;if(r.issue||!r.res.g)throw new Error('no fix');const k0=foodTotals(foodToday()).p,same=Math.abs(r.res.g-x.g)<2;
-      x.name=r.res.name||x.name;x.parts=r.res.parts||undefined;x.adj={};x.g=r.res.g;FDK.forEach(k=>{x[k]=r.res[k]});if(!same){delete x.gs}ui.fdBase=null;ui.fdFix=null;save();buzz(20);fdFlow(()=>render());fdCount(k0,0);ev('food-fix',`${t.slice(0,60)} → ${x.name} ${x.g} g ${x.kcal} kcal`)}
+      x.name=r.res.name||x.name;x.parts=r.res.parts||undefined;x.adj={};x.g=r.res.g;FDK.forEach(k=>{x[k]=r.res[k]});if(!same&&x.gs){delete x.gs;x.fx=1}ui.fdBase=null;ui.fdFix=null;save();buzz(20);fdFlow(()=>render());fdCount(k0,0);ev('food-fix',`${t.slice(0,60)} → ${x.name} ${x.g} g ${x.kcal} kcal`)}
     catch(e){if(ui.fdFix===f){f.busy=0;f.err=e&&(e.code==='rate'||e.code==='nokey')?e.message:e&&e.code==='offline'?'No internet right now.':'That didn’t work. Try other words.';render()}}},
   foodEdit(d){const x=foodS().items.find(y=>y.id===d.id);if(!x)return;ui.food={mode:'result',editId:x.id,res:{name:x.name,g:x.g,kcal:x.kcal,p:x.p,c:x.c,f:x.f,meal:x.meal},note:x.g?'Change the weight and everything else follows.':''};buzz(6);fdMorph(()=>render());scrollTo({top:0,behavior:'smooth'})},
   foodRemember(){const u=foodUi(),g=id=>(($('#'+id)||{}).value||'').trim(),n=id=>Math.max(0,parseFloat(g(id))||0),w=n('fd_g'),name=g('fd_name');
