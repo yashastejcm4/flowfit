@@ -44,7 +44,8 @@ function ovClosed(){if(navDepth>0){navDepth--;ignorePop++;try{history.back()}cat
 window.addEventListener('popstate',()=>{
   if(ignorePop>0){ignorePop--;if(!ignorePop&&pendingPush>0){for(;pendingPush>0;pendingPush--)try{history.pushState({ov:1},'',location.href)}catch(e){}}return}
   if(navDepth>0){navDepth--;
-    if(ui.stk) closeStreak(true);
+    if(ui.qt) quoteClose(true);
+    else if(ui.stk) closeStreak(true);
     else if(ui.reel) closeReel(true);
     else if(ui.sheet) closeSheet({fromPop:true});
     else if(S.ob&&S.ob.step!=='about') obPrevStep();

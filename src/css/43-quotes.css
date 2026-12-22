@@ -1,0 +1,20 @@
+/* ===== Quote of the day: always dark, over the picture of today's muscles ===== */
+#qt{position:fixed;inset:0;z-index:130;background:#050505;color:#fff;display:flex;align-items:flex-end;overflow:hidden;opacity:0;transition:opacity .28s ease;padding:0 28px calc(env(safe-area-inset-bottom,0px) + 92px);-webkit-user-select:none;user-select:none}
+#qt,#qt:active{transform:none!important}
+#qt.in{opacity:1}#qt.out{opacity:0;pointer-events:none}
+#qt img{-webkit-mask-image:linear-gradient(transparent 0,#000 16%);mask-image:linear-gradient(transparent 0,#000 16%);position:absolute;top:0;left:50%;width:min(118%,560px);max-width:none;height:auto;translate:-50% 0;opacity:.62;scale:1.05;transition:scale 5s cubic-bezier(.2,.6,.3,1)}
+#qt.in img{scale:1}
+#qt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.25) 0,rgba(5,5,5,.1) 24%,rgba(5,5,5,.86) 60%,#050505 78%);pointer-events:none}
+#qt figure{position:relative;z-index:1;margin:0;width:100%;opacity:0;translate:0 12px;transition:opacity .5s ease .16s,translate .7s var(--mo) .16s}
+#qt.in figure{opacity:1;translate:0 0}
+#qt small{display:block;margin-bottom:10px;font-size:13px;color:rgba(255,255,255,.66)}
+#qt blockquote{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.035em;line-height:1.16;text-wrap:balance;overflow-wrap:break-word}
+#qt .s blockquote{font-size:38px}#qt .m blockquote{font-size:31px}#qt .l blockquote{font-size:26px;line-height:1.22}
+#qt figcaption{margin-top:16px;font-size:14px;font-weight:500;color:var(--accent)}
+#qt .qt-b{position:absolute;z-index:1;left:28px;right:28px;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);height:2px;border-radius:2px;background:rgba(255,255,255,.13);overflow:hidden}
+#qt .qt-b i{display:block;height:100%;border-radius:2px;background:rgba(255,255,255,.6);transform-origin:0 50%;animation:qtB var(--qt,3s) linear both}@keyframes qtB{from{transform:scaleX(0)}}
+@media (max-height:680px){#qt .s blockquote{font-size:33px}#qt .m blockquote{font-size:27px}#qt .l blockquote{font-size:23px}#qt{padding-bottom:76px}}
+@media (prefers-reduced-motion:reduce){#qt img,#qt figure{transition:none;scale:1;translate:-50% 0}#qt figure{translate:0 0}#qt .qt-b{display:none}}
+/* on the Rest day poster */
+.rest-q{margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.12)}
+.rest-q p{margin:0!important;font-size:14px!important;line-height:1.45;color:#f0f0ec!important;text-wrap:pretty}.rest-q cite{display:block;margin-top:6px;font-style:normal;font-size:12px;color:#a9a9a4}

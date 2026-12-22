@@ -171,10 +171,10 @@ function viewWorkout(){
   if(done.length) h+=`<div class="sec done-h"><h2>${sel===t?'Done today':'Logged'}</h2></div>`+done.map(sessionCard).join('');
   if(sel===t&&!S.active&&done.length) h+=`<button class="btn btn-line btn-block tap" data-a="another">${I('plus',18)} Start another workout</button>`;
   if(!done.length&&!(sel===t&&S.active)){
-    if(sel<t) h+=heroPlain('rest-day','Rest day','Nothing logged on this day');
+    if(sel<t) h+=heroPlain('rest-day','Rest day','Nothing logged on this day',quoteRest(sel));
     else if(sel>t){const pj=projectDay(sel),nd=pj&&S.plan.find(d=>d.id===(pj.rest?pj.nextId:pj.id)),wd=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][sd.getDay()];
       if(!nd)h+=`<section class="card empty"><span class="badge">Planned</span><h3>Nothing planned</h3><p>Add exercises to your plan to see what comes next.</p></section>`;
-      else if(pj.rest)h+=heroPlain('rest-day','Rest day',`Next up: ${esc(nd.name)}`);
+      else if(pj.rest)h+=heroPlain('rest-day','Rest day',`Next up: ${esc(nd.name)}`,quoteRest(sel));
       else h+=heroPlain(heroPic(nd.exercises),esc(nd.name),`Planned for ${wd}`,heroRows(nd.exercises,false))}
     else if(S.plan.length) h+=`<section class="card empty"><span class="badge">Nothing to train</span><h3>Your days have no exercises yet</h3><p>Add exercises to at least one day and today’s workout will show up here.</p><div><button class="btn btn-primary btn-sm tap" data-a="nav" data-v="plan">Open plan</button></div></section>`;
   }

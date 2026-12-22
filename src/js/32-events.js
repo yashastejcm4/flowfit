@@ -14,7 +14,7 @@ document.addEventListener('load',e=>{const t=e.target;if(t&&t.classList&&t.class
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=act[el.dataset.a];if(f)f(el.dataset,el,e)});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(el&&change[el.dataset.c])change[el.dataset.c](el.dataset,el)});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(ui.reel)closeReel();else if(ui.sheet)closeSheet();else if(ui.dockOpen||ui.finish){ui.dockOpen=false;ui.finish=null;renderDock()}}
+  if(e.key==='Escape'){if(ui.qt)quoteClose();else if(ui.reel)closeReel();else if(ui.sheet)closeSheet();else if(ui.dockOpen||ui.finish){ui.dockOpen=false;ui.finish=null;renderDock()}}
   if(e.key==='Enter'&&e.target.matches('[data-c]'))e.target.blur();
   if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.closest('.sheet')){const b=$('#sheetRoot .btn-primary');if(b&&!b.disabled){e.preventDefault();b.click()}}
 });

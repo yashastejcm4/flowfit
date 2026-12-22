@@ -76,6 +76,8 @@ function profSettings(sec){
    ${LI('Units','',SEG('unit',S.settings.unit,['kg','lb']))}
    ${LI('Theme','',SEG('theme',S.settings.theme,['auto','dark','light']))}
    ${LI('Accent colour','',`<button class="acc-dot tap" id="accDot" data-a="openAccent" aria-label="Change accent colour" style="background:${accNow()}"></button>`)}
+   ${LI('Quote of the day','Shows once when you start a workout',SWITCH('quotesToggle',quotesOn(),'Quote of the day'))}
+   ${devOn()&&quotesOn()?LINK('quoteNext','Show the next quote','To check how they look'):''}
    ${LI('Exercise guides','Pictures and steps. Uses internet.',SWITCH('guidesToggle',guidesOn(),'Exercise guides'))}
    ${isNative()?remRow():''}
    ${LINK('openCredits','Credits','Exercise libraries and licences')}

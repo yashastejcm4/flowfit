@@ -1,0 +1,602 @@
+[
+  {
+    "id": 1,
+    "quote": "Pressure is a privilege. Let's get to work.",
+    "name": "Chris Bumstead (CBum)",
+    "category": "Mindset & Toughness",
+    "status": "verified",
+    "source": "His Instagram caption",
+    "source_url": "https://www.pinterest.com/pin/393220611222158760/",
+    "note": ""
+  },
+  {
+    "id": 2,
+    "quote": "Winning doesn't happen on show day.",
+    "name": "Chris Bumstead (CBum)",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "The Barbell quote feature",
+    "source_url": "https://thebarbell.com/chris-bumstead-quotes/",
+    "note": "Shortened from a longer line"
+  },
+  {
+    "id": 3,
+    "quote": "Make adversity something you desire for an opportunity to grow.",
+    "name": "Chris Bumstead (CBum)",
+    "category": "Mindset & Toughness",
+    "status": "verified",
+    "source": "Social post, reported by EssentiallySports",
+    "source_url": "https://www.essentiallysports.com/bodybuilding-news-chris-bumstead-pens-an-emotional-note-to-training-feels-like-a-saving-grace/",
+    "note": ""
+  },
+  {
+    "id": 4,
+    "quote": "My motivation definitely comes from loving what I do.",
+    "name": "Chris Bumstead (CBum)",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "Interview, reported by EssentiallySports",
+    "source_url": "https://www.essentiallysports.com/us-sports-news-bodybuilding-news-doesnt-hurt-to-have-a-pretty-girl-in-the-gym-recently-engaged-chris-bumstead-was-seeking-workout-motivation-before-winning-mr-olympia-three-years-in-a-row/",
+    "note": ""
+  },
+  {
+    "id": 5,
+    "quote": "I'd rather go too far, than not far enough.",
+    "name": "Sam Sulek",
+    "category": "Mindset & Toughness",
+    "status": "verified",
+    "source": "Gymshark TikTok",
+    "source_url": "https://www.tiktok.com/@gymshark/video/7542226715947437334",
+    "note": "Not for complete beginners"
+  },
+  {
+    "id": 6,
+    "quote": "I'd rather train super hard than super smart.",
+    "name": "Sam Sulek",
+    "category": "Mindset & Toughness",
+    "status": "verified",
+    "source": "Modern Wisdom #1157",
+    "source_url": "https://b-e-t-t-e-r.com/podcasts/how-to-go-hard-even-when-you-don-t-want-to-sam-sulek/",
+    "note": "Not for complete beginners"
+  },
+  {
+    "id": 7,
+    "quote": "This is the most simple thing anybody could ever say, but just go harder.",
+    "name": "Sam Sulek",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "Modern Wisdom #1157 transcript",
+    "source_url": "https://ulisten.ai/channels/modern-wisdom/how-to-go-hard-even-when-you-dont-want-to-sam-sulek__yfuSo5N2dc",
+    "note": "Not for complete beginners"
+  },
+  {
+    "id": 8,
+    "quote": "Are you lifting to impress others or to impress yourself?",
+    "name": "Sam Sulek",
+    "category": "For Yourself",
+    "status": "check_first",
+    "source": "Fan blog",
+    "source_url": "https://trombone-salmon-plhf.squarespace.com/mental-health/sam-sulek",
+    "note": "No video found"
+  },
+  {
+    "id": 9,
+    "quote": "Moral of the story, go to the gym.",
+    "name": "Noel Deyzel",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "His X post",
+    "source_url": "https://x.com/NDeyzel/status/1626953411156652032",
+    "note": "Last line of a longer post"
+  },
+  {
+    "id": 10,
+    "quote": "True strength is also knowing how to handle failure.",
+    "name": "Noel Deyzel",
+    "category": "Mindset & Toughness",
+    "status": "verified",
+    "source": "Press release, 2026 Olympia",
+    "source_url": "https://natlawreview.com/press-releases/noel-deyzel-selected-help-lead-creator-program-2026-olympia",
+    "note": "Shortened from a longer line"
+  },
+  {
+    "id": 11,
+    "quote": "You're only young for so long.",
+    "name": "Noel Deyzel",
+    "category": "Discipline & Consistency",
+    "status": "check_first",
+    "source": "TikTok video description",
+    "source_url": "https://www.tiktok.com/@noeldeyzel_bodybuilder/video/7344153343821974827",
+    "note": "Description may be a summary, watch the clip"
+  },
+  {
+    "id": 12,
+    "quote": "Most people who are criticizing and judging haven't even tried what you failed at.",
+    "name": "David Goggins",
+    "category": "Mindset & Toughness",
+    "status": "check_first",
+    "source": "Quote sites only",
+    "source_url": "https://succeedfeed.com/david-goggins-quotes/",
+    "note": "No original found"
+  },
+  {
+    "id": 13,
+    "quote": "Don't count on motivation. Count on discipline.",
+    "name": "Jocko Willink",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "Book: Discipline Equals Freedom",
+    "source_url": "https://resilientwisdom.com/60-jocko-willink-quotes-on-discipline-leadership-and-war",
+    "note": ""
+  },
+  {
+    "id": 14,
+    "quote": "Discipline equals freedom.",
+    "name": "Jocko Willink",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "His book title and motto",
+    "source_url": "https://www.goodreads.com/author/quotes/10803973.Jocko_Willink",
+    "note": ""
+  },
+  {
+    "id": 15,
+    "quote": "Train harder than last time.",
+    "name": "Greg Doucette",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "His catchphrase",
+    "source_url": "https://generationiron.com/greg-doucette-profile-bio-stats/",
+    "note": "Not for complete beginners"
+  },
+  {
+    "id": 16,
+    "quote": "Remember, it's still your set.",
+    "name": "CT Fletcher",
+    "category": "Mindset & Toughness",
+    "status": "verified",
+    "source": "His catchphrase",
+    "source_url": "https://www.takesimply.com/blogs/news/how-to-train-like-a-superman-the-ct-fletcher-workout-routines",
+    "note": ""
+  },
+  {
+    "id": 17,
+    "quote": "Whatever it takes.",
+    "name": "Rich Piana",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "His signature line",
+    "source_url": "https://us.youtubers.me/rich-piana/youtuber-stats",
+    "note": "Open steroid user, died at 46"
+  },
+  {
+    "id": 18,
+    "quote": "If something stands between you and your success, move it. Never be denied.",
+    "name": "Dwayne Johnson",
+    "category": "Mindset & Toughness",
+    "status": "check_first",
+    "source": "Quote sites only",
+    "source_url": "https://www.azquotes.com/author/7490-Dwayne_Johnson/tag/success",
+    "note": "No original post found"
+  },
+  {
+    "id": 19,
+    "quote": "Ain't nothin' to it but to do it!",
+    "name": "Ronnie Coleman",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "SpotMeBro interview and his own comments",
+    "source_url": "https://spotmebro.com/lifestyle/exclusive-ronnie-coleman-interview/",
+    "note": "Spelling varies by source"
+  },
+  {
+    "id": 20,
+    "quote": "Strength does not come from winning. Your struggles develop your strengths.",
+    "name": "Arnold Schwarzenegger",
+    "category": "Mindset & Toughness",
+    "status": "verified",
+    "source": "Boston Globe interview, 9 May 1982",
+    "source_url": "https://en.m.wikiquote.org/wiki/Arnold_Schwarzenegger",
+    "note": ""
+  },
+  {
+    "id": 21,
+    "quote": "Victory isn't defined by wins and losses, it's defined by effort.",
+    "name": "Kai Greene",
+    "category": "Mindset & Toughness",
+    "status": "check_first",
+    "source": "Quote sites only",
+    "source_url": "https://www.hussle.com/blog/bodybuilding-quotes-to-become-your-new-mantra/",
+    "note": "No original found"
+  },
+  {
+    "id": 22,
+    "quote": "Just start, no deviations, no excuses.",
+    "name": "Tom Platz",
+    "category": "Discipline & Consistency",
+    "status": "check_first",
+    "source": "Muscle & Strength quote list",
+    "source_url": "https://www.muscleandstrength.com/articles/badass-muscle-workout-bodybuilding-quotes",
+    "note": "Shortened; no original found"
+  },
+  {
+    "id": 23,
+    "quote": "Continuity is how you build a physique.",
+    "name": "Frank Zane",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "Official Frank Zane blog",
+    "source_url": "http://frankzaneblog.blogspot.com/",
+    "note": ""
+  },
+  {
+    "id": 24,
+    "quote": "WE GO JIM.",
+    "name": "Lexx Little",
+    "category": "Memes",
+    "status": "verified",
+    "source": "Know Your Meme",
+    "source_url": "https://knowyourmeme.com/memes/we-go-jim",
+    "note": ""
+  },
+  {
+    "id": 25,
+    "quote": "Light weight, baby!",
+    "name": "Ronnie Coleman",
+    "category": "Memes",
+    "status": "verified",
+    "source": "His catchphrase",
+    "source_url": "https://slangdecoded.com/gym-slang/",
+    "note": ""
+  },
+  {
+    "id": 26,
+    "quote": "Everybody wants to be a bodybuilder, but nobody wants to lift no heavy-ass weights.",
+    "name": "Ronnie Coleman",
+    "category": "Memes",
+    "status": "verified",
+    "source": "His catchphrase",
+    "source_url": "https://graciousquotes.com/ronnie-coleman/",
+    "note": "Mild swearing; wording varies by source"
+  },
+  {
+    "id": 27,
+    "quote": "We're all gonna make it.",
+    "name": "Zyzz",
+    "category": "Memes",
+    "status": "verified",
+    "source": "Know Your Meme",
+    "source_url": "https://knowyourmeme.com/editorials/interviews/interview-fitness-influencer-chestbrah-talks-zyzzs-legacy-and-documentary-the-problems-with-looksmaxxing-fitness-memes-and-more",
+    "note": ""
+  },
+  {
+    "id": 28,
+    "quote": "Who's gonna carry the boats?",
+    "name": "David Goggins",
+    "category": "Memes",
+    "status": "verified",
+    "source": "His catchphrase",
+    "source_url": "https://snugfam.com/150-best-muscle-man-quotes-to-fuel-your-gym-motivation-in-2025/",
+    "note": ""
+  },
+  {
+    "id": 29,
+    "quote": "I command you to grow!",
+    "name": "CT Fletcher",
+    "category": "Memes",
+    "status": "verified",
+    "source": "His catchphrase",
+    "source_url": "https://grokipedia.com/page/c_t_fletcher",
+    "note": ""
+  },
+  {
+    "id": 30,
+    "quote": "You need to do better. Mind your own business.",
+    "name": "Joey Swoll",
+    "category": "Memes",
+    "status": "verified",
+    "source": "His sign-off",
+    "source_url": "https://www.ladbible.com/entertainment/tiktok/joey-swoll-rant-rubbing-gym-equipment-social-media-356697-20250120",
+    "note": ""
+  },
+  {
+    "id": 31,
+    "quote": "Do sh*t purely because it's what you want to do.",
+    "name": "Sam Sulek",
+    "category": "For Yourself",
+    "status": "check_first",
+    "source": "EssentiallySports article",
+    "source_url": "https://www.essentiallysports.com/bodybuilding-news-twenty-one-yo-bodybuilding-sensation-viral-for-his-monstrous-physique-drops-a-harsh-reality-check-for-people-turning-to-gym-after-breakup-dont-do-st-just-because-sam-sulek",
+    "note": "May be a paraphrase; swearing"
+  },
+  {
+    "id": 32,
+    "quote": "There's a little bit more meaning in doing it for yourself.",
+    "name": "Chris Bumstead (CBum)",
+    "category": "For Yourself",
+    "status": "verified",
+    "source": "Chris Williamson interview, via Fitness Volt",
+    "source_url": "https://fitnessvolt.com/chris-bumstead-reveals-attention-from-women/",
+    "note": ""
+  },
+  {
+    "id": 33,
+    "quote": "You're not showing up for other people, you're showing up for yourself.",
+    "name": "Chris Bumstead (CBum)",
+    "category": "For Yourself",
+    "status": "verified",
+    "source": "Ultimate Human podcast #197",
+    "source_url": "https://pod.wave.co/podcast/the-ultimate-human-with-gary-brecka/197-chris-bumstead-6x-mr-olympias-peptide-stack-supplement-guide-and-recovery-pr-e3b493ce",
+    "note": ""
+  },
+  {
+    "id": 34,
+    "quote": "You are literally competing against yourself all the time.",
+    "name": "Chris Bumstead (CBum)",
+    "category": "For Yourself",
+    "status": "check_first",
+    "source": "Better Body Equipped blog",
+    "source_url": "https://ca.betterbodyequipped.com/blogs/news/superhero-spotlight-cbums-champion-mentality",
+    "note": "Shop blog, no original given"
+  },
+  {
+    "id": 35,
+    "quote": "Myself. My desire to improve keeps me pushing forward.",
+    "name": "David Laid",
+    "category": "For Yourself",
+    "status": "check_first",
+    "source": "Bio site",
+    "source_url": "https://www.gluwee.com/david-laid/",
+    "note": "No original found"
+  },
+  {
+    "id": 36,
+    "quote": "Nobody is coming to save you!",
+    "name": "David Goggins",
+    "category": "No One Is Coming",
+    "status": "verified",
+    "source": "Book: Can't Hurt Me",
+    "source_url": "https://www.goodreads.com/quotes/search?q=david+goggins",
+    "note": "Show with 38 so it ends on action"
+  },
+  {
+    "id": 37,
+    "quote": "The only person who was going to turn my life around was me.",
+    "name": "David Goggins",
+    "category": "No One Is Coming",
+    "status": "verified",
+    "source": "Book: Can't Hurt Me",
+    "source_url": "https://www.scribd.com/document/887985987/Cant-Hurt-Me-Chapter-1-Summary",
+    "note": "Wording corrected"
+  },
+  {
+    "id": 38,
+    "quote": "What have you done today to better yourself?",
+    "name": "David Goggins",
+    "category": "No One Is Coming",
+    "status": "check_first",
+    "source": "Quote sites; one credits Can't Hurt Me",
+    "source_url": "https://resilientwisdom.com/75-david-goggins-quotes-that-will-destroy-your-excuses",
+    "note": "Check the book"
+  },
+  {
+    "id": 39,
+    "quote": "Don't limit yourself, and look after yourself.",
+    "name": "Noel Deyzel",
+    "category": "After a Breakup",
+    "status": "verified",
+    "source": "Instagram video, via EssentiallySports",
+    "source_url": "https://www.essentiallysports.com/bodybuilding-news-i-know-it-hurts-still-mourning-the-loss-of-dear-friend-joesthetics-thirtynine-year-old-bodybuilding-beast-offers-advice-to-a-heartbroken-fan/",
+    "note": "Shortened from a longer line"
+  },
+  {
+    "id": 40,
+    "quote": "Friends may come and go. But two hundred pounds is always two hundred pounds.",
+    "name": "Henry Rollins",
+    "category": "After a Breakup",
+    "status": "verified",
+    "source": "Essay: Iron and the Soul, Details, 1994",
+    "source_url": "https://www.artofmanliness.com/character/manhood/henry-rollins-iron-and-soul/",
+    "note": ""
+  },
+  {
+    "id": 41,
+    "quote": "They find that kinda gross.",
+    "name": "Chris Bumstead (CBum)",
+    "category": "After a Breakup",
+    "status": "verified",
+    "source": "Interview, via EssentiallySports",
+    "source_url": "https://www.essentiallysports.com/us-sports-news-bodybuilding-news-they-find-that-kinda-gross-4x-mr-olympia-once-debunked-a-common-myth-about-girls-finding-bodybuilders-attractive/",
+    "note": "Needs context line: what girls think of huge muscles"
+  },
+  {
+    "id": 42,
+    "quote": "It's a one-man band, you've just got to get on with things.",
+    "name": "Eddie Hall",
+    "category": "No One Is Coming",
+    "status": "verified",
+    "source": "The MALESTROM interview",
+    "source_url": "https://themalestrom.com/interviews/worlds-strongest-man-eddie-hall/",
+    "note": ""
+  },
+  {
+    "id": 43,
+    "quote": "If you love it, kill it.",
+    "name": "Rich Piana",
+    "category": "Discipline & Consistency",
+    "status": "verified",
+    "source": "His signature line",
+    "source_url": "https://www.stack3d.com/2017/08/the-legend-rich-piana/",
+    "note": "Open steroid user, died at 46"
+  },
+  {
+    "id": 44,
+    "quote": "Sweat is just my muscles crying tears of joy.",
+    "name": "Dom Mazzetti (BroScienceLife)",
+    "category": "Memes",
+    "status": "check_first",
+    "source": "Quote site",
+    "source_url": "https://everydaypower.com/dom-mazzetti-quotes/",
+    "note": "Comedy character; no video found"
+  },
+  {
+    "id": 45,
+    "quote": "The person who dumped you is NOT the person you thought they were.",
+    "name": "Jocko Willink",
+    "category": "After a Breakup",
+    "status": "verified",
+    "source": "Peter Attia podcast notes",
+    "source_url": "https://podcastnotes.org/the-drive-with-dr-peter-attia/jocko-2-2/",
+    "note": "Shortened from a longer line"
+  },
+  {
+    "id": 46,
+    "quote": "Start with yourself, right? Rely on yourself.",
+    "name": "Jocko Willink",
+    "category": "After a Breakup",
+    "status": "verified",
+    "source": "Video: Breakups Don't Have to Leave You Broken",
+    "source_url": "https://www.vexplode.com/en/motivational/breakups-dont-have-to-leave-you-broken-jocko-willink/",
+    "note": "Auto-transcript, punctuation added"
+  },
+  {
+    "id": 47,
+    "quote": "She left. The pain stayed. So I started lifting it.",
+    "name": "Stephen Furze",
+    "category": "After a Breakup",
+    "status": "verified",
+    "source": "His TikTok",
+    "source_url": "https://www.tiktok.com/discover/guys-after-a-breakup-gym",
+    "note": "Ask creator before commercial use"
+  },
+  {
+    "id": 48,
+    "quote": "Just remember who was by your side when everyone else left.",
+    "name": "Unknown",
+    "category": "After a Breakup",
+    "status": "unknown_author",
+    "source": "Dumbbell meme on Pinterest",
+    "source_url": "https://www.pinterest.com/pin/461548661786056811/",
+    "note": "Works best with a dumbbell image"
+  },
+  {
+    "id": 49,
+    "quote": "You broke my heart and accidentally created this.",
+    "name": "Unknown",
+    "category": "After a Breakup",
+    "status": "unknown_author",
+    "source": "TikTok gym meme",
+    "source_url": "https://www.tiktok.com/discover/gym-bro-heartbreak-memes?lang=en",
+    "note": ""
+  },
+  {
+    "id": 50,
+    "quote": "Villain arc loading.",
+    "name": "MikeyMo",
+    "category": "After a Breakup",
+    "status": "verified",
+    "source": "His TikTok caption",
+    "source_url": "https://www.tiktok.com/discover/go-to-the-gym-after-heartbreak",
+    "note": "Common meme phrase, he may not have started it"
+  },
+  {
+    "id": 51,
+    "quote": "I will never break up with GYM. We just seem to WORKOUT.",
+    "name": "Unknown",
+    "category": "After a Breakup",
+    "status": "unknown_author",
+    "source": "Pinterest meme",
+    "source_url": "https://de.pinterest.com/pin/390757705190452321/",
+    "note": ""
+  },
+  {
+    "id": 52,
+    "quote": "Breakups make bodybuilders.",
+    "name": "Unknown",
+    "category": "After a Breakup",
+    "status": "unknown_author",
+    "source": "Quote site",
+    "source_url": "https://inspirationquoteshub.com/motivational-gym-quotes-for-men-and-women/",
+    "note": ""
+  },
+  {
+    "id": 53,
+    "quote": "It's like continuously giving yourself the love you need mentally and physically.",
+    "name": "Chris Bumstead (CBum)",
+    "category": "Comeback Mode",
+    "status": "verified",
+    "source": "Modern Wisdom #652 transcript",
+    "source_url": "https://podscripts.co/podcasts/modern-wisdom/652-chris-bumstead-the-mindset-motivation-secrets-of-4x-mr-olympia",
+    "note": "He is talking about mental health"
+  },
+  {
+    "id": 54,
+    "quote": "Hardships prepare us to handle way more in the future.",
+    "name": "Noel Deyzel",
+    "category": "Comeback Mode",
+    "status": "verified",
+    "source": "Instagram video, via Sportskeeda",
+    "source_url": "https://www.sportskeeda.com/bodybuilding/hang-there-fitness-icon-noel-deyzel-gives-heartwarming-advice-deal-hardships",
+    "note": "Shortened from a longer line"
+  },
+  {
+    "id": 55,
+    "quote": "Don't actually read the book, just hold it really tight so your forearms bulge out.",
+    "name": "Dom Mazzetti (BroScienceLife)",
+    "category": "Memes",
+    "status": "verified",
+    "source": "Book: The Swoly Bible",
+    "source_url": "https://www.goodreads.com/author/quotes/15080050.Dom_Mazzetti",
+    "note": "Comedy character"
+  },
+  {
+    "id": 56,
+    "quote": "Go to war with yourself and create a whole new identity.",
+    "name": "David Goggins",
+    "category": "Comeback Mode",
+    "status": "verified",
+    "source": "Book: Can't Hurt Me",
+    "source_url": "https://bookquoters.com/book/cant-hurt-me-master-your-mind-and-defy-the-odds",
+    "note": "Shortened from a longer line"
+  },
+  {
+    "id": 57,
+    "quote": "The most important conversations you'll ever have are the ones you'll have with yourself.",
+    "name": "David Goggins",
+    "category": "Comeback Mode",
+    "status": "verified",
+    "source": "Book: Can't Hurt Me",
+    "source_url": "https://www.goodreads.com/author/quotes/17977069.David_Goggins",
+    "note": ""
+  },
+  {
+    "id": 58,
+    "quote": "I like to use the hard times of the past to motivate me today.",
+    "name": "Dwayne Johnson",
+    "category": "Comeback Mode",
+    "status": "check_first",
+    "source": "Quote sites only",
+    "source_url": "https://www.azquotes.com/author/7490-Dwayne_Johnson",
+    "note": "Wording corrected to the common version; no original found"
+  },
+  {
+    "id": 59,
+    "quote": "Ain't nothin' but a peanut!",
+    "name": "Ronnie Coleman",
+    "category": "Memes",
+    "status": "verified",
+    "source": "His catchphrase",
+    "source_url": "https://brobible.com/sports/article/quotes-for-gym-success/",
+    "note": ""
+  },
+  {
+    "id": 60,
+    "quote": "Milk is for babies. When you grow up, you have to drink beer.",
+    "name": "Arnold Schwarzenegger",
+    "category": "Memes",
+    "status": "verified",
+    "source": "Film: Pumping Iron",
+    "source_url": "https://www.fitbudd.com/post/500-gym-quotes-motivational-funny",
+    "note": "Mentions alcohol"
+  }
+]
