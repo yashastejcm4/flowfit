@@ -1,8 +1,8 @@
-/* ===== LIBSTART ===== exercise library: RepDB (main: pictures + steps + tips), free-exercise-db (built in), wger (online search),
+/* ===== LIBSTART ===== exercise library: RepDB (main: pictures + steps + tips), free-exercise-db (built in),
    Flowfit list (data/library.json, built in: 5000+ names only, for search; never used for pictures/how-to).
    One exercise = one entry from one library: its pictures, steps and muscles always come together. */
 const MEDIA_SRC={fedb:['https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/','https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/'],
-  repdb:['https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/','https://raw.githubusercontent.com/RepDB/exercise-dataset/main/'],wger:'https://wger.de'};
+  repdb:['https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/','https://raw.githubusercontent.com/RepDB/exercise-dataset/main/']};
 const LIB_V=3;
 /* --- words --- */
 const XSTOP=new Set(['the','a','an','with','on','of','and','to','for','exercise','medium','version','attachment','position','variation','movement','grip_']);
@@ -77,7 +77,7 @@ const REPK='flowfit.repdb';
 function xrec(r){const P=xparse(r.name);r.tk={core:P.core,mods:P.mods,neq:P.eq,eqAll:new Set([...P.eq,r.eqc]),str:P.str};return r}
 function fromFedb(x,base){return xrec({k:'f:'+x.id,src:'f',name:x.name,eqc:xeqcat(x.equipment),eq:x.equipment||'',mus:xmus(x.primaryMuscles),prim:x.primaryMuscles||[],sec:x.secondaryMuscles||[],lvl:x.level||'',steps:x.instructions||[],tips:[],imgs:(x.images||[]).slice(0,2).map(p=>base+'exercises/'+p),cat:x.category||''})}
 function fromRep(e,base){return xrec({k:'r:'+e.i,src:'r',name:e.n,eqc:e.q?xeqcat(e.q):'bodyweight',eq:(e.q||'bodyweight').replace(/_/g,' '),mus:xmus(e.p,e.b),prim:(e.p||[]).map(m=>m.replace(/_/g,' ')),sec:(e.s||[]).map(m=>m.replace(/_/g,' ')),lvl:e.d||'',steps:e.st||[],tips:e.tp||[],imgs:(e.im||[]).map(p=>base+p),cat:e.c||''})}
-function fromWger(w){return xrec({k:'w:'+w.id,src:'w',name:w.name,eqc:xeqcat(w.eq),eq:w.eq||'',mus:w.mus||'Other',prim:w.prim||[],sec:[],lvl:'',steps:w.steps||[],tips:[],imgs:w.img?[w.img]:[],cat:'strength'})}
+
 function repCompact(j){return (j.exercises||[]).map(e=>({i:e.id,n:e.name_en,q:e.equipment||'',b:e.body_part||'',p:e.primary_muscles||[],s:e.secondary_muscles||[],d:e.difficulty||'',st:e.instructions_en||[],tp:e.tips_en||[],c:e.category||'',im:e.images&&e.images.flat?[e.images.flat.start,e.images.flat.peak].filter(Boolean):[]}))}
 function repCached(){try{const o=JSON.parse(localStorage.getItem(REPK)||'null');return o&&Array.isArray(o.list)&&o.list.length?o:null}catch(e){return null}}
 async function getJSON(urls,ms){for(const u of urls){try{const t=await nget(u,{},ms);if(t){const j=JSON.parse(t);if(j)return j}}catch(e){}try{const r=await fetchT(u,ms);if(r.ok)return await r.json()}catch(e){}}return null}
@@ -85,10 +85,11 @@ async function getJSON(urls,ms){for(const u of urls){try{const t=await nget(u,{}
 const libPause=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:120}):setTimeout(r,8));
 async function libBites(a,f){let t=performance.now();for(let i=0;i<a.length;i++){f(a[i],i);if(performance.now()-t>7){await libPause();t=performance.now()}}}
 async function buildLib(fedbList,rep){
+  /* wger was removed on 22 Dec 2026: drop anything saved from it, those exercises find a new picture by themselves */
+  if(S.wgerLib||Object.values(M()).some(m=>m&&String(m.key||'').startsWith('w:'))){delete S.wgerLib;for(const k in M())if(M()[k]&&String(M()[k].key||'').startsWith('w:'))delete M()[k];save()}
   const list=[];
   if(rep)await libBites(rep.list,e=>{if(e&&e.n)list.push(fromRep(e,MEDIA_SRC.repdb[0]))});
   if(fedbList)await libBites(fedbList,x=>{if(x&&x.name)list.push(fromFedb(x,MEDIA_SRC.fedb[0]))});
-  Object.values(S.wgerLib||{}).forEach(w=>list.push(fromWger(w)));
   if(XCUR)await libBites(XCUR,(row,i)=>list.push(fromCur(row,i)));
   await libBites(list,r=>{if(r.src==='c')return;r.hide=true;r.pop=xPop(r)});
   const by={};list.forEach(r=>by[r.k]=r);
@@ -227,7 +228,7 @@ try{localStorage.removeItem('flowfit.edb')}catch(e){}
 function mediaFor(name){const m=M()[mkey(name)];if(!m||!LIB)return null;const x=m.key&&LIB.by[m.key];return x?{m,x}:null}
 /* gym name → the library's own words, for reels ("Reverse Pec Deck" → "machine reverse fly") */
 function aliasFor(name){const a=xnorm(name).join(' ');return a&&a!==String(name||'').toLowerCase().trim()?a:null}
-const SRC_NAME={r:'RepDB',f:'free-exercise-db',w:'wger'};
+const SRC_NAME={r:'RepDB',f:'free-exercise-db'};
 document.addEventListener('error',e=>{const t=e.target;if(!(t instanceof HTMLImageElement)||!t.classList.contains('xm'))return;
   for(const set of [MEDIA_SRC.fedb,MEDIA_SRC.repdb]){const [a,b]=set;if(t.src.startsWith(a)){t.src=b+t.src.slice(a.length);return}}
   const w=t.closest('.thumb');if(w){w.classList.add('nopic');t.remove();if(!w.querySelector('svg'))w.insertAdjacentHTML('beforeend',I('dumbbell',20))}},true);

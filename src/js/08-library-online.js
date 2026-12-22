@@ -1,52 +1,33 @@
-/* ---- online extras: wger search (open library) and spelling help from YouTube's search suggestions ---- */
-const WG_CAT={8:'Biceps',9:'Legs',10:'Core',11:'Chest',12:'Back',13:'Shoulders',14:'Legs',15:'Other'};
-const WG_RES=new Map();
-async function wgerSearch(q){
-  const k=q.toLowerCase().trim(); if(WG_RES.has(k)) return WG_RES.get(k); if(!online()) return [];
-  let out=[];
-  for(const lang of ['en','2']){const j=await getJSON([`${MEDIA_SRC.wger}/api/v2/exercise/search/?term=${encodeURIComponent(q)}&language=${lang}`],7000);
-    const s=j&&Array.isArray(j.suggestions)?j.suggestions:[]; if(s.length){out=s.map(x=>{const d=x.data||{};const id=d.base_id||d.id;
-      return id?{id:String(id),name:x.value||d.name||'',img:d.image?(String(d.image).startsWith('http')?d.image:MEDIA_SRC.wger+d.image):'',mus:WG_CAT[d.category_id]||({Arms:'Biceps',Legs:'Legs',Abs:'Core',Chest:'Chest',Back:'Back',Shoulders:'Shoulders',Calves:'Legs'})[d.category]||'Other',eq:''}:null}).filter(Boolean);break}}
-  WG_RES.set(k,out); return out;
-}
-async function wgerSteps(w){
-  if(w.steps&&w.steps.length) return; const j=await getJSON([`${MEDIA_SRC.wger}/api/v2/exerciseinfo/${w.id}/`],8000); if(!j) return;
-  const tr=(j.translations||j.exercises||[]).find(t=>t.language===2)||(j.translations||[])[0]; const txt=String(tr&&tr.description||'').replace(/<\/(p|li)>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');
-  w.steps=txt.split('\n').map(s=>s.trim()).filter(s=>s.length>3).slice(0,8);
-  w.eq=(j.equipment||[]).map(e=>e.name).join(', '); if(!w.img&&j.images&&j.images[0])w.img=j.images[0].image;
-  if(j.muscles&&j.muscles[0])w.prim=j.muscles.map(m=>m.name_en||m.name);
-}
+/* ---- online extra: spelling help from YouTube's search suggestions ---- */
 async function spellSuggest(q){if(!online())return null;const t=await nget(`https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=${encodeURIComponent(q)}`,{},5000);
   try{const j=JSON.parse(t||'null');let s=j&&j[1]&&j[1][0];if(!s)return null;s=s.replace(/\b(exercise|exercises|workout|form|tutorial|how to|proper|technique|for beginners|at home|gym)\b/gi,' ').replace(/\s+/g,' ').trim();return s&&s.toLowerCase()!==q.toLowerCase()?s:null}catch(e){return null}}
 /* ---- add-exercise search: as you type, typo-proof, with a dropdown ---- */
 function hl(name,q){const ws=xnorm(q).concat(String(q||'').toLowerCase().split(/\s+/)).filter(w=>w.length>=2);if(!ws.length)return esc(name);
   return esc(name).replace(/[A-Za-z]+/g,m=>{const l=m.toLowerCase();const w=ws.find(w=>l.startsWith(w)||xsing(l)===w);return w?`<mark class="hl">${m.slice(0,Math.min(m.length,Math.max(w.length,2)))}</mark>${m.slice(Math.min(m.length,Math.max(w.length,2)))}`:m})}
-const exSugState={q:'',extra:[],fixed:null,busy:false};
+const exSugState={q:'',fixed:null,busy:false};
 function exSugHTML(q){
   q=(q||'').trim(); const own=exerciseNames(), out=[], seen=new Set();
   const ownMus=n=>{for(const d of S.plan)for(const e of d.exercises)if(mkey(e.name)===mkey(n))return e.muscle;return null};
   const QQ=q&&xparse(q),ownHits=q?own.map(n=>[xscore(QQ,xrec({name:n,eqc:'other',imgs:[1],src:'o'}),true)+(mkey(n).startsWith(mkey(q))?.5:0),n]).filter(a=>a[0]>=.7).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]):own.slice(0,4);
   ownHits.forEach(n=>{seen.add(mkey(n));const md=mediaFor(n);out.push({n,m:ownMus(n),own:true,img:md&&md.x.imgs[0]})});
   let fixed=null;
-  if(LIB&&q.length>=2){const s=searchLib(q,{prefix:true,limit:10,min:.55});fixed=s.fixed;
+  if(LIB&&q.length>=2){const s=searchLib(exSugState.q===q&&exSugState.fixed||q,{prefix:true,limit:10,min:.55});fixed=s.fixed;
     s.res.forEach(({r})=>{if(seen.has(mkey(r.name))||out.length>=9)return;seen.add(mkey(r.name));out.push({n:r.name,m:r.mus,key:r.k,img:r.imgs[0],eq:r.eq,src:r.src})})}
-  if(exSugState.q===q){if(!fixed&&exSugState.fixed)fixed=exSugState.fixed;
-    exSugState.extra.forEach(x=>{const r=fromWger(x);if(seen.has(mkey(r.name))||out.length>=10)return;seen.add(mkey(r.name));out.push({n:x.name,m:x.mus,key:'w:'+x.id,img:x.img,eq:'',src:'w',w:x})})}
+  if(exSugState.q===q&&!fixed&&exSugState.fixed)fixed=exSugState.fixed;
   const head=fixed?`<div class="sug-fix">Showing results for <b>${esc(fixed)}</b></div>`:'';
-  if(!out.length) return q?`${head}<p class="faint sm" style="margin:8px 4px 0">${!LIB?'Loading the exercise library…':exSugState.busy?'Searching online…':'No match. Keep your own name: it works the same, and the muscle is filled in for you.'}</p>`:'';
-  return head+`<div class="grp flat exlist">${out.map(o=>`<button class="li tap" data-a="pickExName" data-n="${esc(o.n)}" data-m="${esc(o.m||'')}"${o.key?` data-key="${esc(o.key)}"`:''}><span class="ex-ic thumb sm ${o.img?'':'nopic'}">${o.img?`<img class="xm" src="${esc(o.img)}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${hl(o.n,fixed||q)}</b><span>${esc(o.m||'')}${o.own?' · in your plan':o.eq?' · '+esc(o.eq):''}${o.src==='w'?' · wger':''}</span></div></button>`).join('')}</div>`;
+  if(!out.length) return q?`${head}<p class="faint sm" style="margin:8px 4px 0">${!LIB?'Loading the exercise library…':exSugState.busy?'Checking the spelling…':'No match. Keep your own name: it works the same, and the muscle is filled in for you.'}</p>`:'';
+  return head+`<div class="grp flat exlist">${out.map(o=>`<button class="li tap" data-a="pickExName" data-n="${esc(o.n)}" data-m="${esc(o.m||'')}"${o.key?` data-key="${esc(o.key)}"`:''}><span class="ex-ic thumb sm ${o.img?'':'nopic'}">${o.img?`<img class="xm" src="${esc(o.img)}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${hl(o.n,fixed||q)}</b><span>${esc(o.m||'')}${o.own?' · in your plan':o.eq?' · '+esc(o.eq):''}</span></div></button>`).join('')}</div>`;
 }
-/* after you stop typing: if the library isn't sure, look online too (wger + spelling help) */
+/* after you stop typing: if the library isn't sure, ask online for the spelling */
 let exSugT=null;
 function exSugOnline(q){
   clearTimeout(exSugT); q=(q||'').trim(); if(q.length<3||!online()) return;
   exSugT=setTimeout(async()=>{
     const s=LIB?searchLib(q,{prefix:true,limit:4}):{res:[]}; const strong=s.res.filter(x=>x.sc>=.75).length;
     if(strong>=3) return;
-    exSugState.q=q; exSugState.busy=true; exSugState.extra=[]; exSugState.fixed=null;
-    let term=s.fixed||q;
-    if(!s.res.length||s.res[0].sc<.6){const sp=await spellSuggest(q);if(sp){term=sp;const s2=LIB&&searchLib(sp,{prefix:false,limit:4});if(s2&&s2.res.length&&(!s.res.length||s2.res[0].sc>s.res[0].sc))exSugState.fixed=sp}}
-    exSugState.extra=(await wgerSearch(term)).slice(0,5); exSugState.busy=false;
+    exSugState.q=q; exSugState.busy=true; exSugState.fixed=null;
+    if(!s.res.length||s.res[0].sc<.6){const sp=await spellSuggest(q);if(sp){const s2=LIB&&searchLib(sp,{prefix:false,limit:4});if(s2&&s2.res.length&&(!s.res.length||s2.res[0].sc>s.res[0].sc))exSugState.fixed=sp}}
+    exSugState.busy=false;
     const i=$('#exName'),b=$('#exSug'); if(i&&b&&i.value.trim()===q){b.innerHTML=exSugHTML(q)}
   },380);
 }
@@ -304,7 +285,7 @@ function mediaSheet(){
       <div class="mlist">${mlistHTML(opts,name)}</div><button class="btn btn-ghost btn-block tap" data-a="mediaPick">${I('search',16)} Search all exercises</button>${ytLink}</div>`}
   if(!x) return head+`<div class="sheet-body"><p class="muted" style="margin:0">${m&&m.none?'No picture for this exercise.':'No match found in the exercise library.'}</p><button class="btn btn-primary btn-block tap" data-a="mediaPick">Search the library</button>${ytLink}</div>`;
   const pics=x.imgs.slice(0,2), src=SRC_NAME[x.src];
-  const xs=x.from||x.src;const credit=xs==='r'?`Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>.`:xs==='w'?`From <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (CC-BY-SA 4.0).`:`From free-exercise-db (public domain).`;
+  const xs=x.from||x.src;const credit=xs==='r'?`Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>.`:`From free-exercise-db (public domain).`;
   return head+`<div class="sheet-body">
     ${L&&x.name===L.name?'':`<div class="row spread mguide"><span class="sm muted">${L||xnorm(x.name).sort().join()!==xnorm(name).sort().join()?`Guide for ${esc(x.name)}`:'Not the right pictures?'}</span>${L?'':`<button class="link tap" data-a="mediaPick">Change</button>`}</div>`}
     ${L?libAddHTML(L):''}${mTabs(x,L,ytLink,credit)}</div>`;

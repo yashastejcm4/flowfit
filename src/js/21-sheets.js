@@ -184,10 +184,14 @@ const SHEETS={
      ${LI('Body drawing','Muscle shapes from react-native-body-highlighter · MIT licence · © 2022 ELABBASSI Hicham · redrawn and shaded for Flowfit')}
      ${LI('RepDB','Main library: ~700 exercises with start and end pictures, steps and tips · Exercise data by RepDB (repdb.co) · '+(R?`${R.list.length} saved on this phone`:'downloads the first time you’re online'))}
      ${LI('free-exercise-db','873 exercises with start and end photos · public domain (Unlicense) · built into the app')}
-     ${LI('wger','Extra exercises found online when the others don’t have it · wger.de · CC-BY-SA 4.0')}
      ${LI('YouTube','Videos are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
+     ${LI('Capacitor','Runs the Android app · MIT licence · © Drifty Co.')}
+     ${LI('Inter and Sora','Fonts · SIL Open Font License 1.1 · © The Inter Project Authors, © The Sora Project Authors')}
+     ${LI('Lucide','Some of the line icons · ISC licence · © Lucide Icons and Contributors')}
+     ${LINK('openLicences','Full licence texts','The complete wording of each licence above')}
     </section>
     </div>`},
+  licences(){return sheetHead('Credits','Licences')+`<div class="sheet-body"><pre class="lic">${esc(ui.lic||'Loading…')}</pre></div>`},
   swap(){
     const a=S.active, e=a&&a.exercises[ui.swapI]; if(!e) return sheetHead('Swap','Exercise')+'<div class="sheet-body"></div>';
     const {own,lib}=swapOptions(e), sel=ui.swapSel;

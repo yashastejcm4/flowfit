@@ -147,7 +147,7 @@ const act={
     const ex=E.ex.map(e=>({...e,sets:e.sets.filter(x=>x.r>0)})).filter(e=>e.sets.length);
     if(!ex.length){S.sessions=S.sessions.filter(x=>x.id!==s.id);closeSheet();render();toast('Workout deleted');return}
     s.exercises=ex;s.edited=Date.now();delete s.recap;ev('workout-edited',`${s.dayName} ${s.date}`);ui.editSess=null;closeSheet();buzz(15);render();toast('Workout updated')},
-  pickExName(d){const i=$('#exName'),m=$('#exMuscle');if(i)i.value=d.n;if(m&&d.m&&MUSCLES.includes(d.m)){m.value=d.m;m.dataset.touched=1}if(d.key&&!d.key.startsWith('x:')){wgerKeep(d.key);M()[mkey(d.n)]={key:d.key,auto:false,v:LIB_V}}const b=$('#exSug');if(b)b.innerHTML='';buzz(8);const s=$('#exSets');if(s)s.focus()},
+  pickExName(d){const i=$('#exName'),m=$('#exMuscle');if(i)i.value=d.n;if(m&&d.m&&MUSCLES.includes(d.m)){m.value=d.m;m.dataset.touched=1}if(d.key&&!d.key.startsWith('x:')){M()[mkey(d.n)]={key:d.key,auto:false,v:LIB_V}}const b=$('#exSug');if(b)b.innerHTML='';buzz(8);const s=$('#exSets');if(s)s.focus()},
   exMenu(d){ui.exMenu=+d.i;buzz(6);openSheet('exmenu')},
   exDo(d){const k=d.k;if(k==='editEx'){act.editEx({i:d.i});return}closeSheet();setTimeout(()=>act[k]({i:d.i,d:d.d}),180)},
   openPlanSet(){openSheet('planset')},
@@ -232,9 +232,10 @@ const act={
     if(b){const f=b.querySelector('iframe');b.style.transition='opacity .22s ease,transform .22s ease';b.style.opacity='0';b.style.transform='scale(.96)';setTimeout(()=>{if(f)f.src='about:blank';go()},220)}else go()},
   reelTap(){const st=ui.reel;if(!st||Date.now()-(st.swipedAt||0)<450)return;ytCmd(st.paused?'playVideo':'pauseVideo');st.paused=!st.paused;const b=$('#reelVp .reel-box.cur');if(b)b.classList.toggle('paused',st.paused)},
   openCredits(){openSheet('credits')},
+  async openLicences(){openSheet('licences');if(!ui.lic){try{const r=await fetch('data/licences.txt');if(!r.ok)throw 0;ui.lic=await r.text()}catch(e){toast('Couldn’t open the licences.');return}if(ui.sheet==='licences')renderSheet()}},
   mediaPick(){ui.mediaPick=true;ui.mediaQ='';renderSheet()},
   mediaBack(){ui.mediaPick=false;renderSheet()},
-  mediaChoose(d){const k=mkey(ui.mediaFor);wgerKeep(d.key);M()[k]={key:d.key,auto:false,v:LIB_V};ui.mediaPick=false;buzz(12);save();rerender();openMediaFor(ui.mediaFor)},
+  mediaChoose(d){const k=mkey(ui.mediaFor);M()[k]={key:d.key,auto:false,v:LIB_V};ui.mediaPick=false;buzz(12);save();rerender();openMediaFor(ui.mediaFor)},
   mediaNone(){M()[mkey(ui.mediaFor)]={key:null,auto:false,none:true,v:LIB_V};ui.mediaPick=false;save();rerender();toast('Picture removed for this exercise')},
   guidesToggle(){S.settings.guides=S.settings.guides===false;render()},
   setupOpen(){const t=S.profile.train||{},g=t.target||{};ui.setup={exp:t.exp||null,goal:t.goal||null,effort:t.effort||null,where:t.where||null,mins:t.mins?String(t.mins):null,protect:t.protect||'',goalDate:g.date||'',goalText:g.text||'',mode:prog().mode,prio:[...prog().priority]};openSheet('setup')},

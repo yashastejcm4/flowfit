@@ -68,23 +68,16 @@ function libAddHTML(L){const o=!!ui.addOpen;
     <div class="addp-drop" aria-hidden="${!o}"><div class="addp-in"><div class="flabel">Add to which day?</div><div class="grp flat addp-list">${libDaysHTML(L)}</div></div></div></div>`}
 function mpickRes(q){
   if(!LIB) return []; const s=searchLib(q,{prefix:true,limit:24,min:.3,media:true}).res.map(x=>x.r);
-  const w=(WG_RES.get(String(q).toLowerCase().trim())||[]).map(fromWger).filter(r=>!s.some(x=>x.tk.str===r.tk.str));
-  return s.concat(w).slice(0,28);
+  return s;
 }
 function mlistHTML(res,q){
   if(!res.length) return `<span class="muted">No exercises match.</span>`;
   return res.map(x=>`<button class="mrow tap" data-a="mediaChoose" data-key="${esc(x.k)}">${x.imgs[0]?`<img class="xm" src="${esc(x.imgs[0])}" alt="" loading="lazy">`:'<span class="mph"></span>'}<span><b>${q?hl(x.name,q):esc(x.name)}</b><span class="sm muted">${esc(x.mus)}${x.eq?' · '+esc(x.eq):''}</span></span></button>`).join('');
 }
-/* keep a wger exercise you picked, so it works offline later */
-function wgerKeep(key){if(!key||!key.startsWith('w:')||LIB&&LIB.by[key]&&S.wgerLib&&S.wgerLib[key.slice(2)])return;const id=key.slice(2);
-  let w=null;for(const l of WG_RES.values()){w=l.find(x=>x.id===id);if(w)break} if(!w&&exSugState.extra)w=exSugState.extra.find(x=>x.id===id); if(!w)return;
-  S.wgerLib=S.wgerLib||{};S.wgerLib[id]=w;libAdd(fromWger(w))}
 async function openMediaFor(name){
   ui.mTab='how'; ui.mediaFor=name; ui.mediaPick=false; ui.mediaQ=''; ui.mediaLib=null; ui.mediaKey=null;
   ui.mediaState=LIB?'ready':'loading'; openSheet('media');
   try{await loadLib();ui.mediaState='ready';await ensureMatches([name])}catch(e){ui.mediaState='error'}
   if(ui.sheet==='media'&&ui.mediaFor===name){renderSheet();reelWarm(name)}
-  const m=M()[mkey(name)], x=m&&m.key&&LIB&&LIB.by[m.key];
-  if(x&&x.src==='w'&&!x.steps.length&&S.wgerLib&&S.wgerLib[x.k.slice(2)]){const w=S.wgerLib[x.k.slice(2)];await wgerSteps(w);const r=fromWger(w);LIB.list[LIB.list.indexOf(x)]=r;LIB.by[r.k]=r;save();if(ui.sheet==='media'&&ui.mediaFor===name)renderSheet()}
 }
 

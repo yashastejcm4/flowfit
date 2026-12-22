@@ -85,4 +85,4 @@ You can also open `www/index.html` in a browser to try the app, though Android-o
 
 ## License
 
-[MIT](LICENSE) © Yashas Tej CM
+© 2026 Yashas Tej CM. All rights reserved. See [LICENSE](LICENSE). Parts made by others: `www/data/licences.txt`.
