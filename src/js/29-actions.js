@@ -108,16 +108,19 @@ const act={
     if(d.m==='replace'){S.plan=days;S.override=null;ui.planDay=0}else{ui.planDay=S.plan.length;S.plan.push(...days)}
     if(S.active&&!S.active.started) S.active=null;
     refreshDraft();closeSheet();ui.parsed=null;ui.importText='';ui.view='plan';try{history.replaceState(null,'','#plan')}catch(e){}
-    autoNameDays();if(S.ob){act.obFinish(false);return}
+    autoNameDays();if(S.ob){S.ob.own='import';obGo('tier');return}
     render();buzz([15,40,25]);toast(`Imported ${days.length} day${days.length>1?'s':''}`,()=>{S.plan=JSON.parse(snap);refreshDraft();render()});
   },
   
   editProfile(){openSheet('profile')},
+  openTier(){buzz(6);if(ui.sheet&&ui.sheet!=='tier'){closeSheet();setTimeout(()=>openSheet('tier'),260);return}openSheet('tier')},
+  pickTier(d){if(S.profile.tier===d.v)return;S.profile.tier=d.v;buzz(10);save();render();renderSheet()},
   saveProfile(){const n=$('#pName').value.trim(),h=parseInt($('#pH').value,10),a=parseInt($('#pA').value,10),err=$('#pErr');
     if(!n){err.textContent='Enter a name.';err.hidden=false;return}
+    const ml=$('#pMail');if(ml&&!obMail(ml.value)){err.textContent='Check your email. It should look like name@gmail.com';err.hidden=false;return}
     if(!(h>=100&&h<=250)){err.textContent='Height should be in centimetres, between 100 and 250.';err.hidden=false;return}
     if(!(a>=10&&a<=100)){err.textContent='Age should be between 10 and 100.';err.hidden=false;return}
-    Object.assign(S.profile,{name:n,height:h,age:a});closeSheet();render();toast('Profile saved')},
+    Object.assign(S.profile,{name:n,height:h,age:a});if(ml)S.profile.email=ml.value.trim().toLowerCase();closeSheet();render();toast('Profile saved')},
   logWeight(){const v=parseFloat(($('#wLog').value||'').replace(',','.'));
     if(!(v>0&&v<1000)){toast(`Enter your weight in ${U()}`);buzz([10,40,10]);return}
     const kg=fromDisp(v),t=todayISO();S.profile.weights=S.profile.weights.filter(x=>x.date!==t);S.profile.weights.push({date:t,kg});render();buzz(15);toast(`Logged ${fmtW(kg)} ${U()}`)},

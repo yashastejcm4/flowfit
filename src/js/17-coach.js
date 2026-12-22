@@ -6,7 +6,8 @@ const isClaude=()=>isClaudeKey(getKey());
 const PROV=()=>isClaude()?'Claude':'Groq';
 const API=()=>isClaude()?CLAUDE:GROQ;
 const KEYK='ironsplit.groqkey';
-const getKey=()=>{try{return localStorage.getItem(KEYK)||''}catch(e){return ''}};
+/* Free has no AI at all: without a key every AI feature stays off (see 20a-tier.js) */
+const getKey=()=>{if(S.profile.tier==='free')return '';try{return localStorage.getItem(KEYK)||''}catch(e){return ''}};
 const setKey=k=>{try{k?localStorage.setItem(KEYK,k):localStorage.removeItem(KEYK)}catch(e){}try{window.__onKey&&window.__onKey(k)}catch(e){}};
 const inFrame=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 function C(){if(!S.coach)S.coach={on:true,model:'fast',body:true,hidePrompt:false,checkin:null,fixes:{},targets:null,review:null,chat:[]};

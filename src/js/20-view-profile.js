@@ -34,7 +34,8 @@ function viewProfile(){
   <section class="grp">
    ${LINK3('openSettings','train','dumbbell','Training',esc([`${p.freq} days a week`,ph.key==='block'?`Week ${ph.wk} of ${ph.len}`:ph.key==='deload'?'Lighter week':'Steady'].join(' · ')))}
    ${LINK3('openSettings','food','food','Food',esc(`${fnum(foodS().goals.kcal)} kcal a day · shake ${fnum(foodS().shake.p)} g protein`))}
-   ${LINK3('openSettings','coach','coach','Coach',esc(c.on&&k?'AI coach on':'Built-in coach · AI optional'))}
+   ${LINK3('openSettings','coach','coach','Coach',esc(c.on&&k?'AI coach on':noAI()?'Built-in coach':p.tier?'Built-in coach · AI not on yet':'Built-in coach · AI optional'))}
+   ${p.tier?LINK3('openTier','','star','Free or Plus',p.tier==='plus'?'You picked Plus':'You’re on Free'):''}
    ${LINK3('openSettings','app','phone','App',esc([S.settings.unit,S.settings.theme==='auto'?'Auto theme':S.settings.theme==='dark'?'Dark':'Light',isNative()&&S.settings.remind&&S.settings.remind.on?'Reminder '+remFmt(S.settings.remind.time):''].filter(Boolean).join(' · ')))}
    ${LINK3('openSettings','data','data','Data','Backup, restore, updates')}
   </section>`;
@@ -61,12 +62,12 @@ function profSettings(sec){
    ${LI('Always ask before saving','Off: a clear photo of your scale saves in one tap',SWITCH('foodAskToggle',!!foodS().askFirst,'Always ask before saving'))}
   </section>
   <div class="sec" id="coach-settings"><h2>Coach</h2></div>
-  <p class="set-intro">The built-in coach is free and works offline. Turn on AI for more detailed advice.</p>
+  <p class="set-intro">The built-in coach is free and works offline.${noAI()?'':' Turn on AI for more detailed advice.'}</p>
   <section class="grp">
    ${devOn()?`<div class="li col"><div class="lt"><b>Who coaches your sets</b><span>Both calls are logged either way, so the built-in coach keeps learning</span></div>
     <div class="mode-opts" role="group" aria-label="Coach mode">${[['ai','AI','Every set'],['hybrid','Hybrid','AI for unusual sets'],['builtin','Built-in','No AI, offline']].map(([v,l,d])=>`<button class="tap" aria-pressed="${coachMode()===v}" data-a="setCoachMode" data-v="${v}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
     ${coachMode()!=='builtin'&&!(c.on&&k)?`<span class="sm muted">AI needs Coach on and a key. Until then the built-in coach runs everything. <button class="link tap" data-a="openCoachSet">Add a key</button></span>`:''}</div>`:''}
-   ${LINK('openCoachSet','AI coach',esc(coachSub))}
+   ${noAI()?LINK('openTier','AI coach','Part of Plus'):LINK('openCoachSet','AI coach',esc(coachSub))}
    ${(S.coachLog||[]).length?LINK('openLog','Coach messages','',`${S.coachLog.length}`):''}
   </section>
 

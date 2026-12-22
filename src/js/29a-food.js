@@ -50,16 +50,18 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
       :`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodSave">Save</button><button class="btn btn-ghost btn-block tap" data-a="${u.img?'foodRetake':'foodClose'}">${u.img?'Retake':'Cancel'}</button></div>`;
   }else if(u.mode==='type'){
     card=`<div class="fd-card fd-type"><label class="fd-f"><span>What did you eat?</span><span class="fd-in"><input id="fd_text" placeholder="2 rotis and a bowl of dal" value="${esc(u.text||'')}" enterkeyhint="done"></span></label>
-      <p class="fd-note">${getKey()?'The AI fills in the numbers. You can fix them before saving.':'Add your numbers on the next step. With an AI key in Settings, the AI fills them in.'}</p></div>`;
+      <p class="fd-note">${getKey()?'The AI fills in the numbers. You can fix them before saving.':aiOffTxt('Add your numbers on the next step. With Plus, AI fills them in for you.','Add your numbers on the next step. With an AI key in Settings, the AI fills them in.')}</p></div>`;
     actions=`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodTypeGo">Next</button><button class="btn btn-ghost btn-block tap" data-a="foodClose">Cancel</button></div>`;
   }
-  if(!u.mode) actions=`<button class="btn btn-primary btn-block tap fd-photo" data-a="foodCam">${I('camera',20)}<span>Take a photo</span></button>
+  if(!u.mode&&noAI()) actions=`<button class="btn btn-primary btn-block tap fd-photo" data-a="foodType">${I('keyboard',20)}<span>Add food</span></button>
+    <div class="fd-quick two"><button class="btn btn-ghost tap" data-a="foodShake">${I('cup',18)}<span>Shake</span></button><button class="btn btn-ghost tap" data-a="openTier">${I('coach',18)}<span>Photo with Plus</span></button></div>`;
+  else if(!u.mode) actions=`<button class="btn btn-primary btn-block tap fd-photo" data-a="foodCam">${I('camera',20)}<span>Take a photo</span></button>
     <div class="fd-quick"><button class="btn btn-ghost tap" data-a="foodShake">${I('cup',18)}<span>Shake</span></button><button class="btn btn-ghost tap fd-up" data-a="foodGallery">${I('upload',18)}<span>Upload</span></button><button class="btn btn-ghost tap" data-a="foodType">${I('keyboard',18)}<span>Type it</span></button></div>`;
   const cards=list.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(fdCard).join('');
   return `<header class="hello"><div class="who"><h1>Food</h1><p class="muted fd-date">${esc(date)}</p></div>${topActs()}</header>
     <input type="file" id="foodFile" accept="image/*" hidden>
     <div id="fdTop">${card}${actions}</div>
-    <div id="fdList">${cards?`<div class="flabel">Logged today</div><div class="fdc-list">${cards}</div>`:u.mode?'':`<p class="muted fd-empty">Nothing logged yet. Take a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
+    <div id="fdList">${cards?`<div class="flabel">Logged today</div><div class="fdc-list">${cards}</div>`:u.mode?'':`<p class="muted fd-empty">Nothing logged yet. ${noAI()?'Tap Add food or Shake':'Take a photo of your plate on the scale, or tap Shake'}.</p>`}</div>`;
 }
 
 /* ---- today's totals: protein left in the big ring (the number that matters), calories, carbs and fat left underneath ---- */
@@ -200,7 +202,7 @@ async function foodAsk(img,text,tare){
 }
 async function foodRead(img,text){
   const u=foodUi();
-  if(!getKey()){u.mode='result';u.res={name:text||'',meal:mealNow()};u.note='Add an AI key in Settings › Coach to have photos read for you. For now, type the numbers.';fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});return}
+  if(!getKey()){u.mode='result';u.res={name:text||'',meal:mealNow()};u.note=noAI()?'Type in the numbers from the packet or a quick search.':aiOffTxt('','Add an AI key in Settings › Coach to have photos read for you. For now, type the numbers.')+(S.profile.tier==='plus'?' For now, type the numbers.':'');fdMorph(()=>render(),{flip:[['.fd-cam .fd-vid','.fd-thumb']]});return}
   const tare=img?Math.round(+u.tare||0):0;
   if(tare){const F=foodS();F.tares=[tare,...(F.tares||[]).filter(n=>n!==tare)].slice(0,3);save()}
   try{const r=await foodAsk(img,text,tare);if(foodUi()!==u)return;const tl=r.tare?` (scale ${r.raw} − tare ${r.tare})`:'';
@@ -328,7 +330,7 @@ Reply with JSON only, starting with { and ending with }:
 {"name":string,"servingG":number,"kcal":number,"protein":number,"carbs":number,"fat":number,"note":string}
 name = brand and product, short. note = one short sentence, e.g. "Per 33 g scoop from the table."`;
 async function shakeRead(imgs){
-  if(!getKey()){toast('Add an AI key in Settings › Coach to read labels');return}
+  if(!getKey()){if(noAI()){act.openTier();return}toast(aiOffTxt('','Add an AI key in Settings › Coach to read labels'));return}
   ui.shakeRead={busy:1};renderSheet();
   try{let txt;
     if(isClaude()){const content=[...imgs.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d.split(',')[1]}})),{type:'text',text:LABEL_PROMPT}];
@@ -382,7 +384,7 @@ SHEETS.mineEdit=function(){const id=ui.mineId,x=(id&&mineList().find(y=>y.id===i
    ${id?`<button class="btn btn-ghost btn-block tap fd-delb" data-a="mineDel" style="margin-top:8px">${I('trash',16)} Delete</button>`:''}
    <input type="file" id="mineFiles" accept="image/*" multiple hidden></div>`};
 async function mineRead(imgs){
-  if(!getKey()){toast('Add an AI key in Settings › Coach to read labels');return}
+  if(!getKey()){if(noAI()){act.openTier();return}toast(aiOffTxt('','Add an AI key in Settings › Coach to read labels'));return}
   ui.mineRead={busy:1};renderSheet();
   try{const j=await labelAsk(imgs,MINE_PROMPT),n=k=>Math.max(0,Math.round((+j[k]||0)*10)/10),cur=(ui.mineId&&mineList().find(y=>y.id===ui.mineId))||{};
     ui.mineDraft={name:($('#mf_name')||{}).value||String(j.name||cur.name||'').slice(0,40),kcal:Math.round(n('kcal')),p:n('protein'),c:n('carbs'),f:n('fat')};

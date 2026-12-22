@@ -1,5 +1,5 @@
 /* ================= first-run setup ================= */
-/* Three screens, only on a fresh install (no plan, no workouts, no saved name): name and size, goal, days. Resumes at the same step.
+/* Four screens, only on a fresh install (no plan, no workouts, no saved name): name, email and size; goal; days; Free or Plus. Resumes at the same step.
    One figure stands behind them and lights up with every answer (img/setup). */
 /* ready-made plans: machine-friendly, beginner-safe, all exercises from the library; everything can be edited later */
 const OBX={
@@ -31,23 +31,26 @@ function obWeek(ks){const m=ks.map(()=>[]),t=new Date().getDay();let k=0;for(let
 const OB_WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const obFood=o=>{const r5=x=>Math.round(x/5)*5,p=r5(o.kg*1.8),f=r5(o.kg*.9),kcal=Math.round(o.kg*(o.goal==='cut'?26:o.goal==='strength'?32:35)/50)*50;return {kcal,p,f,c:Math.max(50,r5((kcal-4*p-9*f)/4))}};
 function obActive(){
-  if(S.ob){const o=S.ob;if(!['about','goal','week','day'].includes(o.step)){if(o.step==='done'&&S.plan.some(hasEx)){obDone();document.body.classList.remove('ob-on');return false}o.step=o.name?'goal':'about'}
+  if(S.ob){const o=S.ob;if(!['about','goal','week','day','tier'].includes(o.step)){if(o.step==='done'&&S.plan.some(hasEx)){obDone();document.body.classList.remove('ob-on');return false}o.step=obWho()?'goal':'about'}
     if(!(o.kg>0))o.kg=70;if(!(o.cm>0))o.cm=170;return true}
   if(S.setupDone) return false;
   if(!S.plan.length&&!S.sessions.length&&!S.profile.name&&!S.active){S.ob={step:'about'};return obActive()}
   S.setupDone=true; return false;
 }
+const obMail=v=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;.]{2,}$/.test((v||'').trim());
+/* name and email are both needed */
+const obWho=()=>!!((S.ob.name||'').trim()&&obMail(S.ob.email));
 const obUnit=()=>S.ob.wu||S.settings.unit||'kg';
 const obHU=()=>S.ob.hu||'cm';
 const obFirst=()=>{const n=(S.ob.name||'').trim().split(/\s+/)[0]||'';return n.length>14?'':n};
 const obKg=()=>obUnit()==='lb'?Math.round(S.ob.kg/0.45359237):Math.round(S.ob.kg*10)/10;
 const obCm=()=>{if(obHU()==='cm')return Math.round(S.ob.cm);const i=Math.round(S.ob.cm/2.54);return `${Math.floor(i/12)}′${i%12}″`};
 /* how lit the figure is: [half lit, fully lit]. Every answer turns the light up a little. */
-function obGlow(){const o=S.ob;if(o.step==='about')return [(o.name||'').trim()?.3:0,0];
+function obGlow(){const o=S.ob;if(o.step==='about')return [((o.name||'').trim()?.15:0)+(obMail(o.email)?.15:0),0];
   if(o.step==='goal')return [.3+(o.goal?.35:0)+(o.exp?.35:0),0];
   if(o.step==='week')return [1,[0,.6,.8][o.wd.length]??1];return [1,1]}
-function obTop(){const i=['about','goal','week'].indexOf(S.ob.step);
-  return `<div class="ob-top">${i===0?'<span></span>':`<button class="ob-ic tap" data-a="obBack" aria-label="Back">${I('chevL',22)}</button>`}${i>=0?`<span class="ob-of tn">${i+1} of 3</span>`:''}</div>`}
+function obTop(){const i=['about','goal','week','tier'].indexOf(S.ob.step);
+  return `<div class="ob-top">${i===0?'<span></span>':`<button class="ob-ic tap" data-a="obBack" aria-label="Back">${I('chevL',22)}</button>`}${i>=0?`<span class="ob-of tn">${i+1} of 4</span>`:''}</div>`}
 const obStp=(k,label,id,val,unit,us,typed)=>`<div class="ob-m"><div class="ob-mh"><span>${label}</span><div class="ob-seg" role="group" aria-label="${label} unit">${us.map(([u,l])=>`<button class="tap" aria-pressed="${unit===u}" data-a="${k==='kg'?'obWU':'obHU'}" data-v="${u}">${l}</button>`).join('')}</div></div>
   <div class="ob-st"><button class="tap" data-a="obStep" data-k="${k}" data-d="-1" aria-label="Less ${label.toLowerCase()}">${I('minus',20)}</button><input id="${id}" class="tn" value="${val}" aria-label="${label}" ${typed?'inputmode="decimal" data-num="dec" enterkeyhint="done"':'readonly tabindex="-1"'}><button class="tap" data-a="obStep" data-k="${k}" data-d="1" aria-label="More ${label.toLowerCase()}">${I('plus',20)}</button></div></div>`;
 const obPick=(k,label,list)=>`<div class="ob-q" id="obq-${k}">${label}</div><div class="ob-ch" role="group" aria-labelledby="obq-${k}">${list.map(([v,l])=>`<button class="tap" aria-pressed="${S.ob[k]===v}" data-a="obPick" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
@@ -57,8 +60,9 @@ const obNextBtn=(label,ok)=>`<div class="ob-foot"><button class="btn btn-primary
 function obScreen(){
   const o=S.ob, st=o.step, nm=obFirst();
   if(st==='about')return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">What should we call you?</h1>
-      <input id="obName" class="field ob-f" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" maxlength="30" value="${esc(o.name||'')}" placeholder="Your name" aria-label="Your name">
-      <div class="ob-ms">${obStp('kg','Weight','obW',obKg(),obUnit(),[['kg','kg'],['lb','lb']],true)}${obStp('cm','Height','obH',obCm(),obHU(),[['cm','cm'],['ft','ft']],obHU()==='cm')}</div></div>`+obNextBtn('Next',(o.name||'').trim());
+      <input id="obName" class="field ob-f" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" value="${esc(o.name||'')}" placeholder="Your name" aria-label="Your name">
+      <input id="obMail" class="field ob-f" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" maxlength="80" value="${esc(o.email||'')}" placeholder="Your email" aria-label="Your email" aria-describedby="obMailE"><p class="ob-err" id="obMailE" role="alert" ${o.email&&!obMail(o.email)&&o.mailSeen?'':'hidden'}>Check your email. It should look like name@gmail.com</p>
+      <div class="ob-ms">${obStp('kg','Weight','obW',obKg(),obUnit(),[['kg','kg'],['lb','lb']],true)}${obStp('cm','Height','obH',obCm(),obHU(),[['cm','cm'],['ft','ft']],obHU()==='cm')}</div></div>`+obNextBtn('Next',obWho());
   if(st==='goal'){const say=o.exp&&o.goal?OB_EXP[o.exp]:o.goal?OB_GOAL[o.goal]:'Two taps, and your plan fits you.';
     return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">What’s your goal${nm?`, ${esc(nm)}`:''}?</h1>
       ${obPick('goal','I want to',[['muscle','Build muscle'],['cut','Lose fat'],['strength','Get stronger']])}
@@ -69,7 +73,8 @@ function obScreen(){
       <div class="ob-wk" role="group" aria-label="Training days">${[1,2,3,4,5,6,0].map(w=>`<button class="tap" aria-pressed="${o.wd.includes(w)}" data-a="obWd" data-v="${w}"><span>${OB_WD[w]}</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m6.500 12.500 3.800 3.800 7.700-8.400"/></svg></i></button>`).join('')}</div>
       <div class="ob-plan3"><div class="ob-ph"><b>Your plan</b><span>${n?`${n} day${n>1?'s':''} a week · about ${mins} min`:'Pick at least one day'}</span></div>
       ${ks.map((k,i)=>`<div class="ob-pr" id="obp-${k}"><div><b>${esc(OBX[k][0])}</b><span>${OB_ABOUT[k]}</span></div><em>${[...wk[i]].sort((a,b)=>(a+6)%7-(b+6)%7).map(w=>OB_WD[w]).join(', ')}</em></div>`).join('')}</div></div>`
-      +`<div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" id="obNextBtn" ${n?'':'disabled'}>Start my plan</button><div class="ob-alt"><button class="tap" data-a="obOwn" ${n?'':'disabled'}>Build my own</button><button class="tap" data-a="obImport">Import a plan</button></div></div>`}
+      +`<div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" id="obNextBtn" ${n?'':'disabled'}>Next</button><div class="ob-alt"><button class="tap" data-a="obOwn" ${n?'':'disabled'}>Build my own</button><button class="tap" data-a="obImport">Import a plan</button></div></div>`}
+  if(st==='tier')return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">Choose your Flowfit</h1>${tierCards(o.tier,'obPick')}<p class="ob-say tr-say" aria-live="polite">${TIER_SAY[o.tier]||'You can change this later in Settings.'}</p></div>`+obNextBtn(o.tier==='plus'?'Start with Plus':o.tier==='free'?'Start free':'Pick one to start',o.tier);
   if(st==='day'){const i=o.day||0,d=S.plan[i];if(!d){o.step='week';return obScreen()}const last=i>=S.plan.length-1;
     const q=ui.obQ||'',res=q.trim()&&LIB?searchLib(q,{limit:8}).res:[];
     return obTop()+`<div class="ob-body"><div class="ob-daydots">${S.plan.map((x,j)=>`<i class="${j===i?'on':j<i?'past':''}"></i>`).join('')}</div>
@@ -79,7 +84,7 @@ function obScreen(){
       <div class="ob-search">${I('search',18)}<input id="obQ" class="field ob-f" placeholder="Search exercises" value="${esc(q)}" autocomplete="off" enterkeyhint="search"></div>
       <div class="ob-res" id="obRes">${obResHTML(q,res)}</div>
       <div class="ob-list" id="obList">${d.exercises.map((e,j)=>`<div class="ob-item" data-j="${j}"><span class="ob-grip" aria-hidden="true">${I('menu',18)}</span><div class="grow"><b>${esc(e.name)}</b><span>${mdot(e.muscle)}${esc(e.muscle)}</span></div><button class="ob-x tap" data-a="obRm" data-j="${j}" aria-label="Remove ${esc(e.name)}">${I('x',18)}</button></div>`).join('')||'<p class="ob-empty">No exercises yet. You can leave a day empty and fill it in later.</p>'}</div></div>
-      <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext">${last?'Start my plan':'Next day'}</button></div>`}
+      <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext">${last?'Next':'Next day'}</button></div>`}
   return '';
 }
 function obResHTML(q,res){if(!q.trim())return '';if(!LIB)return '<p class="ob-empty">Loading the exercise library…</p>';
@@ -100,6 +105,7 @@ function obRender(){const el=$('#ob');if(ui.obEnd)return false;if(!obActive()){i
   return true}
 function obGo(step,back){S.ob.step=step;ui.obQ='';obRender.back=!!back;if(!back)ovOpen();save();obRender()}
 function obPrevStep(){const o=S.ob,st=o.step;buzz(6);
+  if(st==='tier'){if(o.own==='built')return obGo('day',true);if(o.own)S.plan=[];o.own='';return obGo('week',true)}
   if(st==='goal')return obGo('about',true);
   if(st==='week')return obGo('goal',true);
   if(st==='day'){o.rename=false;if(o.day>0){o.day--;return obGo('day',true)}S.plan=[];return obGo('week',true)}}
@@ -107,7 +113,7 @@ function obPrevStep(){const o=S.ob,st=o.step;buzz(6);
 const obDays0=exp=>exp==='adv'?[1,2,4,5]:[1,3,5];
 /* saves everything and opens Home. build: use the plan made from the answers (not when they built or imported their own) */
 function obDone(build){const o=S.ob;if(!o)return;if(!o.wd||!o.wd.length)o.wd=obDays0(o.exp);if(build)S.plan=obBuild();
-  const P=S.profile;P.name=(o.name||'').trim();P.height=Math.round(o.cm);P.weights=[{date:todayISO(),kg:Math.round(o.kg*10)/10}];P.freq=o.wd.length;P.days=[...o.wd];
+  const P=S.profile;P.name=(o.name||'').trim();if(obMail(o.email))P.email=o.email.trim().toLowerCase();if(o.tier)P.tier=o.tier;P.height=Math.round(o.cm);P.weights=[{date:todayISO(),kg:Math.round(o.kg*10)/10}];P.freq=o.wd.length;P.days=[...o.wd];
   P.train={...(P.train||{}),exp:o.exp||'new',goal:o.goal||'muscle',where:'gym',mins:60};S.settings.unit=obUnit();
   /* the coach starts from exactly this plan and adds sets later, as the body recovers well */
   if(build){const v=vol();VGROUPS.forEach(m=>{v[m]=Math.round(weeklyPlanned(m))})}
@@ -137,10 +143,11 @@ function obNudge(k,d){const o=S.ob;if(!o)return;if(k==='kg'){const u=obUnit()===
 const OB_ACT=({
   openSettings(d){ui.setSec=d.d;buzz(6);openSheet('settings')},
   obNext(){const o=S.ob,st=o.step;buzz(8);
-    if(st==='about'){if(!(o.name||'').trim())return;return obGo('goal')}
+    if(st==='about'){if(!obWho())return;return obGo('goal')}
     if(st==='goal'){if(!o.goal||!o.exp)return;if(!o.wd)o.wd=obDays0(o.exp);return obGo('week')}
-    if(st==='week'){if(o.wd.length)act.obFinish(true);return}
-    if((o.day||0)<S.plan.length-1){o.day=(o.day||0)+1;o.rename=false;return obGo('day')}act.obFinish(false)},
+    if(st==='week'){if(o.wd.length){o.own='';obGo('tier')}return}
+    if(st==='tier'){if(o.tier)act.obFinish(!o.own);return}
+    if((o.day||0)<S.plan.length-1){o.day=(o.day||0)+1;o.rename=false;return obGo('day')}o.own='built';obGo('tier')},
   obBack(){if(S.ob.step==='about')return;if(navDepth>0)history.back();else obPrevStep()},
   obPick(d){S.ob[d.k]=d.v;if(d.k==='exp'&&!S.ob.wdSet)S.ob.wd=null;save();obRender()},
   obStep(d){if(obHold.used){obHold.used=false;return}obNudge(d.k,+d.d)},
@@ -161,12 +168,12 @@ const openImport=()=>act.openImport();
 document.addEventListener('input',e=>{if(e.target.id!=='libQ')return;ui.libQ=e.target.value;ui.libN=40;clearTimeout(ui.libT);ui.libT=setTimeout(libSet,60)});
 document.addEventListener('input',e=>{if(e.target.id==='resetTxt'){const b=$('#resetGo');if(b)b.disabled=e.target.value.trim().toUpperCase()!=='DELETE'}});
 document.addEventListener('input',e=>{if(!S.ob)return;const t=e.target;
-  if(t.id==='obName'){S.ob.name=t.value;save();const b=$('#obNextBtn');if(b)b.disabled=!t.value.trim();const p=document.querySelectorAll('.ob-pic img')[1];if(p)p.style.opacity=obGlow()[0]}
+  if(t.id==='obName'||t.id==='obMail'){S.ob[t.id==='obName'?'name':'email']=t.value;save();const b=$('#obNextBtn');if(b)b.disabled=!obWho();if(obMail(S.ob.email))$('#obMailE').hidden=true;const p=document.querySelectorAll('.ob-pic img')[1];if(p)p.style.opacity=obGlow()[0]}
   if(t.id==='obW'){const v=parseFloat(t.value.replace(',','.'));if(v>0)S.ob.kg=clamp(obUnit()==='lb'?v*0.45359237:v,30,250)}
   if(t.id==='obH'){const v=parseFloat(t.value);if(v>0)S.ob.cm=clamp(v,120,230)}
   if(t.id==='obQ'){ui.obQ=t.value;const run=()=>{const r=$('#obRes');if(r)r.innerHTML=obResHTML(ui.obQ,ui.obQ.trim()&&LIB?searchLib(ui.obQ,{limit:8}).res:[])};if(!LIB)loadLib().then(run).catch(()=>{});run()}});
-document.addEventListener('keydown',e=>{if(!S.ob||e.key!=='Enter')return;const t=e.target;if(t.id==='obDayName'){e.preventDefault();act.obRenameSave()}else if(t.id==='obName'||t.id==='obW'||t.id==='obH'){e.preventDefault();t.blur()}});
-document.addEventListener('focusout',e=>{if(!S.ob)return;if(e.target.id==='obW')e.target.value=obKg();if(e.target.id==='obH')e.target.value=obCm();if(/^ob[WH]$/.test(e.target.id))save()});
+document.addEventListener('keydown',e=>{if(!S.ob||e.key!=='Enter')return;const t=e.target;if(t.id==='obDayName'){e.preventDefault();act.obRenameSave()}else if(t.id==='obName'&&!obMail(S.ob.email)){e.preventDefault();$('#obMail').focus()}else if(t.id==='obName'||t.id==='obMail'||t.id==='obW'||t.id==='obH'){e.preventDefault();t.blur()}});
+document.addEventListener('focusout',e=>{if(!S.ob)return;if(e.target.id==='obMail'){S.ob.mailSeen=true;$('#obMailE').hidden=!S.ob.email||obMail(S.ob.email)}if(e.target.id==='obW')e.target.value=obKg();if(e.target.id==='obH')e.target.value=obCm();if(/^ob[WH]$/.test(e.target.id))save()});
 /* hold minus or plus to keep going */
 const obHold={used:false,t:0};
 document.addEventListener('pointerdown',e=>{const b=S.ob&&e.target.closest('[data-a="obStep"]');obHold.used=false;clearTimeout(obHold.t);if(!b)return;let n=0;

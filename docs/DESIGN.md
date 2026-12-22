@@ -41,4 +41,4 @@ Subtle and calm: 0.2 to 0.35 s, no bounce, no staggered entrances. The streak sc
 - **Icon motion** (`29e-icon-motion.js`): each menu and button icon moves once, in its own way, when tapped or first shown. Pages slide without fading. Numbers count up to the exact saved value.
 - **Workout time** (`sessMins`): a rest longer than 6 minutes counts as 6, so long breaks don't inflate the time.
 - **Sharing** (`trackOn`): off until the user turns it on.
-- **First-run setup** (`27-setup.js`, `35-setup.css`, `img/setup`): three screens over one figure that lights up with every answer. Always dark. The ending is `ready.mp4` (3 s, first frame = `3.webp`); the words on top are live text. `index.html#setup` shows it in a browser without saving anything.
+- **First-run setup** (`27-setup.js`, `35-setup.css`, `img/setup`): four screens (name and email, goal, days, Free or Plus) over one figure that lights up with every answer. Always dark. The ending is `ready.mp4` (3 s, first frame = `3.webp`); the words on top are live text. `index.html#setup` shows it in a browser without saving anything.

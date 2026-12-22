@@ -165,12 +165,15 @@ const SHEETS={
     const p=S.profile;
     return sheetHead('Profile','Edit details')+`<div class="sheet-body">
      <div><label class="flabel" for="pName">Name</label><input id="pName" class="field" value="${esc(p.name)}"></div>
+     ${p.tier||p.email?`<div><label class="flabel" for="pMail">Email</label><input id="pMail" class="field" type="email" inputmode="email" autocapitalize="none" value="${esc(p.email||'')}"></div>`:''}
      <div class="form-grid" style="grid-template-columns:1fr 1fr"><div><label class="flabel" for="pH">Height (cm)</label><input id="pH" class="field tn" inputmode="numeric" value="${p.height}"></div><div><label class="flabel" for="pA">Age</label><input id="pA" class="field tn" inputmode="numeric" value="${p.age}"></div></div>
      <p class="err" id="pErr" hidden></p><button class="btn btn-primary btn-block tap" data-a="saveProfile">Save</button></div>`;
   },
+  tier(){const t=S.profile.tier;return sheetHead('Flowfit','Free or Plus')+`<div class="sheet-body">${tierCards(t,'pickTier')}<p class="tr-note">${t==='plus'?getKey()?'AI is on for you.':TIER_SAY.plus:'Free has no AI. Everything else in the app is yours.'}</p></div>`},
   chat(){
     const c=C(), msgs=c.chat, lift=mainLifts().find(n=>liftStatus(n).key==='stalled');
     const sugg=[lift?`Why is my ${lift} stuck?`:'What should I focus on this week?','Is my plan balanced?','Should I train 4 days a week?'];
+    if(!coachReady()&&S.profile.tier) return sheetHead('Coach','Ask Coach')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">${aiOffTxt('Asking the coach is part of Plus.','')}</p>${noAI()?'<button class="btn btn-primary btn-block tap" data-a="openTier">See Plus</button>':''}</div>`;
     if(!coachReady()) return sheetHead('Coach','Ask Coach')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">Coach answers questions about your training once it has a free Groq or Claude key. It takes about a minute to set up.</p><button class="btn btn-primary btn-block tap" data-a="coachSetup">Set up Coach</button></div>`;
     return sheetHead('Coach','Ask Coach')+`<div class="sheet-body">
      <div class="msgs" id="msgs">${msgs.length?msgs.map((m,i)=>`${m.role==='user'&&m.at&&iso(new Date(m.at))!==todayISO()&&(!msgs[i-2]||!msgs[i-2].at||iso(new Date(msgs[i-2].at))!==iso(new Date(m.at)))?`<div class="msg-day">${fmtD(iso(new Date(m.at)))} · with your numbers from that day</div>`:''}<div class="msg ${m.role==='user'?'me':'ai'} ${m.err?'bad':''}" ${m.pending?'id="msg-live"':''}>${m.pending&&!m.content?'<span class="typing"><i></i><i></i><i></i></span>':m.role==='user'||m.err||m.pending?esc(m.content):mdLite(m.content)}${m.err&&i===msgs.length-1&&!ui.busy.chat?` <button class="link tap" data-a="chatRetry">Try again</button>`:''}</div>`).join('')
