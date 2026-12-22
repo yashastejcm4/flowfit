@@ -8,7 +8,7 @@ const MO={ease:'cubic-bezier(.22,1,.36,1)',ios:'cubic-bezier(.32,.72,0,1)',on:()
 const moIn=(el,x,y,ms=320,fade=true)=>{if(!el||!el.animate)return;el.animate([{translate:`${x}px ${y}px`},{translate:'0 0'}],{duration:ms,easing:MO.ease});if(fade)el.animate([{opacity:.25},{opacity:1}],{duration:Math.min(220,ms*.65),easing:'ease-out'})};
 
 /* ---------- the sliding highlight ---------- */
-const SLID=[['.navbar.nav6','[aria-current="page"] .nvw'],['.tabs3,.seg,.seg2,.range,.ob-seg','[aria-selected="true"],[aria-pressed="true"]'],['.mside','.on'],['.week','.day.sel'],['.vsec .chips[role="tablist"]','.chip[aria-selected="true"]']];
+const SLID=[['.navbar.nav6','[aria-current="page"] .nvw'],['.tabs3,.seg,.seg2,.range,.ob-seg','[aria-selected="true"],[aria-pressed="true"]'],['.mside','.on'],['.vsec .chips[role="tablist"]','.chip[aria-selected="true"]']];
 function slideSync(still){
   for(const [gs,ss] of SLID)document.querySelectorAll(gs).forEach(g=>{
     const on=g.querySelector(ss);let ind=null;for(const c of g.children)if(c.classList.contains('slid')){ind=c;break}

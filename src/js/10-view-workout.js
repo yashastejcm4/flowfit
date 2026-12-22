@@ -142,7 +142,7 @@ function recapBlock(s){
 function weekStrip(){
   const t=todayISO(), ws=weekStart(ui.sel);
   return `<div class="week" id="week">${[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k),dt=parseISO(d),has=S.sessions.some(s=>s.date===d);
-    return `<button class="day tap ${d===ui.sel?'sel':''} ${d===t?'today':''} ${has?'done':''}" data-a="sel" data-d="${d}" aria-label="${fmtD(d)}" aria-pressed="${d===ui.sel}">${WD[dt.getDay()][0]+WD[dt.getDay()].slice(1).toLowerCase()}<b>${dt.getDate()}</b>${has?`<em class="dk" aria-hidden="true">${I('check',12)}</em>`:''}</button>`}).join('')}</div>`;
+    return `<button class="day tap ${d===ui.sel?'sel':''} ${d===t?'today':''} ${has?'done':''}" data-a="sel" data-d="${d}" aria-label="${fmtD(d)}${has?', workout done':''}" aria-pressed="${d===ui.sel}">${WD[dt.getDay()][0]+WD[dt.getDay()].slice(1).toLowerCase()}<b>${dt.getDate()}</b></button>`}).join('')}</div>`;
 }
 function viewWorkout(){
   const t=todayISO(), sel=ui.sel, sd=parseISO(sel), hr=new Date().getHours();

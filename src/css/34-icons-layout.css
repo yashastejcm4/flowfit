@@ -16,9 +16,6 @@ html:root #toast .toast.bye{animation:tUp .2s ease forwards!important}@keyframes
 .toast .tdraw{flex:none;fill:none;stroke:var(--accent-fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.toast .tdraw path{stroke-dasharray:1;animation:tkDraw .38s cubic-bezier(.4,0,.2,1) .16s backwards}@keyframes tkDraw{from{stroke-dashoffset:1}}
 /* week: a small tick on days you trained */
 html:root:root:root:root:root:root:root #main .week .day b{position:relative}
-.day .dk{position:absolute;right:2px;bottom:1px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 2px var(--bg);pointer-events:none}
-.day.sel .dk{background:#16170f;color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.day .dk svg.i{stroke-width:2.4!important}
 /* light mode: small amounts still show */
 html.lt:root:root:root:root:root:root:root .mr-bar i.l1{background-color:color-mix(in srgb,var(--accent) 62%,#6f8400)!important}html.lt:root:root:root:root:root:root:root :is(.mr-bar i.l2,.mr-bar i.l3){background-color:color-mix(in srgb,var(--accent) 72%,#6f8400)!important}
 html.lt:root:root:root:root:root:root:root :is(.mr-bar,.fdg-t){background:rgba(30,34,20,.11)!important}
