@@ -59,7 +59,6 @@ function profSettings(sec){
    ${LINK('openFoodGoals','Daily goals',esc(`${fnum(foodS().goals.kcal)} kcal · ${fnum(foodS().goals.p)} g protein`))}
    ${LINK('openShake','Your protein shake',esc(shakeSub()))}
    ${LINK('openMine','My foods',esc((foodS().mine||[]).length?`${(foodS().mine||[]).length} saved · ${foodS().mine.slice(0,2).map(x=>x.name).join(', ')}`:'Foods you eat often, with their own numbers'))}
-   ${LI('Always ask before saving','Off: a clear photo of your scale saves in one tap',SWITCH('foodAskToggle',!!foodS().askFirst,'Always ask before saving'))}
   </section>
   <div class="sec" id="coach-settings"><h2>Coach</h2></div>
   <p class="set-intro">The built-in coach is free and works offline.${noAI()?' Plus adds AI.':''}</p>
