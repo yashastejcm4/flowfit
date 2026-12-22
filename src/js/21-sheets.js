@@ -132,7 +132,7 @@ const SHEETS={
      <div><label class="flabel" for="exName">Exercise name</label><div class="srch">${I('search',18)}<input id="exName" class="field" value="${esc(e.name)}" autocomplete="off" autocapitalize="words" placeholder="Search or type a name"></div><div id="exSug" class="exsug">${isNew?exSugHTML(''):''}</div></div>
      <div><label class="flabel" for="exMuscle">Muscle group</label><select id="exMuscle" class="field" onchange="this.dataset.touched=1">${MUSCLES.map(m=>`<option ${m===e.muscle?'selected':''}>${m}</option>`).join('')}</select></div>
      <div class="form-grid"><div><label class="flabel" for="exSets">Sets</label><input id="exSets" class="field tn" inputmode="numeric" pattern="[0-9]*" data-num="int" value="${e.sets}"></div><div><label class="flabel" for="exReps">Reps</label><input id="exReps" class="field tn" inputmode="tel" value="${repsTxt(e)}"></div><div><label class="flabel" for="exRest">Rest (s)</label><input id="exRest" class="field tn" inputmode="numeric" pattern="[0-9]*" data-num="int" value="${e.rest||S.settings.rest}"></div></div>
-     <div><label class="flabel" for="exInc">Weight jump (${U()})</label><input id="exInc" class="field tn" inputmode="decimal" data-num="dec" value="${e.name?stepFor(e.name):''}" placeholder="${U()==='lb'?'5':'2.5'} dumbbells · 5 machines"><div class="faint" style="font-size:12px;margin-top:6px">The smallest step this machine or rack goes up by.</div></div>
+     <div><label class="flabel" for="exInc">Smallest weight step (${U()})</label><input id="exInc" class="field tn" inputmode="decimal" data-num="dec" value="${e.name?stepFor(e.name):''}" placeholder="${U()==='lb'?'5':'2.5'} dumbbells · 5 machines"><div class="faint" style="font-size:12px;margin-top:6px">How much this machine or rack goes up each time.</div></div>
      <p class="err" id="exErr" hidden></p>
      <button class="btn btn-primary btn-block tap" data-a="saveEx">${isNew?'Add to Day '+(ui.planDay+1):'Save changes'}</button>
      ${isNew?'':`<button class="btn btn-ghost btn-block tap" data-a="delEx" data-i="${ui.editEx}">Delete exercise</button>`}</div>`;
@@ -170,10 +170,10 @@ const SHEETS={
   },
   chat(){
     const c=C(), msgs=c.chat, lift=mainLifts().find(n=>liftStatus(n).key==='stalled');
-    const sugg=[lift?`Why is my ${lift} stuck?`:'What should I focus on this week?','Is my split balanced?','Should I train 4 days a week?'];
+    const sugg=[lift?`Why is my ${lift} stuck?`:'What should I focus on this week?','Is my plan balanced?','Should I train 4 days a week?'];
     if(!coachReady()) return sheetHead('Coach','Ask Coach')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">Coach answers questions about your training once it has a free Groq or Claude key. It takes about a minute to set up.</p><button class="btn btn-primary btn-block tap" data-a="coachSetup">Set up Coach</button></div>`;
     return sheetHead('Coach','Ask Coach')+`<div class="sheet-body">
-     <div class="msgs" id="msgs">${msgs.length?msgs.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'ai'} ${m.err?'bad':''}" ${m.pending?'id="msg-live"':''}>${m.pending&&!m.content?'<span class="typing"><i></i><i></i><i></i></span>':m.role==='user'||m.err||m.pending?esc(m.content):mdLite(m.content)}${m.err&&i===msgs.length-1&&!ui.busy.chat?` <button class="link tap" data-a="chatRetry">Try again</button>`:''}</div>`).join('')
+     <div class="msgs" id="msgs">${msgs.length?msgs.map((m,i)=>`${m.role==='user'&&m.at&&iso(new Date(m.at))!==todayISO()&&(!msgs[i-2]||!msgs[i-2].at||iso(new Date(msgs[i-2].at))!==iso(new Date(m.at)))?`<div class="msg-day">${fmtD(iso(new Date(m.at)))} · with your numbers from that day</div>`:''}<div class="msg ${m.role==='user'?'me':'ai'} ${m.err?'bad':''}" ${m.pending?'id="msg-live"':''}>${m.pending&&!m.content?'<span class="typing"><i></i><i></i><i></i></span>':m.role==='user'||m.err||m.pending?esc(m.content):mdLite(m.content)}${m.err&&i===msgs.length-1&&!ui.busy.chat?` <button class="link tap" data-a="chatRetry">Try again</button>`:''}</div>`).join('')
        :`<div class="empty-chat"><span class="sm muted">Ask about your training. Coach sees your last 6 weeks.</span>${sugg.map(q=>`<button class="chip tap" data-a="chatSuggest" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}</div>
      <div class="chatbar"><input id="chatIn" class="field grow" placeholder="${online()?'Ask a question':'Offline'}" autocomplete="off" ${online()?'':'disabled'}>${ui.busy.chat?`<button class="sq tap" data-a="chatStop" aria-label="Stop">${I('x',18)}</button>`:`<button class="btn btn-primary tap" style="width:54px;padding:0" data-a="chatSend" aria-label="Send" ${online()?'':'disabled'}>${I('send',18)}</button>`}</div>
      ${msgs.length&&!ui.busy.chat?`<div><button class="link plain tap" data-a="chatClear">Clear chat</button></div>`:''}</div>`;
@@ -181,10 +181,10 @@ const SHEETS={
   review(){
     const r=C().review, valid=r&&r.sig===planSig();
     let b;
-    if(ui.busy.review) b=`<span class="sm muted">Checking your split against the last 4 weeks…</span>${skel(4)}`;
+    if(ui.busy.review) b=`<span class="sm muted">Checking your plan against the last 4 weeks…</span>${skel(4)}`;
     else if(valid) b=`${r.summary?`<p class="coach-sum">${esc(r.summary)}</p>`:''}${r.changes.length?actCards(r.changes.map(x=>x.type==='note'?{...x,type:'recover',exercise:null,value:null,state:x.state}:{...x}),'review'):'<span class="sm muted">No changes suggested.</span>'}<div class="row spread"><span class="meta">${madeAt(r.made)}</span><button class="link tap" data-a="runReview" ${offBtn()}>Run again</button></div>`;
-    else b=`<span class="sm muted">Coach compares your days with the sets each muscle actually got in the last 4 weeks.</span><button class="btn btn-primary btn-block tap" data-a="runReview" ${offBtn()}>${online()?'Review my split':'Offline'}</button>`;
-    return sheetHead('Coach','Split review')+`<div class="sheet-body">${b}${errLine('review')}</div>`;
+    else b=`<span class="sm muted">Coach compares your days with the sets each muscle actually got in the last 4 weeks.</span><button class="btn btn-primary btn-block tap" data-a="runReview" ${offBtn()}>${online()?'Review my plan':'Offline'}</button>`;
+    return sheetHead('Coach','Plan review')+`<div class="sheet-body">${b}${errLine('review')}</div>`;
   },
   media(){return mediaSheet()},
   credits(){const R=repCached();return sheetHead('App','Credits')+`<div class="sheet-body">

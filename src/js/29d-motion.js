@@ -4,7 +4,8 @@
    - rows glide to their new place, new rows settle in
    Everything uses the same soft landing with no bounce, and nothing moves when the phone asks for reduced motion. */
 const MO={ease:'cubic-bezier(.22,1,.36,1)',ios:'cubic-bezier(.32,.72,0,1)',on:()=>!matchMedia('(prefers-reduced-motion:reduce)').matches};
-const moIn=(el,x,y,ms=320)=>{if(!el||!el.animate)return;el.animate([{translate:`${x}px ${y}px`},{translate:'0 0'}],{duration:ms,easing:MO.ease});el.animate([{opacity:.25},{opacity:1}],{duration:Math.min(220,ms*.65),easing:'ease-out'})};
+/* screens and tabs stay solid while they slide; only small new pieces also fade in */
+const moIn=(el,x,y,ms=320,fade=true)=>{if(!el||!el.animate)return;el.animate([{translate:`${x}px ${y}px`},{translate:'0 0'}],{duration:ms,easing:MO.ease});if(fade)el.animate([{opacity:.25},{opacity:1}],{duration:Math.min(220,ms*.65),easing:'ease-out'})};
 
 /* ---------- the sliding highlight ---------- */
 const SLID=[['.navbar.nav6','[aria-current="page"] .nvw'],['.tabs3,.seg,.seg2,.range,.ob-seg','[aria-selected="true"],[aria-pressed="true"]'],['.mside','.on'],['.week','.day.sel'],['.vsec .chips[role="tablist"]','.chip[aria-selected="true"]']];
@@ -33,7 +34,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>slideSync(
 const moParts=el=>el.classList.contains('hero')?[...el.querySelectorAll('.hero-n,.hero-b')]:[el];
 /* slide blocks in from one side. The Home picture is blended into the page, so only the picture itself fades. */
 function moSlide(els,dx){if(!MO.on())return;for(const e of els){if(e.classList.contains('slid'))continue;
-  moParts(e).forEach(p=>moIn(p,dx,0));const im=e.classList.contains('hero')&&e.querySelector('.hero-pic img');if(im)im.animate([{opacity:.25,translate:`${dx*.6}px 0`},{opacity:1,translate:'0 0'}],{duration:420,easing:MO.ease})}}
+  moParts(e).forEach(p=>moIn(p,dx*.7,0,300,false));const im=e.classList.contains('hero')&&e.querySelector('.hero-pic img');if(im)im.animate([{translate:`${dx*.4}px 0`},{translate:'0 0'}],{duration:420,easing:MO.ease})}}
 function moBelow(sel,dir){const s=document.querySelector('#main .vsec'),a=s&&s.querySelector(sel);if(!a)return;let t=a;while(t.parentElement!==s)t=t.parentElement;const out=[];for(let n=t.nextElementSibling;n;n=n.nextElementSibling)out.push(n);moSlide(out,dir*28)}
 const moOrder=v=>{const i=TABS.findIndex(t=>t[0]===v);return i<0?TABS.length:i};
 let moView=null;

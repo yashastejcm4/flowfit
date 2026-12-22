@@ -10,7 +10,7 @@ const diffDays=(a,b)=>Math.round((parseISO(b)-parseISO(a))/864e5);
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD=['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const fmtD=s=>{const d=parseISO(s);return `${MON[d.getMonth()]} ${d.getDate()}`};
+const fmtD=s=>{const d=parseISO(s);return `${d.getDate()} ${MON[d.getMonth()]}`};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const weekStart=s=>{const d=parseISO(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
 const mmss=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`};

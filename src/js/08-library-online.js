@@ -275,6 +275,12 @@ window.addEventListener('message',e=>{
   if(typeof i.duration==='number'&&i.duration>0) st.dur=i.duration;
   if(typeof i.currentTime==='number'&&st.dur){if(!st.drag&&i.currentTime>=st.dur-.35&&Date.now()-(st.wrap||0)>1500){st.wrap=Date.now();ytCmd('seekTo',[0,true]);ytCmd('playVideo')}if(st.cur>st.dur*0.8&&i.currentTime<st.dur*0.2)st.loops++;st.cur=i.currentTime;if(!st.drag)tlPaint(Math.min(1,i.currentTime/st.dur),false)}
 });
+/* while the exercise page is open: find the video and wake up the player, so Play starts sooner */
+function reelWarm(name){if(!online()||typeof inFrame!=='undefined'&&inFrame)return;
+  if(!reelWarm.done){reelWarm.done=1;['https://www.youtube-nocookie.com','https://i.ytimg.com','https://www.google.com'].forEach(h=>{const l=document.createElement('link');l.rel='preconnect';l.href=h;document.head.appendChild(l)})}
+  clearTimeout(reelWarm.t);reelWarm.t=setTimeout(async()=>{if(ui.sheet!=='media'||ui.mediaFor!==name||ui.reel)return;
+    let l=[];try{l=await findReels(name)}catch(e){}const v=l&&l[0];if(!v||ui.reel||ui.sheet!=='media')return;new Image().src=ytThumb(v.id);
+    if(reelWarm.player)return;reelWarm.player=1;const f=document.createElement('iframe');f.src=reelEmbed(v.id).replace('autoplay=1','autoplay=0');f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;border:0;z-index:-1';document.body.appendChild(f);setTimeout(()=>f.remove(),9000)},500)}
 async function openReel(name){
   const k=mkey(name), have=REELS()[k], fresh=have&&have.v7&&have.list&&have.list.length&&reelOrder(k,have.list).length; reelCrowdSoon();
   ui.reel={for:name,k,state:fresh?'ready':'loading',list:fresh?reelOrder(k,have.list):null,i:0,stage:fresh?'Loading…':'Searching reels…',muted:true,rate:1}; ovOpen(); renderReel(); buzz(8);
@@ -288,7 +294,7 @@ function closeReel(fromPop){if(!ui.reel)return;reelLearn('close');clearTimeout(u
 function mediaSheet(){
   const name=ui.mediaFor, k=mkey(name), m=M()[k], yt=`https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery(name))}`;
   const head=sheetHead('Exercise',esc(name));
-  const ytLink=`<div class="ytrow join"><a class="btn tap yt-go" href="${yt}" target="_blank" rel="noopener">Search on YouTube</a><svg class="yt-neck" viewBox="0 -26 60 52" aria-hidden="true"><path d="M22 -13.6A8.970 8.970 0 0 0 38 -13.600L38 13.600A8.970 8.970 0 0 0 22 13.600Z"/></svg><button class="btn ytplay tap" data-a="reelOpen" aria-label="Play a form reel"><i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.800a1 1 0 0 0 1.500.9l10.200-6.400a1 1 0 0 0 0-1.800L9.500 4.700A1 1 0 0 0 8 5.600z" fill="currentColor"/></svg></i></button></div>`;
+  const ytLink=`<div class="ytrow join"><button class="btn tap yt-go" data-a="reelOpen">Play video</button><svg class="yt-neck" viewBox="0 -26 60 52" aria-hidden="true"><path d="M22 -13.6A8.970 8.970 0 0 0 38 -13.600L38 13.600A8.970 8.970 0 0 0 22 13.600Z"/></svg><button class="btn ytplay tap" data-a="reelOpen" tabindex="-1" aria-hidden="true"><i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.800a1 1 0 0 0 1.500.9l10.200-6.400a1 1 0 0 0 0-1.800L9.500 4.700A1 1 0 0 0 8 5.600z" fill="currentColor"/></svg></i></button></div><a class="link tap yt-more" href="${yt}" target="_blank" rel="noopener">Search on YouTube</a>`;
   if(!guidesOn()) return head+`<div class="sheet-body"><p class="muted" style="margin:0">Exercise guides are turned off in Profile → Settings.</p>${ytLink}</div>`;
   if(ui.mediaState==='loading'||!LIB&&ui.mediaState!=='error') return head+`<div class="sheet-body"><div class="mviewer skel"></div>${skel(4)}</div>`;
   if(!LIB) return head+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">${inFrame?'Exercise pictures load from free online libraries once the app runs on your phone. This web preview blocks other websites.':'Couldn’t reach the exercise library. Check your connection and try again.'}</p>${inFrame?'':`<button class="btn btn-primary btn-block tap" data-a="openMedia" data-n="${esc(name)}">Try again</button>`}${ytLink}</div>`;
@@ -307,7 +313,7 @@ function mediaSheet(){
   const pics=x.imgs.slice(0,2), src=SRC_NAME[x.src];
   const xs=x.from||x.src;const credit=xs==='r'?`Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>.`:xs==='w'?`From <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> (CC-BY-SA 4.0).`:`From free-exercise-db (public domain).`;
   return head+`<div class="sheet-body">
-    ${L&&x.name===L.name?'':`<div class="row spread"><div style="min-width:0"><div class="sm muted">Showing</div><b>${esc(x.name)}</b></div>${L?'':`<button class="link tap" data-a="mediaPick">Not right? Change</button>`}</div>`}
+    ${L&&x.name===L.name?'':`<div class="row spread mguide"><span class="sm muted">${L||xnorm(x.name).sort().join()!==xnorm(name).sort().join()?`Guide for ${esc(x.name)}`:'Not the right pictures?'}</span>${L?'':`<button class="link tap" data-a="mediaPick">Change</button>`}</div>`}
     ${L?libAddHTML(L):''}${mTabs(x,L,ytLink,credit)}</div>`;
 }
 /* "How to do it" (pictures, reel, steps, tips) and "Muscles worked" (which muscles it hits, with pictures) */

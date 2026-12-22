@@ -54,12 +54,12 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
     actions=`<div class="fd-act"><button class="btn btn-primary btn-block tap" data-a="foodTypeGo">Next</button><button class="btn btn-ghost btn-block tap" data-a="foodClose">Cancel</button></div>`;
   }
   if(!u.mode) actions=`<button class="btn btn-primary btn-block tap fd-photo" data-a="foodCam">${I('camera',20)}<span>Take a photo</span></button>
-    <div class="fd-quick"><button class="btn btn-ghost tap" data-a="foodShake">${I('cup',18)}<span>Shake</span></button><button class="btn btn-ghost tap fd-up" data-a="foodGallery">${I('image',18)}<span>Upload</span></button><button class="btn btn-ghost tap" data-a="foodType">${I('pencil',18)}<span>Type it</span></button></div>`;
+    <div class="fd-quick"><button class="btn btn-ghost tap" data-a="foodShake">${I('cup',18)}<span>Shake</span></button><button class="btn btn-ghost tap fd-up" data-a="foodGallery">${I('upload',18)}<span>Upload</span></button><button class="btn btn-ghost tap" data-a="foodType">${I('keyboard',18)}<span>Type it</span></button></div>`;
   const cards=list.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(fdCard).join('');
   return `<header class="hello"><div class="who"><h1>Food</h1><p class="muted fd-date">${esc(date)}</p></div>${topActs()}</header>
     <input type="file" id="foodFile" accept="image/*" hidden>
     <div id="fdTop">${card}${actions}</div>
-    <div id="fdList">${cards?`<div class="flabel">Logged today</div><div class="fdc-list">${cards}</div>`:u.mode?'':`<p class="muted fd-empty">Nothing logged today. Take or upload a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
+    <div id="fdList">${cards?`<div class="flabel">Logged today</div><div class="fdc-list">${cards}</div>`:u.mode?'':`<p class="muted fd-empty">Nothing logged yet. Take a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
 }
 
 /* ---- today's totals: protein left in the big ring (the number that matters), calories, carbs and fat left underneath ---- */
@@ -82,7 +82,7 @@ function fdTotals(T,G){
 /* ---- one logged food: photo on the left, protein first, then calories, carbs and fat in one row ---- */
 const fdTime=x=>x.at?new Date(x.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase():'';
 function fdTile(x){const t=FD_TH.get(x.id);if(t)return `<img src="${t}" alt="">`;if(x.th)fdThumbLoad(x.id);
-  return I(x.src==='shake'?'cup':x.src==='photo'?'image':'pencil',26)}
+  return I(x.src==='shake'?'cup':x.src==='photo'?'image':'food',26)}
 function fdCard(x){return `<button class="fdc tap" data-a="foodEdit" data-id="${x.id}" aria-label="${esc(x.name)}, ${fnum(x.p)} g protein, ${fnum(x.kcal)} kcal, ${fnum(x.c)} g carbs, ${fnum(x.f)} g fat. Edit">
   <span class="fdc-th" data-th="${x.id}">${fdTile(x)}</span>
   <span class="fdc-bd"><span class="fdc-r1"><b>${esc(x.name)}</b><time>${fdTime(x)}</time></span>

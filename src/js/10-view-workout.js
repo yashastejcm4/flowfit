@@ -74,14 +74,14 @@ function exCard(e,i){
   </div></div></section>`;
 }
 function sessionCard(s){
-  const mins=Math.max(1,Math.round((s.end-s.start)/60000)), conf=ui.confirm==='del:'+s.id;
+  const mins=sessMins(s), conf=ui.confirm==='del:'+s.id;
   return `<section class="card" id="s-${s.id}">
    <div class="card-top"><span class="badge">Completed${s.demo?' · sample':''}</span><span class="sm muted">${fmtD(s.date)}</span></div>
    <h2 style="font-size:17px;font-weight:600">${esc(s.dayName)}</h2>
    <div class="kv-grid" style="grid-template-columns:repeat(3,1fr)">
     <div class="kv"><div class="k"><span class="c-orange">${I('layers',14)}</span>Sets</div><div class="v">${sessSets(s)}</div></div>
     <div class="kv"><div class="k"><span>${I('dumbbell',14)}</span>Exercises</div><div class="v">${s.exercises.filter(e=>e.sets.some(x=>x.done!==false)).length}</div></div>
-    <div class="kv"><div class="k"><span class="c-teal">${I('clock',14)}</span>Time</div><div class="v">${mins}m</div></div></div>
+    <div class="kv"><div class="k"><span class="c-teal">${I('clock',14)}</span>Time</div><div class="v">${mins}<small> min</small></div></div></div>
    ${recapBlock(s)}
    <details class="sum-d"><summary class="tap">All sets <span class="muted">· ${s.exercises.length} exercise${s.exercises.length===1?'':'s'}</span>${I('chevD',16)}</summary><ul class="sum-list">${s.exercises.map(e=>`<li><span style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}</span><span class="tn">${e.sets.map(x=>`${fmtW(x.w)}×${x.r}`).join('  ')}</span></li>`).join('')}</ul></details>
    ${conf?`<div class="row"><button class="btn btn-sm tap" style="background:var(--danger);color:#fff" data-a="delSession" data-id="${s.id}">Delete workout</button><button class="btn btn-ghost btn-sm tap" data-a="cancelConfirm">Keep</button></div>`
@@ -112,13 +112,15 @@ function recapData(s){
   const cmp=rows.filter(r=>r.dir!=='new'),up=cmp.filter(r=>r.dir==='up').length,dn=cmp.filter(r=>r.dir==='down').length;
   let head;
   if(!cmp.length)head=prev?'Nothing to compare yet.':'This is your starting point. Next time you’ll see how you compare.';
-  else if(up===cmp.length)head=cmp.length===1?'Better than last time.':'Better than last time on every exercise.';
+  else if(up===cmp.length)head=cmp.length===1?'Better than last time.':rows.length>cmp.length?`Better than last time on all ${cmp.length} exercises you’ve done before.`:'Better than last time on every exercise.';
   else if(up)head=`Better than last time on ${up} of ${cmp.length} exercises.`;
   else if(dn===cmp.length)head='A lighter day than last time. That’s normal now and then.';
   else if(dn)head='Mostly the same as last time, a little lighter on some.';
   else head='Same as last time. Holding steady counts.';
-  const sets=sessSets(s),mins=Math.max(1,Math.round((s.end-s.start)/60000));
-  const tot=prev?{sets:sessSets(prev),mins:Math.max(1,Math.round((prev.end-prev.start)/60000))}:null;
+  const sets=sessSets(s),mins=sessMins(s);
+  /* a workout you cut short is no fair comparison for the whole session */
+  const full=prev&&sessSets(prev)>=Math.max(4,sets*.5);
+  const tot=full?{sets:sessSets(prev),mins:sessMins(prev)}:null;
   /* next time: one small target on the heaviest lift */
   let next='';const main=[...rows].sort((a,b)=>b.t.w-a.t.w)[0];
   if(main){const pe=S.plan.flatMap(d=>d.exercises).find(same(main.e.name)),hi=(pe&&(pe.repsHi||pe.reps))||12,last=mainSets(main.e.sets).at(-1);
@@ -126,12 +128,12 @@ function recapData(s){
     next=main.t.r>=hi?`Try ${fmtW(main.t.w+fromDisp(stepFor(main.e.name)))} ${U()} on ${nm}. You hit the top of your rep range.`
       :last&&last.r<main.t.r?`On ${nm}, get ${main.t.r} reps on your last set too (today ${last.r}).`
       :`On ${nm}, aim for ${main.t.r+1} reps at ${fmtW(main.t.w)} ${U()}.`}
-  return {prev,rows,head,sets,mins,tot,next}}
+  return {prev:full?prev:null,rows,head,sets,mins,tot,next}}
 function recapBlock(s){
   const R=recapData(s);if(!R.rows.length)return '';
   const ic={up:'↑',down:'↓',same:'=',new:'•'};
   const since=R.prev?`vs ${esc(R.prev.dayName||'last time')}, ${fmtD(R.prev.date)}`:'';
-  return `<div class="fix recap2"><div class="row" style="gap:8px">${aiMark(20)}<b>Recap</b>${since?`<span class="sm muted rc-since">${since}</span>`:''}</div>
+  return `<div class="fix recap2"><div class="row" style="gap:8px"><b>Recap</b>${since?`<span class="sm muted rc-since">${since}</span>`:''}</div>
     <p class="rc-head">${esc(R.head)}</p>
     <ul class="rc-list">${R.rows.map(r=>`<li class="rc-${r.dir}"><span class="rc-ic" aria-hidden="true">${ic[r.dir]}</span><span class="rc-t"><b>${esc(r.e.name)}</b><span class="rc-s">${fmtW(r.t.w)} ${U()} × ${r.t.r}${r.pt?` <span class="muted">(last time ${fmtW(r.pt.w)} × ${r.pt.r})</span>`:''}</span><span class="rc-say">${esc(r.say)}</span></span></li>`).join('')}</ul>
     <p class="sm muted">${nSets(R.sets)} in ${R.mins} min${R.tot?` · last time ${nSets(R.tot.sets)} in ${R.tot.mins} min`:''}</p>
@@ -140,7 +142,7 @@ function recapBlock(s){
 function weekStrip(){
   const t=todayISO(), ws=weekStart(ui.sel);
   return `<div class="week" id="week">${[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k),dt=parseISO(d),has=S.sessions.some(s=>s.date===d);
-    return `<button class="day tap ${d===ui.sel?'sel':''} ${d===t?'today':''}" data-a="sel" data-d="${d}" aria-label="${fmtD(d)}" aria-pressed="${d===ui.sel}">${WD[dt.getDay()][0]+WD[dt.getDay()].slice(1).toLowerCase()}<b>${dt.getDate()}</b><i class="${has?'on':''}"></i></button>`}).join('')}</div>`;
+    return `<button class="day tap ${d===ui.sel?'sel':''} ${d===t?'today':''} ${has?'done':''}" data-a="sel" data-d="${d}" aria-label="${fmtD(d)}" aria-pressed="${d===ui.sel}">${WD[dt.getDay()][0]+WD[dt.getDay()].slice(1).toLowerCase()}<b>${dt.getDate()}</b>${has?`<em class="dk" aria-hidden="true">${I('check',12)}</em>`:''}</button>`}).join('')}</div>`;
 }
 function viewWorkout(){
   const t=todayISO(), sel=ui.sel, sd=parseISO(sel), hr=new Date().getHours();
@@ -152,7 +154,7 @@ function viewWorkout(){
   if(!S.profile.name&&!S.nameAsked)h+=`<section class="card name-ask"><label for="homeName">What should we call you?</label><div class="row"><input id="homeName" class="field" maxlength="24" autocomplete="given-name" placeholder="Your name"><button class="btn btn-primary btn-sm tap" data-a="homeName">Save</button></div><button class="name-x tap" data-a="homeNameSkip" aria-label="Not now">${I('x',16)}</button></section>`;
   const done=S.sessions.filter(s=>s.date===sel);
   if(!S.plan.length&&!done.length&&sel===t){
-    return h+`<section class="card empty"><div class="brand-hero sm">${logoMark(48)}</div><span class="badge">No plan yet</span><h3>Set up your split</h3><p>Paste your plan or build your days by hand. Today's workout shows up here once you have one.</p><div class="row wrap"><button class="btn btn-primary btn-sm tap" data-a="openImport">${I('download',18)} Import plan</button><button class="btn btn-ghost btn-sm tap" data-a="nav" data-v="plan">Build by hand</button></div></section>`;
+    return h+`<section class="card empty"><div class="brand-hero sm">${logoMark(48)}</div><span class="badge">No plan yet</span><h3>Set up your plan</h3><p>Paste your plan or build your days by hand. Today's workout shows up here once you have one.</p><div class="row wrap"><button class="btn btn-primary btn-sm tap" data-a="openImport">${I('download',18)} Import plan</button><button class="btn btn-ghost btn-sm tap" data-a="nav" data-v="plan">Build by hand</button></div></section>`;
   }
   if(sel===t&&S.active){
     const a=S.active, live=a.exercises.filter(e=>!e.skipped);
@@ -204,7 +206,7 @@ function chipSay(){const c=ui.coachSay;if(!c||c.hid||Date.now()-c.t>SAY_MS)retur
   return `<div class="wbub tap" id="wbub" data-k="${c.t}" data-a="sayHide" role="status">${aiMark(22,'idle',c.src==='app')}<span>${esc(c.text)}</span></div>`}
 /* what's left: exercises and a rough time (each set ≈ its rest + 40 s) */
 function leftText(a){const open=a.exercises.filter(e=>!e.skipped&&e.sets.some(x=>!x.done));if(!open.length)return 'All done';
-  const sec=open.reduce((t,e)=>t+e.sets.filter(x=>!x.done).length*((e.rest||S.settings.rest||90)+40),0),m=Math.max(1,Math.round(sec/300)*5);
+  const sec=open.reduce((t,e)=>t+e.sets.filter(x=>!x.done).length*((e.rest||S.settings.rest||90)+40),0),m=secMins(sec);
   return `${open.length} left · ~${m} min`}
 function chipDock(a,resting){
   const C=2*Math.PI*11,frac=resting?(ui.restEnd-Date.now())/ui.restTotal:0,pump=pumpBar(a);

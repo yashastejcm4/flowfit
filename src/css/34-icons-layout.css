@@ -1,0 +1,40 @@
+/* ===== Icons, messages and layout (from the second 22 Dec screen recording) ===== */
+.ic-b{opacity:.5}
+.ic-arr,.ic-top,.ic-pen,.ic-keys rect,svg.ic-data path,.ic-lens{transform-box:fill-box;transform-origin:center}
+.ic-top{transform-origin:50% 100%}.ic-pen{transform-origin:20% 90%}
+.ic-keys rect{opacity:0}
+/* bottom bar: the pieces of each icon turn around their own edge; colour and highlight arrive together */
+.nvi .nb,.nvi .nf,.nvi .nd{transform-box:fill-box;transform-origin:center}
+.navbar [data-v="workout"] .nvi .nf{transform-origin:0 50%}.navbar [data-v="progress"] .nvi :is(.nb,.nf){transform-origin:50% 100%}
+.nvi stop{transition:stop-color .2s ease .07s}
+html:root:root:root #nav .navbar.nav6>.slid{transition-duration:.27s}
+html:root:root:root #nav .navbar.nav6 button .nvi{overflow:visible}
+/* messages always come from the top, clear of what you are doing */
+#toast{top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important;transition:none}
+html:root #toast .toast{animation:tDown .36s var(--mo)!important;gap:9px}@keyframes tDown{from{opacity:0;transform:translateY(-18px) scale(.97)}}
+html:root #toast .toast.bye{animation:tUp .2s ease forwards!important}@keyframes tUp{to{opacity:0;transform:translateY(-10px) scale(.98)}}
+.toast .tdraw{flex:none;fill:none;stroke:var(--accent-fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.toast .tdraw path{stroke-dasharray:1;animation:tkDraw .38s cubic-bezier(.4,0,.2,1) .16s backwards}@keyframes tkDraw{from{stroke-dashoffset:1}}
+/* week: a small tick on days you trained */
+html:root:root:root:root:root:root:root #main .week .day b{position:relative}
+.day .dk{position:absolute;right:2px;bottom:1px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+.day.sel .dk{background:#16170f;color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.day .dk svg.i{stroke-width:2.4!important}
+/* light mode: small amounts still show */
+html.lt:root:root:root:root:root:root:root .mr-bar i.l1{background-color:color-mix(in srgb,var(--accent) 62%,#6f8400)!important}html.lt:root:root:root:root:root:root:root :is(.mr-bar i.l2,.mr-bar i.l3){background-color:color-mix(in srgb,var(--accent) 72%,#6f8400)!important}
+html.lt:root:root:root:root:root:root:root :is(.mr-bar,.fdg-t){background:rgba(30,34,20,.11)!important}
+/* settings rows with an icon */
+.s-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--g-tint);color:var(--fg)}
+/* exercise page */
+.mguide{min-height:32px;margin-top:-6px}.mguide .link{min-height:32px}.mguide .muted{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yt-more{align-self:center;min-height:36px;margin-top:-6px;font-size:13px}
+.mviewer img{object-position:50% 50%}
+.mviewer.rep{aspect-ratio:auto;height:min(300px,72vw)}
+/* one left edge */
+.hint,.set-intro{margin-left:0!important;margin-right:0!important}
+.wl{margin:4px 0 -6px!important}
+/* coach invitation, weight, chat */
+.coach-card{width:100%;display:flex;flex-direction:row!important;align-items:center;gap:14px;text-align:left;color:var(--fg);font:inherit}
+.coach-card span.grow{display:flex;flex-direction:column;gap:2px}.coach-card b{font-weight:600;font-size:15px}.coach-card span.grow>span{font-size:13px;color:var(--muted)}
+.wcard .link{min-height:28px;padding:0}.wcard .chart-axis{margin-top:-4px}
+.msg-day{align-self:center;font-size:12px;color:var(--muted);padding:4px 0}
+.stat .v small{letter-spacing:0}

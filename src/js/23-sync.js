@@ -5,7 +5,8 @@ const SHEET_BUILTIN='https://script.google.com/macros/s/AKfycbwoGkkjhIZiBDef0mI6
 const ownSheet=()=>{try{return localStorage.getItem(SHK)||''}catch(e){return ''}};
 /* developer options (coach mode, own sheet link): hidden until App version is tapped 7 times */
 const devOn=()=>!!(S.settings&&S.settings.dev);
-const trackOn=()=>!(S.settings&&S.settings.noTrack);
+/* sharing is off until you turn it on. The developer's own phone keeps what it had */
+const trackOn=()=>{const g=S.settings;if(!g)return false;if(g.share===undefined)g.share=!!(typeof devOn==='function'&&devOn()&&!g.noTrack);return g.share===true};
 const sheetUrl=()=>trackOn()?(ownSheet()||SHEET_BUILTIN):'';
 const installId=()=>S.installId||(S.installId=uid());
 const whoTag=()=>((S.profile.name||'').trim()||'Someone')+' · '+installId().slice(0,4);
@@ -46,7 +47,7 @@ function answerTxt(kind,o){
   return flatTxt(o);
 }
 function sessionRows(s){
-  const wk=weekStart(s.date), mins=Math.max(1,Math.round((s.end-s.start)/60000)), all=s.exercises.flatMap(e=>e.sets), drops=all.filter(x=>x.d).length, ck=s.check||{};
+  const wk=weekStart(s.date), mins=sessMins(s), all=s.exercises.flatMap(e=>e.sets), drops=all.filter(x=>x.d).length, ck=s.check||{};
   const ph=s.phase==='deload'?'Lighter week':s.phase==='steady'?'Steady':(()=>{try{return phaseNow(s.date).label}catch(e){return s.phase||''}})();
   const W=[[s.id,s.date,wk,s.dayName,hhmm(s.start),hhmm(s.end),mins,all.length-drops,drops,Math.round(all.reduce((a,x)=>a+x.w*x.r,0)),s.ready||'',ck.sleep||'',ck.energy||'',ck.joint?'yes':'',ph,(s.skipped||[]).join(', '),s.coachSaid||'',(s.build||''),s.readyScore!=null?s.readyScore:'',s.coachMode||'']];
   const SE=[], T=[];

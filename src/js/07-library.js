@@ -160,6 +160,11 @@ function searchLib(q,opt){
 /* the one library entry for an exercise name; unsure → up to 3 to choose from */
 function matchName(name){
   const {res}=searchLib(name,{limit:4,min:.3,media:true}); const a=res[0],b=res[1];
+  if(a&&a.r.src==='f'&&a.sc>=.6){ /* the same exercise, drawn: always better than the old photo */
+    const w=l=>[...l].map(xsing).sort().join(),m=o=>Object.keys(o).sort().join(),c=w(a.r.tk.core),q=m(a.r.tk.mods);
+    const d=Object.values(LIB.by).find(r=>r.src==='r'&&r.imgs.length&&w(r.tk.core)===c&&m(r.tk.mods)===q&&(r.eqc===a.r.eqc||!a.r.eqc||r.eqc==='other'&&a.r.eqc==='bodyweight'))||(a.r.k==='f:Barbell_Squat'?LIB.by['r:squat']:null);
+    if(d)return {key:d.k,conf:+a.sc.toFixed(2)};
+  }
   if(a&&(a.sc>=.8||a.sc>=.6&&(!b||a.sc-b.sc>=.15))) return {key:a.r.k,conf:+a.sc.toFixed(2)};
   return {key:null,ask:res.slice(0,3).map(x=>x.r.k),conf:a?+a.sc.toFixed(2):0};
 }
@@ -225,7 +230,7 @@ document.addEventListener('error',e=>{const t=e.target;if(!(t instanceof HTMLIma
   const w=t.closest('.thumb');if(w){w.classList.add('nopic');t.remove();if(!w.querySelector('svg'))w.insertAdjacentHTML('beforeend',I('dumbbell',20))}},true);
 let libFail=0;
 /* link each exercise to one library entry; old picks are migrated, old guesses are redone */
-function needsMatch(m){return !m||(m.auto&&(m.v!==LIB_V||m.have!==LIB.have))||(!m.auto&&m.v!==LIB_V)}
+function needsMatch(m){return !m||(m.auto&&(m.d!==1||m.v!==LIB_V||m.have!==LIB.have))||(!m.auto&&m.v!==LIB_V)}
 async function ensureMatches(names){
   if(!guidesOn()||Date.now()-libFail<60000) return;
   try{await loadLib()}catch(e){libFail=Date.now();return}
@@ -234,7 +239,7 @@ async function ensureMatches(names){
     if(m&&!m.auto&&m.v!==LIB_V){ /* your own pick from before: keep it if it still exists */
       if(m.fid&&LIB.by['f:'+m.fid]){M()[k]={key:'f:'+m.fid,auto:false,v:LIB_V};ch=true;return}
       if(m.none||m.fid===null&&!m.gif){M()[k]={key:null,auto:false,none:true,v:LIB_V};ch=true;return}}
-    const r=matchName(n);M()[k]={key:r.key,ask:r.ask,conf:r.conf,auto:true,v:LIB_V,have:LIB.have};ch=true});
+    const r=matchName(n);M()[k]={key:r.key,ask:r.ask,conf:r.conf,auto:true,d:1,v:LIB_V,have:LIB.have};ch=true});
   if(ch){save();rerender()}
 }
 function mediaThumb(name,cls=''){

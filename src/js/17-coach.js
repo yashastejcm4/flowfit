@@ -275,7 +275,7 @@ function runFix(name){return runCoach('fix:'+name,async()=>{
 function runRecap(sid){return runCoach('recap:'+sid,async()=>{
   const s=S.sessions.find(x=>x.id===sid); if(!s) return;
   const prev=sorted().filter(x=>x.dayId===s.dayId&&x.id!==s.id&&(x.date<s.date||(x.date===s.date&&x.end<s.end))).at(-1);
-  const fmt=x=>x&&{date:x.date,minutes:Math.max(1,Math.round((x.end-x.start)/60000)),volume:Math.round(toDisp(sessVol(x))),exercises:x.exercises.map(e=>({name:e.name,sets:e.sets.map(z=>[r1(toDisp(z.w)),z.r])}))};
+  const fmt=x=>x&&{date:x.date,minutes:sessMins(x),volume:Math.round(toDisp(sessVol(x))),exercises:x.exercises.map(e=>({name:e.name,sets:e.sets.map(z=>[r1(toDisp(z.w)),z.r])}))};
   const data={units:U(),step:stepSize(),day:s.dayName,today:fmt(s),lastTime:fmt(prev)||null,totalWorkoutsLogged:S.sessions.length};
   const out=await coachJSON('recap',SCH.recap,ask(`Write a recap of today's workout compared with lastTime (if present). "improved": one sentence on what went better (or a solid first session). "next": one sentence on one thing to do next time. Under 25 words each.`,data),{effort:'low'});
   const ok=v=>typeof v==='string'&&v.trim()&&numbersOK(v,data)?v.trim():'';

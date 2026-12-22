@@ -2,7 +2,13 @@
 const sorted=()=>[...S.sessions].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.end||0)-(b.end||0));
 const dayMuscles=d=>[...new Set(d.exercises.map(e=>e.muscle))];
 const daySets=d=>d.exercises.reduce((a,e)=>a+(+e.sets||0),0);
-const dayMins=d=>Math.round(d.exercises.reduce((a,e)=>a+e.sets*(40+(e.rest||S.settings.rest)),0)/60);
+/* the same estimate everywhere: each set is about its rest + 40 s, to the nearest 5 min. Today's workout uses today's sets */
+const secMins=sec=>Math.max(5,Math.round(sec/300)*5);
+const dayMins=d=>{const a=S.active;if(a&&!a.started&&a.dayId===d.id)return secMins(a.exercises.filter(e=>!e.skipped).reduce((t,e)=>t+e.sets.length*((e.rest||S.settings.rest||90)+40),0));return secMins(d.exercises.reduce((a,e)=>a+e.sets*(40+(e.rest||S.settings.rest||90)),0))};
+/* minutes really spent training. Sets know how long you rested before them, so a long break (phone left, a call) counts as 6 min at most */
+function sessMins(s){const raw=Math.max(1,Math.round((s.end-s.start)/60000)),r=s.exercises.flatMap(e=>e.sets).map(x=>x.sig&&x.sig.restTakenSec);
+  const known=r.filter(v=>v!=null);if(r.length<3||known.length<r.length*.7)return raw;
+  return Math.min(raw,Math.max(1,Math.round((known.reduce((t,v)=>t+Math.min(v,360),0)+(r.length-known.length)*90)/60)))}
 const repsTxt=e=>`${e.reps}${e.repsHi?'–'+e.repsHi:''}`;
 const sessVol=s=>s.exercises.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+x.w*x.r,0),0);
 const sessSets=s=>s.exercises.reduce((a,e)=>a+e.sets.length,0);
@@ -181,13 +187,15 @@ function nutri(){const b=bodyTrend();if(!b)return null;const kg=b.avg7, gl=(S.pr
   else if(cut){status=pct>0.1?'up':pct<-1?'fast':'ok';msg={ok:'Losing at a pace that keeps your muscle.',up:'Your weight is going up. Eat a little less to lose fat.',fast:'Losing fast. Eat a little more so you keep your muscle.'}[status]}
   else{status=pct<-0.05?'losing':pct<0.2?'slow':pct>0.6?'fast':'ok';msg={losing:'You’re losing weight. Muscle grows best when you gain a little: add a snack a day.',slow:'Gaining very slowly. A small extra snack a day helps you grow.',ok:'Gaining at a good pace for muscle.',fast:'Gaining fast, likely some extra fat. Eat a little less.'}[status]}
   return {kg,p,pLo,pHi,pct,status,msg,cut,rc,gLo:kg*0.0025,gHi:kg*0.005}}
-function nutriCtx(){if(!nutriOn())return null;const n=nutri();if(!n)return null;return {proteinGramsPerDay:n.p,weeklyWeightChangePct:n.pct==null?null:Math.round(n.pct*100)/100,status:n.status,proteinHitToday:!!(S.nutri&&S.nutri[todayISO()])}}
+/* one protein target in the whole app: the one in Food */
+const protGoal=()=>{const p=+foodS().goals.p;return p>0?p:null};
+function nutriCtx(){if(!nutriOn())return null;const n=nutri();if(!n)return null;return {proteinGramsPerDay:protGoal()||n.p,weeklyWeightChangePct:n.pct==null?null:Math.round(n.pct*100)/100,status:n.status,proteinHitToday:!!(S.nutri&&S.nutri[todayISO()])}}
 function nutriCard(){if(!nutriOn())return '';const n=nutri();if(!n)return '';const hit=!!(S.nutri&&S.nutri[todayISO()]);
-  return `<section class="card"><div class="card-top"><h3>${n.rc?'Food for a lean look':'Food for growth'}</h3><span class="sm muted">${n.cut?'Losing fat':n.rc?'Lean and fit':'Building muscle'}</span></div>
-   <div class="big"><span class="v">${n.p}</span><span class="u">g protein a day</span></div><div class="sm muted" style="margin-top:-6px">Anywhere from ${n.pLo} to ${n.pHi} g works for your weight</div>
+  return `<section class="card"><div class="card-top"><h3>Protein goal</h3><span class="sm muted">${n.cut?'Losing fat':n.rc?'Lean and fit':'Building muscle'}</span></div>
+   <div class="big"><span class="v">${protGoal()||n.p}</span><span class="u">g protein a day</span></div><div class="sm muted" style="margin-top:-6px">${n.pLo}–${n.pHi} g a day suits your weight</div>
    <p class="coach-sum" style="font-size:13px">${esc(n.msg)}</p>
    ${n.cut||n.rc?'':`<div class="faint" style="font-size:12px;margin-top:-4px">A good pace is about ${fmtW(n.gLo)}–${fmtW(n.gHi)} ${U()} a week.</div>`}
-   <button class="btn ${hit?'btn-primary':'btn-ghost'} btn-block tap" data-a="protein" aria-pressed="${hit}">${I('check',18)} ${hit?'Protein done today':'I hit my protein today'}</button></section>`}
+   <button class="btn ${hit?'btn-primary':'btn-ghost'} btn-block tap" data-a="protein" aria-pressed="${hit}">${I('check',18)} ${hit?'Protein done today':'Mark protein done today'}</button></section>`}
 /* ---- weekly sets, check-ins, pump ---- */
 
 /* your answers before a workout: kept until it starts, even if you close the panel */
@@ -315,9 +323,9 @@ function commit(a){
   const piece=S.sessions.find(x=>x.date===s.date&&x.dayId===s.dayId&&!x.demo&&s.start-(x.end||x.start)<3*36e5&&s.start>=x.start);
   if(piece){s.exercises.forEach(e=>{const t=piece.exercises.find(x=>x.name===e.name);if(t)t.sets.push(...e.sets);else piece.exercises.push(e)});
     piece.end=Math.max(piece.end||0,s.end);if(s.skipped)piece.skipped=[...new Set([...(piece.skipped||[]),...s.skipped])].filter(n=>!piece.exercises.some(e=>e.name===n));
-    ev('workout-saved',`${piece.dayName}: added to the earlier part, now ${sessSets(piece)} sets, ${Math.round((piece.end-piece.start)/60000)} min`);
+    ev('workout-saved',`${piece.dayName}: added to the earlier part, now ${sessSets(piece)} sets, ${sessMins(piece)} min`);
     if(S.nextW) exs.forEach(e=>delete S.nextW[e.name.toLowerCase()]); return piece}
-  S.sessions.push(s); ev('workout-saved',`${s.dayName}: ${sessSets(s)} sets, ${Math.round((s.end-s.start)/60000)} min`); if(S.nextW) exs.forEach(e=>delete S.nextW[e.name.toLowerCase()]); return s;
+  S.sessions.push(s); ev('workout-saved',`${s.dayName}: ${sessSets(s)} sets, ${sessMins(s)} min`); if(S.nextW) exs.forEach(e=>delete S.nextW[e.name.toLowerCase()]); return s;
 }
 function fixOldTimes(){if(S.fixT1)return;S.fixT1=1;S.sessions.forEach(s=>{const n=sessSets(s),d=(s.end-s.start)/60000;if(d>150&&n&&d>n*9){s.end=s.start+Math.round(n*6+10)*60000;s.timeFixed=1}})}
 function sync(){fixOldTimes();

@@ -1,7 +1,7 @@
 /* ---------- actions ---------- */
 const act={
   homeName(){const v=(($('#homeName')||{}).value||'').trim();if(!v){const i=$('#homeName');if(i)i.focus();return}S.profile.name=v;S.nameAsked=true;render();toast(`Nice to meet you, ${v.split(' ')[0]}`)},
-  trackToggle(){S.settings.noTrack=trackOn();buzz(8);render();toast(trackOn()?'Sending to the Flowfit sheet again':'Stopped. Nothing is sent now');if(trackOn())syncSoon(2000)},
+  trackToggle(){S.settings.share=!trackOn();buzz(8);render();toast(trackOn()?'Sharing is on. Thank you':'Sharing is off');if(trackOn())syncSoon(2000)},
   homeNameSkip(){S.nameAsked=true;render()},
   devTap(){const t=Date.now();ui.devT=(ui.devT||[]).filter(x=>t-x<3000);ui.devT.push(t);if(ui.devT.length<7)return;ui.devT=[];
     S.settings.dev=!S.settings.dev;save();render();toast(S.settings.dev?'Developer options on':'Developer options off');buzz(20)},
@@ -232,7 +232,7 @@ const act={
   reelTap(){const st=ui.reel;if(!st||Date.now()-(st.swipedAt||0)<450)return;ytCmd(st.paused?'playVideo':'pauseVideo');st.paused=!st.paused;const b=$('#reelVp .reel-box.cur');if(b)b.classList.toggle('paused',st.paused)},
   ytKeySave(){const v=($('#ytKeyIn')||{}).value||'';try{v.trim()?localStorage.setItem('flowfit.ytkey',v.trim()):localStorage.removeItem('flowfit.ytkey')}catch(e){}for(const k in REELS())if(!REELS()[k].pin)delete REELS()[k];toast(v.trim()?'YouTube key saved':'YouTube key removed');renderSheet()},
   openCredits(){openSheet('credits')},
-  mediaPick(){ui.mediaPick=true;ui.mediaQ='';renderSheet();setTimeout(()=>{const i=$('#mediaQ');if(i){i.focus();i.select()}},80)},
+  mediaPick(){ui.mediaPick=true;ui.mediaQ='';renderSheet()},
   mediaBack(){ui.mediaPick=false;renderSheet()},
   mediaChoose(d){const k=mkey(ui.mediaFor);wgerKeep(d.key);M()[k]={key:d.key,auto:false,v:LIB_V};ui.mediaPick=false;buzz(12);save();rerender();openMediaFor(ui.mediaFor)},
   mediaNone(){M()[mkey(ui.mediaFor)]={key:null,auto:false,none:true,v:LIB_V};ui.mediaPick=false;save();rerender();toast('Picture removed for this exercise')},
@@ -287,7 +287,7 @@ const act={
     a.state='applied';buzz(20);rerender();toast(res.msg,res.undo?()=>{res.undo();a.state=null;if(d.src==='review')C().review.sig=planSig();rerender()}:null)},
   coachDismiss(d){const list=actList(d.src),a=list&&list[+d.i];if(a&&!a.state){a.state='dismissed';rerender()}},
   starEx(d){const e=S.plan[ui.planDay].exercises[+d.i];e.star=!e.star;buzz(10);render()},
-  openChat(){openSheet('chat');setTimeout(()=>{scrollChat();const i=$('#chatIn');if(i)i.focus()},120)},
+  openChat(){openSheet('chat');setTimeout(()=>{scrollChat()},120)},
   chatSuggest(d){const i=$('#chatIn');if(i){i.value=d.q;act.chatSend()}},
   chatRetry(){const m=C().chat;if(!m.length||!m.at(-1).err)return;m.pop();const u=m.length&&m.at(-1).role==='user'?m.pop():null;if(u)act.chatSuggest({q:u.content});else renderSheet()},
   chatSend(){

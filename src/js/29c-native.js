@@ -49,8 +49,9 @@ setTimeout(natApply,600);
 
 /* finishing: swap the live notification for a short summary */
 {const sv=act.saveWorkout;act.saveWorkout=function(){const a=S.active,n=NAT();
-  const dn=a?a.exercises.filter(e=>!e.skipped).reduce((k,e)=>k+e.sets.filter(s=>s.done).length,0):0,mins=a&&a.started?Math.max(1,Math.round((Date.now()-a.started)/60000)):0,name=a&&a.dayName;
+  let dn=a?a.exercises.filter(e=>!e.skipped).reduce((k,e)=>k+e.sets.filter(s=>s.done).length,0):0,mins=a&&a.started?Math.max(1,Math.round((Date.now()-a.started)/60000)):0,name=a&&a.dayName;
   const r=sv.apply(this,arguments);
+  {const l=latestSession();if(l&&l.date===todayISO())mins=sessMins(l)}
   if(n&&dn){n.summary({title:`${name||'Workout'} saved`,text:`${dn} set${dn===1?'':'s'} · ${mins} min`}).catch(()=>{});natLast=''}
   return r}}
 

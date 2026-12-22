@@ -7,7 +7,7 @@ SCH.report={type:'object',additionalProperties:false,required:['headline','summa
 function runReport(){return runCoach('report',async()=>{
   const l=latestSession(); if(!l) return;
   const prev=sorted().filter(x=>x.dayId===l.dayId&&x.id!==l.id&&(x.date<l.date||(x.date===l.date&&x.end<l.end))).at(-1);
-  const fmt=x=>x&&{date:x.date,day:x.dayName,minutes:Math.max(1,Math.round((x.end-x.start)/60000)),volume:Math.round(toDisp(sessVol(x))),exercises:x.exercises.map(e=>({name:e.name,sets:e.sets.map(z=>z.f?[r1(toDisp(z.w)),z.r,z.f]:[r1(toDisp(z.w)),z.r])}))};
+  const fmt=x=>x&&{date:x.date,day:x.dayName,minutes:sessMins(x),volume:Math.round(toDisp(sessVol(x))),exercises:x.exercises.map(e=>({name:e.name,sets:e.sets.map(z=>z.f?[r1(toDisp(z.w)),z.r,z.f]:[r1(toDisp(z.w)),z.r])}))};
   const data=coachData({weeks:6,limit:5}); data.latestWorkout=fmt(l); data.previousSameDay=fmt(prev)||null; data.currentFocus=C().focus?C().focus.label:null; data.musclesLast7Days=musclesSets(last7());
   const out=await coachJSON('report',SCH.report,ask(`Write the lifter's coach report after their latest workout (DATA.latestWorkout), using the last 6 weeks for context. Write so someone with no gym knowledge understands. "headline": under 10 words. "summary": 2 short sentences. "wins": 1-3 things that improved, each naming the exercise and quoting numbers from DATA. "watch": 0-2 things to keep an eye on. "nextWeek": up to 3 actions. ${ACT_HELP} "focusOptions": exactly 3 choices for next week's focus, "label" under 4 words, "why" one short sentence.`,data));
   const ok=t=>typeof t==='string'&&t.trim()&&numbersOK(t,data);

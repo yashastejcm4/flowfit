@@ -67,7 +67,6 @@ function renderDock(){
     if(g){g.classList.add('leave');g.inert=true;dock.appendChild(g);g.animate([{transform:'none'},{transform:'translateY(calc(100% + 110px))'}],{duration:280,easing:'cubic-bezier(.4,0,.8,.4)',fill:'forwards'}).onfinish=()=>g.remove()}}else if(h)patch(dock,h);
   $('#shade').classList.toggle('on',shade);
   requestAnimationFrame(padForDock);
-  {const t=$('#toast');if(t&&t.firstElementChild&&typeof toastPos==='function')requestAnimationFrame(()=>toastPos(t))}
 }
 /* leave room for the whole bottom panel (rest timer, Coach note…) so the last exercise can always scroll above it */
 function padForDock(){heroFit();const el=$('#dock').firstElementChild, open=ui.view==='workout'&&(ui.dockOpen||!!ui.finish);

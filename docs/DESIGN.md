@@ -38,3 +38,6 @@ Subtle and calm: 0.2 to 0.35 s, no bounce, no staggered entrances. The streak sc
 - **Motion** (`29d-motion.js`, `40-motion.css`): one curve, no bounce. Only the thing under the finger reacts; the box around it stays still.
 - **Alignment** (`33-align.css`): every line in a card starts at the same left edge. The page glow covers the whole page and the clock sits on a cover of the same glow (`html.native::before`).
 - **Video player**: our buttons sit above and below the YouTube player, never on top of it.
+- **Icon motion** (`29e-icon-motion.js`): each menu and button icon moves once, in its own way, when tapped or first shown. Pages slide without fading. Numbers count up to the exact saved value.
+- **Workout time** (`sessMins`): a rest longer than 6 minutes counts as 6, so long breaks don't inflate the time.
+- **Sharing** (`trackOn`): off until the user turns it on.

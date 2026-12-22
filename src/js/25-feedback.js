@@ -3,8 +3,8 @@ let toastT;
 function toastBye(){const el=$('#toast'),t=el.firstElementChild;if(!t)return;clearTimeout(toastT);t.classList.add('bye');toastT=setTimeout(()=>{if(t.parentNode)t.remove()},210)}
 function toast(msg,undo,label){
   const el=$('#toast');clearTimeout(toastT);
-  toastPos(el);requestAnimationFrame(()=>requestAnimationFrame(()=>toastPos(el)));setTimeout(()=>toastPos(el),450);
-  el.innerHTML=`<div class="toast"><span>${esc(msg)}</span>${undo?`<button id="undoBtn">${esc(label||'Undo')}</button>`:''}</div>`;
+const ok=!undo&&/^(Logged|Saved|Goals saved|Profile saved|Shake saved|Key saved|Backup saved|Workout updated|Added to)|\bsaved\b|\bupdated$/i.test(msg)&&!/couldn/i.test(msg);
+  el.innerHTML=`<div class="toast">${ok?'<svg class="tdraw" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path pathLength="1" d="m5.5 12.6 4.3 4.3 8.9-9.4"/></svg>':''}<span>${esc(msg)}</span>${undo?`<button id="undoBtn">${esc(label||'Undo')}</button>`:''}</div>`;
   if(undo) $('#undoBtn').onclick=()=>{buzz(10);undo();toastBye()};
   toastT=setTimeout(toastBye,undo?5000:2200);
 }
@@ -17,4 +17,3 @@ function bump(id,dir=1){const el=document.getElementById(id);if(!el||!MO.on())re
 
 
 /* sit just above whatever is at the bottom (tab bar, workout panel, timer chip); with a panel open, go to the top */
-function toastPos(el){const nv=document.querySelector('.navbar'),dk=document.querySelector('#dock'),wd=dk&&dk.firstElementChild,wr=wd&&wd.offsetHeight?{height:wd.offsetHeight,top:innerHeight-parseFloat(getComputedStyle(dk).bottom)-wd.offsetHeight}:null,top=Math.min(nv?nv.getBoundingClientRect().top:innerHeight-90,wr&&wr.height?wr.top:1e9);el.classList.toggle('top',!!ui.sheet);el.style.setProperty('--toast-b',Math.max(16,Math.round(innerHeight-top+10))+'px')}

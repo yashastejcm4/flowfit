@@ -50,7 +50,7 @@ function libPlaySync(){const w=$('#libSrch');if(!w)return;const n=libPlayFor(ui.
 function viewLibrary(){
   if(!LIB&&!libP&&Date.now()-libFail>=60000) loadLib().then(()=>{if(ui.view==='library'){if($('#libList'))libSet();else render()}}).catch(()=>{libFail=Date.now();if(ui.view==='library')render()});
   const total=LIB?libBrowse(null).length:0;
-  return `<div class="page-head"><div><h1>Exercises</h1><p>${total?total.toLocaleString()+' exercises · tap one to see how':'Every exercise, with how-tos and reels'}</p></div>${topActs()}</div>
+  return `<div class="page-head"><div><h1>Exercises</h1><p>${total?'Tap any exercise to see how it’s done':'Every exercise, with how-tos and reels'}</p></div>${topActs()}</div>
     <div class="srch${libPlayFor(ui.libQ)?' ready':''}" id="libSrch">${SRCH_PLAY}<input id="libQ" class="field" type="search" placeholder="Search exercises" value="${esc(ui.libQ||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"></div>
     ${musRowHTML()}
     <div id="libList">${libListHTML()}</div>`;
@@ -69,7 +69,7 @@ function mpickRes(q){
 }
 function mlistHTML(res,q){
   if(!res.length) return `<span class="muted">No exercises match.</span>`;
-  return res.map(x=>`<button class="mrow tap" data-a="mediaChoose" data-key="${esc(x.k)}">${x.imgs[0]?`<img class="xm" src="${esc(x.imgs[0])}" alt="" loading="lazy">`:'<span class="mph"></span>'}<span><b>${q?hl(x.name,q):esc(x.name)}</b><span class="sm muted">${esc(x.mus)}${x.eq?' · '+esc(x.eq):''} · ${esc(SRC_NAME[x.src])}</span></span></button>`).join('');
+  return res.map(x=>`<button class="mrow tap" data-a="mediaChoose" data-key="${esc(x.k)}">${x.imgs[0]?`<img class="xm" src="${esc(x.imgs[0])}" alt="" loading="lazy">`:'<span class="mph"></span>'}<span><b>${q?hl(x.name,q):esc(x.name)}</b><span class="sm muted">${esc(x.mus)}${x.eq?' · '+esc(x.eq):''}</span></span></button>`).join('');
 }
 /* keep a wger exercise you picked, so it works offline later */
 function wgerKeep(key){if(!key||!key.startsWith('w:')||LIB&&LIB.by[key]&&S.wgerLib&&S.wgerLib[key.slice(2)])return;const id=key.slice(2);
@@ -79,7 +79,7 @@ async function openMediaFor(name){
   ui.mTab='how'; ui.mediaFor=name; ui.mediaPick=false; ui.mediaQ=''; ui.mediaLib=null; ui.mediaKey=null;
   ui.mediaState=LIB?'ready':'loading'; openSheet('media');
   try{await loadLib();ui.mediaState='ready';await ensureMatches([name])}catch(e){ui.mediaState='error'}
-  if(ui.sheet==='media'&&ui.mediaFor===name) renderSheet();
+  if(ui.sheet==='media'&&ui.mediaFor===name){renderSheet();reelWarm(name)}
   const m=M()[mkey(name)], x=m&&m.key&&LIB&&LIB.by[m.key];
   if(x&&x.src==='w'&&!x.steps.length&&S.wgerLib&&S.wgerLib[x.k.slice(2)]){const w=S.wgerLib[x.k.slice(2)];await wgerSteps(w);const r=fromWger(w);LIB.list[LIB.list.indexOf(x)]=r;LIB.by[r.k]=r;save();if(ui.sheet==='media'&&ui.mediaFor===name)renderSheet()}
 }
