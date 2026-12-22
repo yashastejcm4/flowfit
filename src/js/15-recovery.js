@@ -45,7 +45,8 @@ function median(a){if(!a.length)return 0;const b=a.slice().sort((x,y)=>x-y),k=b.
 function recLevel(m){const r=recModel()[m];if(!r)return -1;const h=(r.readyAt-Date.now())/36e5;return h<=0?2:h<=12?1:0}
 const hrs=h=>h<1?'under an hour':h<36?`${Math.round(h)} h`:`${Math.round(h/24)} days`;
 function recText(m){const r=recModel()[m],l=recLevel(m);if(l<0)return 'Not trained yet';const h=(r.readyAt-Date.now())/36e5;return l===2?'Ready':`Ready in ${hrs(h)}`}
-function lastText(m){const r=recModel()[m];if(!r)return 'Not trained yet.';const d=Math.floor((Date.now()-r.lastT)/864e5),l=recLevel(m);return `Last trained ${d<=0?'today':d===1?'yesterday':d+' days ago'} · ${l===0?'still recovering':l===1?'almost recovered':'recovered'}.`}
+function lastText(m){const r=recModel()[m];if(!r)return 'Not trained yet.';/* calendar days, not 24-hour blocks: Sunday evening is 2 days ago on Tuesday */
+  const ds=daysSince(m),d=ds==null?diffDays(iso(new Date(r.lastT)),todayISO()):ds,l=recLevel(m);return `Last trained ${d<=0?'today':d===1?'yesterday':d+' days ago'} · ${l===0?'still recovering':l===1?'almost recovered':'recovered'}.`}
 /* the AI's own estimate after each workout (AI or Hybrid mode) */
 const REC_SCH={type:'object',additionalProperties:false,required:['muscles'],properties:{muscles:{type:'array',items:{type:'object',additionalProperties:false,required:['muscle','hours','note'],properties:{muscle:{type:'string'},hours:{type:'number'},note:{type:'string'}}}}}};
 async function runRecoveryAI(s){

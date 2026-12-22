@@ -1,0 +1,49 @@
+/* ===== Alignment and clearer screens (from the 22 Dec screen recording) ===== */
+/* the page glow fills the whole page on the phone too; the clock gets a cover of the same glow, so nothing shows through it */
+html:root:root:root:root:root:root:root body::before{height:auto;bottom:0}
+html:root:root:root:root:root:root:root.native::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 12px);z-index:23;pointer-events:none;background:var(--g-sky);background-color:var(--bg);-webkit-mask-image:linear-gradient(#000 calc(100% - 12px),transparent);mask-image:linear-gradient(#000 calc(100% - 12px),transparent)}
+/* one left edge for every line in a card */
+html:root:root:root:root:root:root:root .why-pop{padding:0!important;margin-top:0}
+.why-pop .link,.mdetail .link{padding-inline:0}
+.stp-l{margin-left:0!important}.flabel{margin-left:0}
+.tl{margin-top:0}
+.calm-hint{margin:0;font-size:13px;color:var(--muted)}
+.ex-last{margin-bottom:-4px}
+.tchip .tw.c-lime{color:var(--accent-fg)}
+/* start panel */
+.dock-main .t{margin-top:8px}
+html:root:root:root:root:root:root:root .chk-row .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(216px,60%);flex:none}
+html:root:root:root:root:root:root:root .chk-row .seg button{padding:0}
+html:root:root:root:root:root:root:root .link.plain.mid{align-self:center;padding:0 24px}
+.dock{animation:none}.dock.open:not(.leave){animation:dockUp .42s var(--mo-ios)}@keyframes dockUp{from{transform:translateY(calc(100% + 110px))}}
+#dock .dock.leave{animation:none}
+/* plan: the star stays beside the name */
+.exr .lt b.exn{display:flex;align-items:center;gap:6px;overflow:visible}.exn i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}.exn svg{flex:none;color:var(--accent-fg)}
+/* lifts: every state reads the same way */
+.lst{flex:none;font-size:12.5px;color:var(--muted);text-align:right}.lst.progressing{color:var(--accent-fg)}.lst.dropping{color:var(--danger)}
+.sgrs{display:flex;flex-wrap:wrap;gap:2px 14px;white-space:normal!important}
+/* muscles: the list runs the height of the body */
+.mgrid{align-items:stretch;gap:12px 8px}.mfig{display:contents}.mstage{margin-left:-8px;grid-area:1/1;align-self:start}.mside{grid-area:2/1;justify-self:center}.mrows{grid-area:1/2;justify-content:space-around;gap:0;padding-block:10px 4px}
+/* sets readable at arm's length; the fade under the timer is shorter */
+html:root:root:root:root:root:root:root #main .set:not(.done) .wv{color:color-mix(in srgb,var(--fg) 84%,transparent)}html:root:root:root:root:root:root:root #main .set.cur .wv{color:var(--fg)}
+html:root:root:root:root:root:root:root #main .set .rir{color:var(--muted)}
+body:has(#dock .wdock)::after{height:calc(env(safe-area-inset-bottom,0px) + 158px);background:linear-gradient(to top,var(--bg) 0,var(--bg) 60%,transparent)}
+/* exercises: a dot marks today's muscles */
+.mus-t{top:8px;left:auto;right:8px;width:8px;height:8px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2.5px var(--bg)}
+/* food camera while it wakes up */
+.fd-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,.72);font-size:13px;transition:opacity .25s ease;pointer-events:none}
+.fd-load i{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(255,255,255,.16);border-top-color:var(--accent);animation:fdSpin .8s linear infinite}@keyframes fdSpin{to{transform:rotate(1turn)}}
+.fd-vid.on~.fd-load{opacity:0}.fd-vid.on~.fd-load i{animation:none}.fd-guide,.fd-hint{transition:opacity .3s ease}video.fd-vid:not(.on)~:is(.fd-guide,.fd-hint){opacity:0}
+#fdTop:has(video.fd-vid:not(.on)) .fd-shutter{opacity:.4;pointer-events:none}
+/* video: our buttons sit above and below the player, never on it */
+.reel{--rw:min(86vw,calc((84dvh - 190px)*9/16));width:var(--rw)}
+.reel-vp{aspect-ratio:auto;height:calc(var(--rw)*16/9 + 144px)}
+.reel-vp::before{content:"";position:absolute;top:0;left:0;right:0;height:56px;background:#0d0d0d;z-index:5}
+.reel-box iframe{inset:56px 0 88px;height:auto;height:calc(100% - 144px)}
+.reel-bg{inset:56px 0 88px}.reel-tap,.reel-paused{inset:56px 0 88px}
+.reel-ui{height:88px;padding:4px 12px 10px;gap:2px;background:#0d0d0d;opacity:1;justify-content:space-between}
+.reel-ld{bottom:128px}.reel-bar{bottom:110px}
+.reel-vote{top:10px;left:10px;gap:6px}.reel-vote button{width:auto;height:36px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.09);font-size:13px;font-weight:500}
+.reel-x{top:9px;right:9px;background:rgba(255,255,255,.09)}.reel-mute,.reel-spd{background:rgba(255,255,255,.09)}.reel-time{bottom:22px}
+@media (prefers-reduced-motion:reduce){.dock.open:not(.leave){animation:none}}
+html:root:root:root:root:root:root:root #main .fd-cam:has(video){background:#0d0d0d!important}

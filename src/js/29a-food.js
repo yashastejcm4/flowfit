@@ -31,6 +31,7 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
   let card=totals,actions='';
   if(u.mode==='live'||u.mode==='starting'){
     card=`<div class="fd-card fd-cam"><video id="foodVid" class="fd-vid${u.playing?' on':''}" playsinline muted autoplay></video>
+      <div class="fd-load" aria-live="polite"><i></i>Starting camera…</div>
       <div class="fd-guide" aria-hidden="true"></div><span class="fd-hint" id="fdHint">${camHint()}</span>
       ${flashBtn()}<button class="fd-x tap" data-a="foodClose" aria-label="Close camera">${I('x',18)}</button></div>`;
     actions=`<div class="fd-shoot"><button class="fd-side tap" data-a="foodGallery" aria-label="Pick a photo">${I('image',22)}</button>
@@ -58,7 +59,7 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
   return `<header class="hello"><div class="who"><h1>Food</h1><p class="muted fd-date">${esc(date)}</p></div>${topActs()}</header>
     <input type="file" id="foodFile" accept="image/*" hidden>
     <div id="fdTop">${card}${actions}</div>
-    <div id="fdList">${cards?`<div class="flabel">Logged today</div><div class="fdc-list">${cards}</div>`:`<p class="muted fd-empty">Nothing logged today. Take or upload a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
+    <div id="fdList">${cards?`<div class="flabel">Logged today</div><div class="fdc-list">${cards}</div>`:u.mode?'':`<p class="muted fd-empty">Nothing logged today. Take or upload a photo of your plate on the scale, or tap Shake.</p>`}</div>`;
 }
 
 /* ---- today's totals: protein left in the big ring (the number that matters), calories, carbs and fat left underneath ---- */

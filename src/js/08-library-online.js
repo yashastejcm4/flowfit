@@ -195,7 +195,7 @@ function renderReel(){
 }
 /* source chip + dots follow the current reel, with a soft crossfade */
 function reelVoteHTML(){const st=ui.reel,v=st&&st.state==='ready'&&curReel();if(!v)return '';const m=myVid(mkey(st.for),v.id);
-  return `<button class="tap rv-up ${m.vote==='up'?'on':''}" data-a="reelVote" data-v="up" aria-label="Right video for this exercise" aria-pressed="${m.vote==='up'}">${I('check',16)}</button><button class="tap rv-dn" data-a="reelVote" data-v="down" aria-label="Wrong video, show another">${I('x',16)}</button>`}
+  return `<button class="tap rv-up ${m.vote==='up'?'on':''}" data-a="reelVote" data-v="up" aria-label="Right video for this exercise" aria-pressed="${m.vote==='up'}">${I('check',16)}<span>Good</span></button><button class="tap rv-dn" data-a="reelVote" data-v="down" aria-label="Wrong video, show another"><span>Wrong video</span></button>`}
 function reelChrome(){const st=ui.reel;if(!st)return;const d=$('#reelDots');if(d)d.innerHTML=reelDotsHTML(st);const rv=$('#reelVote');if(rv)rv.innerHTML=reelVoteHTML();
   const w=$('#reelSrc'), v=st.state==='ready'&&curReel(); if(!w)return; const h=reelSrcHTML(v);
   if(w.dataset.k===(v&&v.id||''))return; w.dataset.k=v&&v.id||''; w.classList.add('swap'); setTimeout(()=>{w.innerHTML=h;w.classList.remove('swap')},140)}

@@ -21,7 +21,8 @@ const BODYF={
 const BODYSIDE={Chest:'front',Biceps:'front',Core:'front',Legs:'front',Shoulders:'front',Back:'back',Triceps:'back'};
 /* lv(g) = how lit a muscle is, 0 to 1 */
 function bodyFig(side,lv){const F=BODYF[side];
-  return `<div class="bf" data-side="${side}" data-a="bodyTap" role="img" aria-label="${side==='back'?'Back':'Front'} of the body, tap a muscle"><img src="img/body/${side}.webp" alt="" draggable="false">${Object.keys(F.m).map(g=>`<span class="bl m-${g}" style="opacity:${lv(g)}"></span><span class="bl hi m-${g}" style="opacity:${lv(g)*.42}"></span>`).join('')}</div>`}
+  /* its own id per side, so turning brings a fresh figure instead of recolouring the old one */
+  return `<div class="bf" id="bf-${side}" data-side="${side}" data-a="bodyTap" role="img" aria-label="${side==='back'?'Back':'Front'} of the body, tap a muscle"><img src="img/body/${side}.webp" alt="" draggable="false">${Object.keys(F.m).map(g=>`<span class="bl m-${g}" style="opacity:${lv(g)}"></span><span class="bl hi m-${g}" style="opacity:${lv(g)*.42}"></span>`).join('')}</div>`}
 /* the masks go in one stylesheet, so a render never carries them */
 (()=>{const st=document.createElement('style');st.textContent=Object.entries(BODYF).map(([v,F])=>Object.entries(F.m).map(([g,u])=>`.bf[data-side="${v}"] .m-${g}{--m:url(${u})}`).join('')).join('');document.head.appendChild(st)})();
 /* which muscle is under the finger (a few pixels of slack for thin ones) */
@@ -40,7 +41,7 @@ function bodyTurn(to){if((ui.bmSide||'front')===to||bodyBusy)return;const el=$('
     n.animate([{transform:`rotateY(${-88*d}deg)`,filter:'brightness(.7)'},{transform:'rotateY(0deg)',filter:'brightness(1)'}],{duration:420,easing:'cubic-bezier(.16,.84,.3,1)'});setTimeout(()=>buzz(6),260)}}
 /* picked from the list: no spin, the other side just fades in */
 function bodyFade(to){const el=$('.bf');ui.bmSide=to;const c=el&&el.animate&&MO.on()?el.cloneNode(true):null;render();const n=$('.bf');if(!c||!n)return;
-  c.classList.add('bf-old');c.removeAttribute('data-a');n.parentNode.appendChild(c);const a=c.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease'});a.onfinish=a.oncancel=()=>c.remove()}
+  c.classList.add('bf-old');c.removeAttribute('id');c.removeAttribute('data-a');n.parentNode.appendChild(c);const a=c.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease'});a.onfinish=a.oncancel=()=>c.remove()}
 /* swipe sideways on the body to turn it */
 (()=>{let s=null;
   document.addEventListener('touchstart',e=>{const f=e.target.closest&&e.target.closest('.mstage');s=f&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});

@@ -36,3 +36,5 @@ Subtle and calm: 0.2 to 0.35 s, no bounce, no staggered entrances. The streak sc
 - **Body** (`src/js/14-body.js`, `src/css/31-muscles.css`): one drawn figure, front and back, in `www/img/body`. A muscle lights up in the accent colour through its mask, so lines and shading stay. Front/Back and a swipe turn it; picking from the list only cross-fades.
 - **Line icons** (`01d-line-icons.js`, `32-line-icons.css`): plus, minus, arrows, close and tick are one thin line with the same thickness at every size. Minus is always on the left, plus on the right.
 - **Motion** (`29d-motion.js`, `40-motion.css`): one curve, no bounce. Only the thing under the finger reacts; the box around it stays still.
+- **Alignment** (`33-align.css`): every line in a card starts at the same left edge. The page glow covers the whole page and the clock sits on a cover of the same glow (`html.native::before`).
+- **Video player**: our buttons sit above and below the YouTube player, never on top of it.

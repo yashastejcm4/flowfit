@@ -190,7 +190,8 @@ function nutriCard(){if(!nutriOn())return '';const n=nutri();if(!n)return '';con
    <button class="btn ${hit?'btn-primary':'btn-ghost'} btn-block tap" data-a="protein" aria-pressed="${hit}">${I('check',18)} ${hit?'Protein done today':'I hit my protein today'}</button></section>`}
 /* ---- weekly sets, check-ins, pump ---- */
 
-function chk(){if(!ui.chk)ui.chk={sleep:'ok',energy:'ok',joint:'no',sore:{}};return ui.chk}
+/* your answers before a workout: kept until it starts, even if you close the panel */
+function chk(){const k=todayISO()+(S.active?S.active.dayId:'');if(!ui.chk||ui.chk.k!==k)ui.chk={k,sleep:'ok',energy:'ok',joint:'no',sore:{}};return ui.chk}
 const todayMuscles=a=>[...new Set(a.exercises.filter(e=>!e.skipped).map(e=>e.muscle))];
 const soreList=a=>todayMuscles(a).filter(m=>{const d=daysSince(m);return d!=null&&d<=6}).slice(0,3);
 /* readiness 0-100 from sleep, energy, soreness, joints and your last workout */
@@ -203,8 +204,17 @@ function readiness(c,a){let s=70;const why=[];
     const st=last.exercises.flatMap(e=>e.sets).map(x=>x.st).filter(v=>v!=null); if(st.length&&st.reduce((x,y)=>x+y,0)/st.length>75){s-=8;why.push('last workout was very hard')}}
   return {score:clamp(s,0,100),why}}
 const chkReady=(c,a)=>{const r=readiness(c,a||S.active).score;return r<55?'tired':r>=85?'fresh':'normal'};
-function chkSummary(c,a){const r=chkReady(c,a), rd=readiness(c,a), sore=Object.keys(c.sore).filter(m=>c.sore[m]==='sore'&&soreList(a).includes(m));
-  return ({tired:`Taking it easier${rd.why.length?` (${rd.why.join(', ')})`:''}: 5% lighter, fewer accessory sets.`,fresh:'Feeling great: going for the top of your rep ranges.',normal:'Normal day: training as planned.'})[r]+(sore.length?` One less set for ${sore.join(', ')}.`:'')+(c.joint==='yes'?' No sets to failure today.':'')}
+/* does "a bit sore" take a set off this muscle? only when it was trained today or yesterday (same rule as applyChecks) */
+const abitCuts=(m,a)=>{const d=daysSince(m);return d!=null&&d<=1&&a.exercises.some(e=>e.muscle===m&&!e.skipped&&e.sets.length>2)};
+function chkSummary(c,a){const r=chkReady(c,a),rd=readiness(c,a),sl=soreList(a),is=v=>sl.filter(m=>c.sore[m]===v),abit=is('abit'),cut=[...is('sore'),...abit.filter(m=>abitCuts(m,a))],keep=abit.filter(m=>!abitCuts(m,a)),and=L=>L.join(' and ').toLowerCase(),up=s=>s[0].toUpperCase()+s.slice(1);
+  const out=[];
+  if(r==='tired')out.push(`Taking it easier${rd.why.length?` (${rd.why.join(', ')})`:''}: 5% lighter, fewer accessory sets.`);
+  else if(r==='fresh')out.push('Feeling great: going for the top of your rep ranges.');
+  else if(!cut.length&&!keep.length&&c.joint!=='yes')out.push('Normal day: training as planned.');
+  if(cut.length)out.push(`One less set on each ${and(cut)} exercise.`);
+  if(keep.length)out.push(`${up(and(keep))} a bit sore: same sets, just warm up well.`);
+  if(c.joint==='yes')out.push('No sets to failure today.');
+  return out.join(' ')}
 function applyChecks(c){
   const a=S.active, ms=todayMuscles(a), sl=soreList(a), base={date:todayISO(),sleep:c.sleep,energy:c.energy,joint:c.joint==='yes'};
   const r=recov(); (ms.length?ms:[null]).forEach(m=>r.push({...base,m,sore:m&&sl.includes(m)?c.sore[m]||'fresh':'fresh'})); if(r.length>80)r.splice(0,r.length-80);

@@ -19,7 +19,7 @@ const act={
   openChange(){ui.dockOpen=false;renderDock();openSheet('change')},
   pickDay(d){if(S.active&&S.active.started){closeSheet();return}ui.finish=null;S.override={date:todayISO(),dayId:d.id};S.active=buildDraft(d.id);ui.curSet={};closeSheet();render();toast('Today’s workout changed')},
   another(){if(S.active)return;const id=plannedDayId();if(!id){toast('Add exercises to your plan first');return}S.active=buildDraft(id);ui.curSet={};render();window.scrollTo({top:0,behavior:'smooth'})},
-  start(d){if(S.active.started)return;let r=d&&d.r;if(r==='auto')r=applyChecks(chk());if(!r||!READY[r]){ui.chk=null;ui.finish='ready';ui.dockOpen=true;buzz(10);renderDock();return}d={r};applyReady(r);ui.sel=todayISO();S.active.started=Date.now();ui.finish=null;if(aiMode())setTimeout(online()?runSessionPlan:applyPre,0);ui.dockOpen=false;wakeOn();buzz([15,40,25]);render();toast({fresh:'Fresh: go for the top of your rep ranges',normal:'Workout started. Let’s go!',tired:'Taking it easier: 5% lighter today'}[d.r])},
+  start(d){if(S.active.started)return;let r=d&&d.r;if(r==='auto')r=applyChecks(chk());if(!r||!READY[r]){ui.finish='ready';ui.dockOpen=true;buzz(10);renderDock();return}d={r};applyReady(r);ui.sel=todayISO();S.active.started=Date.now();ui.finish=null;if(aiMode())setTimeout(online()?runSessionPlan:applyPre,0);ui.dockOpen=false;wakeOn();buzz([15,40,25]);render();toast({fresh:'Fresh: go for the top of your rep ranges',normal:'Workout started. Let’s go!',tired:'Taking it easier: 5% lighter today'}[d.r])},
   finish(){ui.finish='confirm';buzz(10);renderDock()},
   keepGoing(){ui.finish=null;ui.dockOpen=false;renderDock()},
   askDiscard(){ui.finish='discard';renderDock()},
@@ -180,16 +180,20 @@ const act={
   openEx(d){const cur=isOpen({id:d.id});
     /* only the part under the top row moves: the old card's details fold away, the new card's details unfold */
     const prev=document.querySelector('#main .exc.open'), pb=prev&&prev.querySelector('.ex-body'), ghost=pb&&pb.cloneNode(true), pid=prev&&prev.id;
+    const top0=(t=>t?t.getBoundingClientRect().top:0)(document.getElementById('ex-'+d.id));
     ui.openEx=cur?'__none':d.id;ui.whyOpen=null;buzz(6);render();
-    const ease=MO.ease, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(ghost&&!reduce){const pc=document.getElementById(pid);if(pc&&!pc.classList.contains('open')){ghost.classList.add('ex-ghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;pc.appendChild(ghost);
-      const h=ghost.getBoundingClientRect().height;ghost.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:240,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}}
-    if(!cur){const el=document.getElementById('ex-'+d.id),b=el&&el.querySelector('.ex-body');
-      if(b&&!reduce){const h=b.getBoundingClientRect().height;b.style.overflow='hidden';
-        const an=b.animate([{height:'0px'},{height:h+'px'}],{duration:320,easing:ease});
-        const inn=b.firstElementChild;if(inn)inn.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:260,delay:30,easing:ease,fill:'backwards'});
-        an.onfinish=()=>{b.style.overflow=''}}
-      setTimeout(()=>{const e2=document.getElementById('ex-'+d.id);if(!e2)return;const r=e2.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)e2.scrollIntoView({behavior:'smooth',block:'start'})},reduce?60:330)}},
+    /* both folds share one length and one curve, so the list never lurches */
+    const ms=340,ease='cubic-bezier(.4,0,.2,1)',el=document.getElementById('ex-'+d.id),b=!cur&&el&&el.querySelector('.ex-body');
+    if(!MO.on()){if(b){const r=el.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.55)el.scrollIntoView({block:'start'})}return}
+    if(ghost){const pc=document.getElementById(pid);if(pc&&!pc.classList.contains('open')){ghost.classList.add('ex-ghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;pc.appendChild(ghost);
+      const h=ghost.getBoundingClientRect().height;ghost.animate([{height:h+'px',opacity:1},{opacity:0,offset:.7},{height:'0px',opacity:0}],{duration:ms,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}}
+    if(!b)return;
+    const h=b.getBoundingClientRect().height;b.style.overflow='hidden';
+    b.animate([{height:'0px'},{height:h+'px'}],{duration:ms,easing:ease}).onfinish=()=>{b.style.overflow=''};
+    const inn=b.firstElementChild;if(inn)inn.animate([{opacity:0},{opacity:1}],{duration:ms*.7,delay:ms*.3,easing:'ease-out',fill:'backwards'});
+    /* the card you tapped stays under your finger, or glides up if it sat too low */
+    const top1=Math.max(84,Math.min(top0,innerHeight*.32)),t0=performance.now();let stop=false;const halt=()=>{stop=true};addEventListener('touchstart',halt,{once:true,passive:true});
+    const step=now=>{if(stop||!el.isConnected)return;const p=Math.min(1,Math.max(0,(now-t0)/(ms+30))),k=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,dy=el.getBoundingClientRect().top-(top0+(top1-top0)*k);if(Math.abs(dy)>.5)scrollBy(0,dy);if(p<1)requestAnimationFrame(step);else removeEventListener('touchstart',halt)};requestAnimationFrame(step)},
   toggleWhy(d){ui.whyOpen=ui.whyOpen===d.id?null:d.id;render()},
   openMedia(d){openMediaFor(d.n)},
   mTab(d,el){const v=d.v==='mus'?'mus':'how';if(ui.mTab===v)return;ui.mTab=v;buzz(6);const sh=el.closest('.sheet-body');if(!sh)return;

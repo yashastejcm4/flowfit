@@ -53,17 +53,19 @@ const SHEETS={
      <p class="faint sm" style="margin:0;line-height:1.5"><b>Main</b>: your ${esc(lc)} do most of the work. <b>Helps</b>: they assist, and count as half a set in the weekly bars.</p></div>`;
   },
   lift(){
+    /* sets in a row with the same weight read as one: 5 kg · 11, 11, 10 */
+    const grp=L=>{const o=[];L.forEach(s=>{const g=o.at(-1);if(g&&Math.abs(g.w-s.w)<0.01)g.r.push(s.r);else o.push({w:s.w,r:[s.r]})});return o.map(g=>`<span class="sgr">${fmtW(g.w)} ${U()} · ${g.r.join(', ')}</span>`).join('')};
     const n=ui.progEx, st=liftStatus(n); if(!st.L.length) return sheetHead('Lift',esc(n))+'<div class="sheet-body"><p class="muted">Not done yet.</p></div>';
     const from=rangeFrom(), L=st.L.filter(x=>x.date>=from), last=st.L.at(-1), first=L[0], best=st.L.reduce((a,x)=>x.e>a.e?x:a);
     const ch=first&&L.length>1?last.e-first.e:null;
     const line=st.key==='new'?`Done ${st.L.length} time${st.L.length>1?'s':''}. A few more and the trend shows.`:ch!=null?(ch>0.05?`About <b>${fmtW(ch)} ${U()} stronger</b> than on ${fmtD(first.date)}.`:ch<-0.05?`About <b>${fmtW(-ch)} ${U()} weaker</b> than on ${fmtD(first.date)}. A lighter week can help.`:`About the same as on ${fmtD(first.date)}.`):'';
     return sheetHead(STATUS_TXT[st.key],esc(n))+`<div class="sheet-body">
-     <div class="stats3"><div class="stat"><div class="k">Last time</div><div class="v tn">${fmtW(last.w)}<small> × ${last.r}</small></div></div><div class="stat"><div class="k">Best set</div><div class="v tn">${fmtW(best.w)}<small> × ${best.r}</small></div></div><div class="stat"><div class="k">Sessions</div><div class="v tn">${st.L.length}</div></div></div>
+     <div class="stats3"><div class="stat"><div class="k">Last time</div><div class="v tn">${fmtW(last.w)}<small> ${U()} × ${last.r}</small></div></div><div class="stat"><div class="k">Best set</div><div class="v tn">${fmtW(best.w)}<small> ${U()} × ${best.r}</small></div></div><div class="stat"><div class="k">Sessions</div><div class="v tn">${st.L.length}</div></div></div>
      ${line?`<p style="margin:0;line-height:1.5">${line}</p>`:''}
      <div class="range" role="group" aria-label="Time range">${Object.keys(RANGES).map(k=>`<button class="tap" aria-pressed="${ui.range===k}" data-a="prange" data-v="${k}">${k==='all'?'All':k.toUpperCase()}</button>`).join('')}</div>
      ${L.length>1?lineChart(L.map(x=>({y:toDisp(x.e),pr:x.pr})),{label:`${n} strength over time`})+`<div class="chart-axis"><span>${fmtD(L[0].date)}</span><span>○ new best</span><span>${fmtD(L.at(-1).date)}</span></div>`:''}
      ${fixBlock(n,st)}
-     <div><span class="lbl">Sessions</span><section class="grp flat">${[...L].reverse().slice(0,12).map(x=>`<button class="li tap" data-a="openDay" data-d="${x.date}"><div class="lt"><b>${fmtD(x.date)}${x.pr?' <span class="badge">Best</span>':''}</b><span class="tn">${x.sets.map(s=>`${fmtW(s.w)}×${s.r}`).join('  ')}</span></div><span class="lv">${I('chevR',16)}</span></button>`).join('')}</section></div></div>`;
+     <div><span class="lbl">Sessions</span><section class="grp flat">${[...L].reverse().slice(0,12).map(x=>`<button class="li tap" data-a="openDay" data-d="${x.date}"><div class="lt"><b>${fmtD(x.date)}${x.pr?' <span class="badge">Best</span>':''}</b><span class="tn sgrs">${grp(x.sets)}</span></div><span class="lv">${I('chevR',16)}</span></button>`).join('')}</section></div></div>`;
   },
   report(){return sheetHead('Coach','Full report')+`<div class="sheet-body">${reportFull()}</div>`},
   planset(){

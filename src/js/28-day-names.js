@@ -63,7 +63,8 @@ function renderDock(){
   if(nowOpen&&!dockTracked){dockTracked=true;ovOpen()} else if(!nowOpen&&dockTracked){dockTracked=false;ovClosed()}
   if(ui.view==='workout'&&S.active){h=dockWorkout();shade=ui.dockOpen||!!ui.finish}
   const kind=h?(h.startsWith('<div class="dock-btn')?'btn':'w'):'';
-  if(dock.dataset.kind!==kind){dock.innerHTML=h;dock.dataset.kind=kind}else if(h)patch(dock,h);
+  if(dock.dataset.kind!==kind){const old=!h&&dock.querySelector('.dock.open'),g=old&&ui.view==='workout'&&MO.on()?old.cloneNode(true):null;dock.innerHTML=h;dock.dataset.kind=kind;
+    if(g){g.classList.add('leave');g.inert=true;dock.appendChild(g);g.animate([{transform:'none'},{transform:'translateY(calc(100% + 110px))'}],{duration:280,easing:'cubic-bezier(.4,0,.8,.4)',fill:'forwards'}).onfinish=()=>g.remove()}}else if(h)patch(dock,h);
   $('#shade').classList.toggle('on',shade);
   requestAnimationFrame(padForDock);
   {const t=$('#toast');if(t&&t.firstElementChild&&typeof toastPos==='function')requestAnimationFrame(()=>toastPos(t))}

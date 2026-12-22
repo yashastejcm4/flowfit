@@ -10,5 +10,5 @@ function tgmRun(){document.querySelectorAll('.tgm[data-play]').forEach(m=>{const
   const p=m.querySelector('.tgm-p'),o={duration:460,delay:120,easing:MO.ease,fill:'backwards'};
   p.animate([{strokeDasharray:'0 1',opacity:0},{strokeDasharray:'1 1',opacity:1}],o);p.animate([{translate:TGM_FROM[dir]},{translate:'0 0'}],o)})}
 /* which way an AI target goes, compared with last time */
-function tgDir(e){const tg=e.tg;if(!tg)return 'hold';if(tg.kind==='up'||tg.kind==='hold'||tg.kind==='down'||tg.kind==='new')return tg.kind;
-  const lp=lastPerf(e.name,todayISO());if(!lp)return 'new';const d=tg.w-lp.w;return d>0.01?'up':d<-0.01?'down':'hold'}
+function tgDir(e){const tg=e.tg;if(!tg)return 'hold';if(tg.kind==='hold')return tgReps(e)>0?'up':'hold';if(tg.kind==='up'||tg.kind==='down'||tg.kind==='new')return tg.kind;
+  const lp=lastPerf(e.name,todayISO());if(!lp)return 'new';const d=tg.w-lp.w;return d>0.01?'up':d<-0.01?'down':tgReps(e)>0?'up':'hold'}
