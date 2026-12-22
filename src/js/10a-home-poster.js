@@ -1,16 +1,17 @@
 /* ---------- Home poster: today's workout over a picture of the muscles it trains ----------
    Shown until you press Start. Tapping an exercise opens the full list of sets, exactly as before. */
-const HERO=['chest-shoulders','back-biceps','chest-triceps','shoulders-arms','push','pull','legs','upper-body','lower-body','full-body','shoulders','back-shoulders','shoulders-biceps','shoulders-triceps'];
+const HERO=['chest-shoulders','back-biceps','chest-triceps','shoulders-arms','push','pull','legs','upper-body','lower-body','full-body','shoulders','back-shoulders','shoulders-biceps','shoulders-triceps','chest','back','abs','arms','triceps','glutes','calves'];
 /* pictures that also have a light-mode version */
 const HERO_L=[...HERO,'rest-day'];
-const HERO_M={'chest-shoulders':['Chest','Shoulders'],'back-biceps':['Back','Biceps'],'chest-triceps':['Chest','Triceps'],'shoulders-arms':['Shoulders','Biceps','Triceps'],push:['Chest','Shoulders','Triceps'],pull:['Back','Shoulders','Biceps'],legs:['Legs'],'upper-body':['Chest','Back','Shoulders','Biceps','Triceps'],'lower-body':['Legs','Abs'],'full-body':['Chest','Shoulders','Biceps','Abs','Legs'],shoulders:['Shoulders'],'back-shoulders':['Back','Shoulders'],'shoulders-biceps':['Shoulders','Biceps'],'shoulders-triceps':['Shoulders','Triceps']};
+const HERO_M={'chest-shoulders':['Chest','Shoulders'],'back-biceps':['Back','Biceps'],'chest-triceps':['Chest','Triceps'],'shoulders-arms':['Shoulders','Biceps','Triceps'],push:['Chest','Shoulders','Triceps'],pull:['Back','Shoulders','Biceps'],legs:['Legs'],'upper-body':['Chest','Back','Shoulders','Biceps','Triceps'],'lower-body':['Legs','Abs'],'full-body':['Chest','Shoulders','Biceps','Abs','Legs'],shoulders:['Shoulders'],'back-shoulders':['Back','Shoulders'],'shoulders-biceps':['Shoulders','Biceps'],'shoulders-triceps':['Shoulders','Triceps'],chest:['Chest'],back:['Back'],abs:['Abs'],arms:['Biceps','Triceps'],triceps:['Triceps'],glutes:['Glutes'],calves:['Calves']};
 function heroPic(exs){
-  const cnt={};exs.forEach(e=>{let g=exNameGroup(e);if(!g)return;g={RearDelts:'Shoulders',Quads:'Legs',Hamstrings:'Legs',Glutes:'Legs',Calves:'Legs'}[g]||g;cnt[g]=(cnt[g]||0)+1});
+  const cnt={},raw=new Set();exs.forEach(e=>{let g=exNameGroup(e);if(!g)return;raw.add(g);g={RearDelts:'Shoulders',Quads:'Legs',Hamstrings:'Legs',Glutes:'Legs',Calves:'Legs'}[g]||g;cnt[g]=(cnt[g]||0)+1});
   /* 1. a picture of exactly these muscles  2. the picture with the day's automatic name  3. the one that shares most of them */
+  if(raw.size===1){if(raw.has('Glutes'))return 'glutes';if(raw.has('Calves'))return 'calves'}
   const key=Object.keys(cnt).sort().join(),same=HERO.find(h=>[...HERO_M[h]].sort().join()===key);if(same)return same;
   const nm=dayAutoName({exercises:exs},0).toLowerCase(),w=nm.split(' & ').map(x=>x.replace(/\s+/g,'-')),k=w.length===2?[w.join('-'),w[1]+'-'+w[0]]:[w[0]];
   const hit=k.find(x=>HERO.includes(x));if(hit)return hit;
-  let best=HERO[9],bs=-9;HERO.forEach(h=>{const m=HERO_M[h],tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1,s=m.reduce((t,g)=>t+(cnt[g]||0),0)/tot-m.filter(g=>!cnt[g]).length*.22;if(s>bs){bs=s;best=h}});return best}
+  let best=HERO[9],bs=-9;HERO.forEach(h=>{const m=HERO_M[h],tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1,s=m.reduce((t,g)=>t+(cnt[g]||0),0)/tot-m.filter(g=>!cnt[g]).length*.22-Object.keys(cnt).filter(g=>g!=='Abs'&&!m.includes(g)).length*.2;if(s>bs){bs=s;best=h}});return best}
 const heroOn=()=>!!(S.active&&!S.active.started&&ui.sel===todayISO()&&!ui.homeList&&S.active.exercises.length);
 /* light pictures are used once every day of the plan has one; until then the whole week stays dark, so days match */
 const heroLtAll=()=>S.plan.filter(hasEx).every(d=>HERO_L.includes(heroPic(d.exercises)));
