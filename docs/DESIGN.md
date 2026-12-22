@@ -1,51 +1,32 @@
 # Flowfit design guideline
 
-One look across every screen. If something new doesn't fit these rules, change the rule here first.
+One look across every screen, in dark and light. The rules live in `src/css/30-system.css`; if something new doesn't fit, change the rule there first.
 
-## Colour
-| Token | Dark | Light | Use |
-|---|---|---|---|
-| `--bg` | #0A0A0A | #F4F4F1 | Page background, status bar, launch screen |
-| `--surface` | #171717 | #FFFFFF | Cards, lists, nav buttons |
-| `--surface-2` | #212121 | #EFEFEB | Things inside a card: fields, chips, stat boxes, set rows |
-| `--surface-3` | #2C2C2C | #E2E2DC | Things inside those: stepper buttons |
-| `--accent` | #DCF25B | #DCF25B | The one thing that matters: main button, selected item, current tab, progress |
-| `--accent-ink` | #0F0F0F | #0F0F0F | Text and icons on lime |
-| `--muted` / `--faint` | #9A9A9A / #5F5F5F | #6D6D68 / #A5A5A0 | Hints and secondary text |
+## The four rules
+1. **Light comes from the top, always.** Every surface is brighter at its top edge. Nothing glows from below. The light (`--g-sky`) is fixed to the screen and cards scroll through it.
+2. **Three depths only.** A *well* is pressed in (inputs, tracks behind a choice). *Glass* sits on the page (cards, bars). *Raised* glass is what you press or have picked.
+3. **The accent means "do this" or "this is done".** Main button, today, a finished set, progress. Everything else is neutral. Lime `#DCF25B` is the default; people can pick another in Settings and everything follows it.
+4. **Quiet.** Things inside a card get a flat tint and no edge, so frames never stack up.
 
-Rules: surfaces are flat (no gradients, borders, bevels or inner shadows). One lime element leads each screen; everything else stays grey. On a lime card, the button is black.
-
-## Type (Inter, bundled in the app)
-| Role | Size / weight |
+## Tokens
+| Token | Use |
 |---|---|
-| Page title | 26 / 700 |
-| Greeting / profile name | 24–26 / 700 |
-| Section title | 18 / 600 |
-| Card title | 17 / 600 |
-| Row title | 15 / 600 |
-| Body | 15 / 400 |
-| Hint under a row | 13 / 400, muted |
-| Small label (stats, uppercase tags) | 11–12 / 500–600 |
-Numbers use tabular figures. Headings get slight negative tracking (−0.02em).
+| `--g-glass` / `--g-glass-e` | Cards and lists: fill and edge |
+| `--g-tint` | A box inside a card |
+| `--g-well` / `--g-well-e` | Inputs, steppers, the track behind tabs and switches |
+| `--g-up` / `--g-up-e` | Secondary and round buttons |
+| `--g-lit` / `--g-lit-e` | The picked tab, chip or switch |
+| `--g-bar`, `--g-float` | Nav bar, workout bar, messages |
 
-## Spacing (always from the scale)
-Scale: **4 · 8 · 12 · 16 · 24 · 32**.
-- Page sides: 16
-- Between cards: 12
-- Section title: 24 above, 12 below
-- Inside a card or list: 16 all round
-- List rows: 14 top and bottom, at least 60 tall, dividers inset to the text
-- Chips and small controls: 8 apart
+## Type
+Sora for headings, big numbers and main buttons. Inter for everything you read, regular or semi-bold only.
+Sizes: 11, 12, 13, 15, 17, 22. Numbers: 19, 35, 76.
 
-## Shape
-- Cards and lists: 22 radius. Inner boxes: 16. Buttons, chips, fields and toggles: fully round.
-- Icon buttons and nav buttons: circles (46 and 56).
-
-## Icons
-24×24 grid, 1.75 stroke, round caps and joins, no fills (the current nav icon is drawn at 2.1). Sizes: 16 next to small text, 20 in rows and buttons, 24 in the nav. Every tap target is at least 44.
+## Sizes
+Main button 48, secondary 44 to 48, small 38. Round buttons 44. Cards 22 radius, inner boxes 14, buttons fully round.
 
 ## Motion
-Subtle and calm: fades of 0.2–0.35 s, no bounce or overshoot, no staggered entrances. Tapping scales to 0.97.
+Subtle and calm: 0.2 to 0.35 s, no bounce, no staggered entrances. The streak screen is the one big moment.
 
-## Body map
-Front and back figures with individual muscles. Each muscle group is shaded by its weekly target: grey (none), dark olive (started), olive (over half), lime (target hit). "You focused on" lists the groups trained this week with set counts.
+## Home pictures
+`www/img/hero/<name>.webp` for dark, `<name>-light.webp` for light. Add the name to `HERO`, `HERO_M` (muscles) and, when it has a light version, `HERO_L` in `src/js/10a-home-poster.js`. Without a light version, light mode shows the dark picture in a framed card.

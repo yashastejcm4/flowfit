@@ -51,14 +51,8 @@
 
   /* 4. Status bar follows the app theme */
   if (StatusBar) {
-    const sync = () => {
-      const bg = getComputedStyle(document.body).backgroundColor || 'rgb(14,14,14)';
-      const m = bg.match(/\d+/g) || [14, 14, 14], light = (+m[0] * 299 + +m[1] * 587 + +m[2] * 114) / 1000 > 140;
-      const hex = '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('');
-      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
-      StatusBar.setBackgroundColor({ color: hex }).catch(() => {});
-      StatusBar.setStyle({ style: light ? 'LIGHT' : 'DARK' }).catch(() => {});
-    };
+    /* statusBar() in the app picks the colour; forget the last one so it is sent again */
+    const sync = () => { try { statusBar.c = ''; statusBar(); } catch (e) {} };
     sync();
     new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);

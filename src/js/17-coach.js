@@ -224,7 +224,7 @@ function applyAction(a){
 }
 function actCards(list,src){
   return list.map((a,i)=>`<div class="act ${a.state?'done':''}"><div class="row spread"><span class="ty">${ACT_LABEL[a.type]}</span>${a.state?`<span class="sm ${a.state==='applied'?'c-lime':'faint'}">${a.state==='applied'?'Applied':'Dismissed'}</span>`:''}</div>
-    <b style="font-size:16px">${esc(a.title)}</b>${actValue(a)?`<span class="tn sm" style="font-weight:600">${esc(actValue(a))}</span>`:''}${a.reason?`<span class="sm muted" style="line-height:1.45">${esc(a.reason)}</span>`:''}
+    <b style="font-size:15px">${esc(a.title)}</b>${actValue(a)?`<span class="tn sm" style="font-weight:600">${esc(actValue(a))}</span>`:''}${a.reason?`<span class="sm muted" style="line-height:1.45">${esc(a.reason)}</span>`:''}
     ${a.state?'':`<div class="row"><button class="btn btn-primary btn-sm tap" data-a="coachApply" data-src="${esc(src)}" data-i="${i}">${a.type==='swap'?'Open exercise':a.type==='recover'?'Got it':'Apply'}</button>${a.type==='recover'?'':`<button class="btn btn-ghost btn-sm tap" data-a="coachDismiss" data-src="${esc(src)}" data-i="${i}">Dismiss</button>`}</div>`}</div>`).join('');
 }
 function actList(src){

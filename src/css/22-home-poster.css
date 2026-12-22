@@ -1,0 +1,33 @@
+/* ---- Home poster ---- */
+.hero{position:relative;display:flex;flex-direction:column;justify-content:space-between;margin:0 calc(-1*var(--s4)) -130px;height:var(--hh,calc(100dvh - 190px));padding:8px var(--s4) calc(98px + env(safe-area-inset-bottom,0px));overflow:clip;color:#f7f7f5;isolation:isolate;background:#000}
+html:not(.lt) .hero{background:none;isolation:auto}
+.hero-pic{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 0,#000 7%,#000 52%,rgba(0,0,0,.4) 68%,rgba(0,0,0,.12) 80%,transparent 90%);mask-image:linear-gradient(transparent 0,#000 7%,#000 52%,rgba(0,0,0,.4) 68%,rgba(0,0,0,.12) 80%,transparent 90%);mix-blend-mode:lighten}
+.hero-pic img{position:absolute;top:0;right:0;width:min(100%,calc(var(--hh,650px)*.61));max-width:480px;height:auto;display:block;animation:heroIn .35s ease both}
+.hero-pic::after{content:"";position:absolute;inset:46% 0 0;background:linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.5) 34%,transparent 66%);-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
+.hero-pic img[src*="/chest-shoulders"]{transform:translateX(13%)}
+@keyframes heroIn{from{opacity:0}}
+.hero-n,.hero-b{position:relative;z-index:1}
+.hero-n{position:absolute;top:8px;left:var(--s4)}
+.hero-n b{display:block;font-size:96px;font-weight:600;line-height:.92;letter-spacing:-.065em;margin-left:-5px}
+.hero-n span{display:block;margin-top:6px;font-size:15px;font-weight:600;color:var(--accent)}
+.hero-b{margin-top:auto;padding-top:128px}
+.hero-b h2{margin:0;font-size:22px;font-weight:600;line-height:1.1;letter-spacing:-.005em}
+.hero-b p{margin:6px 0 12px;font-size:13px;color:#c8c8c4}
+.hero-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;margin:0 0 14px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}
+.hero-list>*{display:block;min-height:40px;line-height:40px;padding:0;text-align:left;font-size:13px;font-weight:400;color:#f7f7f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-list .more{color:#b4b4b0}
+.hero-go{display:flex;align-items:center;gap:8px}
+.hero-go .btn{flex:1}
+html:root .hero-go .icon-round{width:52px;height:52px;flex:none;color:#f7f7f5}
+html.lt:root:root #main .hero-go .icon-round{background:rgba(255,255,255,.1)!important;box-shadow:none!important}
+html.lt .hero{border-radius:24px 24px 0 0}
+body:has(.hero) #floor{display:none}
+.home-back{align-self:flex-start}
+@media (prefers-reduced-motion:reduce){.hero-pic img{animation:none}}
+.hero-list.n8>*{min-height:36px;line-height:36px}.hero-list.n12>*{min-height:32px;line-height:32px}
+.hero-b{display:flex;flex-direction:column;min-height:0;max-height:100%}
+.hero-b>*{flex:none}
+.hero-b>.hero-list{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;align-content:start}
+.hero-list.fade{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.hero.long .hero-pic{-webkit-mask-image:linear-gradient(transparent 0,#000 7%,#000 38%,rgba(0,0,0,.42) 54%,rgba(0,0,0,.14) 72%,transparent 88%);mask-image:linear-gradient(transparent 0,#000 7%,#000 38%,rgba(0,0,0,.42) 54%,rgba(0,0,0,.14) 72%,transparent 88%)}
+.hero-b>.hero-list.n12{max-height:199px}

@@ -112,9 +112,9 @@ const SHEETS={
       <textarea id="impText" class="field" placeholder="${esc(EXAMPLE)}" aria-label="Workout plan text">${esc(ui.importText)}</textarea>
       ${ui.impErr?`<p class="err">${esc(ui.impErr)}</p>`:''}
       <div class="row"><button class="btn btn-ghost tap" data-a="impExample">Use example</button><button class="btn btn-primary grow tap" id="parseBtn" data-a="impParse" ${ui.importText.trim()?'':'disabled'}>Read plan</button></div>
-      <p class="faint" style="margin:0;line-height:1.6;font-size:14px">One exercise per line, like “Bench Press | 4 sets | 8 reps”, “Bench Press 4x8” or “3 sets of 10”. A line starting with “Day 1” begins a new day.</p></div>`;
+      <p class="faint" style="margin:0;line-height:1.6;font-size:13px">One exercise per line, like “Bench Press | 4 sets | 8 reps”, “Bench Press 4x8” or “3 sets of 10”. A line starting with “Day 1” begins a new day.</p></div>`;
     if(ui.imp==='preview'){const p=ui.parsed;return sheetHead('Import plan',`Found ${p.length} day${p.length>1?'s':''}`,'impPaste')+`<div class="sheet-body">
-      ${p.map((d,i)=>`<div class="pv"><div class="row spread"><b style="font-size:16px">${esc(d.name)}</b><span class="badge">Day ${i+1}</span></div><ul>${d.exercises.map(e=>`<li style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}<span class="faint" style="margin-left:auto">${e.sets}×${repsTxt(e)}</span></li>`).join('')}</ul></div>`).join('')}
+      ${p.map((d,i)=>`<div class="pv"><div class="row spread"><b style="font-size:15px">${esc(d.name)}</b><span class="badge">Day ${i+1}</span></div><ul>${d.exercises.map(e=>`<li style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}<span class="faint" style="margin-left:auto">${e.sets}×${repsTxt(e)}</span></li>`).join('')}</ul></div>`).join('')}
       <button class="btn btn-primary btn-block tap" data-a="impApply" data-m="replace">Replace my plan</button>
       ${S.plan.length?`<button class="btn btn-ghost btn-block tap" data-a="impApply" data-m="append">Add as extra days</button>`:''}</div>`}
     return sheetHead('Import plan','Bring in a workout')+`<div class="sheet-body">
@@ -191,7 +191,6 @@ const SHEETS={
      ${LI('wger','Extra exercises found online when the others don’t have it · wger.de · CC-BY-SA 4.0')}
      ${LI('3D body','Rendered from Body Anatomy 3D Viewer by hpfrei (based on Z-Anatomy) · CC BY-SA 4.0 · our body images are shared under the same licence')}
      ${LI('3D head','Infinite 3D Head Scan by Lee Perry-Smith (ir-ltd.net) · CC BY 3.0 · reshaped and rendered in grey')}
-     ${LI('Streak fire','Fluent Emoji by Microsoft · MIT licence')}
      ${LI('Body map (backup)','Muscle shapes from react-native-body-highlighter · MIT licence · © 2022 ELABBASSI Hicham')}
      ${LI('YouTube','Reels are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
     </section>
@@ -242,7 +241,7 @@ const SHEETS={
     return sheetHead('Coach','Coach messages')+`<div class="sheet-body">
      <p class="muted" style="margin:0;line-height:1.5">Everything you asked Coach and everything it answered, newest first. It’s all included when you save a backup.</p>
      ${L.length?L.map(x=>`<div class="act"><div class="row spread"><span class="ty">${esc(KIND[x.kind]||x.kind)}</span><span class="sm faint tn">${esc(when(x))}</span></div>
-       ${x.kind==='chat'?`<b style="font-size:16px">${esc(x.ask)}</b>`:''}
+       ${x.kind==='chat'?`<b style="font-size:15px">${esc(x.ask)}</b>`:''}
        ${x.error?`<span class="sm c-danger" style="line-height:1.45">${esc(x.error.msg)}${x.error.detail&&!String(x.error.msg).includes(String(x.error.detail).slice(0,40))?` (${esc(String(x.error.detail).slice(0,200))})`:''}</span>`:`<span class="sm" style="white-space:pre-wrap;line-height:1.5">${esc(flat(x.answer).slice(0,1500))}</span>`}</div>`).join(''):`<p class="muted" style="margin:0">Nothing yet. Ask Coach something and it shows up here.</p>`}</div>`},
   inc(){const n=ui.incName||'', cur=stepFor(n), u=U(), opts=u==='lb'?[2.5,5,10,15,20]:[1,1.25,2,2.5,4.5,5,7,10];
     return sheetHead(esc(n),'Weight jump')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">How much the weight goes up by on this machine.</p>

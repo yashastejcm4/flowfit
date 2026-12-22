@@ -26,7 +26,7 @@ function b3Frame(f,st){
   const x=cv.getContext('2d'),im=x.createImageData(W,H),o=im.data,ids=B3.ids,lum=B3.lum,al=B3.al,sel=st.sel,gain=st.light?1.12:1.5;
   for(let y=0;y<H;y++){let si=(oy+y)*SW+ox,di=y*W*4;for(let xx=0;xx<W;xx++,si++,di+=4){const a=al[si];if(!a)continue;const g=ids[si];
     const c=g>0&&g<8?st.col[g]:st.body;let k=lum[si]/255*gain;
-    if(sel>0){if(g===sel)k*=1.12;else if(g>0&&g<8)k*=.7}
+    if(sel>0){if(g===sel)k*=st.light?.80:1.12;else if(g>0&&g<8)k*=st.light?.72:.7}
     o[di]=Math.min(255,c[0]*k);o[di+1]=Math.min(255,c[1]*k);o[di+2]=Math.min(255,c[2]*k);o[di+3]=a}}
   x.putImageData(im,0,0);B3.cache.set(f,cv);return cv}
 const B3SNAP={front:0,side:4,back:12},B3SN=[0,4,12,20];

@@ -14,14 +14,14 @@
 .navbar button[aria-current="page"]{gap:2px}
 .kv .k [class^="c-"],.stat .k [class^="c-"]{color:var(--muted)}
 .tchip .tw{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
-.ex-head .mu.last{display:block;color:var(--muted);font-size:14px;white-space:normal;margin-top:2px}
-.dock-sum{font-size:16px;font-weight:600}
-.avatar-l{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:26px;font-weight:700;flex:none}
-.hello .who h1{font-size:26px;line-height:1.15;margin:0}
+.ex-head .mu.last{display:block;color:var(--muted);font-size:13px;white-space:normal;margin-top:2px}
+.dock-sum{font-size:15px;font-weight:600}
+.avatar-l{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:22px;font-weight:600;flex:none}
+.hello .who h1{font-size:22px;line-height:1.15;margin:0}
 .mviewer{background:var(--surface-2)!important}.mviewer.lit{background:#fff!important}
 .sheet .err .link{margin:0 0 0 4px}
 .set-sheet .grp{margin:0}
 
-.feelrow{display:flex;align-items:center;gap:8px;padding:4px 4px 2px 16px;animation:setIn .3s var(--ease)}.feelrow span{font-size:14px;color:var(--muted)}
-.feelrow button{height:40px;padding:0 12px;border-radius:999px;background:var(--surface-3);font-size:14px;font-weight:600;color:var(--fg)}
+.feelrow{display:flex;align-items:center;gap:8px;padding:4px 4px 2px 16px;animation:setIn .3s var(--ease)}.feelrow span{font-size:13px;color:var(--muted)}
+.feelrow button{height:40px;padding:0 12px;border-radius:999px;background:var(--surface-3);font-size:13px;font-weight:600;color:var(--fg)}
 

@@ -185,7 +185,7 @@ function nutriCtx(){if(!nutriOn())return null;const n=nutri();if(!n)return null;
 function nutriCard(){if(!nutriOn())return '';const n=nutri();if(!n)return '';const hit=!!(S.nutri&&S.nutri[todayISO()]);
   return `<section class="card"><div class="card-top"><h3>${n.rc?'Food for a lean look':'Food for growth'}</h3><span class="sm muted">${n.cut?'Losing fat':n.rc?'Lean and fit':'Building muscle'}</span></div>
    <div class="big"><span class="v">${n.p}</span><span class="u">g protein a day</span></div><div class="sm muted" style="margin-top:-6px">Anywhere from ${n.pLo} to ${n.pHi} g works for your weight</div>
-   <p class="coach-sum" style="font-size:14px">${esc(n.msg)}</p>
+   <p class="coach-sum" style="font-size:13px">${esc(n.msg)}</p>
    ${n.cut||n.rc?'':`<div class="faint" style="font-size:12px;margin-top:-4px">A good pace is about ${fmtW(n.gLo)}–${fmtW(n.gHi)} ${U()} a week.</div>`}
    <button class="btn ${hit?'btn-primary':'btn-ghost'} btn-block tap" data-a="protein" aria-pressed="${hit}">${I('check',18)} ${hit?'Protein done today':'I hit my protein today'}</button></section>`}
 /* ---- weekly sets, check-ins, pump ---- */
@@ -325,7 +325,7 @@ function streaks(){
   /* rest days don't break it: the allowed gap follows how often you train */
   const f=+(S.profile&&S.profile.freq)||3,gap=f>=5?2:f>=3?3:f===2?4:7;
   for(const d of dates){run=(prev&&diffDays(prev,d)<=gap)?run+1:1;best=Math.max(best,run);prev=d}
-  return {cur:prev&&diffDays(prev,todayISO())<=gap?run:0,best};
+  return {cur:prev&&diffDays(prev,todayISO())<=gap?run:0,best,last:prev,gap};
 }
 function prList(){
   const best={},out=[];

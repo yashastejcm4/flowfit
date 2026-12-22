@@ -1,0 +1,13 @@
+/* ===== Weights: Inter is regular (reading) or semi-bold (names, values, things you press). Never bold. Sora alone may be bold. ===== */
+b,strong,th{font-weight:600}
+body{letter-spacing:0;line-height:1.45}
+html:root :is(.exc-n,.btn,.link,.li .lt b,.lgo .lt b,.mr-n,.fdc-r1 b,.feelrow button,.dropb,.efb,.day,.badge,.pill,.chip[aria-selected="true"],.chip[aria-pressed="true"],.tabs3 button[aria-selected="true"],.seg button[aria-pressed="true"],.seg2 button[aria-selected="true"],.set.cur .wv,.set.done .wv,.xc-t b,.fdg-v b){font-weight:600}
+html:root :is(.set .wv,.set .n,.set .rir,.day b,.tchip .tw,.exc-s,.hero-list>*,.hero-b p,.chip:not([aria-selected="true"]):not([aria-pressed="true"]),.tabs3 button[aria-selected="false"],.seg button[aria-pressed="false"],.seg2 button[aria-selected="false"],.stat .k,.kv .k,.flabel,.stp-l,.stp-l .link){font-weight:400}
+html:root :is(.set.cur .wv,.set.done .wv){font-weight:600}
+html:root :is(.exc-n,.li .lt b,.lgo .lt b){letter-spacing:-.005em}
+html:root .day{letter-spacing:.02em}
+
+html:root #sheetRoot .month button:not(.has){font-weight:400}
+html:root #main .set .rir{padding:2px 6px;margin-left:2px}
+html:root #main .set{gap:8px}
+html:root:not(.lt) :is(#main,#sheetRoot) .li{border-color:var(--g-line)}

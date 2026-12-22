@@ -1,19 +1,19 @@
 /* ===== Recap v2: plain words, today vs last time ===== */
 .recap2{gap:10px}
 .recap2 .rc-since{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.rc-head{margin:0;font-size:16px;font-weight:600;line-height:1.4}
+.rc-head{margin:0;font-size:15px;font-weight:600;line-height:1.4}
 .rc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .rc-list li{display:flex;gap:10px;align-items:flex-start}
-.rc-ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:700;background:var(--surface-3);color:var(--muted);margin-top:1px}
+.rc-ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:600;background:var(--surface-3);color:var(--muted);margin-top:1px}
 .rc-up .rc-ic{background:var(--accent-soft);color:var(--accent-fg)}
 .rc-down .rc-ic{background:rgba(255,140,90,.14);color:#ff9a6a}
 .rc-t{display:flex;flex-direction:column;gap:2px;min-width:0}
-.rc-t b{font-size:14px;font-weight:600}
-.rc-s{font-size:14px}
-.rc-say{font-size:14px;color:var(--muted)}
+.rc-t b{font-size:13px;font-weight:600}
+.rc-s{font-size:13px}
+.rc-say{font-size:13px;color:var(--muted)}
 .rc-up .rc-say{color:var(--accent-fg)}
-.rc-next{margin:0;font-size:14px;line-height:1.5}
-.sum-d summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.rc-next{margin:0;font-size:13px;line-height:1.5}
+.sum-d summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px;font-weight:600;cursor:pointer}
 .sum-d summary::-webkit-details-marker{display:none}
 .sum-d summary svg{margin-left:auto;transition:transform .2s var(--ease)}
 .sum-d[open] summary svg{transform:rotate(180deg)}

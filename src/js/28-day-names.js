@@ -69,7 +69,7 @@ function renderDock(){
   {const t=$('#toast');if(t&&t.firstElementChild&&typeof toastPos==='function')requestAnimationFrame(()=>toastPos(t))}
 }
 /* leave room for the whole bottom panel (rest timer, Coach note…) so the last exercise can always scroll above it */
-function padForDock(){const el=$('#dock').firstElementChild, open=ui.view==='workout'&&(ui.dockOpen||!!ui.finish);
+function padForDock(){heroFit();const el=$('#dock').firstElementChild, open=ui.view==='workout'&&(ui.dockOpen||!!ui.finish);
   let h=el?el.offsetHeight:0; if(open)h=Math.min(h,ui.dockPad||h); else ui.dockPad=h;
   $('#app').style.paddingBottom=(el&&el.classList.contains('wdock')&&!open?h+130:h+130)+'px';
   const fl=$('#floor'),nv=document.querySelector('.navbar');if(fl&&nv){const top=(!open&&el&&!el.classList.contains('wdock')&&el.getBoundingClientRect().height)?el.getBoundingClientRect().top:nv.getBoundingClientRect().top;fl.style.height=Math.max(0,innerHeight-top+22)+'px'}}

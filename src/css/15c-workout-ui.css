@@ -7,13 +7,13 @@
 .wc-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;animation:wcPulse 2s ease-in-out infinite}
 @keyframes wcPulse{50%{opacity:.35}}
 .wc-t{display:flex;flex-direction:column;line-height:1.15;min-width:0}
-.wc-t b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.wc-t b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
 .wc-t b.acc{color:var(--accent-fg)}
 .wc-t small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wc-ring{width:30px;height:30px;flex:none}
 .wc-ring .bg{fill:none;stroke:var(--surface-3);stroke-width:3}
 .wc-ring .fg{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
-.wbub{display:flex;align-items:flex-start;gap:10px;max-width:min(300px,82%);padding:10px 14px 10px 10px;border-radius:18px;background:var(--surface-2);border:1px solid var(--edge);color:var(--fg);font-size:14px;line-height:1.45;box-shadow:0 10px 30px -12px rgba(0,0,0,.8);transform-origin:100% 100%;animation:wbIn .45s var(--out,cubic-bezier(.22,1,.36,1)) both}
+.wbub{display:flex;align-items:flex-start;gap:10px;max-width:min(300px,82%);padding:10px 14px 10px 10px;border-radius:18px;background:var(--surface-2);border:1px solid var(--edge);color:var(--fg);font-size:13px;line-height:1.45;box-shadow:0 10px 30px -12px rgba(0,0,0,.8);transform-origin:100% 100%;animation:wbIn .45s var(--out,cubic-bezier(.22,1,.36,1)) both}
 .wbub .aim{flex:none;margin-top:1px}
 @keyframes wbIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
 .wpump{align-self:stretch;background:var(--surface);border:1px solid var(--edge);border-radius:20px;padding:10px 12px;animation:wbIn .4s var(--out,cubic-bezier(.22,1,.36,1)) both}
@@ -45,7 +45,7 @@
 
 /* exercise card: slim action row with a ⋯ menu */
 .ex-foot{display:flex!important;align-items:center;gap:8px!important;flex-wrap:nowrap!important}
-.efb{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 14px 0 11px;border-radius:999px;border:0;background:var(--surface-2);color:var(--fg);font:inherit;font-size:14px;font-weight:600}
+.efb{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 14px 0 11px;border-radius:999px;border:0;background:var(--surface-2);color:var(--fg);font:inherit;font-size:13px;font-weight:600}
 .efb.more{width:38px;padding:0;justify-content:center;color:var(--muted)}
 .efb.more[aria-expanded="true"]{background:var(--surface-3);color:var(--fg)}
 .exm-w{position:relative}
@@ -61,7 +61,7 @@
 
 /* target pill: the circle sits evenly inside (4px all round), AI picks show the animated spark */
 .tchip{height:40px!important;padding:0 14px 0 4px!important;gap:10px!important}
-.tchip .tic{width:32px!important;height:32px!important;border-radius:50%!important;font-size:16px!important;line-height:1;display:grid;place-items:center;flex:none;box-shadow:none!important}
+.tchip .tic{width:32px!important;height:32px!important;border-radius:50%!important;font-size:15px!important;line-height:1;display:grid;place-items:center;flex:none;box-shadow:none!important}
 .k-coach .tic,.k-ai .tic{background:var(--surface-3)!important}
 .tchip .tic .aim{margin:0}
 .sug.ai{display:inline-flex;align-items:center;gap:6px}

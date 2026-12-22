@@ -1,6 +1,6 @@
 /* ---------- Accent colour: Flowfit red by default, 6 presets + a colour wheel, applied app-wide through CSS variables ---------- */
-const ACCENTS=[['Red','#e4484d'],['Lime','#dcf25b'],['Sky','#7dd3fc'],['Orange','#fb923c'],['Pink','#f9a8d4'],['Violet','#c4b5fd']];
-const ACC_DEF='#e4484d';
+const ACCENTS=[['Lime','#dcf25b'],['Red','#e4484d'],['Sky','#7dd3fc'],['Orange','#fb923c'],['Pink','#f9a8d4'],['Violet','#c4b5fd']];
+const ACC_DEF='#dcf25b';
 const accNow=()=>(S.settings&&S.settings.accent)||ACC_DEF;
 const hexRgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
 const rgbHex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
@@ -12,15 +12,16 @@ function rgb2hsv([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.mi
 function applyAccent(){
   let st=document.getElementById('accentCss');const c=accNow();
   if(c===ACC_DEF){if(st)st.remove();return}
+  const mx=(a,b,t)=>rgbHex(hexRgb(a).map((v,i)=>v*t+hexRgb(b)[i]*(1-t))),bm=(base,hi)=>`--bm-m1a:${mx(c,base,.38)};--bm-m1b:${mx(c,base,.26)};--bm-m2a:${mx(c,base,.7)};--bm-m2b:${mx(c,base,.55)};--bm-m3a:${mx(c,hi,.86)};--bm-m3b:${rgbHex(hexRgb(c))};--bm-glow:${c}`;
   if(!st){st=document.createElement('style');st.id='accentCss';document.head.appendChild(st)}
   /* white text whenever it reads well enough for bold labels (red, blue, violet…), near-black on light colours (lime, sky…) */
   const rgb=hexRgb(c),ink=contrast(rgb,[255,255,255])>=3?'#ffffff':'#0f0f0f';
   /* on light backgrounds, darken the colour until text in it reads well on white */
   let dk=rgb.slice();for(let i=0;i<20&&contrast(dk,[255,255,255])<4.5;i++)dk=dk.map(v=>v*.9);
-  const L=`--accent-fg:${rgbHex(dk)};--accent-soft:rgba(${rgb},.2);--accent-line:rgba(${dk},.55)`;
-  st.textContent=`:root:root:root{--accent:${c};--lime:${c};--accent-ink:${ink};--accent-fg:${c};--accent-soft:rgba(${rgb},.12);--accent-line:rgba(${rgb},.5)}
-:root:root:root[data-theme="light"]{${L}}
-@media (prefers-color-scheme: light){:root:root:root:not([data-theme="dark"]){${L}}}`;
+  const L=`${bm('#e6e6e1','#ffffff')};--good:#177a49;--accent:${c};--lime:${c};--accent-ink:${ink};--accent-fg:${rgbHex(dk)};--accent-soft:rgba(${rgb},.2);--accent-line:rgba(${dk},.55)`;
+  st.textContent=`:root:root:root:root{--accent:${c};--lime:${c};--accent-ink:${ink};--good:#57d08c;${bm('#3a3b3e','#ffffff')};--accent-fg:${c};--accent-soft:rgba(${rgb},.12);--accent-line:rgba(${rgb},.5)}
+:root:root:root:root[data-theme="light"]{${L}}
+@media (prefers-color-scheme: light){:root:root:root:root:not([data-theme="dark"]){${L}}}`;
 }
 function setAccent(c,keep){S.settings.accent=c;applyAccent();accSync();musRetint();if(keep){save();if(typeof natSync==='function')natSync()}}
 /* update the open sheet in place while dragging, without a full render */

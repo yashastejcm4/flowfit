@@ -1,0 +1,21 @@
+/* ===== Type pair: Sora for headings, big numbers and main buttons; Inter for everything you read ===== */
+@font-face{font-family:'Sora';font-style:normal;font-weight:100 800;font-display:block;src:url(fonts/sora.woff2) format('woff2')}
+:root{--display:'Sora','Inter',system-ui,sans-serif}
+html:root :is(#main,#sheetRoot,#ob,#dock) :is(h1,h2,h3),html:root :is(.hero-n b,.hero-n span,.fdg-n,.fdc-p b,.stat .v,.kv .v,.body4 .v,.big .v,.pr b,.avatar-l,.me-i,.dock .t){font-family:var(--display);letter-spacing:-.03em}
+html:root :is(#main,#sheetRoot,#ob,#dock) :is(h1,h2){font-weight:600!important}
+html:root :is(#main,#sheetRoot,#ob,#dock) h3{font-weight:600}
+html:root :is(#main,#sheetRoot,#ob,#dock,body) .btn-primary{font-family:var(--display);font-weight:600;letter-spacing:-.025em}
+/* Sora runs wider than Inter, so each size steps down a little to keep every line where it was */
+html:root header.hello h1,html:root .page-head h1{font-size:24px!important;line-height:30px!important}
+html:root #main .sec h2{font-size:18px;line-height:28px}
+html:root .hero-n b{font-size:86px;letter-spacing:-.075em;line-height:1.02;margin-left:-3px}
+html:root :is(.hero-n b,.fdg-n,.fdc-p b,.stat .v,.kv .v,.body4 .v){font-weight:700}
+html:root .hero-n span{font-weight:600;letter-spacing:-.02em;font-size:15px;margin-top:4px}
+html:root .hero-b h2{font-size:25px;line-height:31px}
+html:root .fdg-n{font-size:37px;letter-spacing:-.06em}
+html:root .fdc-p b{font-size:23px}
+html:root :is(.stat .v,.kv .v,.body4 .v) small{font-family:var(--font);letter-spacing:0}
+html:root .fdg-n small{font-family:var(--font);letter-spacing:-.01em}
+@media (max-height:720px){html:root .hero-n b{font-size:56px}html:root .hero-n span{font-size:14px;margin-top:0}html:root .hero-b h2{font-size:22px;line-height:27px}html:root .hero-b p{margin:2px 0 6px}html:root .hero-list{padding-top:2px;margin-bottom:8px}html:root .hero-b{padding-top:82px}html:root .hero-list>*{min-height:34px;line-height:34px}html:root .hero-list:is(.n8,.n12)>*{min-height:29px;line-height:29px}}
+html:root :is(#main,#sheetRoot,#ob,#dock) :is(h1,h2,h3),html:root .btn-primary{word-spacing:.09em}
+html:root :is(.fdc-p b,.stat .v,.kv .v,.body4 .v){letter-spacing:-.015em}

@@ -7,7 +7,7 @@
 .ex-body{min-width:0}
 .ex-in{display:flex;flex-direction:column;gap:12px;padding-top:14px}
 .ex-ghost{overflow:hidden;pointer-events:none}
-.ex-last{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-last{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ex-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .ex-foot .grow{flex:1 1 auto}
 .ex-ic.thumb.ext{background:#fff}

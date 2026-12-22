@@ -1,0 +1,10 @@
+/* ===== Exercise page: "Search on YouTube" flows into the play button, one lime shape, two separate taps ===== */
+.ytrow.join{position:relative;display:flex;gap:8px;height:52px}
+html:root:root:root:root .ytrow.join .btn{height:52px;border-radius:999px;background:var(--accent)!important;color:var(--accent-ink)!important;border:0!important;box-shadow:none!important;transform:none!important}
+html:root:root:root:root .ytrow.join .yt-go{flex:1;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:-.025em;word-spacing:.09em}
+html:root:root:root:root .ytrow.join .ytplay{flex:none;width:52px;padding:0;display:grid;place-items:center}
+.ytrow.join .ytplay i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#0f0f11;color:var(--accent);transition:transform .16s ease}
+.ytrow.join .ytplay:active i{transform:scale(.92)}
+.ytrow.join .yt-go:active{opacity:.92}
+.ytrow.join .yt-neck{position:absolute;right:26px;top:0;width:60px;height:52px;fill:var(--accent);pointer-events:none}
+html:root:root:root:root .ytrow.join .ytplay svg{width:24px;height:24px}

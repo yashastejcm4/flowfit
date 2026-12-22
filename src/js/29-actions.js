@@ -8,13 +8,15 @@ const act={
   splashSlowToggle(){S.settings.splashSlow=!S.settings.splashSlow;save();render();buzz(8);playSplash()},
   nav(d){if(d.v!=='food'&&ui.camStream){camStop();ui.food={mode:null}}if(ui.view===d.v){window.scrollTo({top:0,behavior:'smooth'});return}ui.view=d.v;updateNav();ui.dockOpen=false;ui.finish=null;ui.confirm=null;ui.resetArm=false;try{history.replaceState(null,'','#'+d.v)}catch(e){}
     /* paint the tab highlight on this frame, build the screen on the next, so the tap answers instantly */
-    cancelAnimationFrame(act.navRaf);act.navRaf=requestAnimationFrame(()=>{act.navRaf=requestAnimationFrame(()=>{window.scrollTo(0,0);render()})})},
+    cancelAnimationFrame(act.navRaf);ui.homeList=false;act.navRaf=requestAnimationFrame(()=>{act.navRaf=requestAnimationFrame(()=>{window.scrollTo(0,0);render()})})},
   sel(d){ui.sel=d.d;ui.confirm=null;render()},
   openCal(){ui.calMonth=ui.sel.slice(0,7);openSheet('calendar')},
   calMove(d){const [y,m]=ui.calMonth.split('-').map(Number);ui.calMonth=iso(new Date(y,m-1+(+d.d),1)).slice(0,7);renderSheet()},
   calPick(d){ui.sel=d.d;closeSheet();render()},
   dockToggle(){if(ui.sel!==todayISO()){ui.sel=todayISO();ui.dockOpen=false;render();window.scrollTo({top:0,behavior:'smooth'});return}setDock(!(ui.dockOpen||ui.finish))},
   dockClose(){setDock(false)},
+  heroEx(d){ui.homeList=true;if(d.id)ui.openEx=d.id;buzz(6);render();window.scrollTo(0,0)},
+  heroBack(){ui.homeList=false;ui.openEx=null;render();window.scrollTo(0,0)},
   openChange(){ui.dockOpen=false;renderDock();openSheet('change')},
   pickDay(d){if(S.active&&S.active.started){closeSheet();return}ui.finish=null;S.override={date:todayISO(),dayId:d.id};S.active=buildDraft(d.id);ui.curSet={};closeSheet();render();toast('Today’s workout changed')},
   another(){if(S.active)return;const id=plannedDayId();if(!id){toast('Add exercises to your plan first');return}S.active=buildDraft(id);ui.curSet={};render();window.scrollTo({top:0,behavior:'smooth'})},
@@ -26,7 +28,7 @@ const act={
   reopen(d){const r=S.reopen;if(!r||r.sid!==d.id)return;if(S.active&&S.active.started){toast('Finish or discard the current workout first');return}
     S.sessions=S.sessions.filter(x=>x.id!==d.id);S.active={...r.a,sid:d.id};S.reopen=null;ev('reopen',S.active.dayName);Object.assign(ui,{finish:null,dockOpen:false,curSet:{},restEnd:0,sel:todayISO(),view:'workout'});try{history.replaceState(null,'','#workout')}catch(e){}wakeOn();buzz(15);render();toast('Workout reopened')},
   discard(){S.active=null;ui.curSet={};ui.feel=null;if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}ui.aiQ=[];ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();render();toast('Workout discarded')},
-  saveWorkout(){const st0=streaks().cur;setTimeout(()=>{const n=streaks().cur;if(n>st0)streakPeek(n,STREAK_MILES.includes(n)?5500:4000,st0||null)},700);ui.curSet={};ui.feel=null;aiFlush();const snap=JSON.parse(JSON.stringify(S.active)),s=commit(S.active);if(s)setTimeout(()=>runRecoveryAI(s),1500);if(s)S.reopen={sid:s.id,date:s.date,a:snap};S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();buzz([30,60,30,60,60]);render();window.scrollTo({top:0,behavior:'smooth'});if(s){toast(`Saved · ${sessSets(s)} sets${sessVol(s)>0?` · ${fmtVol(sessVol(s))} ${U()} lifted`:''}`,()=>act.reopen({id:s.id}));if(coachReady()){if(online()){/* the recap is now built from your logs, no Coach call needed */if(aiMode())setTimeout(planAhead,4000)}else{pend('recap:'+s.id);if(aiMode())pend('ahead')}}}},
+  saveWorkout(){const st0=streaks().cur;ui.curSet={};ui.feel=null;aiFlush();const snap=JSON.parse(JSON.stringify(S.active)),s=commit(S.active);if(s)setTimeout(()=>runRecoveryAI(s),1500);if(s)S.reopen={sid:s.id,date:s.date,a:snap};S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();buzz([30,60,30,60,60]);render();window.scrollTo({top:0,behavior:'smooth'});const grew=s&&streaks().cur>st0;if(grew)setTimeout(()=>openStreak({from:st0,finish:true}),420);if(s){const say=()=>toast(`Saved · ${sessSets(s)} sets${sessVol(s)>0?` · ${fmtVol(sessVol(s))} ${U()} lifted`:''}`,()=>act.reopen({id:s.id}));if(grew)ui.stkAfter=say;else say();if(coachReady()){if(online()){/* the recap is now built from your logs, no Coach call needed */if(aiMode())setTimeout(planAhead,4000)}else{pend('recap:'+s.id);if(aiMode())pend('ahead')}}}},
   stepW(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];const v=stepFrom(e.name,r1(toDisp(s.w)),+d.d>0?1:-1);setW(e,c,fromDisp(v));bump('sw-'+e.id)},
   stepR(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];if(s.pr==null&&!s.done)s.pr=s.r;s.r=clamp(s.r+(+d.d),1,100);if(!s.done)s.edited=true;propR(e,c);render();bump('sr-'+e.id)},
   pickSet(d){const e=S.active.exercises[d.i];ui.curSet[e.id]=+d.j;render()},

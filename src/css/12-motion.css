@@ -47,7 +47,7 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 .mus[aria-selected="true"] .mus-n{color:var(--fg)}
 .mus[aria-selected="true"] .mus-all{color:var(--accent-fg)}
 .mus:active .mus-pic img{transform:scale(.94)}
-.mus-t{position:absolute;top:5px;left:5px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.02em;line-height:1;padding:3px 5px;border-radius:6px;background:var(--accent);color:var(--accent-ink)}
+.mus-t{position:absolute;top:5px;left:5px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.02em;line-height:1;padding:3px 5px;border-radius:6px;background:var(--accent);color:var(--accent-ink)}
 /* exercise cards */
 .xgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:var(--s4)}
 .xcard{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--surface);border:0;border-radius:18px;padding:0;overflow:hidden;color:var(--fg);font:inherit;animation:xcin .22s var(--ease) both;transition:transform .15s var(--ease),opacity .15s var(--ease)}
@@ -58,7 +58,7 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 .xc-pic img.xc-mus{width:62%;height:86%;object-fit:contain}
 .xc-tick{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
 .xc-t{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px;min-height:66px}
-.xc-t b{font-size:14px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xc-t b{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .xc-t span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
 @keyframes xcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #libList.swap{animation:libswap .22s var(--ease)}
@@ -66,7 +66,7 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 /* exercise sheet tabs */
 .mseg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border-radius:14px;padding:4px}
 .mseg{border-radius:999px}
-.mseg button{position:relative;z-index:1;height:40px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--muted);border-radius:999px;text-transform:none;transition:color .2s var(--ease)}
+.mseg button{position:relative;z-index:1;height:40px;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--muted);border-radius:999px;text-transform:none;transition:color .2s var(--ease)}
 .mseg button[aria-selected="true"]{color:var(--bg)}
 .mseg .seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--fg);transition:transform .28s var(--spring)}
 .mseg[data-t="mus"] .seg-ind{transform:translateX(100%)}
@@ -83,7 +83,7 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 .mtile .mt-pic img{width:84%;height:84%;object-fit:contain}
 .mtile.main .mt-pic{box-shadow:inset 0 0 0 1.5px var(--accent-line)}
 .mtile b{font-size:13px;font-weight:600;line-height:1.25}
-.mtile span{font-size:11px;font-weight:700;color:var(--accent-fg);margin-top:-4px}
+.mtile span{font-size:11px;font-weight:600;color:var(--accent-fg);margin-top:-4px}
 .mtiles.one{grid-template-columns:1fr}
 .mtiles.one .mt-pic{aspect-ratio:16/10}.mtiles.one .mt-pic img{width:auto;height:92%}
 @media (prefers-reduced-motion:reduce){.xcard,#libList.swap,.mpane.in{animation:none}.mseg .seg-ind{transition:none}}

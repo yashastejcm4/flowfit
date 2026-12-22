@@ -1,0 +1,185 @@
+/* ============================================================================================================
+   FLOWFIT SYSTEM (22 Dec 2026). One layer, dark and light.
+   1. Light comes from the top of the screen, always. Every surface is brighter at its top edge; nothing glows from below.
+   2. Three depths: a WELL is pressed in (inputs, tracks). GLASS sits on the page (cards, bars). RAISED glass is what you press or have picked.
+   3. The accent means "do this" or "this is done". Everything else is neutral.
+   4. Text: 11 12 13 15 17 22, and three number sizes. Regular to read, semi-bold for names and values.
+   ============================================================================================================ */
+:root{
+  --bg:#09090a;--g-line:rgba(255,255,255,.065);
+  --g-glass:linear-gradient(180deg,rgba(255,255,255,.082) 0,rgba(255,255,255,.040) 64px,rgba(255,255,255,.026) 200px);
+  --g-glass-e:inset 0 1px 0 rgba(255,255,255,.15),inset 0 0 0 1px rgba(255,255,255,.058);
+  --g-tint:rgba(255,255,255,.042);
+  --g-well:rgba(0,0,0,.30);--g-well-e:inset 0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.035),inset 0 -1px 0 rgba(255,255,255,.055);
+  --g-up:linear-gradient(180deg,rgba(255,255,255,.125),rgba(255,255,255,.060));--g-up-e:inset 0 1px 0 rgba(255,255,255,.17),inset 0 0 0 1px rgba(255,255,255,.050);
+  --g-lit:linear-gradient(180deg,rgba(255,255,255,.235),rgba(255,255,255,.105));--g-lit-e:inset 0 1px 0 rgba(255,255,255,.30),inset 0 0 0 1px rgba(255,255,255,.090),0 2px 6px -2px rgba(0,0,0,.5);
+  --g-bar:rgba(17,17,19,.66);--g-bar-e:inset 0 1px 0 rgba(255,255,255,.15),inset 0 0 0 1px rgba(255,255,255,.075);--g-bar-s:0 16px 36px -14px rgba(0,0,0,.75);
+  --g-float:rgba(27,27,29,.97);--g-float-s:0 18px 44px -18px rgba(0,0,0,.95);
+  --g-sheet:linear-gradient(180deg,#1b1b1d 0,#121213 150px);--g-shade:rgba(0,0,0,.56);
+  --g-ph:linear-gradient(180deg,#1d1d1f,#161618);
+  --ph-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='8.300' width='4' height='7.400' rx='1.600' opacity='.5'/%3E%3Crect x='19' y='8.300' width='4' height='7.400' rx='1.600' opacity='.5'/%3E%3Crect x='8' y='10.500' width='8' height='3' opacity='.5'/%3E%3Crect x='4.200' y='4.500' width='5' height='15' rx='2'/%3E%3Crect x='14.800' y='4.500' width='5' height='15' rx='2'/%3E%3C/svg%3E");
+  --g-track:rgba(255,255,255,.085);--g-fill:#b9b9b4;
+  --g-sky:radial-gradient(210% 380px at 50% -110px,color-mix(in srgb,var(--accent) 16%,transparent) 0,color-mix(in srgb,var(--accent) 5%,transparent) 52%,transparent 100%),radial-gradient(210% 300px at 50% -60px,rgba(255,255,255,.055),transparent 100%);
+}
+html.lt:root:root:root{
+  --bg:#eceee7;--fg:#14150f;--muted:#5b5e52;--faint:#6d7063;--line:rgba(34,40,14,.09);--g-line:rgba(34,40,14,.085);--edge:rgba(34,40,14,.08);
+  --surface:#fbfcf8;--surface-2:#e6e8e0;--surface-3:#d9dcd1;
+  --g-glass:linear-gradient(180deg,rgba(255,255,255,.96) 0,rgba(255,255,255,.72) 64px,rgba(255,255,255,.62) 200px);
+  --g-glass-e:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.62),0 0 0 .5px rgba(34,40,14,.10),0 12px 26px -20px rgba(34,40,14,.34);
+  --g-tint:rgba(34,40,14,.042);
+  --g-well:rgba(34,40,14,.058);--g-well-e:inset 0 1px 2px rgba(34,40,14,.11),inset 0 -1px 0 rgba(255,255,255,.75);
+  --g-up:linear-gradient(180deg,#fff,rgba(255,255,255,.74));--g-up-e:inset 0 1px 0 #fff,0 0 0 .5px rgba(34,40,14,.13),0 3px 8px -4px rgba(34,40,14,.22);
+  --g-lit:linear-gradient(180deg,#fff,#fafbf6);--g-lit-e:inset 0 1px 0 #fff,0 0 0 .5px rgba(34,40,14,.10),0 3px 8px -3px rgba(34,40,14,.26);
+  --g-bar:rgba(250,251,246,.60);--g-bar-e:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.55),0 0 0 .5px rgba(34,40,14,.12);--g-bar-s:0 16px 34px -18px rgba(34,40,14,.42);
+  --g-float:rgba(252,253,249,.98);--g-float-s:0 18px 40px -20px rgba(34,40,14,.50);
+  --g-sheet:linear-gradient(180deg,#fdfefb 0,#f1f3ec 150px);--g-shade:rgba(30,34,18,.34);
+  --bm-body-a:#cdd0c5;--bm-body-b:#b6b9ad;--bm-m0a:#c9ccc0;--bm-m0b:#adb0a3;
+  --g-ph:linear-gradient(180deg,#e9ebe3,#e1e4da);
+  --g-track:rgba(34,40,14,.10);--g-fill:#77796d;
+  --g-sky:radial-gradient(210% 380px at 50% -90px,color-mix(in srgb,var(--accent) 27%,transparent) 0,color-mix(in srgb,var(--accent) 9%,transparent) 50%,transparent 100%),linear-gradient(180deg,#f8faf2 0,transparent 420px);
+}
+
+/* ---- page: the light is fixed to the screen, cards scroll through it ---- */
+html:root:root:root:root:root:root{background:var(--bg)!important}
+html:root:root:root:root:root:root body{background:none!important}
+html:root:root:root:root:root:root body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--g-sky);background-color:var(--bg)}
+html:root:root:root:root:root:root #floor{background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--bg) 60%,transparent) 20%,color-mix(in srgb,var(--bg) 90%,transparent) 42%,var(--bg) 66%)!important}
+
+/* ---- glass: cards ---- */
+html:root:root:root:root:root:root :is(#main,#ob) :is(.card,.grp:not(.flat),.fd-card,.fdc,.pr,.xcard,.stats3>.stat){background:var(--g-glass)!important;border:0!important;box-shadow:var(--g-glass-e)!important}
+html:root:root:root:root:root:root :is(#main,#ob) :is(.card,.grp:not(.flat),.fd-card){border-radius:22px!important}
+html:root:root:root:root:root:root :is(#main,#ob) :is(.fdc,.pr,.xcard,.stats3>.stat){border-radius:18px!important}
+/* ---- inside a card: a flat tint, no edge, so frames never stack ---- */
+html:root:root:root:root:root:root :is(#main,#dock,#sheetRoot,#ob) :is(.card .stat,.stats3>.stat.in,.kv-grid,.mdetail,.mrow2.on,.note,.phase-box,.fdc-th,.pt-pick,.pt-rec,.md-g,.rest,.plan-now,.set){background:var(--g-tint)!important;border:0!important;box-shadow:none!important;border-radius:14px!important}
+/* ---- wells: what you type in, and the track behind a choice ---- */
+html:root:root:root:root:root:root :is(#main,#dock,#sheetRoot,#ob) :is(.field,.srch .field,.seg,.seg2,.mside,.mseg,.tabs3,.stp,.mini-step,.ob-seg,.range,.fd-in){background:var(--g-well)!important;border:0!important;box-shadow:var(--g-well-e)!important}
+html:root:root:root:root:root:root :is(#main,#dock,#sheetRoot,#ob) .field:focus{box-shadow:var(--g-well-e),0 0 0 1.5px var(--accent-line)!important}
+/* ---- raised: what you press ---- */
+html:root:root:root:root:root:root :is(#main,#dock,#sheetRoot,#ob) :is(.btn-ghost,.btn-line,.chip.round,.tchip,.efb,.feelrow button,.dropb,.opt,.opt2,.mode-opts button,.fchip,.sq,.icon-round,.stp button,.mini-step button,.stp-l .link.stp-inc,.tchip .tic,.avatar-l,.b3out,.fd-mine,.li .mi){background:var(--g-up)!important;border:0!important;box-shadow:var(--g-up-e)!important;color:var(--fg)}
+html:root:root:root:root:root:root :is(#main,body) .icon-round.me-btn:not(.st-on){background:var(--g-up)!important;border:0!important;box-shadow:var(--g-up-e)!important}
+html:root:root:root:root:root:root #main .week .day:not(.sel){background:var(--g-glass)!important;box-shadow:var(--g-glass-e)!important}
+html:root:root:root:root:root:root :is(#main,#sheetRoot,#ob) .chip:not(.round){background:var(--g-tint)!important;border:0!important;box-shadow:none!important;color:var(--muted)}
+html:root:root:root:root:root:root #main .exlist .exr:not(.dragging){background:none!important}
+/* ---- picked: lit glass, the same in every switch, tab and chip ---- */
+html:root:root:root:root:root:root :is(#main,#dock,#sheetRoot,#ob) :is(.z1.z2.z3.z4,.chip[aria-selected="true"],.chip[aria-pressed="true"],.tabs3 button[aria-selected="true"],.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.seg2 button[aria-selected="true"],.seg2 button[aria-pressed="true"],.mside span.on,.mseg .seg-ind,.ob-seg button[aria-pressed="true"],.range button[aria-pressed="true"]){background:var(--g-lit)!important;color:var(--fg)!important;box-shadow:var(--g-lit-e)!important}
+html:root:root:root:root:root:root #sheetRoot .mseg button[aria-selected="true"]{color:var(--fg)!important}
+html:root:root:root:root:root:root :is(#main,#sheetRoot,#ob) :is(.z1.z2.z3.z4,.opt2.on,.opt[aria-pressed="true"],.opt.on){box-shadow:var(--g-up-e),inset 0 0 0 1.5px var(--accent-line)!important}
+
+html:root:root:root:root:root:root .opt2 b{color:var(--fg)}html:root:root:root:root:root:root .opt2 span{color:var(--muted)}
+/* ---- floating bars ---- */
+html:root:root:root:root:root:root #nav .navbar.nav6{height:62px!important;padding:6px 8px!important;box-shadow:var(--g-bar-s)!important}
+html:root:root:root:root:root:root #nav .navbar.nav6::after{background:var(--g-bar)!important;box-shadow:var(--g-bar-e)!important}
+html:root:root:root:root:root:root #nav .navbar.nav6::before{-webkit-backdrop-filter:blur(12px) saturate(1.3)!important;backdrop-filter:blur(12px) saturate(1.3)!important}
+html:root:root:root:root:root:root #nav .navbar.nav6 .nvw{width:48px!important;height:48px!important}
+html:root:root:root:root:root:root #nav .navbar.nav6 .nvi{width:24px;height:24px}
+html:root:root:root:root:root:root #nav .navbar.nav6 button[aria-current="page"] .nvw{background:var(--g-lit)!important;box-shadow:var(--g-lit-e)!important}
+html:root:root:root:root:root:root #dock .dock,html:root:root:root:root:root:root #dock .wchip,html:root:root:root:root:root:root .exmenu{background:var(--g-float)!important;border:0!important;-webkit-backdrop-filter:blur(16px) saturate(1.3)!important;backdrop-filter:blur(16px) saturate(1.3)!important;box-shadow:var(--g-bar-e),var(--g-float-s)!important}
+html:root:root:root:root:root:root #sheetRoot .sheet{background:var(--g-sheet)!important;border-radius:26px 26px 0 0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.17)!important}
+html:root:root:root:root:root:root #sheetRoot .shade{background:var(--g-shade)!important}
+html:root:root:root:root:root:root #sheetRoot :is(.sheet-head,.sheet-body){background:none!important}
+html:root:root:root:root:root:root #sheetRoot .sheet-head{background:var(--g-sheet)!important;background-attachment:local!important;border-radius:26px 26px 0 0!important}
+html:root:root:root:root:root:root #sheetRoot .sheet .grp{background:none!important;box-shadow:none!important;padding-left:0;padding-right:0}
+html:root:root:root:root:root:root :is(#main,#sheetRoot) :is(.li,.sheet .li){border-color:var(--g-line)!important}
+html:root:root:root:root:root:root .sheet-grab,html:root:root:root:root:root:root .dock-grab{background:var(--g-track)!important}
+
+/* glass nav icons: the pane is light on dark, smoke on light */
+.g-p0{stop-color:#fff;stop-opacity:.5}.g-p1{stop-color:#fff;stop-opacity:.16}.g-e0{stop-color:#fff;stop-opacity:.95}.g-e1{stop-color:#fff;stop-opacity:.18}.g-e2{stop-color:#fff;stop-opacity:.45}.g-d{fill:#fff}
+html.lt:root:root:root:root:root:root .g-a{stop-color:#70746a}html.lt:root:root:root:root:root:root .g-b{stop-color:#4a4d43}
+html.lt:root:root:root:root:root:root .g-p0{stop-color:#8e9284;stop-opacity:.52}html.lt:root:root:root:root:root:root .g-p1{stop-color:#6b6f62;stop-opacity:.40}
+html.lt:root:root:root:root:root:root .g-e0{stop-color:#fff;stop-opacity:1}html.lt:root:root:root:root:root:root .g-e1{stop-color:#fff;stop-opacity:.4}html.lt:root:root:root:root:root:root .g-e2{stop-color:#fff;stop-opacity:.7}
+html.lt:root:root:root:root:root:root .navbar.nav6 button[aria-current="page"] .g-a{stop-color:color-mix(in srgb,var(--accent) 88%,#4d5a00)}
+html.lt:root:root:root:root:root:root .navbar.nav6 button[aria-current="page"] .g-b{stop-color:color-mix(in srgb,var(--accent) 66%,#3f4a00)}
+html.lt:root:root:root:root:root:root .navbar.nav6 button[aria-current="page"] :is(.g-p0,.g-p1){stop-color:color-mix(in srgb,var(--accent) 45%,#5c6428);stop-opacity:.42}
+
+/* ---- the accent, only where it means something ---- */
+html:root:root:root:root:root:root :is(#main,#sheetRoot,#dock,#ob,body) .btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent))!important;color:var(--accent-ink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px -10px color-mix(in srgb,var(--accent) 60%,transparent)!important}
+html.lt:root:root:root:root:root:root :is(#main,#sheetRoot,#dock,#ob,body) .btn-primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 .5px rgba(70,86,0,.22),0 6px 14px -8px rgba(90,110,0,.45)!important}
+html:root:root:root:root:root:root :is(#main,#sheetRoot,#dock,#ob,body) .btn-primary:active{filter:brightness(.95)}
+html:root:root:root:root:root:root .btn-primary:disabled{opacity:.4}
+html:root:root:root:root:root:root #main .stat .v,html:root:root:root:root:root:root #main .stat .v small{color:inherit}html:root:root:root:root:root:root #main .stat .v{color:var(--fg)}html:root:root:root:root:root:root #main .stat .v small{color:var(--muted)}
+html:root:root:root:root:root:root .badge.solid{background:var(--g-track)!important;box-shadow:none!important;color:var(--fg)!important}
+html:root:root:root:root:root:root .badge:not(.solid):not(.muted-b){background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important;font-weight:600}
+html:root:root:root:root:root:root .badge.muted-b{background:var(--g-track)!important;color:var(--fg)!important}
+html:root:root:root:root:root:root .why-pop{background:none!important;box-shadow:none!important;margin-top:-2px;padding:0 2px!important}
+html:root:root:root:root:root:root .pill.st-progressing{background:none!important;color:var(--muted)!important;padding-right:0;font-weight:400}
+html:root:root:root:root:root:root #main .set.cur:not(.done){box-shadow:inset 0 0 0 1.5px var(--accent-line)!important}
+html:root:root:root:root:root:root #main .exc .set.done{background:var(--accent-soft)!important}
+html:root:root:root:root:root:root #main .set:not(.done) .check{background:var(--g-well)!important;border-color:transparent!important;box-shadow:var(--g-well-e)!important}
+html:root:root:root:root:root:root #main .set.cur:not(.done) .check{box-shadow:var(--g-well-e),inset 0 0 0 1.5px var(--accent-line)!important}
+html:root:root:root:root:root:root :is(.mr-bar,.fdg-t,.prog){background:var(--g-track)!important}html:root:root:root:root:root:root .fdg-bg{stroke:var(--g-track)!important}
+html:root:root:root:root:root:root .fdg-t i{background:var(--g-fill)!important}
+html:root:root:root:root:root:root .cw i:not(.on){background:var(--g-tint)!important}
+html:root:root:root:root:root:root #main .week .day b{background:var(--g-tint)}
+html:root:root:root:root:root:root #main .week .day.sel{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)!important}
+
+html:root:root:root:root:root:root :is(#main,#sheetRoot) .range{display:inline-flex;gap:3px;padding:3px;border-radius:999px;align-self:flex-start}
+html:root:root:root:root:root:root :is(#main,#sheetRoot) .range button:not([aria-pressed="true"]){background:none!important;box-shadow:none!important}
+html:root:root:root:root:root:root #main .fd-in{border-radius:14px!important}
+html:root:root:root:root:root:root :is(.lbl,.focus-on .k,.act .ty){text-transform:none;letter-spacing:0;font-size:13px;font-weight:400}
+/* messages: a glass pill, lime only on the thing you can press */
+html:root:root:root:root:root:root #toast .toast{background:var(--g-float)!important;color:var(--fg)!important;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:var(--g-bar-e),var(--g-float-s)!important;font-size:13px;font-weight:600;min-height:46px;padding:7px 8px 7px 18px}
+html:root:root:root:root:root:root #toast .toast:not(:has(button)){padding-right:18px}
+html:root:root:root:root:root:root #toast .toast button{background:var(--g-up)!important;color:var(--accent-fg)!important;box-shadow:var(--g-up-e)!important;font-size:13px;height:32px;padding:0 14px}
+/* ---- text ---- */
+html:root:root:root:root:root:root :is(header.hello,.page-head) h1{font-size:22px!important;line-height:28px!important}
+html:root:root:root:root:root:root .page-head p{font-size:13px!important;line-height:18px;margin-top:2px}
+html:root:root:root:root:root:root #main .sec h2{font-size:17px;line-height:24px}
+html:root:root:root:root:root:root :is(#main,#ob) :is(.card h2,.ob-wrap h1){font-size:21px!important;line-height:27px}
+html:root:root:root:root:root:root #sheetRoot .sheet-head h2{font-size:19px;line-height:25px}
+html:root:root:root:root:root:root :is(.stat .v,.kv .v,.body4 .v){font-size:19px;line-height:24px;font-weight:600;letter-spacing:-.025em}
+html:root:root:root:root:root:root :is(.stat .v,.kv .v,.body4 .v) small{font-size:12px}
+html:root:root:root:root:root:root .hero-n b{font-size:76px;font-weight:600;letter-spacing:-.07em;line-height:1.02}html:root:root:root:root:root:root .hero-n span{font-size:14px;margin-top:2px}
+html:root:root:root:root:root:root .hero-b h2{font-size:22px;line-height:28px}html:root:root:root:root:root:root .hero-b p{font-size:13px;margin:3px 0 10px}html:root:root:root:root:root:root .hero-list>*{font-size:13px}
+html:root:root:root:root:root:root .fdg-n{font-size:35px;font-weight:600;letter-spacing:-.055em}html:root:root:root:root:root:root .fdg-n small{font-size:15px}
+html:root:root:root:root:root:root .fdc-p b{font-size:19px;font-weight:600;line-height:22px}
+html:root:root:root:root:root:root .set :is(.wv){font-size:15px}html:root:root:root:root:root:root .set .n{font-size:13px}html:root:root:root:root:root:root #main .set .rir{font-size:12px;background:none!important;box-shadow:none!important;color:var(--faint);padding-left:4px}
+html:root:root:root:root:root:root #dock .dock .t{font-size:15px}html:root:root:root:root:root:root #dock .rest .tt{font-size:18px}
+html:root:root:root:root:root:root .btn{font-size:15px}html:root:root:root:root:root:root .btn-sm{font-size:13px}html:root:root:root:root:root:root .field{font-size:15px}
+
+html:root:root:root:root:root:root .mside span:not(.on){color:var(--muted)}
+/* ---- control sizes ---- */
+html:root:root:root:root:root:root :is(header.hello,.page-head){min-height:48px}
+html:root:root:root:root:root:root .btn:not(.btn-sm){height:48px;min-height:48px}html:root:root:root:root:root:root .btn-sm{height:38px;min-height:38px;padding:0 15px}
+html:root:root:root:root:root:root .fd-photo{height:50px;margin-bottom:10px}html:root:root:root:root:root:root .fd-quick .btn{height:44px;min-height:44px;font-size:14px}
+html:root:root:root:root:root:root :is(#main,#sheetRoot,#dock,#ob) :is(.icon-round,.sq){width:44px;height:44px}
+html:root:root:root:root:root:root :is(#main,body) .me-btn:not(.st-on){width:44px;min-width:44px;max-width:44px;padding:0}html:root:root:root:root:root:root :is(#main,body) .me-btn.st-on{width:auto;max-width:none}
+html:root:root:root:root:root:root .hero-go .icon-round{width:48px;height:48px}
+html:root:root:root:root:root:root :is(#main,#ob,#sheetRoot) .field:not(textarea){height:46px;border-radius:14px!important}
+html:root:root:root:root:root:root .tabs3{padding:3px;gap:3px}html:root:root:root:root:root:root .tabs3 button{height:36px;min-height:36px;font-size:13px}
+html:root:root:root:root:root:root .mseg{padding:3px}html:root:root:root:root:root:root .mseg button{height:36px;min-height:36px;font-size:13px}html:root:root:root:root:root:root .mseg .seg-ind{top:3px;bottom:3px;height:auto}
+html:root:root:root:root:root:root .seg2 button{min-height:32px;height:32px;padding:0 11px}html:root:root:root:root:root:root .seg button{min-height:34px;height:34px}
+html:root:root:root:root:root:root .chip:not(.round){height:36px;min-height:36px;padding:0 14px;font-size:13px}html:root:root:root:root:root:root .chip.round{width:36px;height:36px;min-height:36px}
+html:root:root:root:root:root:root #main .week .day{height:74px;padding:11px 4px 4px!important;font-size:12px}html:root:root:root:root:root:root #main .week .day b{font-size:14px;max-width:36px}
+html:root:root:root:root:root:root #main .stat{padding:11px 12px}
+html:root:root:root:root:root:root .fdg{padding:18px 16px 16px!important}
+html:root:root:root:root:root:root .fdc-th{width:72px;height:72px}
+html:root:root:root:root:root:root .mrow2{padding:7px 10px}
+html:root:root:root:root:root:root .stp{grid-template-columns:44px minmax(0,1fr) 44px;padding:3px}html:root:root:root:root:root:root .stp button{width:44px;height:44px}
+html:root:root:root:root:root:root #main .check{width:44px;height:44px}html:root:root:root:root:root:root #main .set{padding:6px 6px 6px 14px;min-height:0}
+html:root:root:root:root:root:root .exlist .ex-ic.thumb{width:46px;height:46px;border-radius:12px}html:root:root:root:root:root:root .lifts .ex-ic.sm{width:42px;height:42px;border-radius:12px}html:root:root:root:root:root:root #main .exc .ex-ic.thumb.ext{width:48px;height:48px}
+html:root:root:root:root:root:root :is(.ex-ic,.xc-pic) img{border-radius:0}
+html:root:root:root:root:root:root #dock .wchip{min-height:50px;padding:6px 20px 6px 16px}
+html:root:root:root:root:root:root .ytrow.join,html:root:root:root:root:root:root .ytrow.join .btn{height:52px;min-height:52px}
+html:root:root:root:root:root:root .avatar-l{width:52px;height:52px;font-size:20px}
+html:root:root:root:root:root:root .badge,html:root:root:root:root:root:root .pill{height:21px;font-size:12px}
+
+/* ---- Home: in light mode the picture is one framed dark card on the light page ---- */
+html.lt:root:root:root:root:root:root .hero:not(.lp){margin:4px 0 -60px;height:calc(var(--hh,640px) - 92px - env(safe-area-inset-bottom,0px));padding:14px;border-radius:24px;overflow:hidden;background:#0b0b0c;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 34px -24px rgba(34,40,14,.7)}
+html.lt:root:root:root:root:root:root .hero:not(.lp) .hero-n{top:12px;left:16px}html.lt:root:root:root:root:root:root .hero-n span{color:var(--accent)}
+html.lt:root:root:root:root:root:root #main .hero:not(.lp) .hero-go .icon-round{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.08))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06)!important;color:#f7f7f5!important}
+/* light mode with a light picture: the figure stands straight on the page, exactly like dark mode */
+html.lt:root:root:root:root:root:root .hero.lp{background:none;isolation:auto;border-radius:0;color:var(--fg)}
+html.lt:root:root:root:root:root:root .hero.lp .hero-pic{mix-blend-mode:multiply}
+html.lt:root:root:root:root:root:root .hero.lp .hero-pic::after{background:linear-gradient(90deg,rgba(255,255,255,.86),rgba(255,255,255,.62) 38%,rgba(255,255,255,.18) 72%)}
+html.lt:root:root:root:root:root:root .hero.lp .hero-n span{color:var(--accent-fg)}html.lt:root:root:root:root:root:root .hero.lp .hero-b p{color:var(--muted)}
+html.lt:root:root:root:root:root:root .hero.lp .hero-list{border-color:var(--g-line)}html.lt:root:root:root:root:root:root .hero.lp .hero-list>*{color:var(--fg)}
+html.lt:root:root:root:root:root:root #main .hero.lp .hero-go .icon-round{background:var(--g-up)!important;box-shadow:var(--g-up-e)!important;color:var(--fg)}
+/* empty picture frames: the same quiet tint with a dumbbell, until the photo is there */
+html:root:root:root:root:root:root :is(#main,#sheetRoot,#dock) :is(.xc-pic,.xc-pic.nopic,.ex-ic.thumb,.ex-ic.thumb.nopic,.mviewer:not(.lit)){background:var(--g-ph)!important}
+html:root:root:root:root:root:root :is(#main,#sheetRoot,#dock) .mviewer.rep.lit{background:#d8f1fd!important}html:root:root:root:root:root:root .mviewer.lit::before{display:none}
+html:root:root:root:root:root:root .xc-pic{position:relative}
+html:root:root:root:root:root:root :is(.xc-pic,.mviewer)::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);background:var(--faint);opacity:.55;-webkit-mask:var(--ph-ic) center/contain no-repeat;mask:var(--ph-ic) center/contain no-repeat}
+html:root:root:root:root:root:root .xc-pic>svg{display:none}html:root:root:root:root:root:root .xc-pic img{position:relative;z-index:1}html:root:root:root:root:root:root .xc-pic:not(.nopic) img.xm{background:none}
+html:root:root:root:root:root:root :is(.xc-pic,.ex-ic.thumb) img.xm:not(.broken){color:transparent}
+@media (max-height:720px){html:root:root:root:root:root:root .hero-n b{font-size:52px}html:root:root:root:root:root:root .hero-b h2{font-size:20px;line-height:25px}}
+@media (prefers-reduced-transparency:reduce){html:root:root:root:root:root:root #nav .navbar.nav6::after,html:root:root:root:root:root:root #dock .dock,html:root:root:root:root:root:root #dock .wchip{background:var(--surface)!important}}

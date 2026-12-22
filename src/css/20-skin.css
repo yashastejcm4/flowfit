@@ -1,0 +1,40 @@
+/* ===== Premium skin (Dec 2026): colour and finish only. Nothing here changes size, position or spacing. =====
+   Neutral blacks instead of blue-tinted ones, lime as the one accent, matte surfaces: no gloss, no glow. */
+:root:root,:root:root[data-theme="dark"]{
+  --bg:#0a0a0b;--surface:#151516;--surface-2:#1e1e20;--surface-3:#2b2b2e;--line:#252527;--edge:rgba(255,255,255,.07);
+  --fg:#f7f7f5;--muted:#a3a39f;--faint:#8a8a86;
+  --accent:#dcf25b;--lime:#dcf25b;--accent-ink:#0f0f0f;--accent-fg:#dcf25b;--accent-soft:rgba(220,242,91,.11);--accent-line:rgba(220,242,91,.42);
+  --good:#dcf25b;--scrim:rgba(0,0,0,.66);
+}
+:root:root[data-theme="light"],html.lt:root:root{
+  --bg:#f5f5f3;--surface:#fff;--surface-2:#f1f1ee;--surface-3:#e5e5e1;--line:#e9e9e5;--edge:rgba(18,18,16,.07);
+  --fg:#121212;--muted:#62625e;--faint:#74746f;
+  --accent:#d6ee4c;--lime:#d6ee4c;--accent-ink:#0f0f0f;--accent-fg:#566600;--accent-soft:rgba(190,220,40,.24);--accent-line:rgba(110,130,0,.45);
+  --good:#566600;
+}
+html.lt body{background-image:none!important}
+/* one carrier weight: thin glyphs match the filled icons */
+svg.i:not(.f){stroke-width:2.2}
+/* buttons: solid matte colour */
+html:root :is(#main,body) .btn-primary,html:root :is(#main,body) .btn-primary:active{background-image:none!important;box-shadow:none!important}
+/* bottom bar: one matte surface, flat white marker */
+html:root .navbar.nav6{background:var(--surface-2)!important;background-image:none!important;border-color:var(--edge)!important;box-shadow:0 12px 32px -16px rgba(0,0,0,.8)!important}
+html:root .navbar.nav6 button:not([aria-current="page"]){color:#8f8f8b!important}
+html:root .navbar.nav6 button[aria-current="page"] .nvw{background:#f7f7f5!important;background-image:none!important;box-shadow:none!important}
+html.lt:root .navbar.nav6{background:#171718!important}
+/* exercise tiles belong to the dark theme too */
+html:root:not(.lt) :is(.ex-ic:not(.thumb),.ex-ic.thumb.nopic){background:var(--surface-2)!important;color:var(--muted)!important}
+html:root:not(.lt) :is(.ex-ic.thumb,.xc-pic) img.xm{filter:brightness(.94)}
+/* labels and dots stay quiet; the accent is kept for what matters */
+.dot{background:var(--faint)!important}
+.me-btn{border-color:var(--surface-3)!important}
+html:root :is(#main,body) .me-btn:not(.st-on){box-shadow:inset 0 0 0 1px var(--surface-3)!important}
+#toast .toast{background:var(--fg)!important;color:var(--bg)!important}
+#toast .toast button{color:var(--bg)!important}
+.fdg-mid>svg,.fdc-p>svg{color:var(--accent-fg)}
+/* matte charts */
+.mr-bar i.l1,.mr-bar i.l2,.mr-bar i.l3{background-image:none!important}
+.mr-bar i.l1{background-color:var(--bm-m1a)!important}.mr-bar i.l2{background-color:var(--bm-m2a)!important}.mr-bar i.l3{background-color:var(--accent)!important}
+/* progress stays "good" green when someone picks another accent, so a red accent never reads as going down */
+.pill.st-progressing{color:var(--good)!important;background:color-mix(in srgb,var(--good) 13%,transparent)!important}
+.lifts .lt span em.up,.lead b.c-lime{color:var(--good)!important}

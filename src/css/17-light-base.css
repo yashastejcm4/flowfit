@@ -1,0 +1,69 @@
+/* ===== Nav v9: glossy black pill (same build as the Create Account button). Current tab = white circle, icons only ===== */
+.navbar.nav6{
+  height:68px!important;padding:8px 10px!important;gap:0!important;border-radius:999px!important;
+  justify-content:space-between!important;align-items:center!important;
+  border:0!important;background-color:#101216!important;
+  background-image:linear-gradient(180deg,#30343c 0%,#1c1f25 40%,#0f1114 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 3px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.85),0 16px 36px rgba(0,0,0,.55)!important;
+}
+.navbar.nav6 .nav-ind{display:none!important}
+.navbar.nav6 button{
+  flex:0 0 auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;height:52px!important;width:auto!important;min-width:0;
+  padding:0!important;border-radius:999px!important;background:transparent!important;color:#8d95a3!important;
+}
+.navbar.nav6 button:hover:not([aria-current="page"]){color:#dfe3ea!important}
+.navbar.nav6 .nvw{
+  width:50px!important;height:50px!important;flex:none;border-radius:999px!important;display:grid;place-items:center;
+  background:rgba(255,255,255,0)!important;
+  transition:background-color .32s var(--out),box-shadow .32s var(--out),transform .12s var(--ease)!important;
+}
+.navbar.nav6 .nvi{width:22px;height:22px}
+.navbar.nav6 button[aria-current="page"]{color:#0b0c0f!important}
+.navbar.nav6 button[aria-current="page"] .nvw{
+  background:#fff!important;background-image:linear-gradient(180deg,#fff 0%,#ececec 100%)!important;
+  box-shadow:inset 0 -2px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.5)!important;
+}
+.navbar.nav6 button:active .nvw{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){.navbar.nav6 .nvw{transition:none!important}}
+/* ===== Dark palette v2 "graphite": cool-tinted near-black instead of flat grey, clear steps between layers, crisp cool white text ===== */
+:root,:root[data-theme="dark"]{
+  --bg:#08090b; --surface:#121418; --surface-2:#1a1d23; --surface-3:#262a32; --line:#20242b;
+  --fg:#f4f6fa; --muted:#9aa2af; --faint:#8a929f;
+  --edge:rgba(255,255,255,.08);
+  --shadow:0 18px 40px -18px rgba(0,0,0,.95);
+  --scrim:rgba(4,5,7,.66);
+}
+/* ===== Crisp look (Dec 2026): cool off-white with a faint dot grid, white cards floating on soft shadows,
+   white round icon buttons, slightly glossy accent buttons. html.lt = the light theme is showing ===== */
+html.lt:root{
+  --bg:#f4f4f5; --surface:#ffffff; --surface-2:#f3f3f5; --surface-3:#e7e7eb; --line:#ececf0;
+  --fg:#111113; --muted:#66666e; --faint:#7d7d86; --edge:rgba(17,17,19,.06);
+  --card-sh:0 1px 2px rgba(16,16,24,.04),0 8px 24px -10px rgba(16,16,24,.12);
+  --btn-sh:0 1px 2px rgba(16,16,24,.06),0 6px 14px -6px rgba(16,16,24,.18);
+  --scrim:rgba(17,17,19,.32);
+}
+html.lt body{
+  background-color:var(--bg);
+  background-image:radial-gradient(circle,#d9d9de 1.1px,transparent 1.4px);
+  background-size:22px 22px;background-attachment:fixed;
+}
+/* cards: pure white, no outline, a soft lift instead */
+html.lt :is(#main,body) :is(.card,.grp:not(.flat)){border:0!important;box-shadow:var(--card-sh)!important}
+html.lt :is(#main,body) .dock{border:0!important;box-shadow:0 -1px 0 rgba(16,16,24,.03),0 10px 30px -8px rgba(16,16,24,.16)!important}
+/* round header buttons: white discs with a small shadow */
+html.lt :is(#main,body) .icon-round{background:#fff!important;border:0!important;box-shadow:var(--btn-sh)!important}
+/* day strip: white pills with a hairline ring; today/selected stays solid */
+html.lt :is(#main,body) .week .day:not(.sel){background:#fff!important;box-shadow:inset 0 0 0 1.5px #e6e6ea!important}
+/* segmented controls and chips sit on a quiet grey track */
+html.lt :is(#main,body) :is(.tabs3,.seg2,.seg){background:#ebebee!important;border:0!important}
+html.lt :is(#main,body) .tchip{box-shadow:inset 0 0 0 1px #e6e6ea!important}
+
+/* accent buttons, both themes: a light top edge and soft inner shade, so they read as pressed glass not flat paint */
+:is(#main,body) .btn-primary{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 55%,rgba(0,0,0,.06) 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 4px rgba(0,0,0,.12),0 8px 18px -8px color-mix(in srgb,var(--accent) 75%,transparent)!important;
+}
+:is(#main,body) .btn-primary:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 2px rgba(0,0,0,.14)!important}
+html.lt :is(#main,body) :is(.ex-ic:not(.thumb),.ex-ic.thumb.nopic){background:#f0f0f3!important;color:#55555d!important}
+html.lt :is(#main,body) .ex-ic.thumb{background:#f0f0f3!important}
+html.lt :is(#main,body) .btn-ghost:not(.card .btn-ghost):not(.dock .btn-ghost){background:#fff!important;box-shadow:var(--btn-sh)!important}
