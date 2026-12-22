@@ -41,7 +41,9 @@ function reelSnap(){const b=reelCur(),p=$('#reelVp .reel-box.peek'),tr=`transfor
 document.addEventListener('touchstart',e=>{const t=e.target;RLOCK=null;RDY=0;
   if(!ui.reel||ui.reel.sliding||!t.closest('#reelRoot .reel-vp')||t.closest('.reel-tl,.reel-mute,.reel-spd,.reel-yt,.reel-x,.reel-vote')||e.touches.length>1){RY=null;return}
   RY=e.touches[0].clientY;RX=e.touches[0].clientX;RT=Date.now();const b=reelCur();if(b)b.style.transition='none'},{passive:true});
-document.addEventListener('touchmove',e=>{
+/* Moves that may hold the page still are listened to only on the panels that need it. A page-wide listener of that kind makes
+   every scroll wait for JavaScript. */
+function reelMove(e){
   if(!ui.reel) return;
   if(e.target.closest&&e.target.closest('#reelRoot')&&e.cancelable) e.preventDefault();   /* keep the page still */
   if(RY==null) return; const p=e.touches[0], dy=p.clientY-RY, dx=p.clientX-RX;
@@ -51,7 +53,7 @@ document.addEventListener('touchmove',e=>{
   RDY=dy; const b=reelCur(), d=has?dy:dy*0.28;
   if(b) b.style.transform=`translateY(${d}px)`;
   if(has){const pk=reelPeek(j,dy<0?1:-1);if(pk){pk.style.transition='none';pk.style.transform=`translateY(calc(${dy<0?100:-100}% + ${dy}px))`}}
-},{passive:false});
+}
 function reelTouchEnd(cancel){
   if(RY==null||!ui.reel){RY=null;return}
   const st=ui.reel, dy=RDY, fast=Date.now()-RT<260&&Math.abs(dy)>28, n=st.list?st.list.length:0; RY=null;
@@ -74,7 +76,7 @@ document.addEventListener('touchstart',e=>{
   if(ui.view==='progress'&&!t.closest('.chips,.lc,.range,input,.tabs3,.mlist,.pr-strip,.mstage')){G={k:'ptab',x0:p.clientX,y0:p.clientY,t0:Date.now(),on:false};return}
   G=null;
 },{passive:true});
-document.addEventListener('touchmove',e=>{
+const panelMove=e=>{
   if(!G) return; const p=e.touches[0], dx=p.clientX-G.x0, dy=p.clientY-G.y0;
   if(!G.on){
     if(Math.abs(dx)<8&&Math.abs(dy)<8) return;
@@ -85,7 +87,8 @@ document.addEventListener('touchmove',e=>{
   }
   if(G.k==='sheet'){e.preventDefault();const d=dy>0?dy:dy/4,g=G;if(!g.h)g.h=g.el.offsetHeight||1;g.d=d;if(!g.raf)g.raf=requestAnimationFrame(()=>{g.raf=0;g.el.style.transform=`translate3d(0,${g.d}px,0)`;if(g.shade)g.shade.style.opacity=String(Math.max(0,1-Math.max(0,g.d)/g.h))})}
   else if(G.k==='dock'){e.preventDefault();const open=ui.dockOpen||!!ui.finish,g=G;g.d=open?clamp(dy,0,140):clamp(dy,-140,0);if(!g.raf)g.raf=requestAnimationFrame(()=>{g.raf=0;g.el.style.transition='none';g.el.style.transform=`translate3d(0,${(g.d*0.45).toFixed(1)}px,0)`})}
-},{passive:false});
+};
+['#sheetRoot','#dock'].forEach(q=>$(q).addEventListener('touchmove',panelMove,{passive:false}));$('#main').addEventListener('touchmove',panelMove,{passive:true});
 document.addEventListener('touchend',e=>{
   const g=G; G=null; if(!g||!g.on) return; if(g.raf){cancelAnimationFrame(g.raf);g.raf=0}
   const p=e.changedTouches[0], dx=p.clientX-g.x0, dy=p.clientY-g.y0, v=dy/Math.max(1,Date.now()-g.t0);

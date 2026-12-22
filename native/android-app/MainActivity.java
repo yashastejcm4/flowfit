@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FlowfitNative.class);
         super.onCreate(savedInstanceState);
         keepGo(getIntent());
+        fastScreen();
         // No grey scrollbar line on the right edge, and no stretch glow at the ends of a list
         try {
             WebView wv = getBridge().getWebView();
@@ -22,6 +23,18 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) { }
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); keepGo(i); }
+    /* use the screen's fastest rate (90 or 120 Hz) at the same resolution; many phones hold web apps at 60 unless asked */
+    private void fastScreen() {
+        try {
+            android.view.Display d = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode now = d.getMode(), best = now;
+            for (android.view.Display.Mode m : d.getSupportedModes())
+                if (m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight() && m.getRefreshRate() > best.getRefreshRate()) best = m;
+            android.view.WindowManager.LayoutParams p = getWindow().getAttributes();
+            p.preferredDisplayModeId = best.getModeId();
+            getWindow().setAttributes(p);
+        } catch (Exception ignored) { }
+    }
     /* a widget button that opens the app with a job to do (e.g. "start") */
     private void keepGo(Intent i) { if (i != null && i.hasExtra("ff_go")) { FlowfitNative.launchGo = i.getStringExtra("ff_go"); i.removeExtra("ff_go"); } }
     @Override public void onResume() { super.onResume(); FlowfitNative.inForeground = true; FlowfitNative.applyBars(this); }

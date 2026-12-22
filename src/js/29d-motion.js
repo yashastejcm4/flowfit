@@ -9,7 +9,8 @@ const moIn=(el,x,y,ms=320,fade=true)=>{if(!el||!el.animate)return;el.animate([{t
 
 /* ---------- the sliding highlight ---------- */
 const SLID=[['.navbar.nav6','[aria-current="page"] .nvw'],['.tabs3,.seg,.seg2,.range,.ob-seg','[aria-selected="true"],[aria-pressed="true"]'],['.mside','.on'],['.vsec .chips[role="tablist"]','.chip[aria-selected="true"]']];
-function slideSync(still){
+/* first measure everything, then change everything: mixing the two makes the phone lay the page out again for each switch */
+function slideSync(still){const jobs=[];
   for(const [gs,ss] of SLID)document.querySelectorAll(gs).forEach(g=>{
     const on=g.querySelector(ss);let ind=null;for(const c of g.children)if(c.classList.contains('slid')){ind=c;break}
     if(!on){if(ind)ind.remove();return}if(!on.offsetWidth)return;
@@ -18,14 +19,15 @@ function slideSync(still){
     /* a switch that now shows other choices (another week, another card) starts in place instead of sliding */
     const key=[...g.children].filter(c=>c!==ind).map(c=>c.dataset.d||c.dataset.v||c.dataset.i||c.textContent).join('|'),w=on.offsetWidth,h=on.offsetHeight,pos=`${x},${y},${w},${h}`;
     if(ind&&ind._k===key&&ind._p===pos)return;
-    const fresh=!ind||ind._k!==key||still===true;
+    jobs.push([g,ind,key,pos,x,y,w,h,!ind||ind._k!==key||still===true])});
+  const back=[];for(let [g,ind,key,pos,x,y,w,h,fresh] of jobs){
     if(!ind){ind=document.createElement('i');ind.className='slid';ind.setAttribute('aria-hidden','true');g.appendChild(ind)}
     if(fresh)ind.style.transition='none';
     ind.style.width=w+'px';ind.style.height=h+'px';ind.style.transform=`translate3d(${x}px,${y}px,0)`;ind._k=key;ind._p=pos;
-    if(fresh){void ind.offsetWidth;ind.style.transition=''}
-  })}
+    if(fresh)back.push(ind)}
+  if(back.length)requestAnimationFrame(()=>requestAnimationFrame(()=>back.forEach(i=>{i.style.transition=''})))}
 /* everything that has to happen after the screen changed runs here, once per frame */
-let slideQ=0;const slideSoon=()=>{if(!slideQ)slideQ=requestAnimationFrame(()=>{slideQ=0;slideSync();bubSync();chgRun();tgmRun()})};
+let slideQ=0;const slideSoon=()=>{if(!slideQ)slideQ=requestAnimationFrame(()=>{slideQ=0;slideSync();drWatch();bubSync();chgRun();tgmRun()})};
 new MutationObserver(slideSoon).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-current','class','hidden']});
 addEventListener('resize',()=>slideSync(true));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>slideSync(true));

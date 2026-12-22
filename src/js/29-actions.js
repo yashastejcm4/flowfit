@@ -203,7 +203,7 @@ const act={
   libOpen(d){const r=LIB&&LIB.by[d.k];if(!r)return;ui.mTab='how';let key=r.src==='x'?null:r.src==='c'?(r.imgs.length?r.k:null):r.k;
     if(!key&&r.src!=='c'){const mt=matchName(r.name);if(mt.key&&mt.conf>=.9)key=mt.key}
     ui.mediaFor=r.name;ui.mediaPick=false;ui.mediaQ='';ui.addOpen=false;ui.mediaLib=r;ui.mediaKey=key;ui.mediaState='ready';buzz(8);openSheet('media')},
-  libMus(d,el){let v=d.v||null;if((ui.libMus||null)===v){if(!v)return;v=null}buzz(8);ui.libMus=v;ui.libN=40;libSet();document.querySelectorAll('[data-a="libMus"]').forEach(b=>b.setAttribute('aria-selected',String((b.dataset.v||null)===v)));const l=$('#libList');if(l){l.classList.remove('swap');void l.offsetWidth;l.classList.add('swap')}},
+  libMus(d,el){let v=d.v||null;if((ui.libMus||null)===v){if(!v)return;v=null}buzz(8);ui.libMus=v;ui.libN=LIB_N;libSet();document.querySelectorAll('[data-a="libMus"]').forEach(b=>b.setAttribute('aria-selected',String((b.dataset.v||null)===v)));const l=$('#libList');if(l){l.classList.remove('swap');void l.offsetWidth;l.classList.add('swap')}},
   libAddToggle(d,el){ui.addOpen=!ui.addOpen;buzz(8);const w=el.closest('.addp');if(!w)return;w.classList.toggle('open',ui.addOpen);el.setAttribute('aria-expanded',ui.addOpen);w.querySelector('.addp-drop').setAttribute('aria-hidden',!ui.addOpen)},
   libAddTo(d){const L=ui.mediaLib;if(!L)return;let i=d.i==='new'?-1:+d.i;
     if(i<0){S.plan.push({id:uid(),name:`Day ${S.plan.length+1}`,auto:true,exercises:[]});i=S.plan.length-1}

@@ -1,0 +1,24 @@
+/* ===== Snappy (22 Dec): only movement and fades are animated, because the phone's graphics chip can do those alone.
+   Colours, shadows and backgrounds change at once; animating them repaints the screen on every frame. ===== */
+html:root:root:root:root .tap,html:root:root:root:root :is(.btn,.chip,.icon-round,.sq,.fdc,.xcard){transition:transform .2s var(--mo),opacity .16s ease!important}
+html:root:root:root:root .tap:active,html:root:root:root:root :is(.btn-block,.fdc,.xcard,.exc-main,.card.tap,.opt2,.icon-round,.sq,.check,.stp button,.mini-step button):active{transition-duration:.06s!important}
+html:root:root:root:root :is(.tabs3,.seg,.seg2,.range,.ob-seg,.mside)>*:not(.slid){transition:transform .2s var(--mo)!important}
+html:root:root:root:root .mrow2{transition:none!important}
+/* bottom bar */
+html:root:root:root:root:root:root #nav .navbar.nav6 .nvw,html:root:root:root:root:root:root #nav .navbar.nav6 .nvi stop{transition:none!important}
+html:root:root:root:root #nav .navbar.nav6 button .nvi{transition:transform .2s var(--mo)!important;will-change:transform}
+#nav .navbar{contain:layout style}
+.slid{transition:transform .22s var(--mo)!important}
+/* day strip */
+html:root:root:root:root:root:root:root:root:root:root #main .week .day{transition:transform .2s var(--mo)!important;contain:paint}
+html:root:root:root:root:root:root:root:root:root:root #main .week .day b{transition:none}
+html:root:root:root:root:root:root:root:root:root:root #main .week .day::before{transition:transform .18s cubic-bezier(.4,0,.6,1),opacity .06s linear .12s}
+html:root:root:root:root:root:root:root:root:root:root #main .week .day.sel::before{transition:transform .28s cubic-bezier(.3,.1,.2,1),opacity .01s linear}
+/* panels */
+.dock.open:not(.leave){animation-duration:.28s}
+#sheetRoot .sheet{animation-duration:.26s!important;will-change:transform}
+#sheetRoot .shade{animation-duration:.2s!important}
+#sheetRoot.closing .sheet{animation-duration:.18s!important}#sheetRoot.closing .shade{animation-duration:.18s!important}
+.enter :is(.mr-bar,.fdg-t) i{animation-duration:.5s}.enter .fdg-arc{animation-duration:.55s}
+/* long lists: cards that are off the screen cost nothing */
+#main .xcard{content-visibility:auto;contain-intrinsic-size:auto 236px}

@@ -22,7 +22,9 @@ function drMove(x,y){if(!DR)return false;
 function drStartOk(t){if(ui.view!=='plan'||ui.sheet||!t.closest||t.closest('.more'))return null;return t.closest('.exlist .exr')}
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(DR){clearTimeout(DR.t);if(!DR.on)DR=null}return}
   const row=drStartOk(e.target);if(!row)return;const p=e.touches[0];drArm(row,p.clientX,p.clientY)},{passive:true});
-document.addEventListener('touchmove',e=>{if(!DR)return;const p=e.touches[0];if(drMove(p.clientX,p.clientY)||(DR&&DR.on))e.preventDefault()},{passive:false});
+/* only the plan's own list may hold the page still (see 32-events.js) */
+function drWatch(){document.querySelectorAll('#main [data-v="plan"] .exlist').forEach(l=>{if(l._tm)return;l._tm=1;l.addEventListener('touchmove',drTouch,{passive:false})})}
+function drTouch(e){if(!DR)return;const p=e.touches[0];if(drMove(p.clientX,p.clientY)||(DR&&DR.on))e.preventDefault()}
 document.addEventListener('touchend',()=>drEnd());document.addEventListener('touchcancel',()=>drEnd());
 document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button>0)return;const row=drStartOk(e.target);if(row)drArm(row,e.clientX,e.clientY)});
 document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')drMove(e.clientX,e.clientY)});

@@ -42,6 +42,7 @@ function render(){
   const V={library:viewLibrary,workout:viewWorkout,plan:viewPlan,food:viewFood,progress:viewProgress,profile:viewProfile};
   /* each tab keeps its own built screen. Switching tabs swaps the kept screen in and only updates what changed,
      so pictures (exercise photos, muscles) never reload and nothing is rebuilt from scratch */
+  if(ui.view==='library'&&lastView&&lastView!=='library')libTrim(VSEC.library);
   const main=$('#main'), html=V[ui.view]();
   if(lastView===null){for(const k in VSEC)delete VSEC[k]}
   let sec=VSEC[ui.view];
@@ -49,11 +50,11 @@ function render(){
   /* nothing changed since this screen was last drawn: skip the DOM diff entirely (the slowest part on phones) */
   else if((lastView!==ui.view||sec.parentNode!==main)&&sec._h!==html){patch(sec,html);sec._h=html}
   if(sec.parentNode!==main){
-    main.replaceChildren(sec); sec.classList.remove('enter'); void sec.offsetWidth;
-    sec.classList.add('enter'); slideSync(true); moEnter(sec,ui.view); if(typeof viewIn==='function')viewIn(ui.view); clearTimeout(render.t); render.t=setTimeout(()=>sec.classList.remove('enter'),1300);
+    /* put back on the page, its entry animations start by themselves; no measuring here, that would lay the screen out twice */
+    sec.classList.add('enter'); main.replaceChildren(sec); slideSync(true); moEnter(sec,ui.view); if(typeof viewIn==='function')viewIn(ui.view); clearTimeout(render.t); render.t=setTimeout(()=>sec.classList.remove('enter'),1300);
   } else if(lastView===ui.view&&sec._h!==html){const m=moSnap(sec);patch(sec,html);sec._h=html;moPlay(sec,m)}
   lastView=ui.view;
-  updateNav(); renderDock(); if(!render.look)save(); /* only looking around: nothing to write */ if(ui.view==='library')libObserve();
+  heroShow();updateNav(); renderDock(); if(!render.look)save(); /* only looking around: nothing to write */ if(ui.view==='library')libObserve();
   if(ui.sheet&&LIVE_SHEETS.includes(ui.sheet)){const sh=$('#sheetRoot .sheet');if(sh)patch(sh,SHEETS[ui.sheet]())}
   if(ui.view==='progress'&&ui.ptab==='overview'&&coachReady()&&online()){const l=latestSession();if(l&&!reportFor()&&!ui.busy.report&&!ui.cerr.report&&ui.reportTried!==l.id){ui.reportTried=l.id;setTimeout(runReport,60)}}
 }

@@ -169,7 +169,7 @@ function reelSrcHTML(v){return v&&v.ch?`<a class="reel-src tap" data-a="reelCh" 
 function reelDotsHTML(st){const n=st.list?st.list.length:0;return n>1?st.list.map((x,j)=>`<i class="${j===st.i?'on':''}"></i>`).join(''):''}
 function renderReel(){
   document.documentElement.classList.toggle('reel-open',!!ui.reel);
-  let r=$('#reelRoot'); if(!r){r=document.createElement('div');r.id='reelRoot';document.body.appendChild(r)}
+  let r=$('#reelRoot'); if(!r){r=document.createElement('div');r.id='reelRoot';document.body.appendChild(r);r.addEventListener("touchmove",reelMove,{passive:false})}
   const st=ui.reel; if(!st){if(r.firstChild){r.classList.add('out');setTimeout(()=>{if(!ui.reel){r.innerHTML='';r.classList.remove('out')}},240)}return}
   r.classList.remove('out');
   const v=st.state==='ready'&&curReel();

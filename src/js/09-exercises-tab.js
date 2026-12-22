@@ -22,7 +22,7 @@ function musRowHTML(){const T=todayMus(),sel=ui.libMus||null,order=[...T.groups,
   return `<div class="mus-row" role="tablist" aria-label="Muscles">${b(null,`<span class="mus-all">${I('grid',22)}</span>`)}${order.map(g=>b(g,gPic(g)?`<img src="${gPic(g)}" alt="" loading="lazy">`:`<span class="mus-all">${I('bolt',22)}</span>`,T.groups.includes(g))).join('')}</div>`}
 function libListHTML(){
   if(!LIB) return `<p class="muted" style="margin:8px 4px">${libFail&&Date.now()-libFail<60000?'Couldn’t load the exercise library.':'Loading exercises…'}</p>`;
-  const q=(ui.libQ||'').trim(), mus=ui.libMus||null, n=ui.libN||40;
+  const q=(ui.libQ||'').trim(), mus=ui.libMus||null, n=ui.libN||LIB_N;
   if(q){const s=searchLib(q,{prefix:true,limit:60,min:.5,mus});
     if(!s.res.length) return `<p class="muted" style="margin:8px 4px">No exercise matches “${esc(q)}”.</p>`;
     const T=todayMus();return `${s.fixed?`<div class="sug-fix">Showing results for <b>${esc(s.fixed)}</b></div>`:''}<section class="xgrid">${s.res.map(x=>libCard(x.r,T.keys)).join('')}</section>`}
@@ -36,12 +36,16 @@ function libListHTML(){
   const all=libBrowse(mus);
   return h+`<section class="xgrid lib-all">${all.slice(0,n).map(r=>libCard(r,T.keys)).join('')}</section>${all.length>n?'<div id="libSent" class="lib-sent" aria-hidden="true"><i></i><i></i><i></i></div>':''}`;
 }
+/* rows are added a few screens at a time. Coming back to the tab starts at the top again, so the extra rows are dropped
+   and the kept screen is reused as it is, with nothing to compare */
+const LIB_N=24;
+function libTrim(sec){const n=ui.libN||LIB_N;if(n<=LIB_N||!sec)return;ui.libN=LIB_N;const l=sec.querySelector('.lib-all');if(!l||!sec.querySelector('#libSent')){sec._h=null;return}while(l.children.length>LIB_N)l.lastElementChild.remove()}
 /* load the next rows when the end of the list comes near */
-function libMore(){if(!LIB||(ui.libQ||'').trim())return;const all=libBrowse(ui.libMus||null),n=ui.libN||40,sec=$('#libList .lib-all');if(!sec||n>=all.length)return;
-  sec.insertAdjacentHTML('beforeend',all.slice(n,n+40).map(libRow).join(''));ui.libN=n+40;if(ui.libN>=all.length){const t=$('#libSent');if(t)t.remove()}}
+function libMore(){if(!LIB||(ui.libQ||'').trim())return;const all=libBrowse(ui.libMus||null),n=ui.libN||LIB_N,sec=$('#libList .lib-all');if(!sec||n>=all.length)return;
+  sec.insertAdjacentHTML('beforeend',all.slice(n,n+LIB_N).map(libRow).join(''));ui.libN=n+LIB_N;if(ui.libN>=all.length){const t=$('#libSent');if(t)t.remove()}}
 function libObserve(){const t=$('#libSent');if(libObserve.t===t)return;if(libObserve.o)libObserve.o.disconnect();libObserve.t=t;if(!t||!('IntersectionObserver' in window))return;
   libObserve.o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))requestAnimationFrame(()=>{libMore();libObserve.t=null;libObserve()})},{rootMargin:'0px 0px 700px 0px'});libObserve.o.observe(t)}
-function libSet(){const l=$('#libList');if(l)l.innerHTML=libListHTML();libObserve();libPlaySync();const h=$('.vsec[data-v="library"] .page-head p');if(h&&LIB)h.textContent=libBrowse(null).length.toLocaleString()+' exercises · tap one to see how'}
+function libSet(){const l=$('#libList');if(l)l.innerHTML=libListHTML();libObserve();libPlaySync();const h=$('.vsec[data-v="library"] .page-head p');if(h&&LIB)h.textContent=libBrowse(null).length.toLocaleString()+' exercises · tap one to see how';const v=VSEC.library;if(v&&l)v._h=viewLibrary() /* the kept screen already shows this */}
 /* when what you typed is clearly one exercise, the search icon turns into a play button for its form reel */
 const SRCH_PLAY=`<button class="srch-play tap" data-a="libPlay" aria-label="Play a form video" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle class="sp-c"/><path class="sp-h" d="M16.2 16.2 20.5 20.5" pathLength="1"/><path class="sp-t" d="M10.3 8.6v6.8l5.6-3.4z"/></svg></button>`;
 function libPlayFor(q){q=String(q||'').trim();if(!LIB||q.length<3)return null;const s=searchLib(q,{prefix:true,limit:1,min:.5}),t=s.res[0];if(!t)return null;

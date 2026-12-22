@@ -9,6 +9,4 @@ html.native.lt:root:root:root:root:root:root #nav .navbar.nav6::after{background
 /* "Done today" sat behind the poster */
 .hero+.done-h{margin-top:98px}
 html.lt .hero:not(.lp)+.done-h{margin-top:66px}
-/* a new day's picture is already loaded: show it, no fade from black */
-.vsec:not(.enter) .hero-pic img{animation-duration:.12s}
 #dock .link.mid{align-self:center}

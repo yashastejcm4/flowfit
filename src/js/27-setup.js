@@ -203,7 +203,7 @@ const OB_ACT=({
   obFinish(build){if(ui.obEnd||!S.ob)return;const nm=obFirst();ui.obEnd=true;obDone(build===true);obScene(nm)}
 });
 const openImport=()=>act.openImport();
-document.addEventListener('input',e=>{if(e.target.id!=='libQ')return;ui.libQ=e.target.value;ui.libN=40;clearTimeout(ui.libT);ui.libT=setTimeout(libSet,60)});
+document.addEventListener('input',e=>{if(e.target.id!=='libQ')return;ui.libQ=e.target.value;ui.libN=LIB_N;clearTimeout(ui.libT);ui.libT=setTimeout(libSet,60)});
 document.addEventListener('input',e=>{if(e.target.id==='resetTxt'){const b=$('#resetGo');if(b)b.disabled=e.target.value.trim().toUpperCase()!=='DELETE'}});
 document.addEventListener('input',e=>{if(!S.ob)return;const t=e.target;
   if(t.id==='obName'||t.id==='obMail'||t.id==='obPw'||t.id==='obCode'){

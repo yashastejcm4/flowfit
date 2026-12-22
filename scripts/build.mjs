@@ -13,8 +13,9 @@ const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(join(root,p),'utf8');
 const part=dir=>readdirSync(join(root,dir)).filter(f=>/\.(css|js)$/.test(f)).sort().map(f=>read(join(dir,f))).join('');
 
+import {fastCss} from './css-fast.mjs';
 const min=process.argv.includes('--min');
-let css=part('src/css'),js=part('src/js');
+let css=fastCss(part('src/css')),js=part('src/js');
 if(min){
   const {transformSync}=await import('esbuild');
   css=transformSync(css,{loader:'css',minify:true}).code;
