@@ -2,7 +2,7 @@
    Shown until you press Start. Tapping an exercise opens the full list of sets, exactly as before. */
 const HERO=['chest-shoulders','back-biceps','chest-triceps','shoulders-arms','push','pull','legs','upper-body','lower-body','full-body','shoulders','back-shoulders','shoulders-biceps','shoulders-triceps'];
 /* pictures that also have a light-mode version */
-const HERO_L=['shoulders','back-shoulders','shoulders-biceps','shoulders-triceps'];
+const HERO_L=[...HERO,'rest-day'];
 const HERO_M={'chest-shoulders':['Chest','Shoulders'],'back-biceps':['Back','Biceps'],'chest-triceps':['Chest','Triceps'],'shoulders-arms':['Shoulders','Biceps','Triceps'],push:['Chest','Shoulders','Triceps'],pull:['Back','Shoulders','Biceps'],legs:['Legs'],'upper-body':['Chest','Back','Shoulders','Biceps','Triceps'],'lower-body':['Legs','Abs'],'full-body':['Chest','Shoulders','Biceps','Abs','Legs'],shoulders:['Shoulders'],'back-shoulders':['Back','Shoulders'],'shoulders-biceps':['Shoulders','Biceps'],'shoulders-triceps':['Shoulders','Triceps']};
 function heroPic(exs){
   const cnt={};exs.forEach(e=>{let g=exNameGroup(e);if(!g)return;g={RearDelts:'Shoulders',Quads:'Legs',Hamstrings:'Legs',Glutes:'Legs',Calves:'Legs'}[g]||g;cnt[g]=(cnt[g]||0)+1});
