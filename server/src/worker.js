@@ -1,5 +1,5 @@
 /* Flowfit server: accounts, online backup, workout rows and AI. The Claude key lives here and nowhere else. */
-import { PLANS, GROUP, GROUP_NAME, CAP_USER, CAP_ALL, MODELS, PRICE, SAVE } from './plans.js';
+import { PLANS, GROUP, GROUP_NAME, CAP_USER, CAP_ALL, MODEL, PRICE, SAVE } from './plans.js';
 import { TABLES } from './tables.js';
 import OWNER from './owner.html';
 
@@ -223,9 +223,9 @@ async function reels(env) {
 }
 
 /* ---------- AI: checks the plan and the limits, then asks Claude ---------- */
-const costOf = (m, u) => { const p = PRICE[m] || PRICE[MODELS.smart]; return ((u.input_tokens || 0) * p[0] + (u.output_tokens || 0) * p[1] + (u.cache_creation_input_tokens || 0) * p[2] + (u.cache_read_input_tokens || 0) * p[3]) / 1e6 };
-function aiBody(b, admin, food) {
-  const o = { model: MODELS[!food && admin && b.model === 'smart' ? 'smart' : 'fast'], messages: b.messages, max_tokens: Math.min(Math.max(1, +b.max_tokens || 1200), b.model === 'smart' && admin ? 8000 : 2500) };
+const costOf = u => { const p = PRICE; return ((u.input_tokens || 0) * p[0] + (u.output_tokens || 0) * p[1] + (u.cache_creation_input_tokens || 0) * p[2] + (u.cache_read_input_tokens || 0) * p[3]) / 1e6 };
+function aiBody(b, food) {
+  const o = { model: MODEL, messages: b.messages, max_tokens: Math.min(Math.max(1, +b.max_tokens || 1200), 2500) };
   if (!Array.isArray(b.messages) || !b.messages.length || b.messages.length > 60) no(400, 'bad', 'That request was not readable.');
   if (typeof b.system === 'string' && b.system) o.system = b.system; if (Array.isArray(b.tools) && b.tools.length === 1) { o.tools = b.tools; o.tool_choice = { type: 'auto' } } if (b.stream === true) o.stream = true;
   let text = (o.system || '').length + (o.tools ? JSON.stringify(o.tools).length : 0), pics = 0;
@@ -240,7 +240,7 @@ async function ai(req, env, u, ctx) {
   const kind = req.headers.get('x-ai') || '', g = Object.hasOwn(GROUP, kind) ? GROUP[kind] : null; if (!g) no(400, 'bad', 'That request was not readable.');
   const plan = PLANS[u.plan] || PLANS.free, [dMax, mMax] = plan[g];
   if (!dMax) no(402, 'plan', 'This is part of Plus.'); if (!env.ANTHROPIC_KEY) no(503, 'off', 'AI is not set up yet.');
-  const b = aiBody(await body(req, 7000000), !!u.admin, g === 'food'), day = dayOf(), mon = day.slice(0, 7), cap = (await settings(env)).cap;
+  const b = aiBody(await body(req, 7000000), g === 'food'), day = dayOf(), mon = day.slice(0, 7), cap = (await settings(env)).cap;
   const s = await env.DB.prepare("SELECT COALESCE(SUM(cost),0) mine,COALESCE(SUM(CASE WHEN grp=?4 THEN n END),0) m,COALESCE((SELECT cost FROM usage WHERE uid='*' AND day=?5 AND grp='all'),0) every FROM usage WHERE uid=?1 AND day BETWEEN ?2 AND ?3").bind(u.id, mon + '-01', mon + '-31', g, mon).first();
   if (s.every >= cap) no(429, 'cap', 'AI is resting for this month. Your built-in coach still works.');
   if (s.mine >= CAP_USER && !u.admin) no(429, 'cap', 'You have used all your AI for this month. It starts again on the 1st.');
@@ -249,7 +249,7 @@ async function ai(req, env, u, ctx) {
   const back = () => env.DB.prepare('UPDATE usage SET n=MAX(0,n-1) WHERE uid=? AND day=? AND grp=?').bind(u.id, day, g).run();
   if (c.n > dMax && !u.admin) { await back(); no(429, 'day', `You have used all ${dMax} ${GROUP_NAME[g]}s for today. More tomorrow.`.replace('coachings', 'coaching calls')) }
   /* the row '*' holds what everyone together spent this month, so it never has to be added up again */
-  const pay = x => { const c = costOf(b.model, x); return env.DB.batch([env.DB.prepare('UPDATE usage SET cost=cost+? WHERE uid=? AND day=? AND grp=?').bind(c, u.id, day, g), env.DB.prepare("INSERT INTO usage(uid,day,grp,n,cost) VALUES('*',?1,'all',1,?2) ON CONFLICT(uid,day,grp) DO UPDATE SET n=n+1,cost=cost+?2").bind(mon, c)]) };
+  const pay = x => { const c = costOf(x); return env.DB.batch([env.DB.prepare('UPDATE usage SET cost=cost+? WHERE uid=? AND day=? AND grp=?').bind(c, u.id, day, g), env.DB.prepare("INSERT INTO usage(uid,day,grp,n,cost) VALUES('*',?1,'all',1,?2) ON CONFLICT(uid,day,grp) DO UPDATE SET n=n+1,cost=cost+?2").bind(mon, c)]) };
   let r; try { r = await fetch((env.AI_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(b) }) } catch (e) { await back(); no(502, 'ai', 'AI could not be reached. Try again shortly.') }
   if (!r.ok) { await back(); const t = await r.text(); console.log('claude', r.status, t.slice(0, 300)); no(r.status === 429 || r.status === 529 ? 503 : 502, 'ai', r.status === 429 || r.status === 529 ? 'AI is busy. Try again in a minute.' : 'AI could not answer this time.') }
   if (!b.stream) { const j = await r.json(); await pay(j.usage || {}); return json({ content: j.content, stop_reason: j.stop_reason }) }

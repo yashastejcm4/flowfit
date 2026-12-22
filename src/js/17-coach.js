@@ -1,9 +1,8 @@
 /* ---------- AI coach: every question goes to our server, which asks Claude (29f-account.js) ---------- */
-const HAIKU='claude-haiku-5-5',SONNET='claude-sonnet-5-5';
+const HAIKU='claude-haiku-5-5';   /* the only model, in both apps */
 const inFrame=(()=>{try{return window.top!==window.self}catch(e){return true}})();
-function C(){if(!S.coach)S.coach={on:true,model:'fast',body:true,hidePrompt:false,checkin:null,fixes:{},targets:null,review:null,chat:[]};
-  /* Haiku (Fast) is the default from Dec 2026: switch everyone once; they can pick Smart again in settings */
-  if(!S.coach.fastDef){S.coach.fastDef=1;S.coach.model='fast'}return S.coach}
+function C(){if(!S.coach)S.coach={on:true,body:true,hidePrompt:false,checkin:null,fixes:{},targets:null,review:null,chat:[]};
+  delete S.coach.model;delete S.coach.fastDef;return S.coach}
 const coachReady=()=>C().on&&aiOn();
 const online=()=>navigator.onLine!==false;
 class CoachErr extends Error{constructor(code,msg,extra){super(msg);this.code=code;Object.assign(this,extra||{})}}
@@ -12,12 +11,10 @@ function queued(fn){const p=qChain.then(fn,fn);qChain=p.catch(()=>{});return p}
 /* kind = what it is for (17-coach, 18-trainer, 29a-food): the server counts it towards that limit */
 async function aiAsk(kind,body,{signal,stream}={}){
   if(!aiOn())throw new CoachErr('nokey',aiOffTxt());
-  try{return await api('/ai',{body:{...body,model:useSonnet()?'smart':'fast'},headers:{'X-AI':kind},signal,res:stream?'stream':true,ms:stream?60000:40000})}
+  try{return await api('/ai',{body,headers:{'X-AI':kind},signal,res:stream?'stream':true,ms:stream?60000:40000})}
   catch(e){if(e.code==='plan'){ACC.ai=false;accFresh(true)}throw new CoachErr(({day:'rate',month:'rate',cap:'rate',ai:'server',slow:'rate'})[e.code]||e.code,e.message,{limit:e.code})}
 }
-/* only the owner can use Sonnet; the server checks this too */
-const useSonnet=()=>!!(ACC.admin&&C().model==='smart');
-const model=()=>useSonnet()?SONNET:HAIKU;
+const model=()=>HAIKU;
 /* Claude Messages API: system prompt goes top-level, consecutive same-role turns are merged */
 function toClaude(messages){
   const system=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n'), out=[];
@@ -40,9 +37,9 @@ function coachJSON(name,schema,messages,{effort='medium',temp=0.4}={}){
     for(let attempt=0;attempt<2;attempt++){
       try{
         let out;
-        /* Sonnet refuses a forced tool, so the tool is offered and the prompt says to call it. If a model answers in plain text, the JSON in it is used. */
+        /* the tool is offered and the prompt says to call it. If a model answers in plain text, the JSON in it is used. */
         const cm=toClaude(messages);cm.system=(cm.system?cm.system+'\n\n':'')+`Always give your answer by calling the "${name}" tool, exactly once, with every required field. Do not answer in plain text.`;
-        const {res}=await aiAsk(name,Object.assign(cm,{max_tokens:useSonnet()?8000:2500,tools:[{name,description:'Return the answer. Always call this.',input_schema:schema}]}));
+        const {res}=await aiAsk(name,Object.assign(cm,{max_tokens:2500,tools:[{name,description:'Return the answer. Always call this.',input_schema:schema}]}));
         const j=await res.json(), t=(j.content||[]).find(b=>b.type==='tool_use'&&b.name===name);
         if(t) out=t.input;
         else{const txt=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),m=txt.match(/\{[\s\S]*\}/);if(!m)throw new SyntaxError('no tool output');out=JSON.parse(m[0])}

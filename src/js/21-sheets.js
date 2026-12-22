@@ -87,7 +87,7 @@ const SHEETS={
     return sheetHead('Coach','AI coach')+`<div class="sheet-body">
      <section class="grp flat">${LI('AI coach',c.on?'Suggests weight and reps for every set':'Off. The built-in coach handles your sets.',SWITCH('coachToggle',c.on,'AI coach on or off'))}
       ${c.on?LI('Use my body weight','For food and progress advice',SWITCH('coachBody',c.body,'Use my body weight')):''}
-      ${c.on&&ACC.admin?LI('Claude model','Haiku is quick and cheap. Sonnet thinks harder and costs about 20 times more. Food photos always use Haiku.',`<div class="seg" role="group"><button class="tap" aria-pressed="${c.model!=='smart'}" data-a="coachModel" data-v="fast">Haiku</button><button class="tap" aria-pressed="${c.model==='smart'}" data-a="coachModel" data-v="smart">Sonnet</button></div>`):''}</section></div>`;
+      </section></div>`;
   },
   dataset(){
     const hasDemo=S.sessions.some(s=>s.demo)||S.profile.weights.some(x=>x.demo);

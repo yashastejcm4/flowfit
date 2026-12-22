@@ -308,7 +308,6 @@ const act={
   chatClear(){C().chat=[];renderSheet()},
   coachToggle(){C().on=!C().on;render()},
   coachBody(){C().body=!C().body;render()},
-  coachModel(d){C().model=d.v;render()},
 };
 ['start','feel','useSug','setupOpen','whyTarget','finish','keepGoing','askDiscard','discard','saveWorkout','stepW','stepR','pickSet','tick','addSet','rmSet','skip','openChange'].forEach(k=>{const f=act[k];act[k]=(...a)=>{if(S.active)return f(...a)}});
 function applyReady(r){
