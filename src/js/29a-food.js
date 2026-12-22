@@ -221,7 +221,7 @@ function fdOwnNote(){const c={};foodS().items.forEach(x=>{if(x.sc||x.fx)c[x.name
 /* ---- plain foods the app knows by itself, per 100 g as eaten: [kcal, protein, carbs, fat, grams of one piece].
    Only foods whose numbers hardly change from kitchen to kitchen. Gravies, sabzis and snacks stay with the AI. Standard food-table values. */
 const FD_TAB=[
- [/^(basmati |sona masoori )?rice$/,130,2.7,28,.3],[/^brown rice$/,123,2.7,25.6,1],[/^(roti|chapati|chapathi|phulka)s?$/,260,8.6,50,2.5,38],[/^(rice )?idl(i|y|is|ies)$/,137,4.6,28,.4,40],
+ [/^(white |basmati |sona masoori )?rice$/,130,2.7,28,.3],[/^brown rice$/,123,2.7,25.6,1],[/^(roti|chapati|chapathi|phulka)s?$/,260,8.6,50,2.5,38],[/^(rice )?idl(i|y|is|ies)$/,137,4.6,28,.4,40],
  [/^(curd|dahi|yogh?urt)$/,61,3.5,4.7,3.3],[/^milk$/,62,3.2,4.8,3.3],[/^(chicken )?eggs?$/,155,12.6,1.1,10.6,50],[/^egg whites?$/,52,10.9,.7,.2,33],[/^paneer( cubes)?$/,290,18.5,4,22],
  [/^(grilled )?chicken breast$/,165,31,0,3.6],[/^(chickpeas?|chana|kabuli chana)$/,164,8.9,27.4,2.6],[/^soya? chunks?$/,115,17,11,.2],[/^(moong |mung )?(bean )?sprouts$/,30,3,6,.2],[/^potato(es)?$/,87,1.9,20,.1],[/^(white )?bread( slices?)?$/,265,9,49,3.2,28],
  [/^bananas?$/,89,1.1,22.8,.3,110],[/^apples?$/,52,.3,13.8,.2],[/^cucumbers?$/,15,.7,3.6,.1],[/^onions?$/,40,1.1,9.3,.1],[/^tomato(es)?$/,18,.9,3.9,.2],[/^carrots?$/,41,.9,9.6,.2],
