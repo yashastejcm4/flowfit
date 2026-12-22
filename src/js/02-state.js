@@ -20,7 +20,7 @@ if(!S||S.v!==1||TRIAL){S=defaultState();S.plan=[];S.override=null;S.profile.name
 /* Saving writes the whole app data to the phone (it grows to a few MB). Doing that on every tap made taps feel slow,
    so saves are batched: written ~0.4 s after the last change, when the phone is idle, and straight away when the app goes to the background. */
 let saveT=0;
-function saveNow(){if(TRIAL)return;clearTimeout(saveT);saveT=0;try{trimLogs();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.__onSave&&window.__onSave()}catch(e){}}
+function saveNow(){if(TRIAL)return;clearTimeout(saveT);saveT=0;try{trimLogs();const t=JSON.stringify(S);if(t===saveNow.t)return;localStorage.setItem(KEY,t);saveNow.t=t}catch(e){}try{window.__onSave&&window.__onSave()}catch(e){}}
 const save=()=>{if(!saveT)saveT=setTimeout(()=>{saveT=0;(window.requestIdleCallback||(f=>f()))(saveNow,{timeout:1200})},400);try{if(typeof syncSoon==='function')syncSoon(S.active&&S.active.started?15000:4000)}catch(e){}};
 addEventListener('pagehide',()=>saveNow());addEventListener('beforeunload',()=>saveNow());
 /* logs that are already in the Google Sheet don't need to stay on the phone in full */

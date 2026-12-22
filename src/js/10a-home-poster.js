@@ -12,7 +12,12 @@ function heroPic(exs){
   const hit=k.find(x=>HERO.includes(x));if(hit)return hit;
   let best=HERO[9],bs=-9;HERO.forEach(h=>{const m=HERO_M[h],tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1,s=m.reduce((t,g)=>t+(cnt[g]||0),0)/tot-m.filter(g=>!cnt[g]).length*.22;if(s>bs){bs=s;best=h}});return best}
 const heroOn=()=>!!(S.active&&!S.active.started&&ui.sel===todayISO()&&!ui.homeList&&S.active.exercises.length);
-const heroLt=k=>document.documentElement.classList.contains('lt')&&HERO_L.includes(k);
+/* light pictures are used once every day of the plan has one; until then the whole week stays dark, so days match */
+const heroLtAll=()=>S.plan.filter(hasEx).every(d=>HERO_L.includes(heroPic(d.exercises)));
+const heroLt=k=>document.documentElement.classList.contains('lt')&&HERO_L.includes(k)&&heroLtAll();
+/* the week's pictures are loaded and unpacked ahead, so changing the day shows them at once */
+const heroKept=new Map();
+function heroWarm(){for(const k of new Set([...S.plan.filter(hasEx).map(d=>heroPic(d.exercises)),'rest-day'])){const u=`img/hero/${k}${heroLt(k)?'-light':''}.webp`;if(heroKept.has(u))continue;const i=new Image();i.src=u;heroKept.set(u,i);if(i.decode)i.decode().catch(()=>heroKept.delete(u))}}
 const heroImg=k=>`<div class="hero-pic" aria-hidden="true"><img src="img/hero/${k}${heroLt(k)?'-light':''}.webp" alt=""></div>`;
 /* names only, two side by side. Rows close up as the list grows, so 12 fit on a normal phone; past that the list itself scrolls */
 const heroNm=n=>n.length>21?n.replace(/\s+machine$/i,''):n;
@@ -26,5 +31,5 @@ function heroHome(a){const L=a.exercises.filter(e=>!e.skipped),n=L.reduce((t,e)=
   const pk=heroPic(L);return `<section class="hero${L.length>6?' long':''}${heroLt(pk)?' lp':''}" id="hero">${heroImg(pk)}
     <div class="hero-n"><b class="tn">${m||n}</b><span>${m?'minutes':'sets'}</span></div>
     <div class="hero-b"><h2>${esc(a.dayName)}</h2><p>${L.length} exercise${L.length===1?'':'s'}</p>${heroRows(L,true)}
-    <div class="hero-go"><button class="btn btn-primary tap" data-a="start">Start</button><button class="icon-round tap" data-a="dockToggle" aria-label="Details and change workout">${I('dots',20)}</button></div></div></section>`}
+    <div class="hero-go"><button class="btn btn-primary tap" data-a="start">Start</button><button class="icon-round tap" data-a="dockToggle" aria-label="Details and change workout">${I('dots',20)}</button>${extraDraft()?`<button class="icon-round tap" data-a="dropDraft" aria-label="Remove this workout">${I('x',18)}</button>`:''}</div></div></section>`}
 function heroPlain(k,t,p,rows=''){return `<section class="hero plain${heroLt(k)?' lp':''}">${heroImg(k)}<div class="hero-b"><h2>${t}</h2><p>${p}</p>${rows}</div></section>`}

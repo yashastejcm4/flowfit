@@ -32,6 +32,25 @@ public class FlowfitNative extends Plugin {
         call.resolve();
     }
 
+    /* dark clock and icons on the light theme. Some phones forget it, so the activity sets it again when it comes back */
+    static Boolean lightBars = null;
+    @PluginMethod
+    public void bars(PluginCall call) {
+        lightBars = call.getBoolean("light", false);
+        getActivity().runOnUiThread(() -> applyBars(getActivity()));
+        call.resolve();
+    }
+    @SuppressWarnings("deprecation")
+    static void applyBars(android.app.Activity a) {
+        if (lightBars == null || a == null) return;
+        try {
+            android.view.View v = a.getWindow().getDecorView();
+            int f = v.getSystemUiVisibility(), l = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            v.setSystemUiVisibility(lightBars ? f | l : f & ~l);
+            androidx.core.view.WindowCompat.getInsetsController(a.getWindow(), v).setAppearanceLightStatusBars(lightBars);
+        } catch (Exception ignored) { }
+    }
+
     @PluginMethod
     public void takeLaunch(PluginCall call) {
         JSObject r = new JSObject();

@@ -50,10 +50,10 @@ function render(){
   else if((lastView!==ui.view||sec.parentNode!==main)&&sec._h!==html){patch(sec,html);sec._h=html}
   if(sec.parentNode!==main){
     main.replaceChildren(sec); sec.classList.remove('enter'); void sec.offsetWidth;
-    sec.classList.add('enter'); slideSync(true); moEnter(sec,ui.view); clearTimeout(render.t); render.t=setTimeout(()=>sec.classList.remove('enter'),1300);
+    sec.classList.add('enter'); slideSync(true); moEnter(sec,ui.view); if(typeof viewIn==='function')viewIn(ui.view); clearTimeout(render.t); render.t=setTimeout(()=>sec.classList.remove('enter'),1300);
   } else if(lastView===ui.view&&sec._h!==html){const m=moSnap(sec);patch(sec,html);sec._h=html;moPlay(sec,m)}
   lastView=ui.view;
-  updateNav(); renderDock(); save(); if(ui.view==='library')libObserve();
+  updateNav(); renderDock(); if(!render.look)save(); /* only looking around: nothing to write */ if(ui.view==='library')libObserve();
   if(ui.sheet&&LIVE_SHEETS.includes(ui.sheet)){const sh=$('#sheetRoot .sheet');if(sh)patch(sh,SHEETS[ui.sheet]())}
   if(ui.view==='progress'&&ui.ptab==='overview'&&coachReady()&&online()){const l=latestSession();if(l&&!reportFor()&&!ui.busy.report&&!ui.cerr.report&&ui.reportTried!==l.id){ui.reportTried=l.id;setTimeout(runReport,60)}}
 }
@@ -81,3 +81,4 @@ function prebuildTabs(){const V={library:viewLibrary,plan:viewPlan,food:viewFood
     if(todo.length)(window.requestIdleCallback||(f=>setTimeout(f,200)))(step,{timeout:3000})};
   (window.requestIdleCallback||(f=>setTimeout(f,800)))(step,{timeout:3000})}
 setTimeout(()=>{if(typeof lastView!=='undefined'&&lastView)prebuildTabs()},1200);
+setTimeout(()=>{try{heroWarm()}catch(e){}},700);

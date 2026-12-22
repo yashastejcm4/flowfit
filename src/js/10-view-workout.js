@@ -149,7 +149,7 @@ function viewWorkout(){
   const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const first=(S.profile.name||'').trim().split(/\s+/)[0];
   let h=`<header class="hello"><div class="who"><h1>${first?'Hi '+esc(first):greet}</h1></div>${topActs(`<button class="icon-round tap" data-a="openCal" aria-label="Open calendar">${I('calendar',21)}</button>`)}</header>
-   <div class="row spread"><span class="sm muted">${MONTHS[sd.getMonth()]} ${sd.getFullYear()}</span>${sel!==t?`<button class="link tap" data-a="sel" data-d="${t}">Back to today</button>`:''}</div>
+   <div class="row spread mon-r"><span class="sm muted">${MONTHS[sd.getMonth()]} ${sd.getFullYear()}</span>${sel!==t?`<button class="link tap" data-a="sel" data-d="${t}">Back to today</button>`:''}</div>
    ${weekStrip()}`;
   if(!S.profile.name&&!S.nameAsked)h+=`<section class="card name-ask"><label for="homeName">What should we call you?</label><div class="row"><input id="homeName" class="field" maxlength="24" autocomplete="given-name" placeholder="Your name"><button class="btn btn-primary btn-sm tap" data-a="homeName">Save</button></div><button class="name-x tap" data-a="homeNameSkip" aria-label="Not now">${I('x',16)}</button></section>`;
   const done=S.sessions.filter(s=>s.date===sel);
@@ -168,7 +168,7 @@ function viewWorkout(){
     if(a.started&&live.length&&live.every(e=>e.sets.every(x=>x.done))){const n=a.exercises.reduce((t,e)=>t+e.sets.filter(x=>x.done).length,0);
       h+=`<section class="card fin-card"><b>All sets done</b><span class="sm muted">${n} sets · ${Math.max(1,Math.round(wElapsed(a)/60000))} min</span><button class="btn btn-primary btn-block tap" data-a="saveWorkout">${I('check',18)} Finish and save</button></section>`}
   }
-  if(done.length) h+=`<div class="sec"><h2>${sel===t?'Done today':'Logged'}</h2></div>`+done.map(sessionCard).join('');
+  if(done.length) h+=`<div class="sec done-h"><h2>${sel===t?'Done today':'Logged'}</h2></div>`+done.map(sessionCard).join('');
   if(sel===t&&!S.active&&done.length) h+=`<button class="btn btn-line btn-block tap" data-a="another">${I('plus',18)} Start another workout</button>`;
   if(!done.length&&!(sel===t&&S.active)){
     if(sel<t) h+=heroPlain('rest-day','Rest day','Nothing logged on this day');
@@ -221,6 +221,8 @@ function chipPos(){const p=S.settings&&S.settings.chipPos;if(!p)return null;cons
   const low=cy>H/2;return {side:p.side,low,t:Math.round(cy-half),b:Math.round(H-cy-half)}}
 
 const READY={fresh:['Fresh','Go for the top of your rep ranges'],normal:['Normal','Train as planned'],tired:['Tired','5% lighter, one less set on accessories']};
+/* today already has a finished workout and this one hasn't been started */
+const extraDraft=()=>!!S.active&&!S.active.started&&S.sessions.some(s=>s.date===todayISO());
 function dockWorkout(){
   const a=S.active; if(!a) return '';
   const d=S.plan.find(x=>x.id===a.dayId), di=S.plan.indexOf(d)+1;
@@ -248,7 +250,7 @@ function dockWorkout(){
   else more=`<div class="row spread"><span class="sm muted">${ld?'Last done '+fmtD(ld):'First time on this day'}</span><span class="sm muted">${muscles.join(' · ')}</span></div>
      <div class="dock-sum tn">${live.length} exercise${live.length===1?'':'s'} · ${total} sets · ~${(leftText(a).match(/(\d+) min/)||[])[1]||(d?dayMins(d):'—')} min</div>
      <div class="phase-box"><b>${esc(phaseLine(phaseNow()))}</b><span class="sm muted">${esc(effortText(phaseNow()))}${aiMode()?'. The coach plans your sets when you start.':''}</span></div>
-     <button class="btn btn-ghost btn-block tap" data-a="openChange">${I('repeat',18)} Change today’s workout</button>`;
+     <button class="btn btn-ghost btn-block tap" data-a="openChange">${I('repeat',18)} Change today’s workout</button>${extraDraft()?`<button class="link danger tap mid" data-a="dropDraft">Remove this workout</button>`:''}`;
   if(a.started&&!open) return chipDock(a,resting);
   if(!open&&!a.started&&(heroOn()||ui.sel!==todayISO())) return '';
   return `<div class="dock ${open?'open':''}"><div class="dock-grab" aria-hidden="true"></div>

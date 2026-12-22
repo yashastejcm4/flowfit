@@ -36,7 +36,7 @@ function icPlay(s){if(!s||!MO.on())return;const n=icName(s);if(n)IC_MO[n](s)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-a]');if(!b||b.closest('.navbar'))return;const s=b.querySelector('svg.i.f');if(s&&!s.closest('.xc-pic'))icPlay(s)},{capture:true});
 /* a screen opens: its main icons play one after another */
 const IC_IN={food:'.fd-photo svg.i.f,.fd-quick svg.i.f',workout:'.hello-acts svg.i.f',plan:'.hello-acts svg.i.f',profile:'.s-ic svg.i.f'};
-function icEnter(v){if(!MO.on()||!IC_IN[v])return;document.querySelectorAll('#main '+IC_IN[v]).forEach((s,i)=>setTimeout(()=>icPlay(s),260+i*110))}
+function icEnter(v){if(!MO.on()||!IC_IN[v])return;document.querySelectorAll('#main '+IC_IN[v]).forEach((s,i)=>setTimeout(()=>icPlay(s),160+i*70))}
 
 /* ---------- numbers count to their value, only when it is new or has changed ---------- */
 const CNT_SEL='.fdg-n,.stat .v,.kv .v,.body4 .v,.big .v,.hero-n b,.fdg-t b',CNT=new Map();
@@ -44,12 +44,14 @@ function countUp(){if(!MO.on())return;const root=document.querySelector('#main .
   root.querySelectorAll(CNT_SEL).forEach((el,i)=>{const n=[...el.childNodes].find(x=>x.nodeType===3&&/\d/.test(x.nodeValue));if(!n)return;
     const txt=n.nodeValue,m=txt.match(/^(\s*)([\d,]+(?:\.\d+)?)(.*)$/s);if(!m)return;const to=parseFloat(m[2].replace(/,/g,'')),key=(root.dataset.v||'')+(root.dataset.v==='progress'?ui.ptab:'')+i,was=CNT.has(key)?CNT.get(key):0;CNT.set(key,to);
     if(was===to||!(to>0)||el.getBoundingClientRect().top>innerHeight)return;
-    const dec=(m[2].split('.')[1]||'').length,comma=m[2].includes(','),t0=performance.now(),ms=620;let last=txt;
+    const dec=(m[2].split('.')[1]||'').length,comma=m[2].includes(','),t0=performance.now(),ms=420;let last=txt;
     const show=v=>{const x=v.toFixed(dec);return m[1]+(comma?Number(x).toLocaleString('en-US',{minimumFractionDigits:dec}):x)+m[3]};
     const step=now=>{if(n.nodeValue!==last||!n.isConnected){if(n.nodeValue===last)n.nodeValue=txt;return}const p=Math.min(1,Math.max(0,(now-t0)/ms)),k=1-Math.pow(1-p,3);last=p<1?show(was+(to-was)*k):txt;n.nodeValue=last;if(p<1)requestAnimationFrame(step)};
     last=show(was);n.nodeValue=last;requestAnimationFrame(step)})}
 /* the consistency bars fill week by week */
 function consistPlay(){if(!MO.on())return;document.querySelectorAll('#main .consist .cw').forEach((r,k)=>r.querySelectorAll('i.on').forEach((d,j)=>d.animate([{transform:'scaleX(0)',opacity:.2},{transform:'none',opacity:1}],{duration:320,delay:80+k*45+j*28,easing:MO.ease,fill:'backwards'})))}
-moWrap('nav',(o,d,...a)=>{const p=ui.view;o(d,...a);if(ui.view===p)return;navPlay(ui.view);icEnter(ui.view);countUp();if(ui.view==='progress')consistPlay()});
+moWrap('nav',(o,d,...a)=>{const p=ui.view;o(d,...a);if(ui.view!==p)navPlay(ui.view)});
+/* the new screen is really there now: counting before this changed the numbers on the screen you were leaving */
+function viewIn(v){icEnter(v);countUp();if(v==='progress')consistPlay()}
 moWrap('ptab',(o,d,...a)=>{const p=ui.ptab;o(d,...a);if(ui.ptab===p)return;countUp();consistPlay()});
 setTimeout(()=>{icEnter(ui.view)},900);

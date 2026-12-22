@@ -59,7 +59,9 @@ Object.assign(act,{
    Until it's ready (a few ms) the grey picture shows, so nothing ever flashes the wrong colour. */
 const MUS_T=new Map(),MUS_R=new Map();let musTAcc='';
 function musT(src){const a=accNow();if(a!==musTAcc){musTAcc=a;MUS_T.clear()}
-  const k=MUS_T.get(src);if(k&&k!==1)return k;if(!k){MUS_T.set(src,1);musTint(src,a)}return src}
+  const k=MUS_T.get(src);if(k&&k!==1)return k;if(!k){MUS_T.set(src,1);musQ=musQ.then(()=>libPause()).then(()=>musTint(src,a))}return src}
+/* one picture at a time, between frames */
+let musQ=Promise.resolve();
 function musLoad(u){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})}
 async function musTint(src,a){try{
   const [b,m]=await Promise.all([musLoad(src),musLoad(src.replace('img/muscles/','img/muscles/tint/'))]);
@@ -72,7 +74,7 @@ async function musTint(src,a){try{
   for(let i=0;i<P.length;i+=4){const wt=M[i]/255;if(!wt)continue;const k=P[i]/ref;
     for(let c=0;c<3;c++){const t=k<=1?A[c]*k:A[c]+(255-A[c])*Math.min(1,(k-1)*1.5);P[i+c]=P[i+c]*(1-wt)+t*wt}}
   x.putImageData(D,0,0);
-  if(a!==musTAcc)return;const url=cv.toDataURL('image/png');MUS_T.set(src,url);MUS_R.set(url,src);
+  if(a!==musTAcc)return;const url=await new Promise(r=>cv.toBlob(b=>r(b?URL.createObjectURL(b):cv.toDataURL('image/png')),'image/png'));if(a!==musTAcc)return;MUS_T.set(src,url);MUS_R.set(url,src);
   document.querySelectorAll('img').forEach(im=>{if(im.getAttribute('src')===src||im.dataset.mo===src){im.dataset.mo=src;im.src=url}});
  }catch(e){if(a===musTAcc)MUS_T.set(src,src)}}
 /* after a colour change, repaint the pictures already on screen */

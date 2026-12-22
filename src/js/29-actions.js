@@ -1,17 +1,25 @@
 /* ---------- actions ---------- */
+const lookRender=()=>{render.look=true;try{render()}finally{render.look=false}};
 const act={
   homeName(){const v=(($('#homeName')||{}).value||'').trim();if(!v){const i=$('#homeName');if(i)i.focus();return}S.profile.name=v;S.nameAsked=true;render();toast(`Nice to meet you, ${v.split(' ')[0]}`)},
   homeNameSkip(){S.nameAsked=true;render()},
   devTap(){if(!DEV)return;const t=Date.now();ui.devT=(ui.devT||[]).filter(x=>t-x<3000);ui.devT.push(t);if(ui.devT.length<7)return;ui.devT=[];
     S.settings.dev=!S.settings.dev;save();render();toast(S.settings.dev?'Developer options on':'Developer options off');buzz(20)},
   splashSlowToggle(){S.settings.splashSlow=!S.settings.splashSlow;save();render();buzz(8);playSplash()},
-  nav(d){if(d.v!=='food'&&ui.camStream){camStop();ui.food={mode:null}}if(ui.view===d.v){window.scrollTo({top:0,behavior:'smooth'});return}ui.view=d.v;updateNav();ui.dockOpen=false;ui.finish=null;ui.confirm=null;ui.resetArm=false;try{history.replaceState(null,'','#'+d.v)}catch(e){}
+  nav(d){if(d.v!=='food'&&ui.camStream){camStop();ui.food={mode:null}}
+    /* a food form left empty doesn't wait there for the next visit */
+    if(d.v!=='food'&&ui.food&&ui.food.mode==='type'&&!(($('#fd_text')||{}).value||'').trim())ui.food={mode:null};
+    if(ui.view===d.v){window.scrollTo({top:0,behavior:'smooth'});return}ui.view=d.v;updateNav();ui.dockOpen=false;ui.finish=null;ui.confirm=null;ui.resetArm=false;try{history.replaceState(null,'','#'+d.v)}catch(e){}
     /* paint the tab highlight on this frame, build the screen on the next, so the tap answers instantly */
-    cancelAnimationFrame(act.navRaf);ui.homeList=false;act.navRaf=requestAnimationFrame(()=>{act.navRaf=requestAnimationFrame(()=>{window.scrollTo(0,0);render()})})},
-  sel(d){ui.sel=d.d;ui.confirm=null;render()},
+    cancelAnimationFrame(act.navRaf);ui.homeList=false;act.navRaf=requestAnimationFrame(()=>{act.navRaf=requestAnimationFrame(()=>{window.scrollTo(0,0);lookRender()})})},
+  sel(d){ui.sel=d.d;ui.confirm=null;lookRender()},
   openCal(){ui.calMonth=ui.sel.slice(0,7);openSheet('calendar')},
   calMove(d){const [y,m]=ui.calMonth.split('-').map(Number);ui.calMonth=iso(new Date(y,m-1+(+d.d),1)).slice(0,7);renderSheet()},
   calPick(d){ui.sel=d.d;closeSheet();render()},
+  /* a tap outside the panel closes it */
+  dockClose(){setDock(false)},
+  /* a second workout on the same day that you don't want after all. Nothing is logged in it yet, so it just goes away */
+  dropDraft(){const a=S.active,o=S.override;if(!a||a.started)return;S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.curSet={};buzz(8);render();window.scrollTo(0,0);toast(`${a.dayName} removed`,()=>{if(S.active)return;S.active=a;S.override=o;render()})},
   dockToggle(){if(ui.sel!==todayISO()){ui.sel=todayISO();ui.dockOpen=false;render();window.scrollTo({top:0,behavior:'smooth'});return}setDock(!(ui.dockOpen||ui.finish))},
   heroEx(d){ui.homeList=true;if(d.id)ui.openEx=d.id;buzz(6);render();window.scrollTo(0,0)},
   heroBack(){ui.homeList=false;ui.openEx=null;render();window.scrollTo(0,0)},

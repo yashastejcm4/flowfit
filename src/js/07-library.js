@@ -81,13 +81,16 @@ function fromWger(w){return xrec({k:'w:'+w.id,src:'w',name:w.name,eqc:xeqcat(w.e
 function repCompact(j){return (j.exercises||[]).map(e=>({i:e.id,n:e.name_en,q:e.equipment||'',b:e.body_part||'',p:e.primary_muscles||[],s:e.secondary_muscles||[],d:e.difficulty||'',st:e.instructions_en||[],tp:e.tips_en||[],c:e.category||'',im:e.images&&e.images.flat?[e.images.flat.start,e.images.flat.peak].filter(Boolean):[]}))}
 function repCached(){try{const o=JSON.parse(localStorage.getItem(REPK)||'null');return o&&Array.isArray(o.list)&&o.list.length?o:null}catch(e){return null}}
 async function getJSON(urls,ms){for(const u of urls){try{const t=await nget(u,{},ms);if(t){const j=JSON.parse(t);if(j)return j}}catch(e){}try{const r=await fetchT(u,ms);if(r.ok)return await r.json()}catch(e){}}return null}
-function buildLib(fedbList,rep){
+/* the big list is read in small bites with pauses between them, so taps and scrolling never wait for it */
+const libPause=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:120}):setTimeout(r,8));
+async function libBites(a,f){let t=performance.now();for(let i=0;i<a.length;i++){f(a[i],i);if(performance.now()-t>7){await libPause();t=performance.now()}}}
+async function buildLib(fedbList,rep){
   const list=[];
-  if(rep)rep.list.forEach(e=>{if(e&&e.n)list.push(fromRep(e,MEDIA_SRC.repdb[0]))});
-  if(fedbList)fedbList.forEach(x=>{if(x&&x.name)list.push(fromFedb(x,MEDIA_SRC.fedb[0]))});
+  if(rep)await libBites(rep.list,e=>{if(e&&e.n)list.push(fromRep(e,MEDIA_SRC.repdb[0]))});
+  if(fedbList)await libBites(fedbList,x=>{if(x&&x.name)list.push(fromFedb(x,MEDIA_SRC.fedb[0]))});
   Object.values(S.wgerLib||{}).forEach(w=>list.push(fromWger(w)));
-  if(XCUR)XCUR.forEach((row,i)=>list.push(fromCur(row,i)));
-  list.forEach(r=>{if(r.src==='c')return;r.hide=true;r.pop=xPop(r)});
+  if(XCUR)await libBites(XCUR,(row,i)=>list.push(fromCur(row,i)));
+  await libBites(list,r=>{if(r.src==='c')return;r.hide=true;r.pop=xPop(r)});
   const by={};list.forEach(r=>by[r.k]=r);
   list.forEach(r=>{if(r.src!=='c'||!r.pk)return;const x=by[r.pk];if(!x)return;r.imgs=x.imgs;r.steps=x.steps;r.tips=x.tips;r.prim=x.prim;r.sec=x.sec;r.lvl=x.lvl;r.from=x.src});
   const vocab=new Map();list.forEach(r=>r.tk.core.concat(Object.keys(r.tk.mods),[...r.tk.neq]).forEach(w=>vocab.set(w,(vocab.get(w)||0)+1)));
@@ -107,7 +110,7 @@ function loadLib(){
       if(j&&Array.isArray(j.exercises)){rep={at:Date.now(),list:repCompact(j)};try{localStorage.setItem(REPK,JSON.stringify(rep))}catch(e){}}}
     else if(rep&&online()&&Date.now()-(rep.at||0)>30*864e5){getJSON(MEDIA_SRC.repdb.map(b=>b+'exercises.json'),20000).then(j=>{if(j&&Array.isArray(j.exercises)){try{localStorage.setItem(REPK,JSON.stringify({at:Date.now(),list:repCompact(j)}))}catch(e){}}})}
     if(!FEDB&&!rep&&!XCUR){libP=null;throw new Error('unreachable')}
-    buildLib(FEDB&&FEDB.list,rep); libP=null; return LIB;
+    await buildLib(FEDB&&FEDB.list,rep); libP=null; return LIB;
   })();
   return libP;
 }

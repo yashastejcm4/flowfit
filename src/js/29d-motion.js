@@ -34,11 +34,12 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>slideSync(
 const moParts=el=>el.classList.contains('hero')?[...el.querySelectorAll('.hero-n,.hero-b')]:[el];
 /* slide blocks in from one side. The Home picture is blended into the page, so only the picture itself fades. */
 function moSlide(els,dx){if(!MO.on())return;for(const e of els){if(e.classList.contains('slid'))continue;
-  moParts(e).forEach(p=>moIn(p,dx*.7,0,300,false));const im=e.classList.contains('hero')&&e.querySelector('.hero-pic img');if(im)im.animate([{translate:`${dx*.4}px 0`},{translate:'0 0'}],{duration:420,easing:MO.ease})}}
+  moParts(e).forEach(p=>moIn(p,dx*.6,0,220,false));const im=e.classList.contains('hero')&&e.querySelector('.hero-pic img');if(im)im.animate([{translate:`${dx*.4}px 0`},{translate:'0 0'}],{duration:260,easing:MO.ease})}}
 function moBelow(sel,dir){const s=document.querySelector('#main .vsec'),a=s&&s.querySelector(sel);if(!a)return;let t=a;while(t.parentElement!==s)t=t.parentElement;const out=[];for(let n=t.nextElementSibling;n;n=n.nextElementSibling)out.push(n);moSlide(out,dir*28)}
 const moOrder=v=>{const i=TABS.findIndex(t=>t[0]===v);return i<0?TABS.length:i};
 let moView=null;
-function moEnter(sec,v){const from=moView;moView=v;if(from==null||from===v)return;moSlide([...sec.children],moOrder(v)>moOrder(from)?26:-26)}
+function moEnter(sec,v){const from=moView;moView=v;if(from==null||from===v)return;/* the screen moves as one piece: far less work for the phone than moving every card */
+  if(MO.on())sec.animate([{translate:`${moOrder(v)>moOrder(from)?22:-22}px 0`},{translate:'0 0'}],{duration:220,easing:MO.ease})}
 
 /* ---------- rows glide, new rows settle ---------- */
 const MO_ROWS='.exc[id],.fdc[data-id],.exc.open .set,.exc.open .stp,.exc.open .feelrow';
@@ -71,5 +72,5 @@ moWrap('tick',(o,d,...a)=>{o(d,...a);if(!MO.on())return;const b=document.querySe
   const r=document.createElement('i');r.className='rip mo-ring';b.appendChild(r);setTimeout(()=>r.remove(),620)});
 /* the workout bar grows out of its chip and back */
 moWrap('dockToggle',(o,...a)=>{const el=()=>document.querySelector('#dock .dock,#dock .wchip'),b=el(),h0=b&&b.offsetHeight,c0=b&&b.className;o(...a);const n=el();if(!n||!MO.on())return;
-  if(b===n&&h0&&n.offsetHeight!==h0){n.style.overflow='hidden';const an=n.animate([{height:h0+'px'},{height:n.offsetHeight+'px'}],{duration:340,easing:MO.ios});an.onfinish=an.oncancel=()=>{n.style.overflow=''}}
+  if(b===n&&h0&&n.offsetHeight!==h0){n.style.overflow='hidden';const an=n.animate([{height:h0+'px'},{height:n.offsetHeight+'px'}],{duration:260,easing:MO.ios});an.onfinish=an.oncancel=()=>{n.style.overflow=''}}
   else if(c0!==n.className)n.animate([{opacity:0,translate:'0 14px',scale:.96},{opacity:1,translate:'0 0',scale:1}],{duration:300,easing:MO.ease})});

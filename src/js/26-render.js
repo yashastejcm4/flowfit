@@ -35,7 +35,7 @@ function applyTheme(){const t=S.ob||ui.obEnd?'dark':S.settings.theme; /* setup i
 function barColor(dark){const a=hexRgb(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||ACC_DEF),mix=(x,y,t)=>x.map((v,i)=>v*(1-t)+y[i]*t);
   return rgbHex((dark?mix(mix([9,9,10],[255,255,255],.044),a,.099):mix([248,250,242],a,.185)).map(Math.round))}
 function statusBar(){try{const SB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.StatusBar;if(!SB||!isNative())return;const t=S.ob||ui.obEnd?'dark':S.settings.theme,dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const c=S.ob||ui.obEnd?'#000000':ui.stk?'#030303':barColor(dark);
-  if(statusBar.c===c)return;statusBar.c=c;SB.setOverlaysWebView({overlay:false}).catch(()=>{});SB.setBackgroundColor({color:c}).catch(()=>{});SB.setStyle({style:dark||ui.stk?'DARK':'LIGHT'}).catch(()=>{});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}catch(e){}}
+  if(statusBar.c===c)return;statusBar.c=c;SB.setOverlaysWebView({overlay:false}).catch(()=>{});SB.setBackgroundColor({color:c}).catch(()=>{});SB.setStyle({style:dark||ui.stk?'DARK':'LIGHT'}).catch(()=>{});{const n=typeof NAT==='function'&&NAT();if(n&&n.bars)n.bars({light:!(dark||ui.stk)}).catch(()=>{})}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}catch(e){}}
 const TABS=[['library','dumbbell','Exercises'],['plan','layers','Plan'],['workout','home','Home'],['food','food','Food'],['progress','chart','Progress']];
 /* nav icons drawn for Flowfit: one stroke weight, rounded ends, no labels */
 /* ---------- Glass icons ----------

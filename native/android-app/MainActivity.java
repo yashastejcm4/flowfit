@@ -24,6 +24,7 @@ public class MainActivity extends BridgeActivity {
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); keepGo(i); }
     /* a widget button that opens the app with a job to do (e.g. "start") */
     private void keepGo(Intent i) { if (i != null && i.hasExtra("ff_go")) { FlowfitNative.launchGo = i.getStringExtra("ff_go"); i.removeExtra("ff_go"); } }
-    @Override public void onResume() { super.onResume(); FlowfitNative.inForeground = true; }
+    @Override public void onResume() { super.onResume(); FlowfitNative.inForeground = true; FlowfitNative.applyBars(this); }
+    @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has) FlowfitNative.applyBars(this); }
     @Override public void onPause() { FlowfitNative.inForeground = false; super.onPause(); }
 }

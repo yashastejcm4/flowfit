@@ -18,7 +18,7 @@ html:root:root:root .li.tap::before{content:"";position:absolute;inset:2px -10px
 html:root:root:root .li.tap:active::before{opacity:.055;transition-duration:.06s}
 .rip:not(.mo-ring){opacity:.10;animation-duration:.5s}
 /* ---- the sliding highlight ---- */
-.slid{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:999px;will-change:transform;transition:transform .36s var(--mo),width .36s var(--mo),height .36s var(--mo)}
+.slid{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:999px;will-change:transform;transition:transform .28s var(--mo),width .28s var(--mo),height .28s var(--mo)}
 html:root:root:root :is(.tabs3,.seg,.seg2,.range,.ob-seg,.mside,.week,.chips[role="tablist"]){position:relative;isolation:isolate}
 html:root:root:root :is(.tabs3,.seg,.seg2,.range,.ob-seg,.mside,.chips,.week,.navbar)>:not(.slid){position:relative;z-index:1}
 html:root:root:root:root:root:root:root .slid{background:var(--g-lit);box-shadow:var(--g-lit-e)}
@@ -39,12 +39,12 @@ html:root:root:root .vsec.enter{animation:none!important}
 .enter :is(.mr-bar,.fdg-t) i{transform-origin:0 50%;animation:moGrow .8s var(--mo) .06s backwards}@keyframes moGrow{from{transform:scaleX(0)}}
 .enter .fdg-arc{animation:moArc .95s var(--mo) .06s backwards}@keyframes moArc{from{stroke-dasharray:0 999}}
 /* ---- pop-ups ---- */
-#sheetRoot .sheet{animation:moRise .42s var(--mo-ios)!important}@keyframes moRise{from{transform:translateY(100%)}}
+#sheetRoot .sheet{animation:moRise .32s var(--mo-ios)!important}@keyframes moRise{from{transform:translateY(100%)}}
 #sheetRoot .shade{animation:fade .3s ease!important}
-#sheetRoot.closing .sheet{animation:sink .28s cubic-bezier(.4,0,.7,.2) forwards!important}
+#sheetRoot.closing .sheet{animation:sink .22s cubic-bezier(.4,0,.7,.2) forwards!important}
 #sheetRoot.closing .shade{animation:moOut .26s ease forwards!important}@keyframes moOut{to{opacity:0}}
 .exmenu{animation:moPop .26s var(--mo) both}@keyframes moPop{from{opacity:0;transform:scale(.9) translateY(6px)}}
-#shade{transition:opacity .28s ease!important}
+#shade{transition:opacity .2s ease!important;touch-action:none;transform:none!important}
 .toast{animation:moToast .36s var(--mo)!important}@keyframes moToast{from{opacity:0;transform:translateY(16px) scale(.97)}}
 .toast.bye{animation:moBye .2s ease forwards!important}@keyframes moBye{to{opacity:0;transform:translateY(8px) scale(.98)}}
 /* ---- small things ---- */

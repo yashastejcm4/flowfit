@@ -1,0 +1,14 @@
+/* ===== Speed and small fixes (22 Dec, second recording) ===== */
+/* live blur is the slowest thing on an Android phone while a page scrolls under it: in the app the bars are nearly solid glass instead */
+html.native:root:root:root:root:root:root #nav .navbar.nav6::before,html.native:root:root:root:root:root:root #dock .dock,html.native:root:root:root:root:root:root #dock .wchip,html.native:root:root:root:root:root:root .exmenu,html.native:root:root:root:root:root:root #toast .toast{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.native:root:root:root:root:root:root #nav .navbar.nav6::before{content:none}
+html.native:root:root:root:root:root:root #nav .navbar.nav6::after{background:rgba(22,22,24,.985)!important}
+html.native.lt:root:root:root:root:root:root #nav .navbar.nav6::after{background:rgba(249,250,245,.97)!important}
+/* the month row keeps its height, so the week doesn't jump when "Back to today" shows */
+.mon-r{height:20px}.mon-r .link{margin:-12px 0;min-height:44px}
+/* "Done today" sat behind the poster */
+.hero+.done-h{margin-top:98px}
+html.lt .hero:not(.lp)+.done-h{margin-top:66px}
+/* a new day's picture is already loaded: show it, no fade from black */
+.vsec:not(.enter) .hero-pic img{animation-duration:.12s}
+#dock .link.mid{align-self:center}
