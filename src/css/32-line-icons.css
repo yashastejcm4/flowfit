@@ -1,0 +1,8 @@
+/* Line marks: one thin, even line at every size */
+html:root svg.i:not(.f){stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html:root svg.i:not(.f)>*{vector-effect:non-scaling-stroke}
+html:root .check svg.i:not(.f){stroke-width:2}
+html:root .btn-primary svg.i:not(.f){stroke-width:1.8}
+.efb:disabled{opacity:.38;pointer-events:none}
+.exc-row .link,.es-ex .link{gap:4px}
+.bf-old{position:absolute!important;inset:0;z-index:2!important;pointer-events:none}

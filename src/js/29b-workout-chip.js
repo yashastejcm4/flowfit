@@ -37,4 +37,3 @@ function chgRun(){document.querySelectorAll('.wv[data-chg]').forEach(el=>{const 
 /* hide the floating coach bubble while the same words are visible in the exercise card */
 function bubSync(){const b=$('#wbub');if(!b)return;const n=[...document.querySelectorAll('.note')].find(x=>{const r=x.getBoundingClientRect();return r.height&&r.top>60&&r.bottom<innerHeight-150});b.classList.toggle('gone',!!n)}
 addEventListener('scroll',()=>requestAnimationFrame(bubSync),{passive:true});
-if(window.MutationObserver)new MutationObserver(()=>requestAnimationFrame(()=>{bubSync();if(document.querySelector('.wv[data-chg]'))chgRun()})).observe(document.documentElement,{childList:true,subtree:true});

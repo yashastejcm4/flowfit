@@ -30,12 +30,16 @@ function mdLite(t){const out=[];let ul=null;
 function nSets(n){return `${n} set${n===1?'':'s'}`}
 function dots(e){return ''}
 
+/* which set the minus button takes away, or -1 */
+function rmTarget(e){const c=ui.curSet[e.id];if(c!=null&&e.sets[c]&&e.sets[c].drop)return c;
+  let k=-1,open=-1;e.sets.forEach((x,j)=>{if(x.drop){if(!x.done)open=j}else if(!x.done)k=j});
+  return k>=0&&e.sets.filter(x=>!x.drop).length>1?k:open>=0?open:-1}
 function exCard(e,i){
   const all=e.sets.every(x=>x.done), dn=e.sets.filter(x=>x.done), open=isOpen(e)&&!e.skipped;
   const md=mainSets(dn), top=md.length?md.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a):null, nd=dn.length-md.length;
   const sub=e.skipped?'Skipped':all&&top?`${nSets(md.length)} · best ${fmtW(top.w)} ${U()} × ${top.r}${nd?` · ${nd} drop${nd>1?'s':''}`:''}`:dn.length?`${dn.length} of ${nSets(e.sets.length)} done · ${targetText(e)}`:`${e.later&&!all?'Later · ':''}${targetText(e)} · ${nSets(e.sets.length)}`;
   /* the top row is identical open or closed, so opening a card never moves its picture or name */
-  const dropLink=!open&&all&&!e.skipped&&S.active.lastDone===e.id?`<button class="link tap" style="flex:none" data-a="addDrop" data-i="${i}">+ Drop</button>`:'';
+  const dropLink=!open&&all&&!e.skipped&&S.active.lastDone===e.id?`<button class="link tap" style="flex:none" data-a="addDrop" data-i="${i}">${I('plus',15)} Drop</button>`:'';
   const head=`<div class="exc-row">${mediaThumb(e.name,'ext')}
       <button class="exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="${open}"><span class="exc-n">${esc(e.name)}</span><span class="exc-s tn">${all?`<span class="c-lime">${I('check',13)}</span> `:''}${esc(sub)}</span></button>
       ${e.skipped?`<button class="link tap" data-a="skip" data-i="${i}">Undo</button>`:dropLink}</div>`;
@@ -59,7 +63,7 @@ function exCard(e,i){
      ${j===nx&&(Math.abs(e.sug.w-x.w)>0.01||(e.sug.src==='ai'||e.sug.reps)&&e.sug.r!==x.r)?`<button class="sug ${e.sug.src==='ai'?'ai':e.sug.dir==='same'?'up':e.sug.dir} tap" data-a="useSug" data-i="${i}" aria-label="Use ${fmtW(e.sug.w)} ${U()} × ${e.sug.r||x.r} for the remaining sets">${tgMark(e.sug.dir==='same'?'hold':e.sug.dir,e.sug.src==='ai',`s:${e.id}:${e.sug.src}:${e.sug.w}:${e.sug.r}`,16)} ${fmtW(e.sug.w)}${e.sug.src==='ai'||e.sug.reps?` × ${e.sug.r}`:''}</button>`:x.done&&j===lastTick&&!e.sets.some(y=>y.drop&&!y.done)?`<button class="dropb tap" data-a="addDrop" data-i="${i}" aria-label="Add a drop set">Drop</button>`:'<span></span>'}
      <button class="check tap" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${x.done}" aria-label="Mark set ${j+1} done">${I('check',18)}</button></div>${x.done&&!x.feel&&ui.feel&&ui.feel.eid===e.id&&ui.feel.j===j?`<div class="feelrow" role="group" aria-label="How did set ${j+1} feel? Optional"><span>How did it feel?</span>${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,l])=>`<button class="tap" data-a="feel" data-i="${i}" data-j="${j}" data-v="${v}">${l}</button>`).join('')}</div>`:''}${x.drop?'</div>':''}`).join('')}</div>
    ${note}
-   <div class="ex-foot">${calm?'':`<button class="efb tap" data-a="addSet" data-i="${i}">${I('plus',16)}Set</button>${e.sets.length>1&&!e.sets.at(-1).done?`<button class="efb tap" data-a="rmSet" data-i="${i}">${I('minus',16)}Set</button>`:''}`}<span class="grow"></span>
+   <div class="ex-foot">${calm?'':(k=>{const dr=k>=0&&e.sets[k].drop;return `<button class="efb tap" data-a="rmSet" data-i="${i}" ${k<0?'disabled':''} aria-label="Remove ${dr?'drop set':'a set'}">${I('minus',16)}${dr?'Drop':'Set'}</button><button class="efb tap" data-a="addSet" data-i="${i}" aria-label="Add a set">${I('plus',16)}Set</button>`})(rmTarget(e))}<span class="grow"></span>
     <div class="exm-w"><button class="efb more tap" data-a="woMenu" data-i="${i}" aria-haspopup="menu" aria-expanded="${ui.woMenu===e.id}" aria-label="More for ${esc(e.name)}">${I('dots',18)}</button>
     ${ui.woMenu===e.id?`<div class="exmenu" role="menu">${e.sets.some(x=>x.done)?'':`<button class="tap" role="menuitem" data-a="openSwap" data-i="${i}"><span>Swap exercise</span>${I('repeat',18)}</button>`}${e.sets.some(x=>x.done)||!nextOpenAfter(i)?'':`<button class="tap" role="menuitem" data-a="later" data-i="${i}"><span>Do it later<small>Moves to the end</small></span>${I('clock',18)}</button>`}<button class="tap" role="menuitem" data-a="skip" data-i="${i}"><span>Skip exercise</span>${I('x',18)}</button></div>`:''}</div></div>
   </div></div></section>`;

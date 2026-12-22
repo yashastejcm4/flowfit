@@ -5,8 +5,6 @@
 .navbar,.navbar.nav6{border:1px solid var(--edge)!important}
 
 /* accent colour */
-.app-look{display:flex;align-items:center;gap:8px}
-.app-look .seg button{padding-left:10px!important;padding-right:10px!important;min-width:0}
 .acc-dot{width:34px;height:34px;border-radius:50%;border:0;padding:0;flex:none;outline:1px solid var(--edge);outline-offset:3px;transition:transform .12s var(--ease),background-color .25s var(--ease)}
 .acc-dot:active{transform:scale(.92)}
 .acc-body{display:flex;flex-direction:column;align-items:center;gap:var(--s4)}
@@ -22,7 +20,6 @@
 .acc-pre button[aria-pressed="true"] span{color:var(--fg)}
 .acc-pre button:active i{transform:scale(.92)}
 .acc-body .btn-block{width:100%}
-.app-look .acc-dot{width:28px;height:28px}
 
 /* speed: no live blur (slow on Android); solid scrims instead */
 #shade,#sheetRoot .shade,.navbar,.navbar.nav6,.reel-shade{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

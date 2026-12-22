@@ -32,8 +32,7 @@ html.lt:root:root:root{
   --g-lit:linear-gradient(180deg,#fff,#fafbf6);--g-lit-e:inset 0 1px 0 #fff,0 0 0 .5px rgba(34,40,14,.10),0 3px 8px -3px rgba(34,40,14,.26);
   --g-bar:rgba(250,251,246,.60);--g-bar-e:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.55),0 0 0 .5px rgba(34,40,14,.12);--g-bar-s:0 16px 34px -18px rgba(34,40,14,.42);
   --g-float:rgba(252,253,249,.98);--g-float-s:0 18px 40px -20px rgba(34,40,14,.50);
-  --g-sheet:linear-gradient(180deg,#fdfefb 0,#f1f3ec 150px);--g-shade:rgba(30,34,18,.34);
-  --bm-body-a:#cdd0c5;--bm-body-b:#b6b9ad;--bm-m0a:#c9ccc0;--bm-m0b:#adb0a3;
+  --g-sheet:linear-gradient(180deg,#fdfefb 0,#f1f3ec 150px);--g-shade:rgba(30,34,18,.34);--bm-m0a:#c9ccc0;
   --g-ph:linear-gradient(180deg,#e9ebe3,#e1e4da);
   --g-track:rgba(34,40,14,.10);--g-fill:#77796d;
   --g-sky:radial-gradient(210% 380px at 50% -90px,color-mix(in srgb,var(--accent) 27%,transparent) 0,color-mix(in srgb,var(--accent) 9%,transparent) 50%,transparent 100%),linear-gradient(180deg,#f8faf2 0,transparent 420px);
@@ -99,7 +98,6 @@ html:root:root:root:root:root:root .btn-primary:disabled{opacity:.4}
 html:root:root:root:root:root:root #main .stat .v,html:root:root:root:root:root:root #main .stat .v small{color:inherit}html:root:root:root:root:root:root #main .stat .v{color:var(--fg)}html:root:root:root:root:root:root #main .stat .v small{color:var(--muted)}
 html:root:root:root:root:root:root .badge.solid{background:var(--g-track)!important;box-shadow:none!important;color:var(--fg)!important}
 html:root:root:root:root:root:root .badge:not(.solid):not(.muted-b){background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important;font-weight:600}
-html:root:root:root:root:root:root .badge.muted-b{background:var(--g-track)!important;color:var(--fg)!important}
 html:root:root:root:root:root:root .why-pop{background:none!important;box-shadow:none!important;margin-top:-2px;padding:0 2px!important}
 html:root:root:root:root:root:root .pill.st-progressing{background:none!important;color:var(--muted)!important;padding-right:0;font-weight:400}
 html:root:root:root:root:root:root #main .set.cur:not(.done){box-shadow:inset 0 0 0 1.5px var(--accent-line)!important}

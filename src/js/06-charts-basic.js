@@ -20,12 +20,6 @@ function wave(vals,{focus=vals.length-1,tip='',area=false,h=110}={}){
    <path class="ln" d="${d}" pathLength="1"/></svg>
    <span class="knob" style="left:${fx}%;top:${fy}%"></span>${tip?`<span class="tip badge solid" style="left:${fx}%;top:${fy}%">${esc(tip)}</span>`:''}</div>`;
 }
-function caps(items){ // [{v,label,tip,on}]
-  const mx=Math.max(...items.map(x=>x.v),1), mn=Math.min(...items.map(x=>x.v));
-  return `<div class="caps">${items.map((x,i)=>{const pct=mx===mn?70:28+(x.v-mn)/(mx-mn)*72;
-    return `<div class="cap ${x.on?'on':''}" style="--i:${i}"><div class="track"><div class="fill" style="height:${pct}%"></div>${x.on&&x.tip?`<span class="tip badge">${esc(x.tip)}</span>`:''}</div><span class="lb">${esc(x.label)}</span></div>`}).join('')}</div>`;
-}
-
 const MSYN={db:'dumbbell',dumbbells:'dumbbell',bb:'barbell',flyes:'fly',flye:'fly',flys:'fly',flies:'fly',ohp:'overhead',pushdowns:'pushdown',pec:'chest',rdl:'romanian'};
 const MSTOP=new Set(['the','a','with','on','of','and','to','for','grip','medium','version']);
 

@@ -18,7 +18,6 @@
 @keyframes wbIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
 .wpump{align-self:stretch;background:var(--surface);border:1px solid var(--edge);border-radius:20px;padding:10px 12px;animation:wbIn .4s var(--out,cubic-bezier(.22,1,.36,1)) both}
 .wpump .feelbar{margin:0}
-.ai-tag .ai-lbl{display:none}
 @media (prefers-reduced-motion:reduce){.wchip,.wbub,.wpump,.wc-dot{animation:none}}
 
 /* dragged chip: lifts while held, sits on the side you dropped it */
@@ -80,9 +79,6 @@
 /* target mark: star → direction, in the accent colour */
 .tgm{display:inline-grid;place-items:center;width:var(--z);height:var(--z);flex:none;color:var(--accent-fg)}
 .tgm svg{width:100%;height:100%;overflow:visible}
-.tgm-p,.tgm-m{fill:currentColor;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
-.tgm-m{stroke-width:.6}
-.tgm.ai .tgm-m{animation:tgmTw 4.8s ease-in-out 1.4s infinite}
-@keyframes tgmTw{0%,82%,100%{transform:none;opacity:1}90%{transform:scale(.55) rotate(45deg);opacity:.7}}
-@media (prefers-reduced-motion:reduce){.tgm.ai .tgm-m{animation:none}}
+.tgm{position:relative}.tgm-p{fill:none;stroke:currentColor;stroke-width:1.9px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tgm .tgm-m{position:absolute;right:-3px;top:-3px;width:36%;height:36%;fill:currentColor}
 .sug .tgm{margin-right:2px}

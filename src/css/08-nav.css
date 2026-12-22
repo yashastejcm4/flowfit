@@ -23,5 +23,4 @@ body.drag-on .exlist .exr:active{opacity:1}
 .navbar.nav6 button:active .nvw{transform:scale(.94)}
 
 .card .badge,.card>.badge{align-self:flex-start;justify-self:start;width:auto!important;max-width:100%}
-.badge.muted-b{background:var(--surface-3);color:var(--muted)}
 

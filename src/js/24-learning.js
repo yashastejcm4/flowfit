@@ -178,9 +178,11 @@ function sheetLine(){
 }
 function setInc(name,v){incs()[stepKey(name)]=fromDisp(v);refreshDraft();closeSheet();render();buzz(15);toast(`${name}: goes up in ${v} ${U()} steps`)}
 function openSheet(name){
-  const was=!!ui.sheet; ui.sheet=name; const r=$('#sheetRoot'); r.classList.remove('closing');
+  const was=!!ui.sheet,prev=ui.sheet; ui.sheet=name; const r=$('#sheetRoot'); r.classList.remove('closing');
   if(!was){ovOpen();const old=$('#sheetRoot .sheet'),sd=$('#sheetRoot .shade');if(old){old.style.transform='';old.style.transition=''}if(sd){sd.style.opacity='';sd.style.transition=''}}
-  if(was){patch($('#sheetRoot .sheet'),SHEETS[name]())}else renderSheet();
+  if(was){const sh=$('#sheetRoot .sheet'),h0=sh.offsetHeight;patch(sh,SHEETS[name]());
+    /* one pop-up turning into another: a taller one keeps rising, the new content slides in */
+    if(prev!==name&&MO.on()){const up=sh.offsetHeight-h0;if(up>4)sh.animate([{translate:`0 ${up}px`},{translate:'0 0'}],{duration:380,easing:MO.ios});sh.querySelectorAll('.sheet-body').forEach(b=>moIn(b,24,0))}}else renderSheet();
   setTimeout(()=>{const f=$('#sheetRoot input:not([readonly]):not([type=hidden]), #sheetRoot textarea:not([readonly])');if(f&&['exercise','day','profile','restore'].includes(name))f.focus();if(name==='backup'){const b=$('#bkText');b&&b.select()}},80);
 }
 function renderSheet(){
@@ -194,6 +196,6 @@ function closeSheet(o){
   if(!ui.sheet) return; ui.sheet=null; ui.confirm=null;
   if(!(o&&o.fromPop)) ovClosed();
   const r=$('#sheetRoot'); r.classList.add('closing');
-  setTimeout(()=>{if(!ui.sheet){r.innerHTML='';r.classList.remove('closing')}},230);
+  setTimeout(()=>{if(!ui.sheet){r.innerHTML='';r.classList.remove('closing')}},285);
 }
 

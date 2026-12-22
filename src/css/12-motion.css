@@ -1,12 +1,10 @@
 /* ===== Motion v11: quick and satisfying. Entrances 160–260 ms, presses 80–140 ms, all ease-out, nothing bouncy ===== */
-:root{--out:cubic-bezier(.2,.9,.3,1);--quick:.16s}
+:root{--out:cubic-bezier(.2,.9,.3,1)}
 .tap{transform:none;transition:transform .14s var(--out),background-color .18s var(--out),color .16s,border-color .18s,opacity .16s}
 .tap:active{transform:scale(.965);transition-duration:.07s}
 button.li.tap:active,.navbar.nav6 button:active{transform:none}
 /* nav pill */
 .navbar.nav6{position:relative}
-.navbar.nav6 .nav-ind{position:absolute;left:0;top:0;border-radius:999px;background:var(--lime);pointer-events:none;z-index:0;transition:transform .26s var(--out),width .26s var(--out)}
-.navbar.nav6 .nav-ind.still{transition:none}
 .navbar.nav6 button{position:relative;z-index:1}
 .navbar.nav6 button[aria-current="page"] .nvw{background:transparent!important}
 .navbar.nav6 .nvi{transition:transform .14s var(--out),stroke-width .2s}
@@ -30,7 +28,7 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 .rc-list li{animation:up .22s var(--out) both}
 .name-ask{animation:up .22s var(--out)}
 .reel-vote button.on{animation:navPop .22s var(--out)}
-@media (prefers-reduced-motion:reduce){.navbar.nav6 .nav-ind{transition-duration:.12s}.rc-list li,.sum-d .sum-list,.feelrow,.name-ask{animation:none}}
+@media (prefers-reduced-motion:reduce){.rc-list li,.sum-d .sum-list,.feelrow,.name-ask{animation:none}}
 /* Exercises tab */
 #libList .lt>span,.addp-row .lt>span{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #libList .exlist+.flabel{margin-top:var(--s6)}

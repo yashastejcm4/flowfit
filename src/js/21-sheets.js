@@ -10,7 +10,7 @@ const SHEETS={
         <label class="es-f"><input class="tn" type="text" inputmode="decimal" data-num="dec" data-es="w" data-i="${i}" data-j="${j}" value="${fmtW(toDisp(x.w))}" aria-label="Weight"><span>${U()}</span></label><span class="es-x">×</span>
         <label class="es-f"><input class="tn" type="text" inputmode="numeric" data-num="int" data-es="r" data-i="${i}" data-j="${j}" value="${x.r}" aria-label="Reps"><span>reps</span></label>
         <button class="sq sm tap" data-a="esRm" data-i="${i}" data-j="${j}" aria-label="Remove set">${I('x',16)}</button></div>`).join('')}</div>
-      <button class="link tap" data-a="esAdd" data-i="${i}">+ Add set</button></section>`).join('')||'<p class="muted">No exercises left. Save to delete this workout, or close to keep it.</p>'}
+      <button class="link tap" data-a="esAdd" data-i="${i}">${I('plus',15)} Add set</button></section>`).join('')||'<p class="muted">No exercises left. Save to delete this workout, or close to keep it.</p>'}
      <button class="btn btn-primary btn-block tap" data-a="esSave">${I('check',18)} Save changes</button></div>`;
   },
   exmenu(){
@@ -33,6 +33,7 @@ const SHEETS={
      <span class="wk-bar" style="display:block"><i style="width:${t?Math.min(100,Math.round(d/t*100)):0}%"></i></span>
      <p class="muted" style="margin:0;line-height:1.5">${!t?'Not in your plan this week.':left?`${left} more set${left>1?'s':''} this week to hit the target.`:'Target hit for this week.'} ${ds==null?'Not trained yet.':ds===0?'Trained today.':`Last trained ${ds} day${ds>1?'s':''} ago.`}</p>
      ${Object.keys(ex).length?`<section class="grp flat">${Object.entries(ex).map(([n,k])=>`<button class="li tap" data-a="openLift" data-n="${esc(n)}"><div class="lt"><b>${esc(n)}</b></div><span class="lv tn">${k} set${k>1?'s':''}${I('chevR',16)}</span></button>`).join('')}</section>`:''}
+     ${(ps=>ps.length>1?`<h4 class="pt-h">Look closer</h4><div class="mts" style="--n:${ps.length===4?4:3}">${ps.map(([k,x])=>`<button class="mt tap" data-a="partSheet" data-p="${k}"><span class="mt-pic"><img src="${musPic(PART_PIC[k])}" alt=""></span><span class="mt-n">${x[0]}</span></button>`).join('')}</div>`:'')(Object.entries(PARTS).filter(([,x])=>x[1]===m))}
      ${c&&c.why?`<p class="faint sm" style="margin:0;line-height:1.5">Why ${t} sets: ${esc(c.why)}</p>`:`<p class="faint sm" style="margin:0;line-height:1.5">Muscles grow from enough hard sets each week. Most people do well with about 10–20 a week per muscle.</p>`}</div>`;
   },
   part(){
@@ -186,12 +187,10 @@ const SHEETS={
   media(){return mediaSheet()},
   credits(){const R=repCached();return sheetHead('App','Credits')+`<div class="sheet-body">
     <section class="grp">
+     ${LI('Body drawing','Muscle shapes from react-native-body-highlighter · MIT licence · © 2022 ELABBASSI Hicham · redrawn and shaded for Flowfit')}
      ${LI('RepDB','Main library: ~700 exercises with start and end pictures, steps and tips · Exercise data by RepDB (repdb.co) · '+(R?`${R.list.length} saved on this phone`:'downloads the first time you’re online'))}
      ${LI('free-exercise-db','873 exercises with start and end photos · public domain (Unlicense) · built into the app')}
      ${LI('wger','Extra exercises found online when the others don’t have it · wger.de · CC-BY-SA 4.0')}
-     ${LI('3D body','Rendered from Body Anatomy 3D Viewer by hpfrei (based on Z-Anatomy) · CC BY-SA 4.0 · our body images are shared under the same licence')}
-     ${LI('3D head','Infinite 3D Head Scan by Lee Perry-Smith (ir-ltd.net) · CC BY 3.0 · reshaped and rendered in grey')}
-     ${LI('Body map (backup)','Muscle shapes from react-native-body-highlighter · MIT licence · © 2022 ELABBASSI Hicham')}
      ${LI('YouTube','Reels are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
     </section>
     <label class="flabel" for="ytKeyIn">Your YouTube API key (optional)</label>

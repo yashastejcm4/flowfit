@@ -17,7 +17,7 @@ body.ob-on #floor,body.kb #floor{display:none}
 /* selected chips, day strip and tabs: a quiet light pill instead of lime */
 .chip[aria-selected="true"],.chip[aria-pressed="true"],.day.sel,.seg button[aria-pressed="true"],.tabs3 button[aria-selected="true"]{background:var(--fg)!important;background-image:none!important;color:var(--bg)!important;box-shadow:none!important}
 .day.sel *{color:var(--bg)!important}
-.avatar,.avatar-l{background:var(--surface-3)!important;color:var(--fg)!important;box-shadow:none!important}
+.avatar-l{background:var(--surface-3)!important;color:var(--fg)!important;box-shadow:none!important}
 /* exercise pictures: every tile looks the same, photo or not */
 .ex-ic:not(.thumb),.ex-ic.thumb.nopic{background:#e8eae3!important;color:#4d5048!important}
 .ex-row .ex-ic:not(.thumb){width:40px;height:40px}

@@ -14,7 +14,6 @@ const act={
   calMove(d){const [y,m]=ui.calMonth.split('-').map(Number);ui.calMonth=iso(new Date(y,m-1+(+d.d),1)).slice(0,7);renderSheet()},
   calPick(d){ui.sel=d.d;closeSheet();render()},
   dockToggle(){if(ui.sel!==todayISO()){ui.sel=todayISO();ui.dockOpen=false;render();window.scrollTo({top:0,behavior:'smooth'});return}setDock(!(ui.dockOpen||ui.finish))},
-  dockClose(){setDock(false)},
   heroEx(d){ui.homeList=true;if(d.id)ui.openEx=d.id;buzz(6);render();window.scrollTo(0,0)},
   heroBack(){ui.homeList=false;ui.openEx=null;render();window.scrollTo(0,0)},
   openChange(){ui.dockOpen=false;renderDock();openSheet('change')},
@@ -29,8 +28,8 @@ const act={
     S.sessions=S.sessions.filter(x=>x.id!==d.id);S.active={...r.a,sid:d.id};S.reopen=null;ev('reopen',S.active.dayName);Object.assign(ui,{finish:null,dockOpen:false,curSet:{},restEnd:0,sel:todayISO(),view:'workout'});try{history.replaceState(null,'','#workout')}catch(e){}wakeOn();buzz(15);render();toast('Workout reopened')},
   discard(){S.active=null;ui.curSet={};ui.feel=null;if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}ui.aiQ=[];ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();render();toast('Workout discarded')},
   saveWorkout(){const st0=streaks().cur;ui.curSet={};ui.feel=null;aiFlush();const snap=JSON.parse(JSON.stringify(S.active)),s=commit(S.active);if(s)setTimeout(()=>runRecoveryAI(s),1500);if(s)S.reopen={sid:s.id,date:s.date,a:snap};S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();buzz([30,60,30,60,60]);render();window.scrollTo({top:0,behavior:'smooth'});const grew=s&&streaks().cur>st0;if(grew)setTimeout(()=>openStreak({from:st0,finish:true}),420);if(s){const say=()=>toast(`Saved · ${sessSets(s)} sets${sessVol(s)>0?` · ${fmtVol(sessVol(s))} ${U()} lifted`:''}`,()=>act.reopen({id:s.id}));if(grew)ui.stkAfter=say;else say();if(coachReady()){if(online()){/* the recap is now built from your logs, no Coach call needed */if(aiMode())setTimeout(planAhead,4000)}else{pend('recap:'+s.id);if(aiMode())pend('ahead')}}}},
-  stepW(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];const v=stepFrom(e.name,r1(toDisp(s.w)),+d.d>0?1:-1);setW(e,c,fromDisp(v));bump('sw-'+e.id)},
-  stepR(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];if(s.pr==null&&!s.done)s.pr=s.r;s.r=clamp(s.r+(+d.d),1,100);if(!s.done)s.edited=true;propR(e,c);render();bump('sr-'+e.id)},
+  stepW(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];const v=stepFrom(e.name,r1(toDisp(s.w)),+d.d>0?1:-1);setW(e,c,fromDisp(v));bump('sw-'+e.id,+d.d)},
+  stepR(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];if(s.pr==null&&!s.done)s.pr=s.r;s.r=clamp(s.r+(+d.d),1,100);if(!s.done)s.edited=true;propR(e,c);render();bump('sr-'+e.id,+d.d)},
   pickSet(d){const e=S.active.exercises[d.i];ui.curSet[e.id]=+d.j;render()},
   tick(d){const a=S.active,e=a.exercises[d.i],s=e&&e.sets[d.j];if(!s)return;s.done=!s.done;if(!s.done)ev('untick',`${e.name} set ${+d.j+1}`);
     if(s.done){if(!a.started){a.ready=a.ready||'normal';a.started=Date.now();ui.sel=todayISO();ui.finish=null;wakeOn()}a.lastAt=Date.now();s.doneAt=Date.now();decFill(e,+d.j);if(!s.drop){if(!s.r0&&e.tg){s.r0=e.tg.r;if(e.tg.kind==='ai')s.r0src='ai'}recordSignals(e,+d.j);adjustNext(e,+d.j);decLog(e,+d.j);ui.feel={eid:e.id,j:+d.j};queueAiSet(e,+d.j)}
@@ -53,9 +52,13 @@ const act={
     const pe=planEx(e.name)||{reps:e.tg?e.tg.lo:10,repsHi:e.tg?e.tg.hi:12,sets:e.sets.length,muscle:e.muscle};const tg=targetFor({...pe,name:e.name});e.tg=tg;delete e.sug;delete e.tgApp;
     e.sets.forEach(x=>{x.w=tg.w;x.r=tg.r;delete x.r0;delete x.r0src;delete x.edited});ev('machine',`${e.name}: ${d.v||'usual'}`);buzz(10);render();
     closeSheet();toast(d.v?`${e.name}: machine ${d.v}. Targets use its own history`:`${e.name}: usual machine`)},
-  addSet(d){const e=S.active.exercises[d.i],l=e.sets[e.sets.length-1];e.sets.push({w:l.w,r:l.r,done:false});ui.curSet[e.id]=e.sets.length-1;render()},
+  addSet(d){const e=S.active.exercises[d.i],l=e.sets.filter(x=>!x.drop).at(-1)||e.sets.at(-1);e.sets.push({w:l.w,r:l.r,done:false});ui.curSet[e.id]=e.sets.length-1;render()},
   woMenu(d){const e=S.active.exercises[+d.i];if(!e)return;buzz(6);ui.woMenu=ui.woMenu===e.id?null:e.id;render()},
-  rmSet(d){const e=S.active.exercises[d.i];if(e.sets.length>1)e.sets.pop();delete ui.curSet[e.id];render()},
+  /* minus takes the drop set you picked; otherwise the last set still to do */
+  rmSet(d){const e=S.active.exercises[d.i],k=rmTarget(e);if(k<0)return;const x=e.sets[k];e.sets.splice(k,1);delete ui.curSet[e.id];buzz(8);
+    if(e.sug&&e.sug.from>=k){if(e.sug.from===k)delete e.sug;else e.sug.from--}
+    if(ui.feel&&ui.feel.eid===e.id){if(ui.feel.j===k)ui.feel=null;else if(ui.feel.j>k)ui.feel.j--}
+    render();if(x.drop&&x.done)toast('Drop set removed',()=>{const a=S.active;if(!a||!a.exercises.includes(e))return;e.sets.splice(k,0,x);render()})},
   skip(d){ui.woMenu=null;const e=S.active.exercises[d.i];e.skipped=!e.skipped;ev(e.skipped?'skip':'unskip',e.name);render()},
   restAdd(){if(ui.restEnd<=Date.now())return;ui.restEnd+=15000;ui.restTotal+=15000;renderDock()},
   restSkip(){ui.restEnd=0;if(S.active)S.active.restOver=Date.now();ev('rest-skip','');renderDock()},
@@ -165,27 +168,28 @@ const act={
   openSwap(d){ui.woMenu=null;ui.swapI=+d.i;ui.swapSel=null;if(guidesOn()&&!LIB)loadLib().then(()=>renderSheet()).catch(()=>{});openSheet('swap')},
   swapSel(d){ui.swapSel=d.n;buzz(6);renderSheet()},
   swapDo(d){doSwap(d.v==='plan')},
-  mapPick(d,el){if(ui.bmSwiped&&Date.now()-ui.bmSwiped<400)return;if(el&&el.tagName==='path'&&ui.view==='progress'&&ui.bmSel!==d.m){ui.bmSel=d.m;buzz(6);render();return}ui.mapSel=d.m;buzz(6);openSheet('muscle')},
-  bmSel(d){if(ui.bmSel===d.m&&!ui.bmPart&&ui.bmZoom===d.m)return;ui.bmPart=null;ui.bmSel=d.m;ui.bmZoom=d.m;buzz(6);render();const s=MSIDE[d.m];if(s&&b3Side(ui.b3f||0)!==s)requestAnimationFrame(()=>flipTo(s))},
-  bmPart(d){if(ui.bmSwiped&&Date.now()-ui.bmSwiped<400)return;const S=B3.vec&&b3Sub()[d.p];if(!S)return;
-    if(ui.bmPart===d.p){ui.mapPart=d.p;buzz(6);openSheet('part');return}ui.bmPart=d.p;ui.bmSel=S.g;ui.bmZoom=S.g;buzz(6);render()},
+  mapPick(d){ui.mapSel=d.m;buzz(6);openSheet('muscle')},
+  bmSel(d){if(ui.bmSel===d.m)return;ui.bmSel=d.m;buzz(6);const v=BODYSIDE[d.m],n=ui.bmSide||'front';
+    /* show the other side only when the picked muscle can't be seen from this one */
+    if(v&&v!==n&&(!BODYF[n].m[d.m]||d.m==='Back'||d.m==='Triceps'))bodyFade(v);else render()},
+  bodyTap(d,el,ev){if(ui.bmSwiped&&Date.now()-ui.bmSwiped<400)return;const r=el.getBoundingClientRect(),e=ev||window.event;if(!e||e.clientX==null)return;
+    const g=bodyAt(ui.bmSide||'front',(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);if(!g||!document.querySelector(`.mrow2[data-m="${g}"]`)||ui.bmSel===g)return;ui.bmSel=g;buzz(6);render()},
+  bmView(d){buzz(6);bodyTurn(d.s)},
   partSheet(d){ui.mapPart=d.p;buzz(6);openSheet('part')},
-  bmZoomOut(){ui.bmZoom=null;buzz(4);b3Focus()},
-  bmMode(d){if((ui.bmMode||'week')===d.v)return;ui.bmMode=d.v;ui.bmSel=null;ui.bmZoom=null;ui.bmPart=null;buzz(6);render()},
-  bmView(d){flipTo(d.s);buzz(6)},
+  bmMode(d){if((ui.bmMode||'week')===d.v)return;ui.bmMode=d.v;ui.bmSel=null;buzz(6);render()},
   openEx(d){const cur=isOpen({id:d.id});
     /* only the part under the top row moves: the old card's details fold away, the new card's details unfold */
     const prev=document.querySelector('#main .exc.open'), pb=prev&&prev.querySelector('.ex-body'), ghost=pb&&pb.cloneNode(true), pid=prev&&prev.id;
     ui.openEx=cur?'__none':d.id;ui.whyOpen=null;buzz(6);render();
-    const ease='cubic-bezier(.2,.9,.3,1)', reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ease=MO.ease, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(ghost&&!reduce){const pc=document.getElementById(pid);if(pc&&!pc.classList.contains('open')){ghost.classList.add('ex-ghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;pc.appendChild(ghost);
-      const h=ghost.getBoundingClientRect().height;ghost.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:160,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}}
+      const h=ghost.getBoundingClientRect().height;ghost.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:240,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}}
     if(!cur){const el=document.getElementById('ex-'+d.id),b=el&&el.querySelector('.ex-body');
       if(b&&!reduce){const h=b.getBoundingClientRect().height;b.style.overflow='hidden';
-        const an=b.animate([{height:'0px'},{height:h+'px'}],{duration:190,easing:ease});
-        const inn=b.firstElementChild;if(inn)inn.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:150,delay:0,easing:ease,fill:'backwards'});
+        const an=b.animate([{height:'0px'},{height:h+'px'}],{duration:320,easing:ease});
+        const inn=b.firstElementChild;if(inn)inn.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:260,delay:30,easing:ease,fill:'backwards'});
         an.onfinish=()=>{b.style.overflow=''}}
-      setTimeout(()=>{const e2=document.getElementById('ex-'+d.id);if(!e2)return;const r=e2.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)e2.scrollIntoView({behavior:'smooth',block:'start'})},reduce?60:200)}},
+      setTimeout(()=>{const e2=document.getElementById('ex-'+d.id);if(!e2)return;const r=e2.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)e2.scrollIntoView({behavior:'smooth',block:'start'})},reduce?60:330)}},
   toggleWhy(d){ui.whyOpen=ui.whyOpen===d.id?null:d.id;render()},
   openMedia(d){openMediaFor(d.n)},
   mTab(d,el){const v=d.v==='mus'?'mus':'how';if(ui.mTab===v)return;ui.mTab=v;buzz(6);const sh=el.closest('.sheet-body');if(!sh)return;
@@ -257,7 +261,7 @@ const act={
     setTimeout(()=>{if(ui.feel&&ui.feel.eid===e.id&&ui.feel.j===+d.j){ui.feel=null;renderDock()}},700);render()},
   useSug(d){const e=S.active.exercises[+d.i];if(!e||!e.sug)return;const g=e.sug;ev('used-suggestion',`${e.name}: ${fmtW(g.w)} × ${g.r||''} (${g.src||'app'})`);e.sets.forEach((x,k)=>{if(!x.done&&!x.drop){x.w=g.w;if(g.reps){x.r=g.r;x.r0=g.r}if(g.src==='ai'){x.r=g.r;x.r0=g.r;if(k===e.sets.findIndex(y=>!y.done&&!y.drop))x.rir=g.rir}}});delete e.sug;buzz(15);render();bump('sw-'+e.id)},
   whyTarget(d){const e=S.active&&S.active.exercises[+d.i];if(e&&e.tg&&e.tg.kind!=='new')runWhy(e)},
-  ptab(d){if(ui.ptab===d.v)return;ui.ptab=d.v;lastView=null;render();window.scrollTo(0,0)},
+  ptab(d){if(ui.ptab===d.v)return;ui.ptab=d.v;window.scrollTo(0,0);render();const s=VSEC.progress;if(s){s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');clearTimeout(render.t);render.t=setTimeout(()=>s.classList.remove('enter'),1300)}},
   prange(d){ui.range=d.v;render()},
   openLift(d){ui.progEx=d.n;buzz(6);openSheet('lift')},
   openReport(){openSheet('report')},

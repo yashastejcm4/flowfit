@@ -2,7 +2,7 @@
    4 · 8 · 12 · 16 · 24 · 32. Page sides 16. Between cards 12. Section title: 24 above, 12 below.
    Inside a card or list: 16 all round. List rows: 14 top and bottom, 16 sides, dividers inset to the text.
    Icons: 16 inline with small text, 20 in rows and buttons, 24 in the nav. Every tap target at least 44. */
-:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px}
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px}
 #app{padding-left:max(var(--s4),env(safe-area-inset-left,0px));padding-right:max(var(--s4),env(safe-area-inset-right,0px));padding-top:var(--s4)}
 #main{gap:var(--s3)}
 .sec{margin-top:var(--s3);min-height:28px}
@@ -23,5 +23,4 @@
 .mode-opts{gap:var(--s2)}
 .mode-opts button{min-height:76px;padding:var(--s3)}
 .sheet-body{gap:var(--s4)}
-.legend{gap:var(--s3)}
 html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40;pointer-events:none}

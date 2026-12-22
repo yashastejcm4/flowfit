@@ -4,16 +4,6 @@
 .fd-date{margin:2px 0 0;font-size:13px}
 .fd-card{display:block;width:100%;background:var(--surface);border:0;border-radius:22px;padding:var(--s4);color:var(--fg);font:inherit;text-align:left;margin-bottom:var(--s3);position:relative;overflow:hidden;animation:fdin .28s var(--ease)}
 @keyframes fdin{from{opacity:.4;transform:scale(.985)}to{opacity:1;transform:none}}
-.fd-tot{display:flex;gap:var(--s4);align-items:center}
-.fd-ring{flex:none}
-.fd-ring-bg{fill:none;stroke:var(--surface-3);stroke-width:9}
-.fd-ring-fg{fill:none;stroke:var(--accent);stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .6s var(--ease)}
-.fd-ring-n{fill:var(--fg);font-size:15px;font-weight:600;font-family:var(--font)}
-.fd-ring-s{fill:var(--muted);font-size:11px;font-family:var(--font)}
-.fd-bars{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
-.fd-bl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
-.fd-track{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden}
-.fd-track i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .6s var(--ease)}
 /* camera inside the card */
 .fd-cam{padding:0;aspect-ratio:1/1;background:#000}
 .fd-vid{width:100%;height:100%;object-fit:cover;display:block}
@@ -43,9 +33,6 @@
 .fd-photo{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;font-size:15px;margin-bottom:var(--s3)}
 .fd-quick{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-bottom:var(--s6)}
 .fd-quick .btn{display:flex;align-items:center;justify-content:center;gap:8px}
-.fd-item{align-items:center}
-.fd-p{font-size:13px;color:var(--accent-fg);white-space:nowrap;margin-left:auto}
-.fd-del{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--faint);display:grid;place-items:center;flex:none;margin-left:6px}
 .fd-empty{text-align:center;padding:var(--s4) var(--s3);line-height:1.5}
 @media (prefers-reduced-motion:reduce){.fd-card,.fd-reading span,.fd-wait{animation:none}}
 /* ===== Tab icons: a small, different motion for each when it becomes the current tab ===== */

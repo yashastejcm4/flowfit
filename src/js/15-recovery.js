@@ -112,6 +112,8 @@ const GROUPMUS={Chest:[['chest'],['frontDelt','triceps']],Back:[['lats','upperBa
 const PARTS={chest:['Chest','Chest'],frontDelt:['Front delts','Shoulders'],sideDelt:['Side delts','Shoulders'],rearDelt:['Rear delts','Shoulders'],biceps:['Biceps','Biceps'],forearms:['Forearms','Biceps'],triceps:['Triceps','Triceps'],
  traps:['Traps','Back'],lats:['Lats','Back'],upperBack:['Upper back','Back'],lowerBack:['Lower back','Back'],abs:['Abs','Core'],obliques:['Obliques','Core'],serratus:['Serratus','Core'],
  glutes:['Glutes','Legs'],quads:['Quads','Legs'],adductors:['Adductors','Legs'],hams:['Hamstrings','Legs'],calves:['Calves','Legs'],shins:['Shins','Legs']};
+/* the picture that shows each exact muscle */
+const PART_PIC={chest:'pectoralis_major',frontDelt:'anterior_deltoid',sideDelt:'lateral_deltoid',rearDelt:'posterior_deltoid',biceps:'biceps_brachii',forearms:'forearm_flexors',triceps:'triceps_brachii',traps:'trapezius',lats:'latissimus_dorsi',upperBack:'rhomboids',lowerBack:'erector_spinae',abs:'rectus_abdominis',obliques:'obliques',serratus:'serratus_anterior',glutes:'gluteus_maximus',quads:'quadriceps',adductors:'adductors',hams:'hamstrings',calves:'gastrocnemius',shins:'tibialis_anterior'};
 /* a few proven picks per muscle, for "try next" */
 const PART_PICKS={chest:['Bench Press','Incline Dumbbell Press','Cable Fly'],frontDelt:['Overhead Press','Front Raise','Incline Dumbbell Press'],sideDelt:['Lateral Raise','Cable Lateral Raise','Upright Row'],
  rearDelt:['Face Pull','Reverse Pec Deck','Rear Delt Row'],biceps:['Dumbbell Curl','Incline Dumbbell Curl','Hammer Curl'],forearms:['Hammer Curl','Wrist Curl','Farmer Carry'],triceps:['Triceps Pushdown','Overhead Triceps Extension','Close-Grip Bench Press'],
@@ -143,35 +145,25 @@ function muscleCard(){
   if(!used.length) return `<section class="card empty"><h3>Muscles</h3><p>Add exercises to your plan and each muscle shows here with how much it got this week.</p></section>`;
   const t=m=>volTarget(m)||0, ratio=m=>t(m)?done[m]/t(m):1;
   const order=mode==='week'?used.slice().sort((a,b)=>ratio(a)-ratio(b)):used.slice().sort((a,b)=>recLevel(b)-recLevel(a)||ratio(a)-ratio(b));
-  let sel=ui.bmSel&&used.includes(ui.bmSel)?ui.bmSel:order[0];
-  if(ui.b3f==null)ui.b3f=MSIDE[sel]==='back'?12:0;
-  const side=b3Side(ui.b3f);
-  const wk=m=>{const l=muscleLevel(m,done);return 'bmM'+l};
-  const rc=m=>{const l=recLevel(m);return l<0?'bmM0':l===0?'bmR0':l===1?'bmR1':'bmM3'};
-  const fill=g=>!used.includes(g)?'bmM0':mode==='week'?wk(g):rc(g);
-  const glowOn=g=>used.includes(g)&&(mode==='week'?muscleLevel(g,done)>=3:recLevel(g)===2);
-  const legend=mode==='week'?[['bmM0','Not yet'],['bmM1','Started'],['bmM2','Almost'],['bmM3','Done']]:[['bmR0','Recovering'],['bmR1','Almost'],['bmM3','Ready'],['bmM0','Not trained']];
-  const row=m=>{const tt=t(m),d=done[m]||0,pct=tt?Math.min(100,Math.round(d/tt*100)):0,l=mode==='week'?muscleLevel(m,done):recLevel(m);
-    const right=mode==='week'?`<span class="tn">${d}<span class="faint">/${tt}</span></span>`:`<span class="mr-dot r${l}"></span>`;
-    const bar=mode==='week'?`<span class="mr-bar"><i class="l${l}" style="width:${pct}%"></i></span>`:`<span class="mr-sub">${esc(recText(m))}</span>`;
-    return `<button class="mrow2 tap${m===sel?' on':''}" data-a="bmSel" data-m="${m}" aria-pressed="${m===sel}"><span class="mr-n">${m}</span>${right}${bar}</button>`};
+  const sel=ui.bmSel&&used.includes(ui.bmSel)?ui.bmSel:order[0];
+  /* the muscle lights up more as it gets its sets (or as it recovers) */
+  const soon=m=>{const r=recModel()[m],l=recLevel(m);if(l<0)return 'New';if(l===2)return 'Ready';const h=(r.readyAt-Date.now())/36e5;return h<1?'Soon':h<36?`${Math.round(h)} h`:`${Math.round(h/24)} days`};
+  const lit=m=>{const l=!used.includes(m)?0:mode==='week'?muscleLevel(m,done):recLevel(m)+1;return [0,.45,.72,1][l]||0};
+  const side=ui.bmSide||BODYSIDE[sel]||'front';ui.bmSide=side;
+  const row=m=>{const tt=t(m),d=done[m]||0,pct=tt?Math.min(100,Math.round(d/tt*100)):0,l=muscleLevel(m,done);
+    return `<button class="mrow2 tap${m===sel?' on':''}" data-a="bmSel" data-m="${m}" aria-pressed="${m===sel}"><span class="mr-n">${m}</span>${mode==='week'?`<span class="tn">${d}<span class="faint">/${tt}</span></span><span class="mr-bar"><i class="l${l}" style="width:${pct}%"></i></span>`:`<span class="mr-w"><span class="mr-dot r${recLevel(m)}"></span>${soon(m)}</span>`}</button>`};
   const tt=t(sel), d=done[sel]||0, left=Math.max(0,tt-d);
   const detail=mode==='week'
     ?`${!tt?'Not in your plan this week.':left?`<b>${left} more set${left>1?'s':''}</b> to hit this week’s target.`:'<b>Target hit</b> for this week.'} <span class="muted">${esc(lastText(sel))}</span>`
     :recDetail(sel);
-  const pl=ui.bmPart&&B3.vec&&b3Sub()[ui.bmPart]&&b3Sub()[ui.bmPart].g===sel&&b3Sub()[ui.bmPart].l!==sel?b3Sub()[ui.bmPart].l:'';
-  queueMicrotask(()=>b3Mount(fill,sel));
   return `<section class="card mcard">
    <div class="card-top"><h3>Muscles</h3><div class="seg2" role="tablist">${[['week','This week'],['rec','Recovery']].map(([k,l])=>`<button class="tap" role="tab" aria-selected="${mode===k}" data-a="bmMode" data-v="${k}">${l}</button>`).join('')}</div></div>
    <div class="mgrid">
-    <div class="mfig"><div class="mstage${B3.ready?' ok':''}">${B3.failed?bodyMap(fill,side==='back'?'back':'front',sel,glowOn):`<div class="b3clip"><div class="b3zoom" style="transform:${B3.zoomCur||'none'}"><div class="b3vec" role="img" aria-label="Body: swipe to turn, tap a muscle"></div><canvas id="b3cv" aria-hidden="true"></canvas></div></div><button class="b3out tap" data-a="bmZoomOut" aria-label="Show full body"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="b3blur" x="-10%" y="0" width="120%" height="100%"><feGaussianBlur id="b3blurG" stdDeviation="0 0"/></filter></svg><div class="b3load"></div>`}<div class="mfloor"></div></div>
-      <div class="mside" role="tablist">${[['front','Front'],['side','Side'],['back','Back']].map(([k,l])=>`<span class="tap${side===k?' on':''}" data-a="bmView" data-s="${k}" role="tab">${l}</span>`).join('')}</div></div>
+    <div class="mfig"><div class="mstage">${bodyFig(side,lit)}</div>
+     <div class="mside" role="tablist">${[['front','Front'],['back','Back']].map(([k,l])=>`<span class="tap${side===k?' on':''}" data-a="bmView" data-s="${k}" role="tab" aria-selected="${side===k}">${l}</span>`).join('')}</div></div>
     <div class="mrows">${order.map(row).join('')}</div>
    </div>
-   <div class="mdetail"><div class="md-t"><b class="md-n">${pl?esc(pl)+` <span class="md-g">${sel}</span>`:sel}</b>${mode==='week'&&tt?`<span class="tn muted">${d} of ${tt} sets</span>`:''}</div><p>${detail}</p>
-    ${pl||ui.bmPart&&b3Sub()[ui.bmPart]&&b3Sub()[ui.bmPart].g===sel?(()=>{const ps=partStats(ui.bmPart),top=ps.list.filter(o=>o.role==='main').slice(0,2).map(o=>esc(o.name));
-      return `${top.length?`<p class="md-by">Worked by ${top.join(', ')}${ps.list.length>top.length?` +${ps.list.length-top.length} more`:''}</p>`:''}<button class="link tap" data-a="partSheet" data-p="${ui.bmPart}">What trained your ${esc((PARTS[ui.bmPart]||[ui.bmPart])[0].toLowerCase())} ${I('chevR',14)}</button>`})()
-      :`<button class="link tap" data-a="mapPick" data-m="${sel}">Exercises this week ${I('chevR',14)}</button>`}</div>
-   <div class="mlegend">${legend.map(([id,l])=>`<span><i class="lgd ${id}"></i>${l}</span>`).join('')}</div>
+   <div class="mdetail"><div class="md-t"><b class="md-n">${sel}</b>${mode==='week'&&tt?`<span class="tn muted">${d} of ${tt} sets</span>`:''}</div><p>${detail}</p>
+    <button class="link tap" data-a="mapPick" data-m="${sel}">See ${sel.toLowerCase()} in detail ${I('chevR',14)}</button></div>
   </section>`;
 }

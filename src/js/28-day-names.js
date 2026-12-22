@@ -41,7 +41,7 @@ function render(){
   if(guidesOn()&&!render.mq){render.mq=true;setTimeout(()=>{render.mq=false;const names=[...new Set([...(S.active?S.active.exercises.map(e=>e.name):[]),...S.plan.flatMap(d=>d.exercises.map(e=>e.name))])].filter(n=>{const m=M()[mkey(n)];return !LIB||needsMatch(m)});if(names.length)ensureMatches(names)},400)}
   const V={library:viewLibrary,workout:viewWorkout,plan:viewPlan,food:viewFood,progress:viewProgress,profile:viewProfile};
   /* each tab keeps its own built screen. Switching tabs swaps the kept screen in and only updates what changed,
-     so pictures (exercise photos, the 3D body) never reload and nothing is rebuilt from scratch */
+     so pictures (exercise photos, muscles) never reload and nothing is rebuilt from scratch */
   const main=$('#main'), html=V[ui.view]();
   if(lastView===null){for(const k in VSEC)delete VSEC[k]}
   let sec=VSEC[ui.view];
@@ -50,8 +50,8 @@ function render(){
   else if((lastView!==ui.view||sec.parentNode!==main)&&sec._h!==html){patch(sec,html);sec._h=html}
   if(sec.parentNode!==main){
     main.replaceChildren(sec); sec.classList.remove('enter'); void sec.offsetWidth;
-    sec.classList.add('enter'); clearTimeout(render.t); render.t=setTimeout(()=>sec.classList.remove('enter'),1300);
-  } else if(lastView===ui.view&&sec._h!==html){patch(sec,html);sec._h=html}
+    sec.classList.add('enter'); slideSync(true); moEnter(sec,ui.view); clearTimeout(render.t); render.t=setTimeout(()=>sec.classList.remove('enter'),1300);
+  } else if(lastView===ui.view&&sec._h!==html){const m=moSnap(sec);patch(sec,html);sec._h=html;moPlay(sec,m)}
   lastView=ui.view;
   updateNav(); renderDock(); save(); if(ui.view==='library')libObserve();
   if(ui.sheet&&LIVE_SHEETS.includes(ui.sheet)){const sh=$('#sheetRoot .sheet');if(sh)patch(sh,SHEETS[ui.sheet]())}
@@ -71,7 +71,7 @@ function renderDock(){
 /* leave room for the whole bottom panel (rest timer, Coach note…) so the last exercise can always scroll above it */
 function padForDock(){heroFit();const el=$('#dock').firstElementChild, open=ui.view==='workout'&&(ui.dockOpen||!!ui.finish);
   let h=el?el.offsetHeight:0; if(open)h=Math.min(h,ui.dockPad||h); else ui.dockPad=h;
-  $('#app').style.paddingBottom=(el&&el.classList.contains('wdock')&&!open?h+130:h+130)+'px';
+  const pb=h+130+'px',ap=$('#app');if(ap.style.paddingBottom!==pb)ap.style.paddingBottom=pb;
   const fl=$('#floor'),nv=document.querySelector('.navbar');if(fl&&nv){const top=(!open&&el&&!el.classList.contains('wdock')&&el.getBoundingClientRect().height)?el.getBoundingClientRect().top:nv.getBoundingClientRect().top;fl.style.height=Math.max(0,innerHeight-top+22)+'px'}}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>padForDock());const watch=()=>{const el=$('#dock').firstElementChild;if(el&&el!==watch.el){if(watch.el)ro.unobserve(watch.el);ro.observe(el);watch.el=el}};new MutationObserver(watch).observe($('#dock'),{childList:true});watch()}
 

@@ -142,7 +142,5 @@ setInterval(()=>{
 
 if($('#splash'))playSplash();
 buildNav(); render();
-/* get the 3D body ready while the phone is idle, so Progress never shows an empty shape */
-setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>{try{b3Load()}catch(e){}},{timeout:2500})},900);
 addEventListener('resize',()=>requestAnimationFrame(()=>{padForDock();updateNav()}));
 if(!S.profile.train&&!S.profile.trainSkip)setTimeout(()=>act.setupOpen(),600);

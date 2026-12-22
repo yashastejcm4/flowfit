@@ -1,0 +1,58 @@
+/* ===== Motion (22 Dec 2026). Works with src/js/29d-motion.js =====
+   Press: quick down (80 ms), slow soft release (320 ms). Things that move: 280 to 380 ms. One curve, no bounce. */
+:root{--mo:cubic-bezier(.22,1,.36,1);--mo-ios:cubic-bezier(.32,.72,0,1)}
+/* ---- press ---- */
+html:root:root:root .tap,html:root:root:root :is(.btn,.chip,.day,.icon-round,.sq,.fdc,.xcard){transition:transform .32s var(--mo),background-color .24s ease,color .2s ease,opacity .2s ease,box-shadow .24s ease!important}
+html:root:root:root .tap:active{transform:scale(.955);transition-duration:.08s!important}
+/* only the thing under the finger reacts: a box never shrinks because something inside it was pressed */
+html:root:root:root :is(.card,.grp,.fdc,.xcard,.fd-card,.set,[data-a]):active:has(:is(button,a,[data-a],input):active){transform:none!important}
+html:root:root:root :is(.btn-block,.fdc,.xcard,.exc-main,.card.tap,.opt2,.fd-card.tap):active{transform:scale(.982);transition-duration:.08s!important}
+html:root:root:root :is(.icon-round,.sq,.check,.stp button,.mini-step button,.ytplay):active{transform:scale(.9);transition-duration:.08s!important}
+/* rows stay put and light up instead */
+html:root:root:root :is(.li,.mrow2,.addp-row).tap:active{transform:none}
+html:root:root:root :is(.bf,.set):active{transform:none}
+.mrow2{transition:background-color .26s ease,box-shadow .26s ease!important}
+.mcard .mdetail{animation:none!important}
+html:root:root:root .li.tap{position:relative}
+html:root:root:root .li.tap::before{content:"";position:absolute;inset:2px -10px;border-radius:14px;background:var(--fg);opacity:0;transition:opacity .35s ease;pointer-events:none}
+html:root:root:root .li.tap:active::before{opacity:.055;transition-duration:.06s}
+.rip:not(.mo-ring){opacity:.10;animation-duration:.5s}
+/* ---- the sliding highlight ---- */
+.slid{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:999px;will-change:transform;transition:transform .36s var(--mo),width .36s var(--mo),height .36s var(--mo)}
+html:root:root:root :is(.tabs3,.seg,.seg2,.range,.ob-seg,.mside,.week,.chips[role="tablist"]){position:relative;isolation:isolate}
+html:root:root:root :is(.tabs3,.seg,.seg2,.range,.ob-seg,.mside,.chips,.week,.navbar)>:not(.slid){position:relative;z-index:1}
+html:root:root:root:root:root:root:root .slid{background:var(--g-lit);box-shadow:var(--g-lit-e)}
+html:root:root:root:root:root:root:root .week>.slid{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+html:root:root:root:root:root:root:root:root :is(#main,#dock,#sheetRoot,#ob,#nav) :is(.z1.z2.z3.z4.z5,.tabs3,.seg,.seg2,.range,.ob-seg,.mside,.chips,.week):has(>.slid)>:is([aria-selected="true"],[aria-pressed="true"],.on,.day.sel){background:none!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root #nav .navbar.nav6:has(>.slid) button[aria-current="page"] .nvw{background:none!important;box-shadow:none!important}
+:is(.tabs3,.seg,.seg2,.range,.ob-seg,.mside)>*{transition:color .24s ease!important}
+/* nav icon: a small settle when it becomes the current one */
+html:root:root:root #nav .navbar.nav6 button .nvi{transition:transform .32s var(--mo),opacity .24s ease!important}
+html:root:root:root #nav .navbar.nav6 button:active .nvi{transform:scale(.86);transition-duration:.08s!important}
+/* ---- screens: moved from JS, so the old fade steps aside ---- */
+html:root:root:root .vsec.enter{animation:none!important}
+.xcard{animation:none}
+#libList.swap{animation:moSwap .3s var(--mo)}@keyframes moSwap{from{opacity:.2;transform:translateY(10px)}}
+.mpane.in{animation:none}
+/* bars and the ring fill up when their screen opens, and glide when a number changes */
+.mr-bar i,.fdg-t i,.prog i{transition:width .6s var(--mo)}
+.enter :is(.mr-bar,.fdg-t) i{transform-origin:0 50%;animation:moGrow .8s var(--mo) .06s backwards}@keyframes moGrow{from{transform:scaleX(0)}}
+.enter .fdg-arc{animation:moArc .95s var(--mo) .06s backwards}@keyframes moArc{from{stroke-dasharray:0 999}}
+/* ---- pop-ups ---- */
+#sheetRoot .sheet{animation:moRise .42s var(--mo-ios)!important}@keyframes moRise{from{transform:translateY(100%)}}
+#sheetRoot .shade{animation:fade .3s ease!important}
+#sheetRoot.closing .sheet{animation:sink .28s cubic-bezier(.4,0,.7,.2) forwards!important}
+#sheetRoot.closing .shade{animation:moOut .26s ease forwards!important}@keyframes moOut{to{opacity:0}}
+.exmenu{animation:moPop .26s var(--mo) both}@keyframes moPop{from{opacity:0;transform:scale(.9) translateY(6px)}}
+#shade{transition:opacity .28s ease!important}
+.toast{animation:moToast .36s var(--mo)!important}@keyframes moToast{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.toast.bye{animation:moBye .2s ease forwards!important}@keyframes moBye{to{opacity:0;transform:translateY(8px) scale(.98)}}
+/* ---- small things ---- */
+.sw::after{transition:transform .34s var(--mo),width .2s var(--mo)!important}
+.sw:active::after{width:28px}.sw[aria-checked="true"]:active::after{transform:translateX(18px)}
+.sw{transition:background-color .28s ease!important}
+.set.done .check,.set.done .check::after{animation:none!important}
+.mo-ring{position:absolute;inset:0;width:auto;height:auto;border-radius:50%;background:none;border:2px solid var(--accent);opacity:0;transform:none;animation:moRing .56s var(--mo)}@keyframes moRing{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.65)}}
+.check{overflow:visible!important}
+.bump,.set,.feelrow{animation:none!important}
+@media (prefers-reduced-motion:reduce){.slid,.tap,.btn,.sw,.sw::after,.mr-bar i,.fdg-t i{transition:none!important}#sheetRoot .sheet,#sheetRoot .shade,#sheetRoot.closing .sheet,.toast,.exmenu,.enter :is(.mr-bar,.fdg-t) i,.enter .fdg-arc,#libList.swap{animation-duration:.01s!important}}

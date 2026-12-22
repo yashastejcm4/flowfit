@@ -7,9 +7,6 @@
 .lead{margin:-4px 0 0;font-size:15px;color:var(--muted)}
 .lead b{font-weight:600}
 .c-danger{color:var(--danger)}
-.mline{display:grid;grid-template-columns:10px 92px 1fr;align-items:baseline;gap:var(--s2);font-size:13px}
-.mline .k{font-weight:600}
-.mline .v{color:var(--muted)}
 i.d{width:8px;height:8px;border-radius:50%;display:inline-block;align-self:center}
 i.d.ok{background:var(--accent)} i.d.warn{background:var(--c-yellow)} i.d.next{background:var(--fg)}
 .lifts .li.lift{gap:var(--s3)}

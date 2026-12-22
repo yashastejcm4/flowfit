@@ -1,5 +1,5 @@
 /* ---------- render ---------- */
-const isRip=n=>n.nodeType===1&&n.classList.contains('rip');
+const isRip=n=>n.nodeType===1&&(n.classList.contains('rip')||n.classList.contains('slid'));
 function updateNode(f,t){
   if(f.nodeType!==1){if(f.nodeValue!==t.nodeValue)f.nodeValue=t.nodeValue;return}
   for(const a of [...f.attributes]) if(!t.hasAttribute(a.name)) f.removeAttribute(a.name);
@@ -82,13 +82,7 @@ Object.assign(ICONS,{
  search:'<circle class="ic-b" cx="10.500" cy="10.500" r="7"/><path fill-rule="evenodd" d="M2.500 10.500a8 8 0 1 0 16 0 8 8 0 1 0-16 0zM4.800 10.500a5.700 5.700 0 1 0 11.400 0 5.700 5.700 0 1 0-11.400 0z"/><path d="M15.700 17.400a1.200 1.200 0 0 1 1.700-1.700l4.200 4.200a1.200 1.200 0 0 1-1.700 1.700z"/>'
 });
 function buildNav(){$('#nav').innerHTML=`<div class="navbar nav6">${TABS.map(([v,ic,l])=>`<button class="tap" data-a="nav" data-v="${v}" aria-label="${l}"><i class="nvw"><svg class="nvi" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${NAVI[v]}</svg></i></button>`).join('')}</div>`}
-function updateNav(){let on=null;document.querySelectorAll('.navbar button').forEach(b=>{if(b.dataset.v===ui.view){b.setAttribute('aria-current','page');on=b}else b.removeAttribute('aria-current')});
-  /* one lime pill slides between tabs instead of jumping */
-  const bar=document.querySelector('.navbar.nav6');if(!bar||!on)return;let ind=bar.querySelector('.nav-ind');
-  if(!ind){ind=document.createElement('i');ind.className='nav-ind';ind.setAttribute('aria-hidden','true');bar.prepend(ind);ind.classList.add('still')}
-  const w=on.querySelector('.nvw')||on;if(!w.offsetWidth)return;   /* layout positions, so a pressed (scaled) tab doesn't skew it */
-  ind.style.width=w.offsetWidth+'px';ind.style.height=w.offsetHeight+'px';ind.style.transform=`translate3d(${on.offsetLeft+(w===on?0:w.offsetLeft)}px,${on.offsetTop+(w===on?0:w.offsetTop)}px,0)`;
-  if(ind.classList.contains('still'))requestAnimationFrame(()=>requestAnimationFrame(()=>ind.classList.remove('still')))}
+function updateNav(){document.querySelectorAll('.navbar button').forEach(b=>{const on=b.dataset.v===ui.view;if(on!==b.hasAttribute('aria-current'))on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
 let lastView=null; const VSEC={};
 const LIVE_SHEETS=['settings','planset','coachset','dataset','lift','report','muscle'];
 
