@@ -1,5 +1,5 @@
 /* Runs the real server in Cloudflare's local runtime, with a stand-in for email and for Claude. */
-import { spawn, execFileSync } from 'node:child_process'; import http from 'node:http'; import { writeFileSync, rmSync, readFileSync } from 'node:fs'; import { randomBytes, createHash } from 'node:crypto';
+import { spawn } from 'node:child_process'; import http from 'node:http'; import { writeFileSync, rmSync, readFileSync } from 'node:fs'; import { randomBytes, createHash } from 'node:crypto';
 const dir = new URL('..', import.meta.url).pathname, keep = process.argv.includes('--keep');
 const mails = [], asked = []; let aiMode = 'ok', mailFail = false;
 const fake = http.createServer((q, r) => { let b = ''; q.on('data', c => b += c); q.on('end', () => { const j = b ? JSON.parse(b) : {};
@@ -14,7 +14,7 @@ await new Promise(r => fake.listen(8797, r));
 rmSync(dir + '.wrangler', { recursive: true, force: true });
 const vars = on => writeFileSync(dir + '.dev.vars', `PEPPER=${'p'.repeat(40)}\nOWNER_CODE=ABCD-EFGH-JKLM\nANTHROPIC_KEY=sk-ant-test\nAI_URL=http://127.0.0.1:8797\n` + (on ? 'MAIL_URL=http://127.0.0.1:8797/mail\nMAIL_SECRET=shh\n' : ''));
 const env = { ...process.env, NO_PROXY: '*', HTTPS_PROXY: '', HTTP_PROXY: '', https_proxy: '', http_proxy: '', WRANGLER_SEND_METRICS: 'false', CI: '1' };
-vars(true); execFileSync('npx', ['wrangler', 'd1', 'execute', 'flowfit', '--local', '--file', 'schema.sql', '--yes'], { cwd: dir, env, stdio: 'pipe' });
+vars(true);
 let srv; const U = 'http://127.0.0.1:8798';
 async function start() { srv = spawn('node', ['node_modules/wrangler/bin/wrangler.js', 'dev', '--local', '--port', '8798', '--ip', '127.0.0.1', '--show-interactive-dev-session=false'], { cwd: dir, env, stdio: 'pipe' }); let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d); for (let i = 0; i < 80; i++) { try { const r = await fetch(U); if (r.ok) return } catch (e) { } await new Promise(r => setTimeout(r, 400)) } console.log(log); process.exit(1) }
 const stop = () => new Promise(r => { srv.once('exit', r); srv.kill('SIGINT') });
@@ -22,7 +22,7 @@ await start(); if (process.argv.includes('--serve')) { console.log('serving'); a
 let ok = 0, bad = 0; const T = (n, c, x) => { c ? ok++ : (bad++, console.log('FAIL', n, x === undefined ? '' : JSON.stringify(x).slice(0, 300))) };
 let ipn = 1; const call = async (m, p, b, tok, h = {}) => { const r = await fetch(U + p, { method: m, headers: { ...(tok ? { authorization: 'Bearer ' + tok } : {}), ...(b && !(b instanceof Uint8Array) ? { 'content-type': 'application/json' } : {}), 'cf-connecting-ip': '10.0.0.' + ipn, ...h }, body: b ? (b instanceof Uint8Array ? b : JSON.stringify(b)) : undefined }); const t = r.headers.get('content-type') || ''; return { s: r.status, h: r.headers, ...(t.includes('json') ? await r.json() : { raw: new Uint8Array(await r.arrayBuffer()) }) } };
 const pw = t => createHash('sha256').update(t).digest('hex'), D = 'device-aaaa', D2 = 'device-bbbb';
-let r = await call('GET', '/'); T('ready', r.ready && r.mail && r.ai, r);
+let r = await call('GET', '/'); T('ready, and made its own tables', r.ready && r.mail && r.ai && r.owner, r); r = await fetch(U, { headers: { accept: 'text/html' } }).then(x => x.text()); T('page for people', r.includes('is ready') && !r.includes('ABCD') && !r.includes('sk-ant'));
 /* sign up */
 r = await call('POST', '/signup', { name: 'Yash', email: ' Yash@Gmail.com ', pw: pw('hunter22'), dev: D }); T('signup needs code', r.need === 'code' && !r.token, r); T('mail sent', mails.length === 1 && mails[0].to === 'yash@gmail.com' && /^\d{6}$/.test(mails[0].code));
 r = await call('POST', '/login', { email: 'yash@gmail.com', pw: pw('hunter22'), dev: D }); T('login before code asks for code', r.need === 'code', r);

@@ -2,6 +2,6 @@
   "name": "flowfit-server",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "wrangler dev --local", "deploy": "wrangler deploy", "test": "node test/run.mjs" },
+  "scripts": { "dev": "wrangler dev --local", "deploy": "wrangler deploy", "pack": "node pack.mjs", "test": "node test/run.mjs" },
   "devDependencies": { "wrangler": "^4.36.0" }
 }

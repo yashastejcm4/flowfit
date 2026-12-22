@@ -1,5 +1,6 @@
 /* Flowfit server: accounts, online backup, workout rows and AI. The Claude key lives here and nowhere else. */
 import { PLANS, GROUP, GROUP_NAME, CAP_USER, CAP_ALL, MODELS, PRICE, SAVE } from './plans.js';
+import { TABLES } from './tables.js';
 
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -42,7 +43,10 @@ async function limit(env, k, max, secs, add = 1) {
 /* one home or phone has millions of IPv6 addresses, so the first half counts as one */
 const ipOf = req => { const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!ip.includes(':')) return ip; const [a, b] = ip.split('::'), L = a ? a.split(':') : [], R = b ? b.split(':') : []; if (b !== undefined) while (L.length + R.length < 8) L.push('0'); return [...L, ...R].slice(0, 4).join(':') };
 /* Cloudflare's own fast counter: a flood from one address stops here and never reaches the database */
-const gate = async (g, k) => { if (!g) return; let ok = true; try { ok = (await g.limit({ key: k })).success } catch (e) { } if (!ok) no(429, 'slow', 'Too many tries. Wait a minute and try again.') };
+const seenBy = new Map();
+/* the same thing in memory, for a server that was set up in the browser without that counter */
+function memGate(k, max) { const t = now(); if (seenBy.size > 5000) seenBy.clear(); const x = seenBy.get(k); if (!x || x.t < t) { seenBy.set(k, { n: 1, t: t + 60000 }); return true } return ++x.n <= max }
+const gate = async (g, k, max) => { let ok = true; if (g) { try { ok = (await g.limit({ key: k })).success } catch (e) { } } else ok = memGate(max + k, max); if (!ok) no(429, 'slow', 'Too many tries. Wait a minute and try again.') };
 /* what the owner can change in the app */
 async function settings(env) { const r = await env.DB.prepare('SELECT k,v FROM settings').all(), o = Object.fromEntries(r.results.map(x => [x.k, x.v])); return { signups: o.signups !== 'off', cap: +o.cap || CAP_ALL } }
 /* only Plus is saved online. Free stays on the phone */
@@ -292,15 +296,34 @@ async function adminRows(url, env) {
   return json({ ok: true, rows: r.results.map(x => [x.who, ...JSON.parse(x.body)]), more: r.results.length === 1000 });
 }
 
+/* ---------- setup: makes its own tables, and says what is still missing ---------- */
+let made = null;
+const tables = env => made || (made = (async () => { try { await env.DB.prepare('SELECT 1 FROM settings LIMIT 1').first() } catch (e) { await env.DB.batch(TABLES.map(t => env.DB.prepare(t))) } })().catch(e => { made = null; throw e }));
+async function status(req, env) {
+  let db = false; if (env.DB && env.DB.prepare) try { await tables(env); db = true } catch (e) { console.log('db', e && e.message) }
+  const pep = !!env.PEPPER && String(env.PEPPER).length >= 20, own = !!env.OWNER_CODE && String(env.OWNER_CODE).trim().length >= 12, s = { ok: true, app: 'Flowfit', ready: db && pep, owner: own, mail: mailOn(env), ai: !!env.ANTHROPIC_KEY };
+  if (!(req.headers.get('accept') || '').includes('text/html')) return json(s);
+  const row = (on, name, yes, not, must) => `<li class="${on ? 'y' : must ? 'n' : 'o'}"><i>${on ? '✓' : must ? '!' : '–'}</i><div><b>${name}</b><span>${on ? yes : not}</span></div></li>`;
+  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Flowfit server</title><style>body{margin:0;background:#0b0b0c;color:#f2f2f2;font:16px/1.5 system-ui,sans-serif}main{max-width:460px;margin:0 auto;padding:48px 20px}h1{font-size:24px;margin:0 0 24px}ul{list-style:none;margin:0;padding:0}li{display:flex;gap:14px;padding:14px 0;border-top:1px solid #26262a}i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:#26262a}.y i{background:#dcf25b;color:#111}.n i{background:#ff8f7d;color:#111}span{display:block;color:#a5a5ab;font-size:14px}</style><main><h1>${s.ready ? 'Your Flowfit server is ready' : 'Almost there'}</h1><ul>${row(db, 'Database', 'Connected', 'Add a D1 binding named DB', 1)}${row(pep, 'PEPPER', 'Saved', 'Add this secret', 1)}${row(own, 'OWNER_CODE', 'Saved', 'Add this secret', 1)}${row(s.ai, 'Claude key', 'Saved', 'AI is off until you add ANTHROPIC_KEY')}${row(s.mail, 'Email codes', 'Set up', 'Off. Accounts work without a code')}</ul></main></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" } });
+}
+/* once a day: throw away old codes, counters and sign-ins. Runs with the first request of the day */
+async function tidy(env) { const t = now(); await env.DB.batch([env.DB.prepare('DELETE FROM codes WHERE expires<?').bind(t), env.DB.prepare('DELETE FROM hits WHERE expires<?').bind(t), env.DB.prepare('DELETE FROM sessions WHERE seen<?').bind(t - 200 * 864e5), env.DB.prepare('DELETE FROM users WHERE active=0 AND created<?').bind(t - 7 * 864e5)]) }
+let tidied = '';
+async function tidyDaily(env) {
+  const d = dayOf(); if (tidied === d) return; tidied = d;
+  try { const r = await env.DB.prepare("INSERT INTO settings(k,v) VALUES('tidied',?1) ON CONFLICT(k) DO UPDATE SET v=?1 WHERE v<>?1").bind(d).run(); if (r.meta.changes) await tidy(env) } catch (e) { console.log('tidy', e && e.message) }
+}
+
 const OPEN = { '/signup': signup, '/verify': verify, '/login': login, '/forgot': forgot, '/reset': reset };
 export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), p = url.pathname, m = req.method;
     try {
-      await gate(env.GATE_ALL, ipOf(req)); if (m === 'POST' && Object.hasOwn(OPEN, p)) await gate(env.GATE_OPEN, ipOf(req));
-      if (p === '/' && m === 'GET') return json({ ok: true, app: 'Flowfit', ready: !!(env.PEPPER && env.DB), mail: mailOn(env), ai: !!env.ANTHROPIC_KEY });
-      if (!env.PEPPER) no(503, 'setup', 'The server is not set up yet.');
+      await gate(env.GATE_ALL, ipOf(req), 300); if (m === 'POST' && Object.hasOwn(OPEN, p)) await gate(env.GATE_OPEN, ipOf(req), 30);
+      if (p === '/' && m === 'GET') return await status(req, env);
+      if (!env.PEPPER || !env.DB) no(503, 'setup', 'The server is not set up yet.');
+      await tables(env); ctx.waitUntil(tidyDaily(env));
       if (m === 'POST' && Object.hasOwn(OPEN, p)) return await OPEN[p](req, env);
       const u = await who(req, env), k = m + ' ' + p;
       switch (k) {
@@ -325,9 +348,5 @@ export default {
       if (e instanceof Err) return json({ ok: false, code: e.code, error: e.message }, e.status);
       console.log('error', p, e && e.stack || e); return json({ ok: false, code: 'server', error: 'Something went wrong. Try again in a minute.' }, 500);
     }
-  },
-  /* once a day: throw away old codes, counters and sign-ins */
-  async scheduled(ev, env) {
-    const t = now(); await env.DB.batch([env.DB.prepare('DELETE FROM codes WHERE expires<?').bind(t), env.DB.prepare('DELETE FROM hits WHERE expires<?').bind(t), env.DB.prepare('DELETE FROM sessions WHERE seen<?').bind(t - 200 * 864e5), env.DB.prepare('DELETE FROM users WHERE active=0 AND created<?').bind(t - 7 * 864e5)]);
   },
 };
