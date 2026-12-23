@@ -118,11 +118,12 @@ const act={
     if(d.m==='replace'){S.plan=days;S.override=null;ui.planDay=0}else{ui.planDay=S.plan.length;S.plan.push(...days)}planEdited();
     if(S.active&&!S.active.started) S.active=null;
     refreshDraft();closeSheet();ui.parsed=null;ui.importText='';ui.view='plan';try{history.replaceState(null,'','#plan')}catch(e){}
-    autoNameDays();if(S.ob){S.ob.own='import';obGo('tier');return}
+    autoNameDays();if(S.ob){S.ob.own='import';obTier();return}
     render();buzz([15,40,25]);toast(`Imported ${days.length} day${days.length>1?'s':''}`,()=>{S.plan=JSON.parse(snap);refreshDraft();render()});
   },
   
   editProfile(){openSheet('profile')},
+  openTour(){buzz(6);if(ui.sheet)closeSheet();tourOpen()},
   openTier(){buzz(6);ui.tierBack=ui.sheet==='account'?'openAccount':undefined;openSheet('tier')},
   pickTier(d){if(ACC.plan==='plus'||tierNow()===d.v)return;S.profile.tier=d.v;buzz(10);if(accOn()){ACC.wish=d.v;accSave();api('/profile',{body:{wish:d.v}}).then(j=>accTake(j.me)).catch(()=>{})}save();render();renderSheet()},
   saveProfile(){const n=$('#pName').value.trim(),h=parseInt($('#pH').value,10),a=parseInt($('#pA').value,10),err=$('#pErr');

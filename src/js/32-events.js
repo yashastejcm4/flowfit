@@ -147,5 +147,6 @@ setInterval(()=>{
 
 if($('#splash'))playSplash();
 restBack();buildNav(); render();
+if(!tourSeen()&&!(S.active&&S.active.started))tourOpen(true);
 addEventListener('resize',()=>requestAnimationFrame(()=>{padForDock();updateNav()}));
-if(!S.ob&&!S.profile.train&&!S.profile.trainSkip)setTimeout(()=>act.setupOpen(),600);
+if(!TOUR&&!S.ob&&!S.profile.train&&!S.profile.trainSkip)setTimeout(()=>act.setupOpen(),600);

@@ -79,6 +79,7 @@ function profSettings(sec){
    ${devOn()&&quotesOn()?LINK('quoteNext','Show the next quote','To check how they look'):''}
    ${LI('Exercise guides','Pictures and steps. Uses internet.',SWITCH('guidesToggle',guidesOn(),'Exercise guides'))}
    ${isNative()?remRow():''}
+   ${LINK('openTour','How Flowfit works','The short tutorial')}
    ${LINK('openCredits','Credits','Exercise libraries and licences')}
   </section>
 

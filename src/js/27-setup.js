@@ -59,8 +59,8 @@ function obGlow(){const o=S.ob;if(o.step==='about')return [((o.name||'').trim()|
   if(o.step==='code')return [.3,0];
   if(o.step==='goal')return [.3+(o.goal?.25:0)+(o.exp?.25:0)+(o.where?.2:0),0];
   if(o.step==='week')return [1,[0,.6,.8][o.wd.length]??1];return [1,1]}
-function obTop(){const o=S.ob,i=['about','goal','week','tier'].indexOf(o.step),back=o.step==='code'||i!==0&&!(i===1&&accOn());
-  return `<div class="ob-top">${back?`<button class="ob-ic tap" data-a="obBack" aria-label="Back">${I('chevL',22)}</button>`:'<span></span>'}${i>=0&&(o.mode||'new')==='new'?`<span class="ob-of tn">${i+1} of 4</span>`:''}</div>`}
+function obTop(){const o=S.ob,L=o.tour?['about','goal','week']:['about','goal','week','tier'],i=L.indexOf(o.step),back=o.step==='code'||i!==0&&!(i===1&&accOn());
+  return `<div class="ob-top">${back?`<button class="ob-ic tap" data-a="obBack" aria-label="Back">${I('chevL',22)}</button>`:'<span></span>'}${i>=0&&(o.mode||'new')==='new'?`<span class="ob-of tn">${i+1} of ${L.length}</span>`:''}</div>`}
 const obStp=(k,label,id,val,unit,us,typed)=>`<div class="ob-m"><div class="ob-mh"><span>${label}</span><div class="ob-seg" role="group" aria-label="${label} unit">${us.map(([u,l])=>`<button class="tap" aria-pressed="${unit===u}" data-a="${k==='kg'?'obWU':'obHU'}" data-v="${u}">${l}</button>`).join('')}</div></div>
   <div class="ob-st"><button class="tap" data-a="obStep" data-k="${k}" data-d="-1" aria-label="Less ${label.toLowerCase()}">${I('minus',20)}</button><input id="${id}" class="tn" value="${val}" aria-label="${label}" ${typed?'inputmode="decimal" data-num="dec" enterkeyhint="done"':'readonly tabindex="-1"'}><button class="tap" data-a="obStep" data-k="${k}" data-d="1" aria-label="More ${label.toLowerCase()}">${I('plus',20)}</button></div></div>`;
 const obPick=(k,label,list)=>`<div class="ob-q" id="obq-${k}">${label}</div><div class="ob-ch" role="group" aria-labelledby="obq-${k}">${list.map(([v,l])=>`<button class="tap" aria-pressed="${S.ob[k]===v}" data-a="obPick" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
@@ -133,6 +133,8 @@ function obRender(){const el=$('#ob');if(ui.obEnd)return false;if(!obActive()){i
   else{const nm=w.querySelector('.ob-dn'),before=nm&&nm.dataset.n;patch(w,obScreen());const nm2=w.querySelector('.ob-dn');if(nm2&&before!==nm2.dataset.n){nm2.classList.remove('swap');void nm2.offsetWidth;nm2.classList.add('swap')}}
   return true}
 function obGo(step,back){S.ob.step=step;ui.obQ='';obRender.back=!!back;if(!back)ovOpen();save();obRender()}
+/* Free or Plus was already picked at the end of the tutorial: no second question */
+const obTier=()=>S.ob.tour&&S.ob.tier?act.obFinish(!S.ob.own):obGo('tier');
 function obPrevStep(){const o=S.ob,st=o.step;buzz(6);
   if(st==='tier'){if(o.own==='built')return obGo('day',true);if(o.own)S.plan=[];o.own='';return obGo('week',true)}
   if(st==='code'){ui.obCode='';ui.obErr='';return obGo('about',true)}
@@ -183,13 +185,13 @@ const OB_ACT=({
         else if(md==='forgot'){j=await api('/forgot',{body:{email,dev}});o.code='reset';o.by=j.by;ui.obPw='';ui.obCode='';wait();return obGo('code')}
         else j=await api(md==='in'?'/login':'/signup',{body:{name:(o.name||'').trim(),email,dev,pw:await pwHash(ui.obPw,email)}});
         if(j.need==='code'){o.code='verify';o.by='mail';ui.obCode='';wait();return obGo('code')}
-        ui.obCode='';await signedIn(j);wait()}
+        ui.obCode='';await signedIn(j);if(md==='in'&&S.ob&&ACC.wish)S.ob.tier=ACC.wish;wait()}
       catch(e){if(e.code==='exists')o.mode='in';wait(e.message||'Something went wrong. Try again.')}
       return}
     if(st==='goal'){if(!o.goal||!o.exp||!o.where)return;if(!o.wd)o.wd=obDays0(o.exp);return obGo('week')}
-    if(st==='week'){if(o.wd.length){o.own='';obGo('tier')}return}
+    if(st==='week'){if(o.wd.length){o.own='';obTier()}return}
     if(st==='tier'){if(o.tier)act.obFinish(!o.own);return}
-    if((o.day||0)<S.plan.length-1){o.day=(o.day||0)+1;o.rename=false;return obGo('day')}o.own='built';obGo('tier')},
+    if((o.day||0)<S.plan.length-1){o.day=(o.day||0)+1;o.rename=false;return obGo('day')}o.own='built';obTier()},
   obMode(d){S.ob.mode=d.v;ui.obErr='';ui.obPw='';buzz(6);save();obRender();const w=$('#ob .ob-body');if(w&&MO.on())moIn(w,0,8,240)},
   obSee(){ui.obSee=!ui.obSee;obRender()},
   async obResend(){const o=S.ob;if(ui.obBusy)return;ui.obBusy=true;ui.obErr='';obRender();try{const email=o.email.trim().toLowerCase(),dev=myPhone();
