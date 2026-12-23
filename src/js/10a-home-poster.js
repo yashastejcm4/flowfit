@@ -18,8 +18,8 @@ const heroLtAll=()=>S.plan.filter(hasEx).every(d=>HERO_L.includes(heroPic(d.exer
 const heroLt=k=>document.documentElement.classList.contains('lt')&&HERO_L.includes(k)&&heroLtAll();
 /* the week's pictures are loaded and unpacked ahead, so changing the day shows them at once */
 const heroKept=new Map();
-function heroWarm(){for(const k of new Set([...S.plan.filter(hasEx).map(d=>heroPic(d.exercises)),'rest-day'])){const u=`img/hero/${k}${heroLt(k)?'-light':''}.webp`;if(heroKept.has(u))continue;const i=new Image();i.src=u;heroKept.set(u,i);if(i.decode)i.decode().catch(()=>heroKept.delete(u))}}
-const heroImg=k=>`<div class="hero-pic" aria-hidden="true"><img src="img/hero/${k}${heroLt(k)?'-light':''}.webp" alt="" decoding="async"></div>`;
+function heroWarm(){for(const k of new Set([...S.plan.filter(hasEx).map(d=>heroPic(d.exercises)),'rest-day'])){const u=`img/hero/${k}${heroLt(k)?'-light':''}.webp`;if(accNow()!==ACC_DEF)limeT(u);if(heroKept.has(u))continue;const i=new Image();i.src=u;heroKept.set(u,i);if(i.decode)i.decode().catch(()=>heroKept.delete(u))}}
+const heroImg=k=>`<div class="hero-pic" aria-hidden="true"><img src="${limeT(`img/hero/${k}${heroLt(k)?'-light':''}.webp`)}" alt="" decoding="async"></div>`;
 /* a new picture is unpacked away from the screen first and then fades in, so the phone never stops to do it */
 function heroShow(){const i=document.querySelector('#main .hero-pic img');if(!i)return;const s=i.getAttribute('src');if(i._s===s)return;i._s=s;
   i.style.opacity='0';const go=()=>{if(i._s!==s)return;i.style.opacity='';if(i.animate&&MO.on())i.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'})};i.decode?i.decode().then(go,go):go()}

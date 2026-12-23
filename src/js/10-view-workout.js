@@ -7,14 +7,14 @@ const meBtn=()=>{const on=ui.streakShow&&Date.now()<ui.streakShow.until;
 const topActs=(x='')=>`<div class="hello-acts">${x}${meBtn()}</div>`;
 /* ---------- views: workout ---------- */
 function curIdx(e){const c=ui.curSet[e.id];if(c!=null&&c<e.sets.length)return c;const u=e.sets.findIndex(s=>!s.done);return u<0?e.sets.length-1:u}
-const TG_W={up:'Go up',hold:'Same as last time',down:'Go lighter',new:'',coach:'',ai:''};
+const TG_W={up:'Go up',hold:'Same as last time',down:'Go lighter',new:'First time',coach:'',ai:''};
 /* reps compared with last time when the weight stays the same (0 if the weight changes or there is no last time) */
 function tgReps(e){const tg=e.tg,lp=tg&&tg.kind!=='new'&&lastPerf(e.name,todayISO());return lp&&Math.abs(lp.w-tg.w)<0.01&&lp.sets.length?tg.r-Math.max(...lp.sets.map(x=>x.r)):0}
-function tgWord(e){const k=e.tg.kind;if(k==='new'||k==='down')return TG_W[k];const n=tgReps(e);return n>0?`${n} more rep${n>1?'s':''}`:n<0&&k==='hold'?'Same weight':TG_W[k]}
+function tgWord(e){const k=e.tg.kind;if(k==='new'||k==='down')return TG_W[k];const n=tgReps(e);return n>0?isTime(e.name)?`${n} s longer`:`${n} more rep${n>1?'s':''}`:n<0&&k==='hold'?'Same weight':TG_W[k]}
 /* exercises done with your own weight need no number */
-const isBody=n=>{const m=mediaFor(n);return !!(m&&m.x&&m.x.eqc==='bodyweight')};
-const setText=(e,x)=>!x.done&&!x.drop&&!(x.w>0)?isBody(e.name)?`${x.r} reps`:`Pick a weight × ${x.r}`:`${fmtW(x.w)} ${U()} × ${x.r}`;
-function targetText(e){const tg=e.tg;if(!tg)return '';const reps=tg.lo===tg.hi?`${tg.lo}`:`${tg.lo}–${tg.hi}`;return tg.kind==='new'?`Find your weight · ${reps} reps`:`${fmtW(tg.w)} ${U()} × ${tg.r}`}
+const isBody=n=>{if(nameBody(n))return true;if(LOADED_RX.test(n||''))return false;const m=mediaFor(n);return !!(m&&m.x&&m.x.eqc==='bodyweight')};
+const setText=(e,x)=>!x.done&&!x.drop&&!(x.w>0)?isTime(e.name)||isBody(e.name)?setTxt(e.name,0,x.r):`Add a weight × ${x.r}`:setTxt(e.name,x.w,x.r);
+function targetText(e){const tg=e.tg;if(!tg)return '';const reps=tg.lo===tg.hi?`${tg.lo}`:`${tg.lo}–${tg.hi}`;return tg.w>0?setTxt(e.name,tg.w,tg.r):tg.kind==='new'?isTime(e.name)?`${reps} seconds`:isBody(e.name)?`${reps} reps`:`Pick your weight · ${reps} reps`:setTxt(e.name,0,tg.r)}
 function targetLine(e,i){
   const tg=e.tg; if(!tg) return '';
   const k='why:'+e.name, w=C().why&&C().why[e.name], wv=w&&w.date===todayISO()&&Math.abs(w.w-tg.w)<0.01&&w.r===tg.r, showWhy=ui.whyOpen===e.id;
@@ -39,16 +39,25 @@ function dots(e){return ''}
 function rmTarget(e){const c=ui.curSet[e.id];if(c!=null&&e.sets[c]&&e.sets[c].drop)return c;
   let k=-1,open=-1;e.sets.forEach((x,j)=>{if(x.drop){if(!x.done)open=j}else if(!x.done)k=j});
   return k>=0&&e.sets.filter(x=>!x.drop).length>1?k:open>=0?open:-1}
+/* a drop set takes weight off, so it needs weight to take off */
+const canDrop=e=>!isTime(e.name)&&(e.sets.filter(x=>x.done).at(-1)||{}).w>0;
+/* the three buttons after a set. The same row under an open set and under a finished exercise */
+const feelRow=(i,j,q)=>`<div class="feelrow" role="group" aria-label="How did that set feel? Optional"><span>${q}</span>${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,l])=>`<button class="tap" data-a="feel" data-i="${i}" data-j="${j}" data-v="${v}">${l}</button>`).join('')}</div>`;
+function closedAsk(e,i,all){if(!all||e.skipped)return '';const f=ui.feel;
+  if(f&&f.eid===e.id&&e.sets[f.j]&&e.sets[f.j].done&&!e.sets[f.j].feel)return `<div class="exc-ask">${feelRow(i,f.j,'How was the last set?')}</div>`;
+  const a=S.active,m=pumpAsk(a,e.muscle),at=x=>Math.max(0,...x.sets.map(y=>y.doneAt||0));
+  /* only right after it: once the next exercise is going, the question is gone */
+  return m===e.muscle&&!a.exercises.some(x=>x!==e&&at(x)>at(e))?`<div class="exc-ask"><div class="feelrow" role="group" aria-label="${pumpQ(m)}"><span>${pumpQ(m)}</span>${PUMP_L.map(([v,l])=>`<button class="tap" data-a="pump" data-m="${m}" data-v="${v}">${l}</button>`).join('')}</div></div>`:''}
 function exCard(e,i){
   const all=e.sets.every(x=>x.done), dn=e.sets.filter(x=>x.done), open=isOpen(e)&&!e.skipped;
   const md=mainSets(dn), top=md.length?md.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a):null, nd=dn.length-md.length;
-  const sub=e.skipped?'Skipped':all&&top?`${nSets(md.length)} · best ${fmtW(top.w)} ${U()} × ${top.r}${nd?` · ${nd} drop${nd>1?'s':''}`:''}`:dn.length?`${dn.length} of ${nSets(e.sets.length)} done · ${targetText(e)}`:`${e.later&&!all?'Later · ':''}${targetText(e)} · ${nSets(e.sets.length)}`;
+  const sub=e.skipped?'Skipped':all&&top?`${nSets(md.length)} · best ${setTxt(e.name,top.w,top.r)}${nd?` · ${nd} drop${nd>1?'s':''}`:''}`:dn.length?`${dn.length} of ${nSets(e.sets.length)} done · ${targetText(e)}`:`${e.later&&!all?'Later · ':''}${targetText(e)} · ${nSets(e.sets.length)}`;
   /* the top row is identical open or closed, so opening a card never moves its picture or name */
-  const dropLink=!open&&all&&!e.skipped&&S.active.lastDone===e.id?`<button class="link tap" style="flex:none" data-a="addDrop" data-i="${i}">${I('plus',15)} Drop</button>`:'';
+  const dropLink=!open&&all&&!e.skipped&&S.active.lastDone===e.id&&canDrop(e)?`<button class="link tap" style="flex:none" data-a="addDrop" data-i="${i}">${I('plus',15)} Drop</button>`:'';
   const head=`<div class="exc-row">${mediaThumb(e.name,'ext')}
       <button class="exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="${open}"><span class="exc-n">${esc(e.name)}</span><span class="exc-s tn">${all?`<span class="c-lime">${I('check',13)}</span> `:''}${esc(sub)}</span></button>
       ${e.skipped?`<button class="link tap" data-a="skip" data-i="${i}">Undo</button>`:dropLink}</div>`;
-  if(!open) return `<section class="card exc ${all?'done':''} ${e.skipped?'skipped':''}" id="ex-${e.id}">${head}</section>`;
+  if(!open) return `<section class="card exc ${all?'done':''} ${e.skipped?'skipped':''}" id="ex-${e.id}">${head}${closedAsk(e,i,all)}</section>`;
   const lp=lastPerf(e.name,todayISO()), c=curIdx(e), s=e.sets[c];
   const nx=e.sug?e.sets.findIndex((x,k)=>k>e.sug.from&&!x.done&&!x.drop):-1;
   let note='';
@@ -57,16 +66,17 @@ function exCard(e,i){
   else if(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000) note=`<div class="note ai"><span class="ai-tag" role="img" aria-label="${ui.coachSay.src==='app'?'App':'Coach'}">${aiMark(20,'idle',ui.coachSay.src==='app')}</span><span>${esc(ui.coachSay.text)}</span></div>`;
   const calm=!e.sets.some(x=>x.done)&&ui.curSet[e.id]==null&&!(S.active&&S.active.started&&ui.calmOff);
   return `<section class="card exc ex open ${all?'allDone':''}" id="ex-${e.id}">${head}<div class="ex-body"><div class="ex-in">
-   ${lp?`<div class="ex-last">Last time ${fmtW(lp.w)} ${U()} × ${(r=>r.length>4?r.slice(0,4).join(', ')+` +${r.length-4} more`:r.join(', '))(lp.sets.map(x=>x.r))}</div>`:''}
+   ${lp?`<div class="ex-last">Last time ${lp.w>0?`${fmtW(lp.w)} ${U()} × `:''}${(r=>r.length>4?r.slice(0,4).join(', ')+` +${r.length-4} more`:r.join(', '))(lp.sets.map(x=>x.r))}${isTime(e.name)?' s':lp.w>0?'':' reps'}</div>`:''}
+   ${e.setsWhy&&!e.sets.every(x=>x.done)?`<div class="ex-last">${esc(e.setsWhy)}</div>`:''}
    ${targetLine(e,i)}
-   ${calm?'':`<div class="steppers">
-    <div><div class="stp-l">Weight (${U()}) <button class="link plain tap stp-inc" data-a="openInc" data-i="${i}" data-n="${esc(e.name)}" aria-label="Weight jump for ${esc(e.name)}: ${stepFor(e.name)} ${U()}${!hasInc(e.name)&&learnedStep(e.name)?', learned from your logs':''}. Change">${stepFor(e.name)} ${U()} steps${e.machine?` · machine ${e.machine}`:''}</button></div><div class="stp" id="sw-${e.id}"><button class="tap" data-a="stepW" data-i="${i}" data-d="-1" aria-label="Less weight">${I('minus',18)}</button><input id="w-${e.id}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-num="dec" data-c="setW" data-i="${i}" value="${toDisp(s.w).toFixed(1)}" aria-label="Weight for set ${c+1}"><button class="tap" data-a="stepW" data-i="${i}" data-d="1" aria-label="More weight">${I('plus',18)}</button></div></div>
-    <div><div class="stp-l">Reps</div><div class="stp" id="sr-${e.id}"><button class="tap" data-a="stepR" data-i="${i}" data-d="-1" aria-label="Fewer reps">${I('minus',18)}</button><input id="r-${e.id}" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" data-num="int" data-c="setR" data-i="${i}" value="${s.r}" aria-label="Reps for set ${c+1}"><button class="tap" data-a="stepR" data-i="${i}" data-d="1" aria-label="More reps">${I('plus',18)}</button></div></div>
+   ${calm?'':`${s.done||c!==e.sets.findIndex(x=>!x.done)?`<div class="stp-for">Changing <b>${s.drop?'the drop set':'set '+(c+1-e.sets.slice(0,c).filter(y=>y.drop).length)}</b></div>`:''}<div class="steppers${isTime(e.name)&&!(s.w>0)?' one':''}">
+    ${isTime(e.name)&&!(s.w>0)?'':`<div><div class="stp-l">${isBody(e.name)?`Added ${U()}`:perHand(e.name)?`${U()==='kg'?'Kg':'Lb'} per hand`:`Weight (${U()})`} <button class="link plain tap stp-inc" data-a="openInc" data-i="${i}" data-n="${esc(e.name)}" aria-label="Weight jump for ${esc(e.name)}: ${stepFor(e.name)} ${U()}${!hasInc(e.name)&&learnedStep(e.name)?', learned from your logs':''}. Change">${stepFor(e.name)} ${U()} steps${e.machine?` · machine ${e.machine}`:''}</button></div><div class="stp" id="sw-${e.id}"><button class="tap" data-a="stepW" data-i="${i}" data-d="-1" aria-label="Less weight">${I('minus',18)}</button><input id="w-${e.id}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-num="dec" data-c="setW" data-i="${i}" value="${toDisp(s.w).toFixed(1)}" aria-label="Weight for set ${c+1}"><button class="tap" data-a="stepW" data-i="${i}" data-d="1" aria-label="More weight">${I('plus',18)}</button></div></div>`}
+    <div><div class="stp-l">${isTime(e.name)?'Seconds':'Reps'}</div><div class="stp" id="sr-${e.id}"><button class="tap" data-a="stepR" data-i="${i}" data-d="-1" aria-label="Fewer reps">${I('minus',18)}</button><input id="r-${e.id}" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" data-num="int" data-c="setR" data-i="${i}" value="${s.r}" aria-label="Reps for set ${c+1}"><button class="tap" data-a="stepR" data-i="${i}" data-d="1" aria-label="More reps">${I('plus',18)}</button></div></div>
    </div>`}
    <div class="sets">${(()=>{let k=-1;e.sets.forEach((y,q)=>{if(y.done)k=q});lastTick=k})(),''}${e.sets.map((x,j)=>`${x.drop?'<div class="dropw">':''}<div class="set ${j===c?'cur':''} ${x.done?'done':''}${x.drop?' drop':''}" data-a="pickSet" data-i="${i}" data-j="${j}">
-     <span class="n">${x.drop?'Drop':x.bonus?'Extra':'Set '+(j+1-e.sets.slice(0,j).filter(y=>y.drop).length)}</span><span class="w"><span class="wv"${!x.done&&x.chgAt&&Date.now()-x.chgAt<4000?` data-chg="${e.id}:${j}:${x.chgAt}"`:''}>${setText(e,x)}</span>${x.done?(x.feel&&!(j===lastTick&&!e.sets.some(y=>y.drop&&!y.done))?` <span class="feelt">${{easy:'Easy',good:'Good',hard:'Hard'}[x.feel]}</span>`:''):x.rir!=null&&(x.w>0||x.drop||isBody(e.name))?` <span class="rir ${x.rir===0?'fail':''}">${rirText(x.rir)}</span>`:''}</span>
-     ${j===nx&&(Math.abs(e.sug.w-x.w)>0.01||(e.sug.src==='ai'||e.sug.reps)&&e.sug.r!==x.r)?`<button class="sug ${e.sug.src==='ai'?'ai':e.sug.dir==='same'?'up':e.sug.dir} tap" data-a="useSug" data-i="${i}" aria-label="Use ${fmtW(e.sug.w)} ${U()} × ${e.sug.r||x.r} for the remaining sets">${tgMark(e.sug.dir==='same'?'hold':e.sug.dir,e.sug.src==='ai',`s:${e.id}:${e.sug.src}:${e.sug.w}:${e.sug.r}`,16)} ${fmtW(e.sug.w)}${e.sug.src==='ai'||e.sug.reps?` × ${e.sug.r}`:''}</button>`:x.done&&j===lastTick&&!e.sets.some(y=>y.drop&&!y.done)?`<button class="dropb tap" data-a="addDrop" data-i="${i}" aria-label="Add a drop set">Drop</button>`:'<span></span>'}
-     <button class="check tap" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${x.done}" aria-label="Mark set ${j+1} done">${I('check',18)}</button></div>${x.done&&!x.feel&&ui.feel&&ui.feel.eid===e.id&&ui.feel.j===j?`<div class="feelrow" role="group" aria-label="How did set ${j+1} feel? Optional"><span>How did it feel?</span>${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,l])=>`<button class="tap" data-a="feel" data-i="${i}" data-j="${j}" data-v="${v}">${l}</button>`).join('')}</div>`:''}${x.drop?'</div>':''}`).join('')}</div>
+     <span class="n">${x.drop?'Drop':x.bonus?'Extra':'Set '+(j+1-e.sets.slice(0,j).filter(y=>y.drop).length)}</span><span class="w"><span class="wv"${!x.done&&x.chgAt&&Date.now()-x.chgAt<4000?` data-chg="${e.id}:${j}:${x.chgAt}"`:''}>${setText(e,x)}</span>${x.done?(x.feel&&!(j===lastTick&&!e.sets.some(y=>y.drop&&!y.done))?` <span class="feelt">${{easy:'Easy',good:'Good',hard:'Hard'}[x.feel]}</span>`:''):x.rir!=null&&(x.w>0||x.drop||isBody(e.name))&&!isTime(e.name)?` <span class="rir ${x.rir===0?'fail':''}">${rirText(x.rir)}</span>`:''}</span>
+     ${j===nx&&(Math.abs(e.sug.w-x.w)>0.01||(e.sug.src==='ai'||e.sug.reps)&&e.sug.r!==x.r)?`<button class="sug ${e.sug.src==='ai'?'ai':e.sug.dir==='same'?'up':e.sug.dir} tap" data-a="useSug" data-i="${i}" aria-label="Use ${fmtW(e.sug.w)} ${U()} × ${e.sug.r||x.r} for the remaining sets">${tgMark(e.sug.dir==='same'?'hold':e.sug.dir,e.sug.src==='ai',`s:${e.id}:${e.sug.src}:${e.sug.w}:${e.sug.r}`,16)} ${e.sug.w>0?fmtW(e.sug.w)+(e.sug.src==='ai'||e.sug.reps?` × ${e.sug.r}`:''):setTxt(e.name,0,e.sug.r||x.r)}</button>`:x.done&&j===lastTick&&!e.sets.some(y=>y.drop&&!y.done)&&canDrop(e)?`<button class="dropb tap" data-a="addDrop" data-i="${i}" aria-label="Add a drop set">Drop</button>`:'<span></span>'}
+     <button class="check tap" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${x.done}" aria-label="Mark set ${j+1} done">${I('check',18)}</button></div>${x.done&&!x.feel&&ui.feel&&ui.feel.eid===e.id&&ui.feel.j===j?feelRow(i,j,'How did it feel?'):''}${x.drop?'</div>':''}`).join('')}</div>
    ${note}
    <div class="ex-foot">${calm?'<p class="calm-hint">Tap a set to change it.</p>':(k=>{const dr=k>=0&&e.sets[k].drop;return `<button class="efb tap" data-a="rmSet" data-i="${i}" ${k<0?'disabled':''} aria-label="Remove ${dr?'drop set':'a set'}">${I('minus',16)}${dr?'Drop':'Set'}</button><button class="efb tap" data-a="addSet" data-i="${i}" aria-label="Add a set">${I('plus',16)}Set</button>`})(rmTarget(e))}<span class="grow"></span>
     <div class="exm-w"><button class="efb more tap" data-a="woMenu" data-i="${i}" aria-haspopup="menu" aria-expanded="${ui.woMenu===e.id}" aria-label="More for ${esc(e.name)}">${I('dots',18)}</button>
@@ -83,7 +93,7 @@ function sessionCard(s){
     <div class="kv"><div class="k"><span>${I('dumbbell',14)}</span>Exercises</div><div class="v">${s.exercises.filter(e=>e.sets.some(x=>x.done!==false)).length}</div></div>
     <div class="kv"><div class="k"><span class="c-teal">${I('clock',14)}</span>Time</div><div class="v">${mins}<small> min</small></div></div></div>
    ${recapBlock(s)}
-   <details class="sum-d"><summary class="tap">All sets <span class="muted">· ${s.exercises.length} exercise${s.exercises.length===1?'':'s'}</span>${I('chevD',16)}</summary><ul class="sum-list">${s.exercises.map(e=>`<li><span style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}</span><span class="tn">${e.sets.map(x=>`${fmtW(x.w)}×${x.r}`).join('  ')}</span></li>`).join('')}</ul></details>
+   <details class="sum-d"><summary class="tap">All sets <span class="muted">· ${s.exercises.length} exercise${s.exercises.length===1?'':'s'}</span>${I('chevD',16)}</summary><ul class="sum-list">${s.exercises.map(e=>`<li><span style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}</span><span class="tn">${e.sets.map(x=>x.w>0?`${fmtW(x.w)}×${x.r}`:isTime(e.name)?`${x.r}s`:String(x.r)).join('  ')}${e.sets.some(x=>x.w>0)||isTime(e.name)?'':' reps'}</span></li>`).join('')}</ul></details>
    ${conf?`<div class="row"><button class="btn btn-sm tap" style="background:var(--danger);color:#fff" data-a="delSession" data-id="${s.id}">Delete workout</button><button class="btn btn-ghost btn-sm tap" data-a="cancelConfirm">Keep</button></div>`
         :`<div class="row spread"><div class="row" style="gap:16px"><button class="link tap" data-a="editSess" data-id="${s.id}">${I('pencil',15)} Edit</button>${S.reopen&&S.reopen.sid===s.id&&s.date===todayISO()?`<button class="link tap" data-a="reopen" data-id="${s.id}">Continue workout</button>`:''}</div><button class="link plain tap" data-a="askDel" data-id="${s.id}">Delete</button></div>`}
   </section>`;
@@ -104,14 +114,14 @@ function recapData(s){
     let dir='same',say='Same as last time';
     if(dw>0.01){dir='up';say=`${fmtW(dw)} ${u} more`}
     else if(dw<-0.01){dir='down';say=`${fmtW(-dw)} ${u} lighter`}
-    else if(dr>0){dir='up';say=pl()(dr,'more rep')}
-    else if(dr<0){dir='down';say=`${-dr} fewer rep${dr===-1?'':'s'}`}
+    else if(dr>0){dir='up';say=isTime(e.name)?`${dr} seconds longer`:pl()(dr,'more rep')}
+    else if(dr<0){dir='down';say=isTime(e.name)?`${-dr} seconds shorter`:`${-dr} fewer rep${dr===-1?'':'s'}`}
     else if(ds>0){dir='up';say=ds===1?'One extra set':`${ds} extra sets`}
     else if(ds<0){dir='down';say=ds===-1?'One set fewer':`${-ds} fewer sets`}
     return {e,t,pt,n:ms.length,pn:pm.length,dir,say}}).filter(Boolean);
   const cmp=rows.filter(r=>r.dir!=='new'),up=cmp.filter(r=>r.dir==='up').length,dn=cmp.filter(r=>r.dir==='down').length;
-  let head;
-  if(!cmp.length)head=prev?'Nothing to compare yet.':'This is your starting point. Next time you’ll see how you compare.';
+  let head;const fresh=!cmp.length;
+  if(fresh)head='First time on these, so this is your starting point. Next time you’ll see how you compare.';
   else if(up===cmp.length)head=cmp.length===1?'Better than last time.':rows.length>cmp.length?`Better than last time on all ${cmp.length} exercises you’ve done before.`:'Better than last time on every exercise.';
   else if(up)head=`Better than last time on ${up} of ${cmp.length} exercises.`;
   else if(dn===cmp.length)head='A lighter day than last time. That’s normal now and then.';
@@ -125,30 +135,34 @@ function recapData(s){
   let next='';const main=[...rows].sort((a,b)=>b.t.w-a.t.w)[0];
   if(main){const pe=S.plan.flatMap(d=>d.exercises).find(same(main.e.name)),hi=(pe&&(pe.repsHi||pe.reps))||12,last=mainSets(main.e.sets).at(-1);
     const nm=esc(main.e.name);
-    next=main.t.r>=hi?`Try ${fmtW(main.t.w+fromDisp(stepFor(main.e.name)))} ${U()} on ${nm}. You hit the top of your rep range.`
+    next=!(main.t.w>0)?`On ${nm}, aim for ${isTime(main.e.name)?`${main.t.r+5} seconds`:`${main.t.r+1} reps`}.`
+      :main.t.r>=hi?`Try ${fmtW(main.t.w+fromDisp(stepFor(main.e.name)))} ${U()} on ${nm}. You hit the top of your rep range.`
       :last&&last.r<main.t.r?`On ${nm}, get ${main.t.r} reps on your last set too (today ${last.r}).`
       :`On ${nm}, aim for ${main.t.r+1} reps at ${fmtW(main.t.w)} ${U()}.`}
-  return {prev:full?prev:null,rows,head,sets,mins,tot,next}}
+  return {prev:full?prev:null,rows,head,sets,mins,tot,next,fresh,missed:s.missed||[]}}
 function recapBlock(s){
   const R=recapData(s);if(!R.rows.length)return '';
   const ic={up:'↑',down:'↓',same:'=',new:'•'};
   const since=R.prev?`vs ${esc(R.prev.dayName||'last time')}, ${fmtD(R.prev.date)}`:'';
   return `<div class="fix recap2"><div class="row" style="gap:8px"><b>Recap</b>${since?`<span class="sm muted rc-since">${since}</span>`:''}</div>
     <p class="rc-head">${esc(R.head)}</p>
-    <ul class="rc-list">${R.rows.map(r=>`<li class="rc-${r.dir}"><span class="rc-ic" aria-hidden="true">${ic[r.dir]}</span><span class="rc-t"><b>${esc(r.e.name)}</b><span class="rc-s">${fmtW(r.t.w)} ${U()} × ${r.t.r}${r.pt?` <span class="muted">(last time ${fmtW(r.pt.w)} × ${r.pt.r})</span>`:''}</span><span class="rc-say">${esc(r.say)}</span></span></li>`).join('')}</ul>
+    <ul class="rc-list">${R.rows.map(r=>`<li class="rc-${r.dir}"><span class="rc-ic" aria-hidden="true">${ic[r.dir]}</span><span class="rc-t"><b>${esc(r.e.name)}</b><span class="rc-s">${setTxt(r.e.name,r.t.w,r.t.r)}${r.pt?` <span class="muted">(last time ${r.pt.w>0?`${fmtW(r.pt.w)} × ${r.pt.r}`:setTxt(r.e.name,0,r.pt.r)})</span>`:''}</span>${R.fresh?'':`<span class="rc-say">${esc(r.dir==='new'?'First time':r.say)}</span>`}</span></li>`).join('')}</ul>
+    ${R.missed.length?`<p class="sm muted">Not done: ${esc(R.missed.join(', '))}</p>`:''}
     <p class="sm muted">${nSets(R.sets)} in ${R.mins} min${R.tot?` · last time ${nSets(R.tot.sets)} in ${R.tot.mins} min`:''}</p>
     ${R.next?`<p class="rc-next"><b>Next time:</b> ${R.next}</p>`:''}</div>`;
 }
+/* a training day still to come (fixed days only; in order, any day can be one) */
+const planned=d=>schedFixed()&&d>=todayISO()&&S.plan.some(hasEx)&&!isRestWD(parseISO(d).getDay());
 function weekStrip(){
   const t=todayISO(), ws=weekStart(ui.sel);
-  return `<div class="week" id="week">${[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k),dt=parseISO(d),has=S.sessions.some(s=>s.date===d);
-    return `<button class="day tap ${d===ui.sel?'sel':''} ${d===t?'today':''} ${has?'done':''}" data-a="sel" data-d="${d}" aria-label="${fmtD(d)}${has?', workout done':''}" aria-pressed="${d===ui.sel}">${WD[dt.getDay()][0]+WD[dt.getDay()].slice(1).toLowerCase()}<b>${dt.getDate()}</b></button>`}).join('')}</div>`;
+  return `<div class="week" id="week">${[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k),dt=parseISO(d),has=S.sessions.some(s=>s.date===d),pl=!has&&planned(d);
+    return `<button class="day tap ${pl?'pl':''} ${d===ui.sel?'sel':''} ${d===t?'today':''} ${has?'done':''}" data-a="sel" data-d="${d}" aria-label="${fmtD(d)}${has?', workout done':pl?', training day':''}" aria-pressed="${d===ui.sel}">${WD[dt.getDay()][0]+WD[dt.getDay()].slice(1).toLowerCase()}<b>${dt.getDate()}</b></button>`}).join('')}</div>`;
 }
 function viewWorkout(){
   const t=todayISO(), sel=ui.sel, sd=parseISO(sel), hr=new Date().getHours();
   const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const first=(S.profile.name||'').trim().split(/\s+/)[0];
-  let h=`<header class="hello"><div class="who"><h1>${first?'Hi '+esc(first):greet}</h1></div>${topActs(`<button class="icon-round tap" data-a="openCal" aria-label="Open calendar">${I('calendar',21)}</button>`)}</header>
+  let h=`<header class="hello"><div class="who"><h1>${first?'Hi '+esc(first):greet}</h1></div>${topActs(`${coachReady()?`<button class="icon-round tap ask-c" data-a="openChat" aria-label="Ask the coach">${aiMark(22)}</button>`:''}<button class="icon-round tap" data-a="openCal" aria-label="Open calendar">${I('calendar',21)}</button>`)}</header>
    <div class="row spread mon-r"><span class="sm muted">${MONTHS[sd.getMonth()]} ${sd.getFullYear()}</span>${sel!==t?`<button class="link tap" data-a="sel" data-d="${t}">Back to today</button>`:''}</div>
    ${weekStrip()}`;
   if(!S.profile.name&&!S.nameAsked)h+=`<section class="card name-ask"><label for="homeName">What should we call you?</label><div class="row"><input id="homeName" class="field" maxlength="24" autocomplete="given-name" placeholder="Your name"><button class="btn btn-primary btn-sm tap" data-a="homeName">Save</button></div><button class="name-x tap" data-a="homeNameSkip" aria-label="Not now">${I('x',16)}</button></section>`;
@@ -163,6 +177,7 @@ function viewWorkout(){
     if(!a.started)h+=`<button class="link tap home-back" data-a="heroBack">${I('chevL',16)} Overview</button>`;
     h+=`<div class="sec"><h2>Today’s exercises</h2><span class="sm muted">${live.length} exercise${live.length===1?'':'s'}${a.exercises.length>live.length?` · ${a.exercises.length-live.length} skipped`:''}</span></div>`;
     h+=a.exercises.map(exCard).join('');
+    h+=`<button class="btn btn-ghost btn-block tap add-ex" data-a="openAddToday">${I('plus',20)} Add exercise</button>`;
     }
     /* every set ticked: finish right here, one tap */
     if(a.started&&live.length&&live.every(e=>e.sets.every(x=>x.done))){const n=a.exercises.reduce((t,e)=>t+e.sets.filter(x=>x.done).length,0);
@@ -175,7 +190,8 @@ function viewWorkout(){
     else if(sel>t){const pj=projectDay(sel),nd=pj&&S.plan.find(d=>d.id===(pj.rest?pj.nextId:pj.id)),wd=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][sd.getDay()];
       if(!nd)h+=`<section class="card empty"><span class="badge">Planned</span><h3>Nothing planned</h3><p>Add exercises to your plan to see what comes next.</p></section>`;
       else if(pj.rest)h+=heroPlain('rest-day','Rest day',`Next up: ${esc(nd.name)}`,quoteRest(sel));
-      else h+=heroPlain(heroPic(nd.exercises),esc(nd.name),`Planned for ${wd}`,heroRows(nd.exercises,false))}
+      else h+=heroPlain(heroPic(nd.exercises),esc(nd.name),schedFixed()?`Planned for ${wd}`:'Up next, if you train every day',heroRows(nd.exercises,false))}
+    else if(S.plan.some(hasEx)&&restToday()) h+=restHome();
     else if(S.plan.length) h+=`<section class="card empty"><span class="badge">Nothing to train</span><h3>Your days have no exercises yet</h3><p>Add exercises to at least one day and today’s workout will show up here.</p><div><button class="btn btn-primary btn-sm tap" data-a="nav" data-v="plan">Open plan</button></div></section>`;
   }
   return h;
@@ -209,18 +225,18 @@ function leftText(a){const open=a.exercises.filter(e=>!e.skipped&&e.sets.some(x=
   const sec=open.reduce((t,e)=>t+e.sets.filter(x=>!x.done).length*((e.rest||S.settings.rest||90)+40),0),m=secMins(sec);
   return `${open.length} left · ~${m} min`}
 function chipDock(a,resting){
-  const C=2*Math.PI*11,frac=resting?(ui.restEnd-Date.now())/ui.restTotal:0,pump=pumpBar(a);
+  const C=2*Math.PI*11,frac=resting?(ui.restEnd-Date.now())/ui.restTotal:0;
   const face=resting
     ?`<svg class="wc-ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" class="bg"/><circle cx="14" cy="14" r="11" class="fg" data-tick="ring" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 14 14)"/></svg><span class="wc-t"><b data-tick="rest">${mmss(ui.restEnd-Date.now())}</b><small>Rest</small></span>`
     :`<i class="wc-dot" aria-hidden="true"></i><span class="wc-t"><b class="acc" data-tick="el">${mmss(wElapsed(a))}</b><small>${a.pausedAt?'Paused':a.started?leftText(a):esc(a.dayName)}</small></span>`;
   const P=chipPos(),pos=P?` free ${P.side==='l'?'side-l':'side-r'} ${P.low?'low':'high'}" style="${P.low?`bottom:${P.b}px`:`top:${P.t}px`}`:'';
-  return `<div class="wdock${pos}">${pump?`<div class="wpump">${pump}</div>`:''}${chipSay()}
+  return `<div class="wdock${pos}">${chipSay()}
    <button class="wchip tap${resting?' resting':''}${a.pausedAt?' paused':''}" id="wchip" data-a="chipTap" aria-label="${resting?'Resting. ':''}Show workout details. Drag to move">${face}</button></div>`}
 /* where you dragged the chip: a side and a height (as a share of the screen), kept between workouts */
 function chipPos(){const p=S.settings&&S.settings.chipPos;if(!p)return null;const H=innerHeight,half=28,cy=Math.max(130,Math.min(H-150,p.y*H));
   const low=cy>H/2;return {side:p.side,low,t:Math.round(cy-half),b:Math.round(H-cy-half)}}
 
-const READY={fresh:['Fresh','Go for the top of your rep ranges'],normal:['Normal','Train as planned'],tired:['Tired','5% lighter, one less set on accessories']};
+const READY={fresh:['Fresh','Go for the top of your rep ranges'],normal:['Normal','Train as planned'],tired:['Tired','5% lighter, one less set on small exercises']};
 /* today already has a finished workout and this one hasn't been started */
 const extraDraft=()=>!!S.active&&!S.active.started&&S.sessions.some(s=>s.date===todayISO());
 function dockWorkout(){
@@ -236,11 +252,11 @@ function dockWorkout(){
   if(ui.finish==='ready'){const c=chk(), sl=soreList(a);
     const row=(k,label,opts,m)=>`<div class="chk-row"><span>${esc(label)}</span><div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([v,l])=>`<button class="tap" aria-pressed="${(m?(c.sore[m]||'fresh'):c[k])===v}" data-a="chkPick" data-k="${k}" data-v="${v}"${m?` data-m="${m}"`:''}>${l}</button>`).join('')}</div></div>`;
     more=`<div><b style="font-size:15px">Before we start</b><div class="sm muted" style="margin-top:2px">Change anything that’s off. Targets adjust.</div></div>
-     <div class="chk">${row('sleep','Sleep',[['bad','Bad'],['ok','OK'],['good','Good']])}${row('energy','Energy',[['low','Low'],['ok','OK'],['high','High']])}${sl.map(m=>row('sore',m+' sore?',[['fresh','No'],['abit','Some'],['sore','Very']],m)).join('')}${row('joint','Joint pain',[['no','No'],['yes','Yes']])}</div>
+     <div class="chk">${row('sleep','Sleep',[['bad','Bad'],['ok','OK'],['good','Good']])}${row('energy','Energy',[['low','Low'],['ok','OK'],['high','High']])}${sl.length?`<div class="chk-sore"><span>Anything sore?<small>Tap once for a bit, twice for very</small></span><div class="mchips">${sl.map(m=>{const v=c.sore[m]||'fresh';return `<button class="chip tap sr-${v}" aria-pressed="${v!=='fresh'}" data-a="chkPick" data-k="sore" data-m="${m}" data-v="${{fresh:'abit',abit:'sore',sore:'fresh'}[v]}">${m}${v==='abit'?' · a bit':v==='sore'?' · very':''}</button>`}).join('')}</div></div>`:''}${row('joint','Joint pain',[['no','No'],['yes','Yes']])}</div>
      <div class="sm muted">${esc(chkSummary(c,a))}</div>
      <button class="btn btn-primary btn-block tap" data-a="start" data-r="auto">Start workout ${I('chevR',18)}</button>
      <button class="link plain tap mid" data-a="keepGoing">Not yet</button>`}
-  else if(ui.finish==='confirm') more=`<div class="sm muted">${dn} of ${total} sets logged</div>${dn?'':'<p class="err">Log at least one set to save this workout.</p>'}
+  else if(ui.finish==='confirm') more=`<div class="sm muted">${dn} of ${total} sets done${(L=>L.length?`. Not done yet: ${esc(L.length>3?L.slice(0,2).join(', ')+` and ${L.length-2} more`:L.join(', '))}`:'')(live.filter(e=>!e.sets.some(x=>x.done)).map(e=>e.name))}</div>${dn?'':'<p class="err">Log at least one set to save this workout.</p>'}
      <button class="btn btn-primary btn-block tap" data-a="saveWorkout" ${dn?'':'disabled'}>${I('check',18)} Save workout</button>
      <div class="row spread"><button class="link plain tap" data-a="keepGoing">Keep going</button><button class="link danger tap" data-a="askDiscard">Discard</button></div>`;
   else if(ui.finish==='discard') more=`<p class="err">Discard this workout? ${dn} logged set${dn===1?'':'s'} will be lost.</p><div class="row"><button class="btn btn-sm grow tap" style="background:var(--danger);color:#fff" data-a="discard">Discard</button><button class="btn btn-ghost btn-sm grow tap" data-a="keepGoing">Keep going</button></div>`;

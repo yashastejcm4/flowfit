@@ -21,12 +21,18 @@ const OBX={
 const OB_SPLIT=(n,exp)=>n<=1?['fullA']:n===2||n===3&&exp==='new'?['fullA','fullB']:n===4?['upper','lower']:['push','pull','legs'];
 const OB_ABOUT={push:'Chest, shoulders, triceps',pull:'Back, rear shoulders, biceps',legs:'Legs, calves, abs',upper:'Chest, back, shoulders, arms',lower:'Legs, calves, abs',fullA:'Every big muscle',fullB:'Every big muscle, other exercises'};
 const OB_EASY={'Romanian Deadlift':'Seated Leg Curl','Incline Dumbbell Press':'Machine Chest Fly','Preacher Curl':'Machine Bicep Curl'};
-function obDay(k,goal,exp){const seen=new Set();
+/* the same plans without a gym: with dumbbells, or with nothing at all */
+const OB_HOME={home:{'Machine Chest Press':'Dumbbell Floor Press','Incline Dumbbell Press':'Push-Up','Machine Chest Fly':'Push-Up','Pec Deck':'Wide Push-Up','Machine Shoulder Press':'Dumbbell Shoulder Press','Tricep Pushdown':'Overhead Dumbbell Tricep Extension','Lat Pulldown':'Dumbbell Row','Seated Cable Row':'Renegade Row','Reverse Pec Deck':'Rear Delt Fly','Leg Press':'Goblet Squat','Romanian Deadlift':'Dumbbell Romanian Deadlift','Seated Leg Curl':'Dumbbell Romanian Deadlift','Leg Extension':'Dumbbell Lunge','Lying Leg Curl':'Glute Bridge','Standing Calf Raise':'Bodyweight Calf Raise','Cable Crunch':'Crunch','Preacher Curl':'Concentration Curl','Machine Bicep Curl':'Concentration Curl'},
+ body:{'Machine Chest Press':'Push-Up','Incline Dumbbell Press':'Incline Push-Up','Machine Chest Fly':'Incline Push-Up','Pec Deck':'Wide Push-Up','Machine Shoulder Press':'Pike Push-Up','Dumbbell Lateral Raise':'Wall Slide','Tricep Pushdown':'Bench Dip','Overhead Dumbbell Tricep Extension':'Diamond Push-Up','Lat Pulldown':'Superman','Seated Cable Row':'Inverted Row','Reverse Pec Deck':'Dead Bug','Dumbbell Curl':'Mountain Climber','Hammer Curl':'Plank','Leg Press':'Bodyweight Squat','Romanian Deadlift':'Single Leg Hip Thrust','Seated Leg Curl':'Glute Bridge','Leg Extension':'Lunge','Lying Leg Curl':'Glute Bridge','Standing Calf Raise':'Bodyweight Calf Raise','Cable Crunch':'Crunch','Preacher Curl':'Mountain Climber','Machine Bicep Curl':'Mountain Climber'}};
+const OB_MUS={'Dead Bug':'Core','Plank':'Core','Mountain Climber':'Core'};
+function obDay(k,goal,exp,where){const seen=new Set(),H=OB_HOME[where];
   return {id:uid(),name:OBX[k][0],auto:false,customName:true,exercises:OBX[k][1].map(([n,m,s,lo,hi,r],i)=>{const big=r>=120;
     if(exp==='new'){if(OB_EASY[n])n=OB_EASY[n];s=Math.max(2,s-1)}else if(exp==='adv'&&i<2)s++;
+    if(H){n=H[n]||n;if(OB_MUS[n])m=OB_MUS[n];if(isTime(n)){lo=30;hi=60;r=60}else if(nameBody(n)||where==='body'){lo=n==='Chin-Up'||n==='Pike Push-Up'?5:10;hi=n==='Chin-Up'||n==='Pike Push-Up'?10:20;r=Math.min(r,90);if(seen.has(n))return null;seen.add(n);return mkEx(n,m,s,lo,r,hi)}}
+    if(isTime(n)){if(seen.has(n))return null;seen.add(n);return mkEx(n,m,s,lo,r,hi)}
     if(goal==='strength'&&big){lo=exp==='new'?6:5;hi=exp==='new'?10:8;r+=30}else if(goal==='cut')r=big?90:60;
     if(seen.has(n))return null;seen.add(n);return mkEx(n,m,s,lo,r,hi)}).filter(Boolean)}}
-const obBuild=()=>OB_SPLIT(S.ob.wd.length,S.ob.exp).map(k=>obDay(k,S.ob.goal,S.ob.exp));
+const obBuild=()=>OB_SPLIT(S.ob.wd.length,S.ob.exp).map(k=>obDay(k,S.ob.goal,S.ob.exp,S.ob.where));
 /* the first seven days from today: which workout falls on which day */
 function obWeek(ks){const m=ks.map(()=>[]),t=new Date().getDay();let k=0;for(let i=0;i<7;i++){const wd=(t+i)%7;if(S.ob.wd.includes(wd))m[k++%ks.length].push(wd)}return m}
 const OB_WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -34,7 +40,7 @@ const obFood=o=>{const r5=x=>Math.round(x/5)*5,p=r5(o.kg*1.8),f=r5(o.kg*.9),kcal
 function obActive(){
   if(!DEV&&API_URL&&!accOn()){if(!S.ob){if(S.setupDone||S.sessions.length||S.profile.name)askSignIn();else S.ob={step:'about'}}else if(S.ob.step!=='about'&&S.ob.step!=='code')S.ob.step='about'}
   if(S.ob){const o=S.ob;if(!['about','code','goal','week','day','tier'].includes(o.step)){if(o.step==='done'&&S.plan.some(hasEx)){obDone();document.body.classList.remove('ob-on');return false}o.step='about'}
-    if(!(o.kg>0))o.kg=70;if(!(o.cm>0))o.cm=170;return true}
+    if(!o.sched)o.sched='days';if(!(o.kg>0))o.kg=70;if(!(o.cm>0))o.cm=170;return true}
   if(S.setupDone) return false;
   if(!S.plan.length&&!S.sessions.length&&!S.profile.name&&!S.active){S.ob={step:'about'};return obActive()}
   S.setupDone=true; return false;
@@ -51,7 +57,7 @@ const obCm=()=>{if(obHU()==='cm')return Math.round(S.ob.cm);const i=Math.round(S
 /* how lit the figure is: [half lit, fully lit]. Every answer turns the light up a little. */
 function obGlow(){const o=S.ob;if(o.step==='about')return [((o.name||'').trim()||o.mode==='in'?.1:0)+(obMail(o.email)?.1:0)+((ui.obPw||'').length>=8?.1:0),0];
   if(o.step==='code')return [.3,0];
-  if(o.step==='goal')return [.3+(o.goal?.35:0)+(o.exp?.35:0),0];
+  if(o.step==='goal')return [.3+(o.goal?.25:0)+(o.exp?.25:0)+(o.where?.2:0),0];
   if(o.step==='week')return [1,[0,.6,.8][o.wd.length]??1];return [1,1]}
 function obTop(){const o=S.ob,i=['about','goal','week','tier'].indexOf(o.step),back=o.step==='code'||i!==0&&!(i===1&&accOn());
   return `<div class="ob-top">${back?`<button class="ob-ic tap" data-a="obBack" aria-label="Back">${I('chevL',22)}</button>`:'<span></span>'}${i>=0&&(o.mode||'new')==='new'?`<span class="ob-of tn">${i+1} of 4</span>`:''}</div>`}
@@ -60,6 +66,7 @@ const obStp=(k,label,id,val,unit,us,typed)=>`<div class="ob-m"><div class="ob-mh
 const obPick=(k,label,list)=>`<div class="ob-q" id="obq-${k}">${label}</div><div class="ob-ch" role="group" aria-labelledby="obq-${k}">${list.map(([v,l])=>`<button class="tap" aria-pressed="${S.ob[k]===v}" data-a="obPick" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const OB_GOAL={muscle:'8 to 12 reps, with enough food to grow.',cut:'Keeps your muscle, with shorter rests and a little less food.',strength:'Heavier weights, fewer reps, longer rests.'};
 const OB_EXP={new:'Fewer sets and easier machines to start.',mid:'A full plan with a normal number of sets.',adv:'Extra sets on your main lifts.'};
+const OB_WHERE={home:'Everything can be done with a pair of dumbbells.',body:'Only your own body weight. No equipment at all.'};
 const obNextBtn=(label,ok)=>`<div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" id="obNextBtn" ${ok?'':'disabled'}>${label}</button></div>`;
 function obScreen(){
   const o=S.ob, st=o.step, nm=obFirst();
@@ -81,17 +88,20 @@ function obScreen(){
       <p class="ob-err" id="obErr" role="alert" ${ui.obErr?'':'hidden'}>${esc(ui.obErr||'')}</p></div>
       <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" id="obNextBtn" ${obCodeOk()&&!busy?'':'disabled'}>${busy?'One moment…':rs?'Save and sign in':'Next'}</button>
       ${o.by==='owner'?'':`<div class="ob-alt"><button class="tap" data-a="obResend" ${busy?'disabled':''}>Send a new code</button></div>`}</div>`}
-  if(st==='goal'){const say=o.exp&&o.goal?OB_EXP[o.exp]:o.goal?OB_GOAL[o.goal]:'Your answers shape your plan and food goals.';
+  if(st==='goal'){const say=o.where&&o.where!=='gym'?OB_WHERE[o.where]:o.exp&&o.goal?OB_EXP[o.exp]:o.goal?OB_GOAL[o.goal]:'Your answers shape your plan and food goals.';
     return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">What’s your goal${nm?`, ${esc(nm)}`:''}?</h1>
       <div class="ob-ms first">${obStp('kg','Weight','obW',obKg(),obUnit(),[['kg','kg'],['lb','lb']],true)}${obStp('cm','Height','obH',obCm(),obHU(),[['cm','cm'],['ft','ft']],obHU()==='cm')}</div>
       ${obPick('goal','I want to',[['muscle','Build muscle'],['cut','Lose fat'],['strength','Get stronger']])}
       ${obPick('exp','I’ve been training for',[['new','Just starting'],['mid','6+ months'],['adv','2+ years']])}
-      <p class="ob-say" aria-live="polite">${say}</p></div>`+obNextBtn('Next',o.goal&&o.exp)}
-  if(st==='week'){const n=o.wd.length,ks=n?OB_SPLIT(n,o.exp):[],wk=n?obWeek(ks):[],P=n?obBuild():[],mins=n?Math.round(P.reduce((t,d)=>t+dayMins(d),0)/P.length/5)*5:0;
-    return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">Which days can you train?</h1>
-      <div class="ob-wk" role="group" aria-label="Training days">${[1,2,3,4,5,6,0].map(w=>`<button class="tap" aria-pressed="${o.wd.includes(w)}" data-a="obWd" data-v="${w}"><span>${OB_WD[w]}</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m6.500 12.500 3.800 3.800 7.700-8.400"/></svg></i></button>`).join('')}</div>
-      <div class="ob-plan3"><div class="ob-ph"><b>Your plan</b><span>${n?`${n} day${n>1?'s':''} a week · about ${mins} min`:'Pick at least one day'}</span></div>
-      ${ks.map((k,i)=>`<div class="ob-pr" id="obp-${k}"><div><b>${esc(OBX[k][0])}</b><span>${OB_ABOUT[k]}</span></div><em>${[...wk[i]].sort((a,b)=>(a+6)%7-(b+6)%7).map(w=>OB_WD[w]).join(', ')}</em></div>`).join('')}</div></div>`
+      ${obPick('where','I train with',[['gym','A full gym'],['home','Dumbbells'],['body','No equipment']])}
+      <p class="ob-say" aria-live="polite">${say}</p></div>`+obNextBtn('Next',o.goal&&o.exp&&o.where)}
+  if(st==='week'){const od=o.sched==='order',n=o.wd.length,ks=n?OB_SPLIT(n,o.exp):[],wk=n?obWeek(ks):[],P=n?obBuild():[],mins=n?Math.round(P.reduce((t,d)=>t+dayMins(d),0)/P.length/5)*5:0;
+    return obTop()+`<div class="ob-body ob-low"> <h1 class="ob-h">When do you train?</h1>
+      <div class="ob-seg wide" role="group" aria-label="How you plan your days"><button class="tap" aria-pressed="${!od}" data-a="obSched" data-v="days">Fixed days</button><button class="tap" aria-pressed="${od}" data-a="obSched" data-v="order">In order</button></div>
+      <p class="ob-say top">${od?'Day 1, 2, 3, then again. You rest whenever you like.':`The days you don’t pick are rest days.${n>ks.length&&ks.length>1?' The workouts take turns.':''}`}</p>
+      ${od?`<div class="ob-m ob-n"><div class="ob-mh"><span>Workouts a week</span></div><div class="ob-st"><button class="tap" data-a="obN" data-d="-1" aria-label="Fewer">${I('minus',20)}</button><b class="tn">${n}</b><button class="tap" data-a="obN" data-d="1" aria-label="More">${I('plus',20)}</button></div></div>`:`<div class="ob-wk" role="group" aria-label="Training days">${[1,2,3,4,5,6,0].map(w=>`<button class="tap" aria-pressed="${o.wd.includes(w)}" data-a="obWd" data-v="${w}"><span>${OB_WD[w]}</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m6.500 12.500 3.800 3.800 7.700-8.400"/></svg></i></button>`).join('')}</div>`}
+      <div class="ob-plan3"><div class="ob-ph"><b>Your plan</b><span>${n?`${n} day${n>1?'s':''} a week · about ${mins} min each`:'Pick at least one day'}</span></div>
+      ${ks.map((k,i)=>`<div class="ob-pr" id="obp-${k}"><div><b>${esc(OBX[k][0])}</b><span>${OB_ABOUT[k]}</span></div><em>${od?`Day ${i+1}`:[...wk[i]].sort((a,b)=>(a+6)%7-(b+6)%7).map(w=>OB_WD[w]).join(', ')}</em></div>`).join('')}</div></div>`
       +`<div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" id="obNextBtn" ${n?'':'disabled'}>Next</button><div class="ob-alt"><button class="tap" data-a="obOwn" ${n?'':'disabled'}>Build my own</button><button class="tap" data-a="obImport">Import a plan</button></div></div>`}
   if(st==='tier')return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">Choose your Flowfit</h1>${tierCards(o.tier,'obPick')}<p class="ob-say tr-say" aria-live="polite">${TIER_SAY[o.tier]||'You can change this later in Settings.'}</p></div>`+obNextBtn(o.tier==='plus'?'Start with Plus':o.tier==='free'?'Start free':'Pick one to start',o.tier);
   if(st==='day'){const i=o.day||0,d=S.plan[i];if(!d){o.step='week';return obScreen()}const last=i>=S.plan.length-1;
@@ -133,18 +143,18 @@ function obPrevStep(){const o=S.ob,st=o.step;buzz(6);
 const obDays0=exp=>exp==='adv'?[1,2,4,5]:[1,3,5];
 /* saves everything and opens Home. build: use the plan made from the answers (not when they built or imported their own) */
 function obDone(build){const o=S.ob;if(!o)return;if(!o.wd||!o.wd.length)o.wd=obDays0(o.exp);if(build)S.plan=obBuild();
-  const P=S.profile;P.name=(o.name||'').trim();if(obMail(o.email))P.email=o.email.trim().toLowerCase();if(o.tier){P.tier=o.tier;if(accOn()){ACC.wish=o.tier;accSave();api('/profile',{body:{name:P.name,wish:o.tier}}).then(j=>accTake(j.me)).catch(()=>{})}}P.height=Math.round(o.cm);P.weights=[{date:todayISO(),kg:Math.round(o.kg*10)/10}];P.freq=o.wd.length;P.days=[...o.wd];
-  P.train={...(P.train||{}),exp:o.exp||'new',goal:o.goal||'muscle',where:'gym',mins:60};S.settings.unit=obUnit();
+  const P=S.profile;P.name=(o.name||'').trim();if(obMail(o.email))P.email=o.email.trim().toLowerCase();if(o.tier){P.tier=o.tier;if(accOn()){ACC.wish=o.tier;accSave();api('/profile',{body:{name:P.name,wish:o.tier}}).then(j=>accTake(j.me)).catch(()=>{})}}P.height=Math.round(o.cm);P.weights=[{date:todayISO(),kg:Math.round(o.kg*10)/10}];P.freq=o.wd.length;P.days=[...o.wd];P.sched=o.sched||'days';P.since=todayISO();
+  P.train={...(P.train||{}),exp:o.exp||'new',goal:o.goal||'muscle',where:o.where||'gym'};S.settings.unit=obUnit();
   /* the coach starts from exactly this plan and adds sets later, as the body recovers well */
   if(build){const v=vol();VGROUPS.forEach(m=>{v[m]=Math.round(weeklyPlanned(m))})}
   if(o.kg)foodS().goals=obFood(o);
-  S.ob=null;S.setupDone=true;ui.view='workout';ui.sel=todayISO();S.active=null;S.override=P.days.includes(new Date().getDay())&&hasEx(S.plan[0])?{date:todayISO(),dayId:S.plan[0].id}:null;
+  S.ob=null;S.setupDone=true;ui.view='workout';ui.sel=todayISO();S.active=null;S.override=(P.sched==='order'||P.days.includes(new Date().getDay()))&&hasEx(S.plan[0])?{date:todayISO(),dayId:S.plan[0].id}:null;
   lastView=null;saveNow();if(accOn())bkSoon(3000);
   setTimeout(()=>{const n=navDepth;if(n>0&&!ui.sheet){navDepth=0;ignorePop++;try{history.go(-n)}catch(e){ignorePop--}}},350)}
 /* The ending: the figure comes to life (a 3 s clip whose first frame is the picture already on screen), gives a thumbs up,
    the words rise in, and Home opens by itself. Home is built behind it meanwhile. A tap skips it. */
 function obScene(nm){const el=$('#ob'),v=el.querySelector('video'),im=el.querySelectorAll('.ob-pic img'),T=[],at=(ms,f)=>T.push(setTimeout(f,ms));
-  const d=S.plan.find(hasEx),wd=new Date().getDay(),D=S.profile.days;let k=0;while(k<7&&!D.includes((wd+k)%7))k++;
+  const d=S.plan.find(hasEx),wd=new Date().getDay(),D=S.profile.days;let k=0;while(schedFixed()&&k<7&&!D.includes((wd+k)%7))k++;
   const when=k===0?'Today':k===1?'Tomorrow':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][(wd+k)%7];
   el.insertAdjacentHTML('beforeend',`<div class="ob-end" role="status"><div class="oe-t"><span><b>Let’s start${nm?',':''}</b></span>${nm?`<span><b class="n" style="font-size:${nm.length>9?40:52}px">${esc(nm)}</b></span>`:''}</div><i></i>${d?`<p>${when}: <b>${esc(d.name)}</b></p>`:''}</div>`);
   im[1].style.opacity=1;im[2].style.opacity=1;document.body.classList.add('ob-fin');el.classList.remove('ob-b','ob-w');el.classList.add('oe-end');buzz(12);
@@ -176,7 +186,7 @@ const OB_ACT=({
         ui.obCode='';await signedIn(j);wait()}
       catch(e){if(e.code==='exists')o.mode='in';wait(e.message||'Something went wrong. Try again.')}
       return}
-    if(st==='goal'){if(!o.goal||!o.exp)return;if(!o.wd)o.wd=obDays0(o.exp);return obGo('week')}
+    if(st==='goal'){if(!o.goal||!o.exp||!o.where)return;if(!o.wd)o.wd=obDays0(o.exp);return obGo('week')}
     if(st==='week'){if(o.wd.length){o.own='';obGo('tier')}return}
     if(st==='tier'){if(o.tier)act.obFinish(!o.own);return}
     if((o.day||0)<S.plan.length-1){o.day=(o.day||0)+1;o.rename=false;return obGo('day')}o.own='built';obGo('tier')},
@@ -192,6 +202,8 @@ const OB_ACT=({
   obWU(d){S.ob.wu=d.v;save();obRender();$('#obW').value=obKg()},
   obHU(d){S.ob.hu=d.v;save();obRender();$('#obH').value=obCm()},
   obWd(d){const o=S.ob,v=+d.v;o.wd=o.wd.includes(v)?o.wd.filter(x=>x!==v):[...o.wd,v];o.wdSet=true;save();obRender()},
+  obSched(d){const o=S.ob;if(o.sched===d.v)return;o.sched=d.v;buzz(6);save();obRender()},
+  obN(d){const o=S.ob,n=clamp(o.wd.length+(+d.d),1,7);if(n===o.wd.length)return;const r=REST_WD[n];o.wd=[1,2,3,4,5,6,0].filter(x=>!r.includes(x));o.wdSet=true;buzz(6);save();obRender()},
   obOwn(){const o=S.ob;S.plan=[];o.workouts=Math.min(o.wd.length,4);obSizePlan();o.day=0;buzz(6);obGo('day')},
   obImport(){openImport()},
   obAdd(d){const day=S.plan[S.ob.day||0];if(!day)return;day.exercises.push({...mkEx(d.n,MUSCLES.includes(d.m)?d.m:(guessMus(d.n)||'Other'),3,8,90,12)});

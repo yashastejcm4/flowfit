@@ -99,7 +99,8 @@ Object.assign(SHEETS,{
      ${DEV?(ACC.admin?`<section class="grp flat">${LINK('openPeople','People','Turn Plus on or off, pause, reset passwords')}${LINK('accData','Get everyone’s data',ui.accBusy==='data'?'Collecting…':'One file with every workout and set')}</section>`:`<div><label class="flabel" for="ownIn">Owner code</label><div class="row"><input id="ownIn" class="field grow" autocomplete="off" autocapitalize="characters" placeholder="From the server setup"><button class="btn btn-ghost tap" data-a="accOwn">Use</button></div></div>`):''}
      <section class="grp flat">${LINK('openPw','Change password','')}${LINK('openPrivacy','Privacy','What is saved and who can see it')}</section>
      ${ui.outSure?'<p class="err">Your latest changes aren’t saved online yet, so they would be lost. Sign out anyway?</p>':''}
-     <button class="btn btn-ghost btn-block tap" data-a="accOut" ${ui.accBusy?'disabled':''}>${ui.accBusy==='out'?'Signing out…':ui.outSure?'Sign out anyway':'Sign out'}</button>
+     ${ui.outAsk&&!ui.accBusy?`<p class="sm muted" style="margin:0">${S.active&&S.active.started?'You’re in the middle of a workout. ':''}Sign out of ${esc(S.profile.email||'this account')} on this phone?</p><div class="row"><button class="btn btn-primary grow tap" data-a="accStay">Stay signed in</button><button class="btn btn-ghost grow tap" data-a="accOut">Sign out</button></div>`
+      :`<button class="btn btn-ghost btn-block tap" data-a="accOut" ${ui.accBusy?'disabled':''}>${ui.accBusy==='out'?'Signing out…':ui.outSure?'Sign out anyway':'Sign out'}</button>`}
      <button class="link danger tap" data-a="openDel">Delete my account</button></div>`},
   newer(){const n=ACC.newer||{};return sheetHead('Account','Which data do you want?')+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">Your account has other data online, saved ${esc(ago(n.at))}. This phone has ${S.sessions.length} workout${S.sessions.length===1?'':'s'}. Pick one. The other is replaced.</p>
      <button class="btn btn-primary btn-block tap" data-a="newerGet" ${ui.accBusy?'disabled':''}>${ui.accBusy==='get'?'Loading…':'Use the online data'}</button><button class="btn btn-ghost btn-block tap" data-a="newerKeep" ${ui.accBusy?'disabled':''}>Keep this phone’s data</button></div>`},
@@ -130,11 +131,11 @@ Object.assign(SHEETS,{
 });
 const accErr=m=>{ui.accErr=m;ui.accBusy='';renderSheet()};
 Object.assign(act,{
-  openAccount(){ui.outSure=false;ui.accErr='';ui.accBusy='';openSheet('account');accFresh(true)},
+  openAccount(){ui.outAsk=0;ui.outSure=false;ui.accErr='';ui.accBusy='';openSheet('account');accFresh(true)},
   openPrivacy(){openSheet('privacy')},openNewer(){openSheet('newer')},openPw(){ui.accErr='';openSheet('pw')},openDel(){ui.accErr='';openSheet('del')},
   openPeople(){ui.resetCode='';openSheet('people');peopleLoad()},openPerson(d){ui.personId=d.id;ui.resetCode='';ui.peSure=false;openSheet('person')},
   accIn(){closeSheet();setTimeout(()=>{askSignIn();render()},260)},
-  accOut(){buzz(8);accLeave()},accData(){rowsAll()},
+  accOut(){buzz(8);if(!ui.outSure&&!ui.outAsk){ui.outAsk=1;if(ui.sheet)renderSheet();return}ui.outAsk=0;accLeave()},accStay(){ui.outAsk=0;ui.outSure=0;renderSheet()},accData(){rowsAll()},
   async accSaveNow(){ui.accBusy='save';renderSheet();const ok=await bkNow({});rowsSend();ui.accBusy='';if(ui.sheet==='account')renderSheet();toast(ok?'Saved online':ACC.bkErr||(online()?'Couldn’t save. Try again':'You’re offline'))},
   async accOwn(){const c=($('#ownIn')||{}).value||'';if(!c.trim())return;try{const j=await api('/owner',{body:{code:c}});accTake(j.me);buzz(20);renderSheet();toast('You’re the owner on this server')}catch(e){toast(e.message)}},
   async newerGet(){ui.accBusy='get';renderSheet();try{await bkRestore();ui.accBusy='';closeSheet();render();toast('Your online data is here')}catch(e){ui.accBusy='';renderSheet();toast(e.message)}},

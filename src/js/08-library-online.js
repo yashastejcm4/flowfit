@@ -8,15 +8,15 @@ const exSugState={q:'',fixed:null,busy:false};
 function exSugHTML(q){
   q=(q||'').trim(); const own=exerciseNames(), out=[], seen=new Set();
   const ownMus=n=>{for(const d of S.plan)for(const e of d.exercises)if(mkey(e.name)===mkey(n))return e.muscle;return null};
-  const QQ=q&&xparse(q),ownHits=q?own.map(n=>[xscore(QQ,xrec({name:n,eqc:'other',imgs:[1],src:'o'}),true)+(mkey(n).startsWith(mkey(q))?.5:0),n]).filter(a=>a[0]>=.7).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]):own.slice(0,4);
-  ownHits.forEach(n=>{seen.add(mkey(n));const md=mediaFor(n);out.push({n,m:ownMus(n),own:true,img:md&&md.x.imgs[0]})});
+  const QQ=q&&xparse(q),ownHits=q?own.map(n=>[xscore(QQ,xrec({name:n,eqc:'other',imgs:[1],src:'o'}),true)+(mkey(n).startsWith(mkey(q))?.5:0),n]).filter(a=>a[0]>=.7).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]):own.slice(0,12).filter(n=>!((S.plan[ui.planDay]||{}).exercises||[]).some(e=>mkey(e.name)===mkey(n))).slice(0,4);
+  ownHits.forEach(n=>{seen.add(mkey(n));const md=mediaFor(n);out.push({n,m:ownMus(n)||pickMus(n),own:true,img:md&&md.x.imgs[0]})});
   let fixed=null;
   if(LIB&&q.length>=2){const s=searchLib(exSugState.q===q&&exSugState.fixed||q,{prefix:true,limit:10,min:.55});fixed=s.fixed;
     s.res.forEach(({r})=>{if(seen.has(mkey(r.name))||out.length>=9)return;seen.add(mkey(r.name));out.push({n:r.name,m:r.mus,key:r.k,img:r.imgs[0],eq:r.eq,src:r.src})})}
   if(exSugState.q===q&&!fixed&&exSugState.fixed)fixed=exSugState.fixed;
   const head=fixed?`<div class="sug-fix">Showing results for <b>${esc(fixed)}</b></div>`:'';
   if(!out.length) return q?`${head}<p class="faint sm" style="margin:8px 4px 0">${!LIB?'Loading the exercise library…':exSugState.busy?'Checking the spelling…':'No match. Keep your own name: it works the same, and the muscle is filled in for you.'}</p>`:'';
-  return head+`<div class="grp flat exlist">${out.map(o=>`<button class="li tap" data-a="pickExName" data-n="${esc(o.n)}" data-m="${esc(o.m||'')}"${o.key?` data-key="${esc(o.key)}"`:''}><span class="ex-ic thumb sm ${o.img?'':'nopic'}">${o.img?`<img class="xm" src="${esc(o.img)}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${hl(o.n,fixed||q)}</b><span>${esc(o.m||'')}${o.own?' · in your plan':o.eq?' · '+esc(o.eq):''}</span></div></button>`).join('')}</div>`;
+  return head+`<div class="grp flat exlist">${out.map(o=>`<button class="li tap" data-a="pickExName" data-n="${esc(o.n)}" data-m="${esc(o.m||'')}"${o.key?` data-key="${esc(o.key)}"`:''}><span class="ex-ic thumb sm ${o.img?'':'nopic'}">${o.img?`<img class="xm" src="${esc(o.img)}" alt="" loading="lazy">`:I('dumbbell',18)}</span><div class="lt"><b>${hl(o.n,fixed||q)}</b><span>${esc(o.m||'')}${o.own?(ownMus(o.n)?' · in your plan':' · done before'):o.eq?' · '+esc(o.eq):''}</span></div></button>`).join('')}</div>`;
 }
 /* after you stop typing: if the library isn't sure, ask online for the spelling */
 let exSugT=null;

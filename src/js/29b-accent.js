@@ -77,6 +77,16 @@ async function musTint(src,a){try{
   if(a!==musTAcc)return;const url=await new Promise(r=>cv.toBlob(b=>r(b?URL.createObjectURL(b):cv.toDataURL('image/png')),'image/png'));if(a!==musTAcc)return;MUS_T.set(src,url);MUS_R.set(url,src);
   document.querySelectorAll('img').forEach(im=>{if(im.getAttribute('src')===src||im.dataset.mo===src){im.dataset.mo=src;im.src=url}});
  }catch(e){if(a===musTAcc)MUS_T.set(src,src)}}
+/* ---- pictures drawn with lime light (the Home figures): the lime part takes the accent colour, the grey stays grey ----
+   A pixel is a mix of grey and lime. How much lime is in it is read from its colour, and only that share is swapped. */
+const LIME_T=new Map();let limeAcc='';
+function limeT(src){const a=accNow();if(a===ACC_DEF)return src;if(a!==limeAcc){limeAcc=a;LIME_T.forEach(v=>{if(v&&v!==1)URL.revokeObjectURL(v)});LIME_T.clear()}
+  const k=LIME_T.get(src);if(k&&k!==1)return k;if(!k){LIME_T.set(src,1);limePaint(src,a)}return src}
+async function limePaint(src,a){try{const b=await musLoad(src),w=b.naturalWidth,h=b.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);
+  const D=x.getImageData(0,0,w,h),P=D.data,A=hexRgb(a),L=hexRgb(ACC_DEF),mx=Math.max(...A),lm=Math.max(...L),ln=(lm-Math.min(...L))/lm,k=Math.min(1,mx/lm),n=A.map(v=>v/mx*k);
+  for(let i=0;i<P.length;i+=4){const r=P[i],g=P[i+1],q=P[i+2],v=r>g?r:g;if(v<6||q>=v)continue;const s=Math.min(1,(v-q)/v/ln);if(s<.04)continue;const u=1-s;P[i]=v*(u+s*n[0]);P[i+1]=v*(u+s*n[1]);P[i+2]=v*(u+s*n[2])}
+  x.putImageData(D,0,0);const url=await new Promise(r=>cv.toBlob(z=>r(z?URL.createObjectURL(z):''),'image/webp',.9));if(!url||a!==limeAcc)return;LIME_T.set(src,url);
+  document.querySelectorAll('.hero-pic img').forEach(im=>{if(im.getAttribute('src')===src||im.dataset.lime===src){im.dataset.lime=src;im._s=url;im.src=url}});for(const v in VSEC)VSEC[v]._h=null}catch(e){}}
 /* after a colour change, repaint the pictures already on screen */
 function musRetint(){const imgs=[...document.querySelectorAll('img')];
   imgs.forEach(im=>{const o=im.dataset.mo||MUS_R.get(im.getAttribute('src'));if(o)im.dataset.mo=o});MUS_R.clear();

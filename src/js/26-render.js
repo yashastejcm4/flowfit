@@ -85,8 +85,12 @@ Object.assign(ICONS,{
  search:'<circle class="ic-b" cx="10.500" cy="10.500" r="7"/><path fill-rule="evenodd" d="M2.500 10.500a8 8 0 1 0 16 0 8 8 0 1 0-16 0zM4.800 10.500a5.700 5.700 0 1 0 11.400 0 5.700 5.700 0 1 0-11.400 0z"/><path d="M15.700 17.400a1.200 1.200 0 0 1 1.700-1.700l4.200 4.200a1.200 1.200 0 0 1-1.700 1.700z"/>'
 });
 ['keyboard','phone','data'].forEach(k=>ICONF.add(k));
-function buildNav(){$('#nav').innerHTML=`<div class="navbar nav6">${TABS.map(([v,ic,l])=>`<button class="tap" data-a="nav" data-v="${v}" aria-label="${l}"><i class="nvw"><svg class="nvi" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${NAVI[v]}</svg></i></button>`).join('')}</div>`}
-function updateNav(){document.querySelectorAll('.navbar button').forEach(b=>{const on=b.dataset.v===ui.view;if(on!==b.hasAttribute('aria-current'))on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
+function buildNav(){$('#nav').innerHTML=`<div class="navbar nav6">${TABS.map(([v,ic,l])=>`<button class="tap" data-a="nav" data-v="${v}" aria-label="${l}"><i class="nvw"><svg class="nvi" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${NAVI[v]}</svg></i><span class="nvl"${v==='workout'?' id="nvHome"':''}>${l}</span></button>`).join('')}</div>`}
+function updateNav(){document.querySelectorAll('.navbar button').forEach(b=>{const on=b.dataset.v===ui.view;if(on!==b.hasAttribute('aria-current'))on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});navLive()}
+/* while a workout runs and you're on another tab, "Home" becomes its clock: the rest left, or the time so far */
+function navLive(){const l=$('#nvHome');if(!l)return;const a=S.active,on=a&&a.started&&ui.view!=='workout',rest=on&&ui.restEnd>Date.now();
+  const t=on?rest?`Rest ${mmss(ui.restEnd-Date.now())}`:a.pausedAt?'Paused':mmss(wElapsed(a)):'Home';if(l.textContent!==t)l.textContent=t;l.classList.toggle('nvon',!!on);
+  const b=l.closest('button');if(b)b.setAttribute('aria-label',on?rest?'Home. Workout running, resting':'Home. Workout running':'Home')}
 let lastView=null; const VSEC={};
 const LIVE_SHEETS=['settings','planset','coachset','dataset','lift','report','muscle'];
 

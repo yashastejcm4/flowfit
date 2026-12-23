@@ -42,7 +42,7 @@ function openStreak(o={}){
   const when=by?by.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}):'';
   const note=out?'Finish a workout to light it again.':`Train again by ${when} to keep it.${next?` <span>${next-n} more to reach ${next}.</span>`:''}`;
   const r=document.createElement('div');r.id='stk';r.className=`${fin?'fin':'view'}${grew?' grew':''}${out?' out':''} l${Math.min(len,3)}`;
-  r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');r.setAttribute('aria-label',`Streak: ${n} workouts in a row`);
+  r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');r.setAttribute('aria-label',`Streak: ${n} workout${n===1?'':'s'} in a row`);
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const pane=(sx,sy)=>`<g transform="scale(${sx} ${sy})"><path d="M-195 -238L0 0L-195 -46Z" fill="url(#skG)"/><path d="M-195 -238L0 0" stroke="url(#skE)" stroke-width="1.100"/><path d="M-195 -46L0 0" stroke="url(#skE)" stroke-width=".8" opacity=".45"/></g>`;
   r.innerHTML=`${fin?'':`<div class="sk-top"><button class="sk-x tap" data-a="streakClose" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><b>Streak</b></div>`}

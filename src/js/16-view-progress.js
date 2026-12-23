@@ -1,8 +1,8 @@
 /* ---------- views: progress (plain language) ---------- */
 function viewProgress(){
   if(!['strength','overview','history'].includes(ui.ptab)) ui.ptab='strength';
-  const tabs=[['strength','Strength'],['overview',coachReady()?'Coach':'Goal'],['history','History']];
-  const h=`<div class="page-head"><div><h1>Progress</h1><p>${ui.ptab==='strength'?'Are you getting stronger?':ui.ptab==='overview'?(coachReady()?'What your coach sees':'Your goal, weight and food'):'Every workout you’ve done'}</p></div>${topActs(coachReady()?`<button class="icon-round tap ask-c" data-a="openChat" aria-label="Ask the coach">${aiMark(22)}</button>`:'')}</div>
+  const tabs=[['strength','Strength'],['overview','Goal'],['history','History']];
+  const h=`<div class="page-head"><div><h1>Progress</h1><p>${ui.ptab==='strength'?'Are you getting stronger?':ui.ptab==='overview'?'Your goal, weight and food':'Every workout you’ve done'}</p></div>${topActs(coachReady()?`<button class="icon-round tap ask-c" data-a="openChat" aria-label="Ask the coach">${aiMark(22)}</button>`:'')}</div>
    <div class="tabs3" role="tablist">${tabs.map(([k,l])=>`<button class="tap" role="tab" aria-selected="${ui.ptab===k}" data-a="ptab" data-v="${k}">${l}</button>`).join('')}</div>`;
   return h+({strength:pStrength,overview:pOverview,history:pHistory}[ui.ptab])();
 }
@@ -20,7 +20,7 @@ function pStrength(){
   h+=`<div class="sec"><h2>Your lifts</h2></div><p class="lead">${parts.join(' · ')}</p>${tiredNote(phaseNow())}
    <section class="grp lifts">${names.map(n=>{const st=liftStatus(n),l=st.L.at(-1),c=liftChange(n);
     const more=st.key==='stalled'?' · no new best in 3 workouts':c?` · <em class="${c.pct>0?'up':c.pct<0&&st.key==='dropping'?'down':''}">${c.pct>0?'+':''}${c.pct}%</em> in ${Math.max(1,Math.round(diffDays(c.since,todayISO())/7))} wk`:'';
-    return `<div class="li lift">${mediaThumb(n,'sm')}<button class="lgo tap" data-a="openLift" data-n="${esc(n)}"><div class="lt"><b>${esc(n)}</b><span class="tn">${fmtW(l.w)} ${U()} × ${l.r}${more}</span></div>${spark(st.L.slice(-8).map(x=>x.e))}<span class="lst ${st.key}">${STATUS_TXT[st.key]}</span></button></div>`}).join('')}</section>`;
+    return `<div class="li lift">${mediaThumb(n,'sm')}<button class="lgo tap" data-a="openLift" data-n="${esc(n)}"><div class="lt"><b>${esc(n)}</b><span class="tn">${setTxt(n,l.w,l.r)}${more}</span></div>${spark(st.L.slice(-8).map(x=>x.e))}<span class="lst ${st.key}">${STATUS_TXT[st.key]}</span></button></div>`}).join('')}</section>`;
   const prs=prList().filter(p=>diffDays(p.date,todayISO())<=30).reverse().slice(0,6);
   if(prs.length) h+=`<div class="sec"><h2>New bests</h2><span class="sm muted">last 30 days</span></div><div class="pr-strip">${prs.map(p=>`<button class="pr tap" data-a="openLift" data-n="${esc(p.name)}"><span class="c-lime">${I('trophy',16)}</span><b class="tn">${fmtW(p.w)} ${U()}</b><span>${esc(p.name)}</span><span class="faint">${fmtD(p.date)}</span></button>`).join('')}</div>`;
   return h;
@@ -74,7 +74,7 @@ function reportFull(){
 function pHistory(){
   const t=todayISO(), ws=weekStart(t), goal=S.profile.freq, wk=weekSessions(ws);
   const vol=wk.reduce((a,s)=>a+sessVol(s),0), prs30=prList().filter(p=>diffDays(p.date,t)<=30).length;
-  let h=`<div class="stats3"><div class="stat"><div class="k">This week</div><div class="v tn">${wk.length}<small>/${goal}</small></div></div><div class="stat"><div class="k">This month</div><div class="v tn">${S.sessions.filter(x=>x.date.slice(0,7)===todayISO().slice(0,7)).length}<small> workouts</small></div></div><div class="stat"><div class="k">New bests</div><div class="v tn">${prs30}<small> in 30 days</small></div></div></div>`;
+  let h=`<div class="stats3"><div class="stat"><div class="k">This week</div><div class="v tn">${wk.length}<small>/${goal}</small></div></div><div class="stat"><div class="k">This month</div><div class="v tn">${(n=>`${n}<small> workout${n===1?'':'s'}`)(S.sessions.filter(x=>x.date.slice(0,7)===todayISO().slice(0,7)).length)}</small></div></div><div class="stat"><div class="k">New bests</div><div class="v tn">${prs30}<small> in 30 days</small></div></div></div>`;
   const first=S.sessions.length?weekStart(sorted()[0].date):ws,weeks=[...Array(8)].map((_,k)=>addDays(ws,-7*k)).filter(w=>w>=first); let hit=0,past=0;
   const rows=weeks.map(w=>{const n=weekSessions(w).length; if(n>=goal)hit++;if(w<ws||n>=goal)past++;
     return `<div class="cw"><span>${fmtD(w)}</span>${[0,1,2,3,4,5,6].map(i=>{const d=addDays(w,i);return `<i class="${S.sessions.some(s=>s.date===d)?'on':''} ${d>t?'fut':''}"></i>`}).join('')}<span class="r ${n>=goal?'c-lime':''}">${n}/${goal}</span></div>`}).join('');

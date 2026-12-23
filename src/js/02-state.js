@@ -4,7 +4,7 @@ const mkEx=(name,muscle,sets,reps,rest=75,repsHi=null)=>({id:uid(),name,muscle,s
 function defaultState(){
   const d3={id:uid(),name:'Shoulders & Chest',exercises:[mkEx('Seated Shoulder Press Machine','Shoulders',3,10),mkEx('Lateral Raise','Shoulders',3,12,60),mkEx('Incline Dumbbell Press','Chest',2,10,90),mkEx('Cable Crunch','Core',2,15,60)]};
   return {v:1,
-    profile:{name:'',height:180,age:26,freq:3,weights:[{date:todayISO(),kg:75}]},
+    profile:{name:'',height:180,freq:3,weights:[{date:todayISO(),kg:75}]},
     settings:{theme:'dark',unit:'kg',rest:75},
     plan:[
       {id:uid(),name:'Back & Biceps Day',exercises:[mkEx('Seated Cable Row','Back',3,10),mkEx('Lat Pulldown','Back',3,10),mkEx('EZ Bar Curl','Biceps',3,12),mkEx('Dumbbell Curl','Biceps',3,12)]},
@@ -17,6 +17,8 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 /* preview only: page.html#setup shows the first-run setup with empty data and saves nothing */
 const TRIAL=(location.hash==='#setup'||location.hash==='#signin')&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 if(!S||S.v!==1||TRIAL){S=defaultState();S.plan=[];S.override=null;S.profile.name='';S.ob={step:'about'};window.__fresh=true}
+/* older versions wrote an age of 26 and "60 min" for everybody without asking. Take both out unless you really chose them */
+if(!S.fixDefaults){S.fixDefaults=1;const p=S.profile,t=p.train;if(p.age===26&&!p.ageSet)p.age=null;if(t&&t.mins===60&&!t.effort)delete t.mins}
 /* Saving writes the whole app data to the phone (it grows to a few MB). Doing that on every tap made taps feel slow,
    so saves are batched: written ~0.4 s after the last change, when the phone is idle, and straight away when the app goes to the background. */
 let saveT=0;

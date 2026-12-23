@@ -4,7 +4,7 @@ function liftSessions(name){
   const n=(name||'').toLowerCase(), m=curMach(name), any=m&&S.sessions.some(s=>s.exercises.some(x=>x.name.toLowerCase()===n&&(x.machine||'')===m)), out=[];
   for(const s of sorted()){const e=s.exercises.find(x=>x.name.toLowerCase()===n&&(!any||(x.machine||'')===m));if(!e)continue;const ms=mainSets(e.sets);if(!ms.length)continue;
     const top=ms.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a);
-    out.push({date:s.date,w:top.w,r:top.r,e:e1rm(top.w,top.r),sets:ms,sid:s.id,muscle:e.muscle,late:!!e.late})}
+    out.push({date:s.date,w:top.w,r:top.r,e:top.w>0?e1rm(top.w,top.r):top.r,sets:ms,sid:s.id,muscle:e.muscle,late:!!e.late})}
   let best=-1; out.forEach(p=>{p.pr=best>=0&&p.e>best+1e-9;best=Math.max(best,p.e)});
   return out;
 }

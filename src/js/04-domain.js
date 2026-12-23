@@ -20,6 +20,12 @@ const curWeight=()=>{const w=[...S.profile.weights].sort((a,b)=>a.date<b.date?-1
 
 const hasEx=d=>!!d&&d.exercises.length>0;
 function nextDayAfter(id){const n=S.plan.length;if(!n)return null;const i=S.plan.findIndex(d=>d.id===id);for(let k=1;k<=n;k++){const d=S.plan[((i+k)%n+n)%n];if(hasEx(d))return d.id}return null}
+/* Two ways to train: on fixed weekdays (the others are rest days), or in order: Day 1, 2, 3, repeat, and you rest whenever you like */
+/* people from before this choice existed keep what they had: the next workout in order, any day */
+const schedFixed=()=>S.profile.sched==='days';
+const restToday=()=>schedFixed()&&isRestWD(new Date().getDay())&&!(S.override&&S.override.date===todayISO());
+/* on fixed days: the last training day before today that went by without a workout (looks back to the last workout, a week at most) */
+function missedDay(){if(!schedFixed()||!S.sessions.length&&!S.profile.since)return null;const t=todayISO();for(let k=1;k<=6;k++){const d=addDays(t,-k);if(S.sessions.some(s=>s.date===d))return null;if(S.profile.since&&d<S.profile.since)return null;if(!isRestWD(parseISO(d).getDay()))return d}return null}
 function plannedDayId(){
   if(!S.plan.length) return null;
   const t=todayISO();
@@ -39,7 +45,7 @@ const upcomingId=()=>S.active?nextDayAfter(S.active.dayId):plannedDayId();
 /* Which weekdays are rest days for a given number of workouts a week (0 = Sunday). Spread so training days don't bunch up. */
 const REST_WD={7:[],6:[0],5:[6,0],4:[3,6,0],3:[2,4,6,0],2:[2,3,5,6,0],1:[2,3,4,5,6,0]};
 /* the days picked in setup count, until the number of workouts a week is changed */
-const isRestWD=wd=>Array.isArray(S.profile.days)&&S.profile.days.length===S.profile.freq?!S.profile.days.includes(wd):(REST_WD[clamp(S.profile.freq||S.plan.length||3,1,7)]||[]).includes(wd);
+const isRestWD=wd=>!schedFixed()?false:Array.isArray(S.profile.days)&&S.profile.days.length===S.profile.freq?!S.profile.days.includes(wd):(REST_WD[clamp(S.profile.freq||S.plan.length||3,1,7)]||[]).includes(wd);
 /* What a future date will hold if you keep training on your planned days: the rotation continues from your next workout.
    Skipping a day just pushes everything along, because the projection always starts from today. */
 function projectDay(target){
@@ -78,14 +84,14 @@ function phaseNow(date){
   if(w===L) return {key:'deload',label:'Lighter week',wk:1,len:1,rir:4};
   return {key:'block',label:`Week ${w+1} of ${L}`,wk:w+1,len:L,rir:blockRir(w+1,L)};
 }
-const effortText=ph=>ph.key==='deload'?'Lighter week: less weight, half the sets':ph.key==='steady'?'Stop each set with 1–2 reps left':ph.rir>=3?'Stop each set with 3 reps left':ph.rir===2?'Stop each set with 2 reps left':'Stop with 1 rep left. Last set can go to the last rep where safe';
-const phaseLine=ph=>ph.key==='block'?`${ph.label} · stop with ${ph.rir} rep${ph.rir===1?'':'s'} left`:ph.label;
+const effortText=ph=>ph.key==='deload'?'Lighter week: less weight, half the sets':ph.key==='steady'?'Stop each set when you could do 1 or 2 more reps':ph.rir>=2?`Stop each set when you could still do about ${ph.rir} more reps. Go one further on the last set`:'Stop when you could do just 1 more. On the last set, do as many as you can where it’s safe';
+const phaseLine=ph=>ph.key==='block'?`${ph.label} · ${ph.rir>=3?'easy start':ph.rir===2?'getting harder':'hard week'}`:ph.label;
 const FREE_LIFT=/\b(bench|squat|deadlift|overhead press|ohp|military|barbell|dumbbell|db|front squat|rdl|romanian|clean|snatch|good morning|hip thrust|lunge|press)/i;
 const failureOK=name=>prog().failureFree||/machine|smith|cable|pulldown|pushdown|leg press|extension|curl|raise|fly|pec deck|crunch/i.test(name)||!FREE_LIFT.test(name);
 function appRir(ph,j,n,name,base){const last=j===n-1;
   if(ph==='deload') return 4; if(ph==='steady') return last?1:2;
   const b=base==null?phaseNow().rir:base; return last?Math.max(failureOK(name)?0:1,b-1):b}
-const rirText=v=>v==null?'':v===0?'all out':`${v} rep${v===1?'':'s'} left`;
+const rirText=v=>v==null?'':v===0?'all you can':`could do ${v} more`;
 const FEEL_RIR={easy:3.5,good:2,hard:0.5};
 /* weekly sets per muscle: start low, add when recovering, cut when not */
 const VOL_START={Chest:10,Back:10,Shoulders:8,Biceps:8,Triceps:8,Legs:12,Core:6};
@@ -102,9 +108,18 @@ function restRange(name,muscle){if(ISO_RX.test(name||'')||['Biceps','Triceps','C
 function restTarget(name,muscle){const [lo,hi]=restRange(name,muscle),l=restFor(name);return {min:lo,max:hi,best:l?clamp(l,lo,hi):Math.round((lo+hi)/2/15)*15}}
 function habitsFor(name){const fa=fatigueFor(name),r=restHabit(name);return {usualSets:setsHabit(name)||null,usualRestSec:r?Math.round(r):null,repDropPerSet:fa?fa.avg:null}}
 function setsHabit(name){const L=liftSessions(name).slice(-3).map(x=>x.sets.length).sort((a,b)=>a-b);return L.length>=2?L[Math.floor(L.length/2)]:0}
-function setsFor(e){const t=volTarget(e.muscle),pl=weeklyPlanned(e.muscle);const base=!t||!pl?Math.max(1,e.sets):clamp(Math.round(e.sets*t/pl),Math.max(1,e.sets-2),e.sets+1);
+function setsFor(e){const t=volTarget(e.muscle),pl=weeklyPlanned(e.muscle);const base=!t||!pl?Math.max(1,e.sets):clamp(Math.round(e.sets*t/pl),Math.max(1,e.sets-(phaseNow().key==='deload'?2:1)),e.sets+1);
   /* you usually do more sets than planned: plan what you actually do (median of your last 3 times), at most 3 above the plan */
   return clamp(Math.max(base,setsHabit(e.name)),1,e.sets+3)}
+/* why today has more or fewer sets than the plan, in words (empty when it's the same) */
+function setsWhy(e,n){const d=n-e.sets;if(!d)return '';const k=Math.abs(d),t=`${k} set${k>1?'s':''}`,m=e.muscle.toLowerCase();
+  if(phaseNow().key==='deload'&&d<0)return `${t} fewer than your plan. It’s your lighter week`;
+  if(d>0)return setsHabit(e.name)>=n?`${n} sets, because that’s what you usually do`:`${t} more than your plan. Your ${m} ${/s$/.test(m)?'are':'is'} recovering well`;
+  return `${t} fewer than your plan, so your ${m} can recover`}
+/* you changed the plan yourself: the coach starts from exactly those sets again */
+function planEdited(ms){const v=vol();(ms&&ms.length?ms:VGROUPS).forEach(m=>{if(VGROUPS.includes(m)){const n=Math.round(weeklyPlanned(m));if(n)v[m]=n}})}
+/* more or fewer training days: the week's target grows with them, so each workout keeps the sets it had */
+function freqTo(n){const p=S.profile;n=clamp(n,1,7);if(n===p.freq)return;const b=VGROUPS.map(weeklyPlanned),v=vol();p.freq=n;VGROUPS.forEach((m,i)=>{const a=weeklyPlanned(m);if(v[m]&&b[i]&&a)v[m]=Math.max(1,Math.round(v[m]*a/b[i]))})}
 const doneThisWeek=m=>weekSessions(weekStart(todayISO())).reduce((t,s)=>t+s.exercises.filter(e=>e.muscle===m).reduce((a,e)=>a+e.sets.length,0),0);
 function recov(){if(!S.recov)S.recov=[];return S.recov}
 function volTick(){
@@ -150,7 +165,10 @@ function targetCore(pe){
   const name=pe.name, lo=pe.reps, hi=Math.max(pe.repsHi||pe.reps,lo), reps=lo===hi?`${lo}`:`${lo}–${hi}`, nw=S.nextW&&S.nextW[name.toLowerCase()], phx=phaseNow(), ph=phx.key;
   if(nw!=null) return {w:nw,r:lo,lo,hi,kind:'coach',why:'Coach suggestion you applied'};
   const L=liftSessions(name);
-  if(!L.length) return {w:0,r:lo,lo,hi,kind:'new',why:`First time: pick a weight you can lift for ${reps} reps`};
+  const tm=isTime(name),bod=isBody(name);
+  if(!L.length){const w0=tm||bod?0:startKg(name);
+    return {w:w0,r:lo,lo,hi,kind:'new',why:tm?`Hold it for ${reps} seconds with good form`:bod?`Your own body weight. Aim for ${reps} clean reps`:w0?`A light start for your size${perHand(name)?', one in each hand':/bench|squat|deadlift|overhead press/i.test(name)&&Math.abs(w0-20)<.01?', just the empty bar':''}. If it feels easy, tap Easy after the set and the next one goes up`:`First time: pick a weight you can lift for ${reps} reps`}}
+  if(tm){const g=L.at(-1).sets.filter(x=>x.r>0),mn=Math.min(...g.map(x=>x.r)),r=ph==='deload'?lo:Math.max(lo,Math.min(mn+5,Math.max(hi,mn)));return {w:L.at(-1).w,r,lo,hi:Math.max(hi,r),kind:'hold',why:ph==='deload'?`Lighter week: ${r} seconds is enough`:r>mn?`Hold for ${r} seconds, ${r-mn} more than last time`:`Hold for ${r} seconds again. That’s the top of your range`}}
   const last=L.at(-1), st=liftStatus(name), stp=stepFor(name), u=U();
   if(ph==='deload'){const w=lighterKg(name,last.w,0.1);return w<last.w-1e-9?{w,r:lo,lo,hi,kind:'down',why:'Lighter week: about 10% less weight so you recover and grow'}:{w:last.w,r:lo,lo,hi,kind:'hold',why:`Lighter week: one step on this machine (${stp} ${u}) is too big a drop, so same weight and stop at ${lo} reps`}}
   if(st.key==='dropping'){const w=lighterKg(name,last.w,0.1);return w<last.w-1e-9?{w,r:lo,lo,hi,kind:'down',why:'About 10% lighter: your last sessions dipped, so rebuild from here'}:{w:last.w,r:lo,lo,hi,kind:'hold',why:`Your last sessions dipped. Same weight, aim for ${lo} clean reps`}}
@@ -175,7 +193,7 @@ function buildDraft(dayId){
   return {date:todayISO(),dayId,dayName:d.name,started:null,lastAt:null,ready:null,phase:ph,rirBase:phx.rir,pump:{},
     exercises:exs.map(e=>{const tg=targetFor(e), n=setsFor(e);
       const rh=restHabit(e.name),lr=restFor(e.name)||(rh?clamp(Math.round(rh/15)*15,60,240):null);
-      return {id:uid(),name:e.name,muscle:e.muscle,machine:curMach(e.name),rest:lr||e.rest||S.settings.rest,restLearned:!!lr,tg,skipped:false,
+      return {id:uid(),name:e.name,muscle:e.muscle,machine:curMach(e.name),rest:lr||e.rest||S.settings.rest,restLearned:!!lr,tg,skipped:false,setsWhy:setsWhy(e,n)||undefined,
         sets:Array.from({length:n},(_,j)=>({w:tg.w,r:tg.r,rir:appRir(ph,j,n,e.name,phx.rir),done:false}))}})};
 }
 /* ---- food for growth ---- */
@@ -190,19 +208,19 @@ function nutri(){const b=bodyTrend();if(!b)return null;const kg=b.avg7, gl=(S.pr
   return {kg,p,pLo,pHi,pct,status,msg,cut,rc,gLo:kg*0.0025,gHi:kg*0.005}}
 /* one protein target in the whole app: the one in Food */
 const protGoal=()=>{const p=+foodS().goals.p;return p>0?p:null};
-function nutriCtx(){if(!nutriOn())return null;const n=nutri();if(!n)return null;return {proteinGramsPerDay:protGoal()||n.p,weeklyWeightChangePct:n.pct==null?null:Math.round(n.pct*100)/100,status:n.status,proteinHitToday:!!(S.nutri&&S.nutri[todayISO()])}}
-function nutriCard(){if(!nutriOn())return '';const n=nutri();if(!n)return '';const hit=!!(S.nutri&&S.nutri[todayISO()]);
-  return `<section class="card"><div class="card-top"><h3>Protein goal</h3><span class="sm muted">${n.cut?'Losing fat':n.rc?'Lean and fit':'Building muscle'}</span></div>
-   <div class="big"><span class="v">${protGoal()||n.p}</span><span class="u">g protein a day</span></div><div class="sm muted" style="margin-top:-6px">${n.pLo}–${n.pHi} g a day suits your weight</div>
+function nutriCtx(){if(!nutriOn())return null;const n=nutri();if(!n)return null;return {proteinGramsPerDay:protGoal()||n.p,weeklyWeightChangePct:n.pct==null?null:Math.round(n.pct*100)/100,status:n.status,proteinHitToday:!!(S.nutri&&S.nutri[todayISO()])||protToday()>=(protGoal()||n.p)}}
+function nutriCard(){if(!nutriOn())return '';const n=nutri();if(!n)return '';const goal=protGoal()||n.p,had=protToday(),hit=had>=goal;
+  return `<section class="card"><div class="card-top"><h3>Protein today</h3><span class="sm muted">${n.cut?'Losing fat':n.rc?'Lean and fit':'Building muscle'}</span></div>
+   <div class="big"><span class="v">${fnum(had)}</span><span class="u">of ${fnum(goal)} g</span></div><span class="wk-bar" style="display:block"><i style="width:${Math.min(100,Math.round(had/goal*100))}%"></i></span><div class="sm muted">${hit?'Goal reached. ':''}${n.pLo}–${n.pHi} g a day suits your weight</div>
    <p class="coach-sum" style="font-size:13px">${esc(n.msg)}</p>
    ${n.cut||n.rc?'':`<div class="faint" style="font-size:12px;margin-top:-4px">A good pace is about ${fmtW(n.gLo)}–${fmtW(n.gHi)} ${U()} a week.</div>`}
-   <button class="btn ${hit?'btn-primary':'btn-ghost'} btn-block tap" data-a="protein" aria-pressed="${hit}">${I('check',18)} ${hit?'Protein done today':'Mark protein done today'}</button></section>`}
+   <button class="btn btn-ghost btn-block tap" data-a="nav" data-v="food">${I('food',18)} Log food</button></section>`}
 /* ---- weekly sets, check-ins, pump ---- */
 
 /* your answers before a workout: kept until it starts, even if you close the panel */
 function chk(){const k=todayISO()+(S.active?S.active.dayId:'');if(!ui.chk||ui.chk.k!==k)ui.chk={k,sleep:'ok',energy:'ok',joint:'no',sore:{}};return ui.chk}
 const todayMuscles=a=>[...new Set(a.exercises.filter(e=>!e.skipped).map(e=>e.muscle))];
-const soreList=a=>todayMuscles(a).filter(m=>{const d=daysSince(m);return d!=null&&d<=6}).slice(0,3);
+const soreList=a=>todayMuscles(a).filter(m=>{const d=daysSince(m);return d!=null&&d<=6});
 /* readiness 0-100 from sleep, energy, soreness, joints and your last workout */
 function readiness(c,a){let s=70;const why=[];
   if(c.sleep==='bad'){s-=20;why.push('poor sleep')}else if(c.sleep==='good')s+=10;
@@ -217,12 +235,12 @@ const chkReady=(c,a)=>{const r=readiness(c,a||S.active).score;return r<55?'tired
 const abitCuts=(m,a)=>{const d=daysSince(m);return d!=null&&d<=1&&a.exercises.some(e=>e.muscle===m&&!e.skipped&&e.sets.length>2)};
 function chkSummary(c,a){const r=chkReady(c,a),rd=readiness(c,a),sl=soreList(a),is=v=>sl.filter(m=>c.sore[m]===v),abit=is('abit'),cut=[...is('sore'),...abit.filter(m=>abitCuts(m,a))],keep=abit.filter(m=>!abitCuts(m,a)),and=L=>L.join(' and ').toLowerCase(),up=s=>s[0].toUpperCase()+s.slice(1);
   const out=[];
-  if(r==='tired')out.push(`Taking it easier${rd.why.length?` (${rd.why.join(', ')})`:''}: 5% lighter, fewer accessory sets.`);
+  if(r==='tired')out.push(`Taking it easier${rd.why.length?` (${rd.why.join(', ')})`:''}: 5% lighter, fewer sets on the small exercises.`);
   else if(r==='fresh')out.push('Feeling great: going for the top of your rep ranges.');
   else if(!cut.length&&!keep.length&&c.joint!=='yes')out.push('Normal day: training as planned.');
   if(cut.length)out.push(`One less set on each ${and(cut)} exercise.`);
   if(keep.length)out.push(`${up(and(keep))} a bit sore: same sets, just warm up well.`);
-  if(c.joint==='yes')out.push('No sets to failure today.');
+  if(c.joint==='yes')out.push('No all-out sets today.');
   return out.join(' ')}
 function applyChecks(c){
   const a=S.active, ms=todayMuscles(a), sl=soreList(a), base={date:todayISO(),sleep:c.sleep,energy:c.energy,joint:c.joint==='yes'};
@@ -235,29 +253,42 @@ function applyChecks(c){
   ui.chk=null; return chkReady(c,a);
 }
 function pumpBar(a){
-  if(!a.started||ui.finish)return ''; if(!a.pump)a.pump={};
-  const m=todayMuscles(a).find(m=>a.pump[m]==null&&a.exercises.filter(e=>!e.skipped&&e.muscle===m).every(e=>e.sets.length&&e.sets.every(x=>x.done)));
+  const m=pumpAsk(a);
   if(!m) return '';
-  return `<div class="feelbar"><div class="sm fb-l"><b>${esc(m)} done. How was the pump?</b></div>
-    <div class="feel3">${[['low','Low'],['good','Good'],['great','Great']].map(([v,l])=>`<button class="tap" data-a="pump" data-m="${m}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
+  return `<div class="feelbar"><div class="sm fb-l"><b>${esc(m)} done. ${pumpQ(m)}</b></div>
+    <div class="feel3">${PUMP_L.map(([v,l])=>`<button class="tap" data-a="pump" data-m="${m}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
+}
+const PUMP_L=[['low','Not much'],['good','Yes'],['great','A lot']];
+const pumpQ=m=>`Did you feel your ${m.toLowerCase()} working?`;
+function pumpAsk(a,only){
+  if(!a.started||ui.finish)return ''; if(!a.pump)a.pump={};
+  if(ui.feel){const e=a.exercises.find(x=>x.id===ui.feel.eid);if(e&&e.sets.every(x=>x.done))return ''}
+  return todayMuscles(a).find(m=>(!only||m===only)&&a.pump[m]==null&&a.exercises.filter(e=>!e.skipped&&e.muscle===m).every(e=>e.sets.length&&e.sets.every(x=>x.done)))||'';
 }
 function tiredNote(ph){if(ph.key!=='block'||ph.wk<3)return '';const n=mainLifts().filter(x=>liftStatus(x).key==='dropping').length;if(n<2)return '';
   return `<div class="phase-box"><b>Your body may need a break</b><span class="sm muted">${n} main lifts are slipping. A lighter week now usually brings them back stronger.</span><button class="btn btn-ghost btn-sm tap" style="align-self:flex-start;margin-top:6px" data-a="progEasy">Start a lighter week</button></div>`}
 /* ---- swap an exercise ---- */
 
-const EQUIP2={home:['dumbbell','bodyweight','band','kettlebell'],machines:['machine','cable','dumbbell','bodyweight','ezbar','barbell'],gym:null};
+const EQUIP2={home:['dumbbell','bodyweight','band','kettlebell'],body:['bodyweight'],machines:['machine','cable','dumbbell','bodyweight','ezbar','barbell'],gym:null};
 
+/* what kind of movement it is, so a press is swapped for a press and a row for a row */
+const MOVES=[['fly',/fly|flye|pec deck|crossover/i],['vpress',/shoulder press|overhead press|military|ohp|arnold|pike push/i],['tri',/tricep|push-?down|skull|kickback|french press|close.?grip|\bdips?\b/i],['hpress',/bench press|chest press|push-?\s?up|floor press|(incline|decline|flat).*(press|bench)|bench/i],
+ ['rear',/rear delt|reverse (fly|pec)|face pull/i],['lat',/lateral|side raise/i],['front',/front raise/i],['shrug',/shrug/i],['vpull',/pull-?\s?down|pull-?\s?up|chin-?\s?up|pullover/i],['row',/\brows?\b/i],['legcurl',/(leg|hamstring|nordic).*curl/i],['curl',/curl/i],
+ ['legext',/leg extension/i],['hinge',/deadlift|rdl|good morning|hip thrust|glute bridge|back extension|hyperext/i],['calf',/calf/i],['squat',/squat|leg press|lunge|step-?\s?up|hack/i],['core',/crunch|plank|sit-?\s?up|leg raise|knee raise|twist|hollow|bug|ab /i]];
+const moveOf=n=>{const m=MOVES.find(([,re])=>re.test(n||''));return m?m[0]:''};
 function swapOptions(e){
   const own=[...new Set([...S.plan.flatMap(d=>d.exercises.filter(x=>x.muscle===e.muscle).map(x=>x.name)),...exerciseNames().filter(n=>{const ss=liftSessions(n);return ss.length&&sorted().some(s=>s.exercises.some(x=>x.name===n&&x.muscle===e.muscle))})])].filter(n=>mkey(n)!==mkey(e.name)&&!S.active.exercises.some(x=>mkey(x.name)===mkey(n))).slice(0,4);
   let lib=[];
   if(LIB){const eq=EQUIP2[(S.profile.train||{}).where||'gym'], Q=xparse(e.name), seen=new Set([Q.str,...own.map(n=>xparse(n).str)]);
     lib=LIB.list.filter(r=>!r.hide&&r.mus===e.muscle&&(!r.cat||/strength|powerlifting/.test(r.cat))&&!/expert|advanced/.test(r.lvl)&&(!eq||eq.includes(r.eqc))&&r.imgs.length)
       .map(r=>({r,sc:Math.max(0,xscore(Q,r))*.5+(['barbell','dumbbell','machine','cable'].includes(r.eqc)?.35:0)+(r.lvl==='beginner'?.1:0)+(r.src==='r'?.1:0)-r.name.length/400}))
-      .sort((a,b)=>b.sc-a.sc).filter(o=>{if(seen.has(o.r.tk.str))return false;seen.add(o.r.tk.str);return true}).slice(0,40);
+      .sort((a,b)=>b.sc-a.sc).filter(o=>{if(seen.has(o.r.tk.str))return false;seen.add(o.r.tk.str);return true}).slice(0,120);
     /* same movement first (a press for a press, a row for a row), then anything working the same main muscle */
-    const pat=n=>EXMUS.findIndex(([re])=>re.test(n)),pe=pat(e.name),mp=exMus(e.name,e.muscle).p;
-    const same=pe>=0?lib.filter(o=>pat(o.r.name)===pe):[],near=lib.filter(o=>!same.includes(o)&&exMus(o.r.name,o.r.mus).p.some(x=>mp.includes(x)));
-    lib=[...same,...near].slice(0,6).map(o=>o.r.name)}
+    const mv=moveOf(e.name),mp=exMus(e.name,e.muscle).p,pop=(a,b)=>(b.r.pop||0)-(a.r.pop||0);
+    const same=mv?lib.filter(o=>moveOf(o.r.name)===mv).sort(pop):[],near=lib.filter(o=>!same.includes(o)&&exMus(o.r.name,o.r.mus).p.some(x=>mp.includes(x)));
+    lib=[...same.slice(0,8),...near.slice(0,Math.max(3,10-same.length))].map(o=>o.r.name)}
+  /* your own exercises: the same movement leads there too */
+  const mo=moveOf(e.name);own.sort((a,b)=>(moveOf(b)===mo?1:0)-(moveOf(a)===mo?1:0));
   return {own,lib};
 }
 function doSwap(inPlan){
@@ -274,7 +305,8 @@ function upNeed(name,base){const t=traineeFor(name);return t&&t.heavier?Math.max
 /* live adjustment (app rules): compares reps and feel with the set's goal */
 function adjustNext(e,j){
   const s=e.sets[j], tg=e.tg, nx=e.sets.findIndex((x,k)=>k>j&&!x.done&&!x.drop);
-  if(!tg||nx<0||!s||!s.done||tg.kind==='new'&&s.w===0){delete e.sug;return}
+  if(!tg||nx<0||!s||!s.done||tg.kind==='new'&&s.w===0&&!isTime(e.name)){delete e.sug;return}
+  if(isTime(e.name)){const g=e.sets[nx].r,r=s.feel==='easy'?Math.max(g,s.r+10):s.feel==='hard'&&s.r<=g?Math.max(10,s.r-5):g;if(r!==g)e.sug={w:s.w,r,dir:r>g?'up':'down',from:j,why:r>g?'Easy, so hold the next one a little longer':'That was hard. A little shorter is fine',src:'app',reps:true};else delete e.sug;return}
   if(s.pain){const lw=stepFrom(e.name,r1(toDisp(s.w)),-1);e.sug={w:fromDisp(lw),r:s.r0src==='ai'?(e.tgApp||tg).r:(s.r0||tg.r),dir:'down',from:j,why:lw>0?'Pain on that set: one step lighter. Stop this exercise if it still hurts':'Pain on that set: stop this exercise if it still hurts',src:'app'};return}
   const rd=S.active&&S.active.ready||'normal', ph=S.active&&S.active.phase||'block', late=S.active&&S.active.rirBase!=null&&S.active.rirBase<=1, st=stepFor(e.name), cur=r1(toDisp(s.w)), own=e.tgApp||tg, goal=s.r0src==='ai'?own.r:(s.r0||own.r); /* the app judges against its OWN target, never the AI's, so the two coaches stay independent */
   const want=s.rir==null?2:s.rir, felt=s.feel?FEEL_RIR[s.feel]-want:null, k=s.strain;
@@ -301,8 +333,13 @@ function adjustNext(e,j){
   if(dir==='down'&&!(k!=null&&k>=80)&&st/cur>=0.25){e.sug={w:s.w,r:lo,dir:'same',from:j,why:`${why}. One step lighter would be a big drop at ${fmtW(s.w)} ${U()}, so stay here and aim for ${lo}`,src:'app',reps:true};return}
   let nw=dir==='up'?stepFrom(e.name,cur,1):customStep(e.name)?stepFrom(e.name,cur,-1):Math.floor(cur*0.95/st+1e-9)*st; if(dir==='down'&&nw>=cur)nw=stepFrom(e.name,cur,-1);
   /* a big machine step mid-workout: only go up if you'd still get a sensible number of reps */
-  if(dir==='up'&&repsAt(cur,s.r,nw)<Math.max(5,(tg.lo||goal)-2)){
-    if(s.r>=goal+1||s.feel==='easy'){const nr=Math.min(Math.max(s.r,s.feel==='easy'?s.r+2:s.r),(tg.hi||goal)+5);e.sug={w:s.w,r:nr,dir:'same',from:j,why:`${why}. The next step (+${st} ${U()}) is too big a jump mid-workout, so stay here and go for ${nr} reps`,src:'app',reps:true}}
+  /* "Easy" means a few more reps were in there, so they count when working out what the next weight would allow */
+  const spare=s.feel==='easy'?FEEL_RIR.easy:s.feel==='good'?1:0,can=w=>repsAt(cur,s.r+spare,w),low=Math.max(5,(tg.lo||goal)-(s.feel==='easy'?1:2));
+  /* first time on this exercise: jump straight to a weight that fits the rep range, not one small step at a time */
+  if(dir==='up'&&tg.kind==='new'&&s.feel==='easy'){for(let q=stepFrom(e.name,nw,1);q<=cur*1.5+1e-6&&can(q)>=(tg.hi||goal)+want-1;q=stepFrom(e.name,q,1))nw=q}
+  if(dir==='up'&&cur>0&&can(nw)>=low){const r=clamp(Math.floor(can(nw)-1),tg.lo||goal,tg.hi||goal);e.sug={w:fromDisp(nw),r,dir,from:j,why:`${why}. ${tg.kind==='new'?'This should suit you better':'Go up a step'}`,src:'app',reps:(nw-cur)/cur>=.1||tg.kind==='new'};if(!e.sug.reps)delete e.sug.r;return}
+  if(dir==='up'&&can(nw)<low){
+    if(s.r>=goal+1||s.feel==='easy'){const nr=Math.min(Math.max(s.r,s.feel==='easy'?s.r+2:s.r),(tg.hi||goal)+5);e.sug={w:s.w,r:nr,dir:'same',from:j,why:cur>0?`${why}. The next weight up (+${st} ${U()}) is a big jump from here, so stay and go for ${nr} reps`:`${why}. Go for ${nr} reps`,src:'app',reps:true}}
     else delete e.sug;
     return}
   e.sug={w:fromDisp(nw),dir,from:j,why,src:'app'};
@@ -319,11 +356,11 @@ function commit(a){
   const endT=a.date===todayISO()?Math.min(now,last+8*60000):last,start0=a.started||now,start=ticks.length>1&&endT-start0>act+15*60000?Math.max(start0,endT-act-5*60000):start0;
   const s={id:a.sid||uid(),date:a.date,dayId:a.dayId,dayName:a.dayName,start,end:a.date===todayISO()?Math.min(now,last+8*60000):last,exercises:exs};if(a.pump&&Object.keys(a.pump).length)s.pump={...a.pump};if(a.check)s.check=a.check;
   if(a.ready)s.ready=a.ready; if(a.readyScore!=null)s.readyScore=a.readyScore; s.coachMode=coachMode(); s.build=myBuild()||''; if(a.phase)s.phase=a.phase; if(a.say)s.coachSaid=a.say;
-  const sk=a.exercises.filter(e=>e.skipped).map(e=>e.name); if(sk.length)s.skipped=sk;
+  const sk=a.exercises.filter(e=>e.skipped).map(e=>e.name); if(sk.length)s.skipped=sk;const ms=a.exercises.filter(e=>!e.skipped&&!e.sets.some(x=>x.done)).map(e=>e.name);if(ms.length)s.missed=ms;
   decClose(a,s);
   const piece=S.sessions.find(x=>x.date===s.date&&x.dayId===s.dayId&&!x.demo&&s.start-(x.end||x.start)<3*36e5&&s.start>=x.start);
   if(piece){s.exercises.forEach(e=>{const t=piece.exercises.find(x=>x.name===e.name);if(t)t.sets.push(...e.sets);else piece.exercises.push(e)});
-    piece.end=Math.max(piece.end||0,s.end);if(s.skipped)piece.skipped=[...new Set([...(piece.skipped||[]),...s.skipped])].filter(n=>!piece.exercises.some(e=>e.name===n));
+    piece.end=Math.max(piece.end||0,s.end);if(piece.missed){piece.missed=piece.missed.filter(n=>!piece.exercises.some(e=>e.name===n));if(!piece.missed.length)delete piece.missed}if(s.skipped)piece.skipped=[...new Set([...(piece.skipped||[]),...s.skipped])].filter(n=>!piece.exercises.some(e=>e.name===n));
     ev('workout-saved',`${piece.dayName}: added to the earlier part, now ${sessSets(piece)} sets, ${sessMins(piece)} min`);
     if(S.nextW) exs.forEach(e=>delete S.nextW[e.name.toLowerCase()]); return piece}
   S.sessions.push(s); ev('workout-saved',`${s.dayName}: ${sessSets(s)} sets, ${sessMins(s)} min`); if(S.nextW) exs.forEach(e=>delete S.nextW[e.name.toLowerCase()]); return s;
@@ -332,6 +369,8 @@ function fixOldTimes(){if(S.fixT1)return;S.fixT1=1;S.sessions.forEach(s=>{const 
 function sync(){fixOldTimes();
   const t=todayISO();
   if(S.active&&S.active.date!==t){ if(S.active.started) commit(S.active); S.active=null; }
+  /* a rest day stays a rest day until you choose to train anyway */
+  if(restToday()){if(S.active&&!S.active.started&&!S.active.sid)S.active=null;return}
   if(!S.active&&S.plan.length&&!S.sessions.some(s=>s.date===t)) S.active=buildDraft(plannedDayId());
 }
 function refreshDraft(){

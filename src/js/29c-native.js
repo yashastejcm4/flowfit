@@ -40,7 +40,7 @@ async function natApply(){const n=NAT();if(!n)return;
       const rest=a.exercises.filter(e=>!done.includes(e)&&!open.includes(e));a.exercises=[...done,...open,...rest];if(it.later){const l=a.exercises.find(e=>e.id===it.later);if(l)l.later=true}continue}
     if(it.t==='done'){const i=exI(it.eid),e=S.active.exercises[i],s=e&&e.sets[it.j];if(!s||s.done)continue;
       if(it.wv!=null){s.w=fromDisp(+it.wv);s.r=+it.r}
-      act.tick({i,j:it.j});s.doneAt=it.at;S.active.lastAt=it.at;rest=it.at+(e.rest||S.settings.rest)*1000;ui.feel=null}
+      act.tick({i,j:it.j,force:1});s.doneAt=it.at;S.active.lastAt=it.at;rest=it.at+(e.rest||S.settings.rest)*1000;ui.feel=null}
     else if(it.t==='rest')rest=it.end}
   if(rest!=null){ui.restEnd=rest>Date.now()?rest:0;ui.restTotal=Math.max(ui.restTotal||0,ui.restEnd?ui.restEnd-Date.now():0)}
   natLast='';save();render();const nd=q.filter(x=>x.t==='done').length;toast(nd?`${nd} set${nd===1?'':'s'} logged from outside the app`:'Changes from the widget added')}
@@ -65,6 +65,7 @@ async function remSchedule(){const l=LN();if(!l)return;const r=remS(),ids=[0,1,2
   try{const p=await l.requestPermissions();if(p&&p.display&&p.display!=='granted'){toast('Turn on notifications for Flowfit in Android settings');return}}catch(e){}
   const next=S.active&&!S.active.started?S.active.dayName:'';
   try{await l.schedule({notifications:r.days.map(d=>({id:8100+d,title:'Training today',body:next?`Up next: ${next}`:'Open Flowfit when you get to the gym',schedule:{on:{weekday:d+1,hour:h,minute:m},allowWhileIdle:true},smallIcon:'ic_stat_flowfit',iconColor:accNow().toUpperCase()}))})}catch(e){}}
+function remSync(){const r=S.settings.remind;if(!r)return;r.days=schedFixed()?[...schedDays()].sort():remDefault();save();if(r.on)remSchedule()}
 const remFmt=t=>{const [h,m]=t.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'am':'pm'}`};
 const remRow=()=>{const r=remS();return `${LI('Workout reminder',r.on?`${remFmt(r.time)} · ${r.days.length===7?'every day':r.days.map(d=>REM_WD[d]).join(', ')}`:'A nudge on your training days',SWITCH('remToggle',r.on,'Workout reminder'))}
   ${r.on?`<div class="li rem-edit"><input type="time" class="field rem-time" id="remTime" value="${r.time}" aria-label="Reminder time"><div class="rem-days" role="group" aria-label="Days">${[1,2,3,4,5,6,0].map(d=>`<button class="tap" aria-pressed="${r.days.includes(d)}" data-a="remDay" data-d="${d}">${REM_WD[d][0]}</button>`).join('')}</div></div>`:''}`};

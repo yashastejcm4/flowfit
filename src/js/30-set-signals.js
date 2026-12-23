@@ -69,8 +69,11 @@ const WHY=[['heavy','Too heavy'],['light','Too light'],['taken','Machine taken']
 function setW(e,c,kg){if(!e.sets[c].edited&&e.sets[c].pw==null)e.sets[c].pw=e.sets[c].w;e.sets[c].w=kg;e.sets[c].edited=true;if(!e.sets[c].drop)for(let j=c+1;j<e.sets.length;j++)if(!e.sets[j].done&&!e.sets[j].drop)e.sets[j].w=kg;render()}
 function propR(e,c){if(e.sets[c].drop)return;for(let j=c+1;j<e.sets.length;j++)if(!e.sets[j].done&&!e.sets[j].drop)e.sets[j].r=e.sets[c].r}
 const change={
-  msSet(d,el){const v=parseInt(el.value,10);if(v>0){if(d.k==='freq')S.profile.freq=clamp(v,1,7);else if(d.k==='rest')S.settings.rest=clamp(Math.round(v/5)*5,15,300);else if(d.k==='len'){prog().len=clamp(v,3,8);refreshDraft()}}render()},
-  setW(d,el){const e=S.active.exercises[d.i],c=curIdx(e),v=parseFloat(el.value.replace(',','.'));if(!(v>=0)){el.value=toDisp(e.sets[c].w).toFixed(1);return}setW(e,c,fromDisp(v))},
-  setR(d,el){const e=S.active.exercises[d.i],c=curIdx(e),v=parseInt(el.value,10);if(v>=1){if(e.sets[c].pr==null&&!e.sets[c].done)e.sets[c].pr=e.sets[c].r;e.sets[c].r=clamp(v,1,100);if(!e.sets[c].done)e.sets[c].edited=true;propR(e,c)}render()}
+  msSet(d,el){const v=parseInt(el.value,10);if(v>0){if(d.k==='freq'){freqTo(v);refreshDraft()}else if(d.k==='rest')S.settings.rest=clamp(Math.round(v/5)*5,15,300);else if(d.k==='len'){prog().len=clamp(v,3,8);refreshDraft()}}render()},
+  setW(d,el){const e=S.active.exercises[d.i],c=curIdx(e),v=parseFloat(el.value.replace(',','.'));if(!(v>=0)){el.value=toDisp(e.sets[c].w).toFixed(1);return}
+    const was=e.sets[c].w,kg=fromDisp(v);if(kg>W_MAX){el.value=toDisp(was).toFixed(1);toast(`${v} ${U()} looks too heavy. Check the number`);buzz([10,40,10]);return}
+    if(was>0&&kg>was*2.5&&kg-was>30)toast(`${fmtW(kg)} ${U()}? That’s a lot more than ${fmtW(was)}`,()=>{setW(e,c,was)});
+    setW(e,c,fromDisp(v))},
+  setR(d,el){const e=S.active.exercises[d.i],c=curIdx(e),v=parseInt(el.value,10);if(!(v>=1))el.value=e.sets[c].r;else{if(e.sets[c].pr==null&&!e.sets[c].done)e.sets[c].pr=e.sets[c].r;e.sets[c].r=clamp(v,1,isTime(e.name)?900:100);if(!e.sets[c].done)e.sets[c].edited=true;propR(e,c)}render()}
 };
 

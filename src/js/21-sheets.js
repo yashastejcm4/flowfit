@@ -4,13 +4,14 @@ const SHEETS={
   settings(){const t={train:'Training',food:'Food',coach:'Coach',app:'App',data:'Data'}[ui.setSec]||'Settings';return sheetHead('Settings',t)+`<div class="sheet-body set-sheet">${profSettings(ui.setSec)}</div>`},
   editsess(){
     const E=ui.editSess, s=E&&S.sessions.find(x=>x.id===E.id); if(!s) return sheetHead('Workout','Not found')+'<div class="sheet-body"></div>';
-    return sheetHead(`${WD[parseISO(s.date).getDay()].slice(0,3)} ${fmtD(s.date)}`,`Edit ${esc(s.dayName)}`)+`<div class="sheet-body">
+    return sheetHead(`${WD_LONG[parseISO(s.date).getDay()].slice(0,3)} ${fmtD(s.date)}`,`Edit ${esc(s.dayName)}`)+`<div class="sheet-body">
      ${E.ex.map((e,i)=>`<section class="es-ex"><div class="row spread"><b>${esc(e.name)}</b><button class="link plain tap" data-a="esRmEx" data-i="${i}">Remove</button></div>
       <div class="es-sets">${e.sets.map((x,j)=>`<div class="es-row${x.d?' dropw':''}"><span class="es-n">${x.d?'Drop':`Set ${j+1-e.sets.slice(0,j).filter(y=>y.d).length}`}</span>
-        <label class="es-f"><input class="tn" type="text" inputmode="decimal" data-num="dec" data-es="w" data-i="${i}" data-j="${j}" value="${fmtW(toDisp(x.w))}" aria-label="Weight"><span>${U()}</span></label><span class="es-x">×</span>
-        <label class="es-f"><input class="tn" type="text" inputmode="numeric" data-num="int" data-es="r" data-i="${i}" data-j="${j}" value="${x.r}" aria-label="Reps"><span>reps</span></label>
+        ${isTime(e.name)?'':`<label class="es-f"><input class="tn" type="text" inputmode="decimal" data-num="dec" data-es="w" data-i="${i}" data-j="${j}" value="${fmtW(toDisp(x.w))}" aria-label="Weight"><span>${U()}</span></label><span class="es-x">×</span>`}
+        <label class="es-f"><input class="tn" type="text" inputmode="numeric" data-num="int" data-es="r" data-i="${i}" data-j="${j}" value="${x.r}" aria-label="${isTime(e.name)?'Seconds':'Reps'}"><span>${isTime(e.name)?'seconds':'reps'}</span></label>
         <button class="sq sm tap" data-a="esRm" data-i="${i}" data-j="${j}" aria-label="Remove set">${I('x',16)}</button></div>`).join('')}</div>
       <button class="link tap" data-a="esAdd" data-i="${i}">${I('plus',15)} Add set</button></section>`).join('')||'<p class="muted">No exercises left. Save to delete this workout, or close to keep it.</p>'}
+     <button class="btn btn-ghost btn-block tap" data-a="openEsAdd">${I('plus',18)} Add exercise</button>
      <button class="btn btn-primary btn-block tap" data-a="esSave">${I('check',18)} Save changes</button></div>`;
   },
   exmenu(){
@@ -34,7 +35,7 @@ const SHEETS={
      <p class="muted" style="margin:0;line-height:1.5">${!t?'Not in your plan this week.':left?`${left} more set${left>1?'s':''} this week to hit the target.`:'Target hit for this week.'} ${ds==null?'Not trained yet.':ds===0?'Trained today.':`Last trained ${ds} day${ds>1?'s':''} ago.`}</p>
      ${Object.keys(ex).length?`<section class="grp flat">${Object.entries(ex).map(([n,k])=>`<button class="li tap" data-a="openLift" data-n="${esc(n)}"><div class="lt"><b>${esc(n)}</b></div><span class="lv tn">${k} set${k>1?'s':''}${I('chevR',16)}</span></button>`).join('')}</section>`:''}
      ${(ps=>ps.length>1?`<h4 class="pt-h">Look closer</h4><div class="mts" style="--n:${ps.length===4?4:3}">${ps.map(([k,x])=>`<button class="mt tap" data-a="partSheet" data-p="${k}"><span class="mt-pic"><img src="${musPic(PART_PIC[k])}" alt=""></span><span class="mt-n">${x[0]}</span></button>`).join('')}</div>`:'')(Object.entries(PARTS).filter(([,x])=>x[1]===m))}
-     ${c&&c.why?`<p class="faint sm" style="margin:0;line-height:1.5">Why ${t} sets: ${esc(c.why)}</p>`:`<p class="faint sm" style="margin:0;line-height:1.5">Muscles grow from enough hard sets each week. Most people do well with about 10–20 a week per muscle.</p>`}</div>`;
+     ${c&&c.why?`<p class="faint sm" style="margin:0;line-height:1.5">Why ${t} sets: ${esc(c.why)}</p>`:`<p class="faint sm" style="margin:0;line-height:1.5">${t&&t<10?`${t} sets is a good start. As you get used to training, most people build up to 10 to 20 a week for each muscle.`:'Muscles grow from enough hard sets each week. Most people do well with about 10 to 20 a week for each muscle.'}</p>`}</div>`;
   },
   part(){
     const part=ui.mapPart,[label,g]=PARTS[part]||[part,''],st=partStats(part),lv=recLevel(g),rm=(recModel()||{})[g],R=rm&&rm.R!=null?Math.round(rm.R*100):null,lc=label.toLowerCase();
@@ -54,16 +55,16 @@ const SHEETS={
   },
   lift(){
     /* sets in a row with the same weight read as one: 5 kg · 11, 11, 10 */
-    const grp=L=>{const o=[];L.forEach(s=>{const g=o.at(-1);if(g&&Math.abs(g.w-s.w)<0.01)g.r.push(s.r);else o.push({w:s.w,r:[s.r]})});return o.map(g=>`<span class="sgr">${fmtW(g.w)} ${U()} · ${g.r.join(', ')}</span>`).join('')};
+    const grp=L=>{const o=[];L.forEach(s=>{const g=o.at(-1);if(g&&Math.abs(g.w-s.w)<0.01)g.r.push(s.r);else o.push({w:s.w,r:[s.r]})});return o.map(g=>`<span class="sgr">${g.w>0?`${fmtW(g.w)} ${U()} · `:''}${g.r.join(', ')}${g.w>0?'':isTime(ui.progEx)?' s':' reps'}</span>`).join('')};
     const n=ui.progEx, st=liftStatus(n); if(!st.L.length) return sheetHead('Lift',esc(n))+'<div class="sheet-body"><p class="muted">Not done yet.</p></div>';
     const from=rangeFrom(), L=st.L.filter(x=>x.date>=from), last=st.L.at(-1), first=L[0], best=st.L.reduce((a,x)=>x.e>a.e?x:a);
     const ch=first&&L.length>1?last.e-first.e:null;
-    const line=st.key==='new'?`Done ${st.L.length} time${st.L.length>1?'s':''}. A few more and the trend shows.`:ch!=null?(ch>0.05?`About <b>${fmtW(ch)} ${U()} stronger</b> than on ${fmtD(first.date)}.`:ch<-0.05?`About <b>${fmtW(-ch)} ${U()} weaker</b> than on ${fmtD(first.date)}. A lighter week can help.`:`About the same as on ${fmtD(first.date)}.`):'';
+    const line=!(last.w>0)?(ch>0?`<b>${ch} ${isTime(n)?'seconds':'reps'} more</b> than on ${fmtD(first.date)}.`:''):st.key==='new'?`Done ${st.L.length} time${st.L.length>1?'s':''}. A few more and the trend shows.`:ch!=null?(ch>0.05?`About <b>${fmtW(ch)} ${U()} stronger</b> than on ${fmtD(first.date)}.`:ch<-0.05?`About <b>${fmtW(-ch)} ${U()} weaker</b> than on ${fmtD(first.date)}. A lighter week can help.`:`About the same as on ${fmtD(first.date)}.`):'';
     return sheetHead(STATUS_TXT[st.key],esc(n))+`<div class="sheet-body">
-     <div class="stats3"><div class="stat"><div class="k">Last time</div><div class="v tn">${fmtW(last.w)}<small> ${U()} × ${last.r}</small></div></div><div class="stat"><div class="k">Best set</div><div class="v tn">${fmtW(best.w)}<small> ${U()} × ${best.r}</small></div></div><div class="stat"><div class="k">Sessions</div><div class="v tn">${st.L.length}</div></div></div>
+     <div class="stats3"><div class="stat"><div class="k">Last time</div><div class="v tn">${last.w>0?`${fmtW(last.w)}<small> ${U()} × ${last.r}</small>`:`${last.r}<small>${isTime(n)?' s':' reps'}</small>`}</div></div><div class="stat"><div class="k">Best set</div><div class="v tn">${best.w>0?`${fmtW(best.w)}<small> ${U()} × ${best.r}</small>`:`${best.r}<small>${isTime(n)?' s':' reps'}</small>`}</div></div><div class="stat"><div class="k">Sessions</div><div class="v tn">${st.L.length}</div></div></div>
      ${line?`<p style="margin:0;line-height:1.5">${line}</p>`:''}
      <div class="range" role="group" aria-label="Time range">${Object.keys(RANGES).map(k=>`<button class="tap" aria-pressed="${ui.range===k}" data-a="prange" data-v="${k}">${k==='all'?'All':k.toUpperCase()}</button>`).join('')}</div>
-     ${L.length>1?lineChart(L.map(x=>({y:toDisp(x.e),pr:x.pr})),{label:`${n} strength over time`})+`<div class="chart-axis"><span>${fmtD(L[0].date)}</span><span>○ new best</span><span>${fmtD(L.at(-1).date)}</span></div>`:''}
+     ${L.length>1?lineChart(L.map(x=>({y:x.w>0?toDisp(x.e):x.e,pr:x.pr})),{label:`${n} strength over time`})+`<div class="chart-axis"><span>${fmtD(L[0].date)}</span><span>○ new best</span><span>${fmtD(L.at(-1).date)}</span></div>`:''}
      ${fixBlock(n,st)}
      <div><span class="lbl">Sessions</span><section class="grp flat">${[...L].reverse().slice(0,12).map(x=>`<button class="li tap" data-a="openDay" data-d="${x.date}"><div class="lt"><b>${fmtD(x.date)}${x.pr?' <span class="badge">Best</span>':''}</b><span class="tn sgrs">${grp(x.sets)}</span></div><span class="lv">${I('chevR',16)}</span></button>`).join('')}</section></div></div>`;
   },
@@ -72,13 +73,13 @@ const SHEETS={
     const p=prog(), ph=phaseNow();
     return sheetHead('Training','Weekly plan')+`<div class="sheet-body">
      <div class="plan-now"><b>${ph.key==='block'?`Week ${ph.wk} of ${ph.len}`:ph.key==='deload'?'Lighter week':'Steady'}</b>
-      <span>${ph.key==='deload'?'Less weight and fewer sets so your body recovers. Next week you start fresh.':ph.key==='steady'?'Stop each set when you have 1–2 reps left in you.':`Stop each set when you have about ${ph.rir} rep${ph.rir===1?'':'s'} left in you.`}</span></div>
-     <div><div class="flabel">Progression</div><div class="optgrid col">
+      <span>${ph.key==='deload'?'Less weight and fewer sets so your body recovers. Next week you start fresh.':ph.key==='steady'?'Stop each set when you could do 1 or 2 more reps.':`Stop each set when you could do about ${ph.rir} more rep${ph.rir===1?'':'s'}.`}</span></div>
+     <div><div class="flabel">How it gets harder</div><div class="optgrid col">
       <button class="opt2 tap ${p.mode==='block'?'on':''}" data-a="progMode" data-v="block"><b>Build up (recommended)</b><span>A little harder each week, then a lighter week</span></button>
       <button class="opt2 tap ${p.mode==='steady'?'on':''}" data-a="progMode" data-v="steady"><b>Steady</b><span>The same effort every week</span></button></div></div>
      <section class="grp flat">
       ${p.mode==='block'?LI('Weeks before a lighter week','',`<div class="seg" role="group" aria-label="Weeks before a lighter week">${[4,5,6].map(n=>`<button class="tap" aria-pressed="${p.len===n}" data-a="progLenSet" data-v="${n}">${n}</button>`).join('')}</div>`):''}
-      ${LI('Last-rep sets on free weights','Off is safer. Machines and cables still go to the last rep.',SWITCH('progFailFree',p.failureFree,'Last-rep sets on free weights'))}
+      ${LI('All out on free weights','Do every rep you can on the last set. Off is safer. Machines and cables always do this.',SWITCH('progFailFree',p.failureFree,'All out on free weights'))}
      </section>
      ${p.mode==='block'?`<div class="row wrap" style="gap:8px">${ph.key!=='deload'?`<button class="btn btn-ghost btn-sm tap" data-a="progEasy">Take a lighter week now</button>`:''}<button class="btn btn-ghost btn-sm tap" data-a="progRestart">Restart from week 1</button></div>`:''}</div>`;
   },
@@ -106,10 +107,12 @@ const SHEETS={
       <textarea id="impText" class="field" placeholder="${esc(EXAMPLE)}" aria-label="Workout plan text">${esc(ui.importText)}</textarea>
       ${ui.impErr?`<p class="err">${esc(ui.impErr)}</p>`:''}
       <div class="row"><button class="btn btn-ghost tap" data-a="impExample">Use example</button><button class="btn btn-primary grow tap" id="parseBtn" data-a="impParse" ${ui.importText.trim()?'':'disabled'}>Read plan</button></div>
-      <p class="faint" style="margin:0;line-height:1.6;font-size:13px">One exercise per line, like “Bench Press | 4 sets | 8 reps”, “Bench Press 4x8” or “3 sets of 10”. A line starting with “Day 1” begins a new day.</p></div>`;
+      <p class="faint" style="margin:0;line-height:1.6;font-size:13px">One exercise per line, like “Bench Press 4x8” or “Plank 3 x 30 sec”. Put the day on its own line, like “Day 1”, “Push” or “Monday”.</p></div>`;
     if(ui.imp==='preview'){const p=ui.parsed;return sheetHead('Import plan',`Found ${p.length} day${p.length>1?'s':''}`,'impPaste')+`<div class="sheet-body">
-      ${p.map((d,i)=>`<div class="pv"><div class="row spread"><b style="font-size:15px">${esc(d.name)}</b><span class="badge">Day ${i+1}</span></div><ul>${d.exercises.map(e=>`<li style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}<span class="faint" style="margin-left:auto">${e.sets}×${repsTxt(e)}</span></li>`).join('')}</ul></div>`).join('')}
-      <button class="btn btn-primary btn-block tap" data-a="impApply" data-m="replace">Replace my plan</button>
+      ${p.map((d,i)=>`<div class="pv"><div class="row spread"><b style="font-size:15px">${esc(d.name)}</b><span class="badge">Day ${i+1}</span></div><ul>${d.exercises.map(e=>`<li style="display:flex;align-items:center;gap:8px">${mdot(e.muscle)}${esc(e.name)}<span class="faint" style="margin-left:auto;text-align:right;flex:none">${srTxt(e)}${e.guess?' <em class="imp-g">guess</em>':''}</span></li>`).join('')}</ul></div>`).join('')}
+      ${p.some(d=>d.exercises.some(e=>e.guess))?'<p class="sm muted" style="margin:0">“Guess” means the numbers weren’t in your text. You can change them on the Plan tab.</p>':''}
+      ${(p.left||[]).length?`<div class="imp-left" role="alert"><b>${p.left.length} line${p.left.length>1?'s':''} couldn’t be read</b><span>${p.left.slice(0,5).map(l=>`“${esc(l.slice(0,60))}”`).join('<br>')}${p.left.length>5?`<br>and ${p.left.length-5} more`:''}</span><button class="link tap" data-a="impPaste">Fix the text</button></div>`:''}
+      <button class="btn btn-primary btn-block tap" data-a="impApply" data-m="replace">${S.plan.length?'Replace my plan':'Use this plan'}</button>
       ${S.plan.length?`<button class="btn btn-ghost btn-block tap" data-a="impApply" data-m="append">Add as extra days</button>`:''}</div>`}
     return sheetHead('Import plan','Bring in a workout')+`<div class="sheet-body">
       <button class="opt tap" data-a="impPaste"><span class="ic">${I('clip',24)}</span><div><b>Paste a plan</b><span>From your notes, a message or your coach.</span></div></button>
@@ -122,8 +125,8 @@ const SHEETS={
     return sheetHead(`Day ${ui.planDay+1} · ${esc(d.name)}`,isNew?'Add exercise':'Edit exercise')+`<div class="sheet-body">
      <div><label class="flabel" for="exName">Exercise name</label><div class="srch">${I('search',18)}<input id="exName" class="field" value="${esc(e.name)}" autocomplete="off" autocapitalize="words" placeholder="Search or type a name"></div><div id="exSug" class="exsug">${isNew?exSugHTML(''):''}</div></div>
      <div><label class="flabel" for="exMuscle">Muscle group</label><select id="exMuscle" class="field" onchange="this.dataset.touched=1">${MUSCLES.map(m=>`<option ${m===e.muscle?'selected':''}>${m}</option>`).join('')}</select></div>
-     <div class="form-grid"><div><label class="flabel" for="exSets">Sets</label><input id="exSets" class="field tn" inputmode="numeric" pattern="[0-9]*" data-num="int" value="${e.sets}"></div><div><label class="flabel" for="exReps">Reps</label><input id="exReps" class="field tn" inputmode="tel" value="${repsTxt(e)}"></div><div><label class="flabel" for="exRest">Rest (s)</label><input id="exRest" class="field tn" inputmode="numeric" pattern="[0-9]*" data-num="int" value="${e.rest||S.settings.rest}"></div></div>
-     <div><label class="flabel" for="exInc">Smallest weight step (${U()})</label><input id="exInc" class="field tn" inputmode="decimal" data-num="dec" value="${e.name?stepFor(e.name):''}" placeholder="${U()==='lb'?'5':'2.5'} dumbbells · 5 machines"><div class="faint" style="font-size:12px;margin-top:6px">How much this machine or rack goes up each time.</div></div>
+     <div class="form-grid"><div><label class="flabel" for="exSets">Sets</label><input id="exSets" class="field tn" inputmode="numeric" pattern="[0-9]*" data-num="int" value="${e.sets}"></div><div><label class="flabel" for="exReps" id="exRepsL">${isTime(e.name)?'Seconds':'Reps'}</label><input id="exReps" class="field tn" inputmode="tel" value="${repsTxt(e)}"></div><div><label class="flabel" for="exRest">Rest (sec)</label><input id="exRest" class="field tn" inputmode="numeric" pattern="[0-9]*" data-num="int" value="${e.rest||S.settings.rest}"></div></div>
+     <div id="exIncW" ${isTime(e.name)?'hidden':''}><label class="flabel" for="exInc">Smallest weight step (${U()})</label><input id="exInc" class="field tn" inputmode="decimal" data-num="dec" value="${e.name?stepFor(e.name):''}" placeholder="${U()==='lb'?'5':'2.5'} dumbbells · 5 machines"><div class="faint" style="font-size:12px;margin-top:6px">How much this machine or rack goes up each time.</div></div>
      <p class="err" id="exErr" hidden></p>
      <button class="btn btn-primary btn-block tap" data-a="saveEx">${isNew?'Add to Day '+(ui.planDay+1):'Save changes'}</button>
      ${isNew?'':`<button class="btn btn-ghost btn-block tap" data-a="delEx" data-i="${ui.editEx}">Delete exercise</button>`}</div>`;
@@ -146,17 +149,18 @@ const SHEETS={
     const first=new Date(y,mo-1,1), start=new Date(first); start.setDate(1-((first.getDay()+6)%7));
     const has=new Set(S.sessions.map(s=>s.date)), t=todayISO(); let cells='';
     for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=iso(d);
-      cells+=`<button class="tap ${has.has(s)?'has':''} ${s===t?'today':''} ${d.getMonth()!==mo-1?'out':''}" data-a="calPick" data-d="${s}" aria-label="${fmtD(s)}">${d.getDate()}</button>`}
+      cells+=`<button class="tap ${has.has(s)?'has':planned(s)?'pl':''} ${s===t?'today':''} ${d.getMonth()!==mo-1?'out':''}" data-a="calPick" data-d="${s}" aria-label="${fmtD(s)}">${d.getDate()}</button>`}
     const cnt=S.sessions.filter(s=>s.date.startsWith(m)).length;
     return sheetHead(cnt?`${cnt} workout${cnt===1?'':'s'} this month`:'No workouts this month',`${MONTHS[mo-1]} ${y}`)+`<div class="sheet-body">
      <div class="row spread"><button class="sq tap" data-a="calMove" data-d="-1" aria-label="Previous month">${I('chevL')}</button><button class="link tap" data-a="calPick" data-d="${t}">Today</button><button class="sq tap" data-a="calMove" data-d="1" aria-label="Next month">${I('chevR')}</button></div>
-     <div class="month">${['M','T','W','T','F','S','S'].map(x=>`<span class="h">${x}</span>`).join('')}${cells}</div></div>`;
+     <div class="month">${['M','T','W','T','F','S','S'].map(x=>`<span class="h">${x}</span>`).join('')}${cells}</div>
+     <div class="cal-key sm muted"><span><i class="k1"></i>Done</span>${schedFixed()?'<span><i class="k2"></i>Training day</span>':''}</div></div>`;
   },
   profile(){
     const p=S.profile;
     return sheetHead('Profile','Edit details')+`<div class="sheet-body">
      <div><label class="flabel" for="pName">Name</label><input id="pName" class="field" value="${esc(p.name)}"></div>
-     <div class="form-grid" style="grid-template-columns:1fr 1fr"><div><label class="flabel" for="pH">Height (cm)</label><input id="pH" class="field tn" inputmode="numeric" value="${p.height}"></div><div><label class="flabel" for="pA">Age</label><input id="pA" class="field tn" inputmode="numeric" value="${p.age}"></div></div>
+     <div class="form-grid" style="grid-template-columns:1fr 1fr"><div><label class="flabel" for="pH">Height (cm)</label><input id="pH" class="field tn" inputmode="numeric" value="${p.height}"></div><div><label class="flabel" for="pA">Age (optional)</label><input id="pA" class="field tn" inputmode="numeric" value="${p.age||''}" placeholder="—"></div></div>
      <p class="err" id="pErr" hidden></p><button class="btn btn-primary btn-block tap" data-a="saveProfile">Save</button></div>`;
   },
   tier(){const t=tierNow();return sheetHead('Flowfit','Free or Plus',ui.tierBack)+`<div class="sheet-body">${tierCards(t,'pickTier')}<p class="tr-note">${aiOn()?'Plus is on. AI and online saving are ready.':t==='plus'?TIER_SAY.plus:'Free has no AI, and your data stays on this phone only.'}</p></div>`},
@@ -195,23 +199,31 @@ const SHEETS={
   swap(){
     const a=S.active, e=a&&a.exercises[ui.swapI]; if(!e) return sheetHead('Swap','Exercise')+'<div class="sheet-body"></div>';
     const {own,lib}=swapOptions(e), sel=ui.swapSel;
-    const opt=n=>`<button class="day-opt tap" aria-current="${sel===n}" data-a="swapSel" data-n="${esc(n)}"><div><b>${esc(n)}</b><span>${liftSessions(n).length?`Last ${fmtW(liftSessions(n).at(-1).w)} ${U()}`:''}</span></div>${sel===n?I('check',18):''}</button>`;
+    const mv=moveOf(e.name),opt=n=>pickRow(n,{a:'swapSel',on:sel===n,sub:moveOf(n)===mv?'Same movement':''}),q=(ui.pickQ||'').trim();
     return sheetHead('Swap '+esc(e.muscle.toLowerCase()),esc(e.name))+`<div class="sheet-body">
-     <p class="muted" style="margin:0">Machine taken or something hurts? Pick another ${esc(e.muscle.toLowerCase())} exercise.</p>
-     ${own.length?`<div class="flabel">From your training</div>${own.map(opt).join('')}`:''}
-     ${lib.length?`<div class="flabel">More ${esc(e.muscle.toLowerCase())} exercises</div>${lib.map(opt).join('')}`:guidesOn()&&online()&&!LIB?skel(3):!own.length?`<p class="muted" style="margin:0">${online()?'No alternatives found.':'Go online to see more exercises.'}</p>`:''}
-     ${sel?`<div class="row"><button class="btn btn-primary grow tap" data-a="swapDo" data-v="today">Just today</button><button class="btn btn-ghost grow tap" data-a="swapDo" data-v="plan">Replace in plan</button></div>`:''}</div>`;
+     ${pickSearch('Search any exercise')}
+     ${q?`<div class="pk-list">${pickHits(q).map(opt).join('')||pickNone(q)}</div>`:`${own.length?`<div class="flabel">From your plan</div><div class="pk-list">${own.map(opt).join('')}</div>`:''}
+     ${lib.length?`<div class="flabel">${own.length?'More':'Good swaps for your'} ${esc(e.muscle.toLowerCase())}${own.length?' exercises':''}</div><div class="pk-list">${lib.map(opt).join('')}</div>`:guidesOn()&&online()&&!LIB?skel(3):!own.length?`<p class="muted" style="margin:0">${online()?'No alternatives found.':'Go online to see more exercises.'}</p>`:''}`}
+     ${sel?`<div class="row pk-foot"><button class="btn btn-primary grow tap" data-a="swapDo" data-v="today">Just today</button><button class="btn btn-ghost grow tap" data-a="swapDo" data-v="plan">Replace in plan</button></div>`:''}</div>`;
+  },
+  /* add an exercise to the workout you're in */
+  addtoday(){const a=S.active,q=(ui.pickQ||'').trim(),sel=ui.addSel,d=a&&S.plan.find(x=>x.id===a.dayId);if(!a)return sheetHead('Today','Add exercise')+'<div class="sheet-body"></div>';
+    const opt=n=>pickRow(n,{a:'addSel',on:sel===n,has:a.exercises.some(e=>!e.skipped&&mkey(e.name)===mkey(n))}),S0=addIdeas();
+    return sheetHead('Today’s workout','Add exercise')+`<div class="sheet-body">
+     ${pickSearch('Search any exercise')}
+     ${q?`<div class="pk-list">${pickHits(q).map(opt).join('')||pickNone(q)}</div>`:S0.map(([t,L])=>`<div class="flabel">${esc(t)}</div><div class="pk-list">${L.map(opt).join('')}</div>`).join('')||skel(4)}
+     ${sel?`<div class="row pk-foot"><button class="btn btn-primary grow tap" data-a="addToday" data-v="today">Just today</button>${d?`<button class="btn btn-ghost grow tap" data-a="addToday" data-v="plan">Every time</button>`:''}</div>`:''}</div>`;
   },
   setup(){
     const t=ui.setup||{}, p=prog(), grp=(k,label,opts)=>`<div><div class="flabel">${label}</div><div class="optgrid">${opts.map(([v,l,sub])=>`<button class="opt2 tap ${t[k]===v?'on':''}" data-a="setupPick" data-k="${k}" data-v="${v}"><b>${l}</b>${sub?`<span>${sub}</span>`:''}</button>`).join('')}</div></div>`;
-    return sheetHead('About you','Set up your coaching')+`<div class="sheet-body">
+    return sheetHead(S.profile.train?'Training':'About you',S.profile.train?'Your profile':'Set up your coaching')+`<div class="sheet-body">
      <div class="brand-hero">${logoMark(64)}</div>
      <p class="muted" style="margin:0;line-height:1.5;text-align:center">A few answers so targets fit you. Change them any time in Settings.</p>
-     ${grp('exp','How long have you been lifting?',[['new','Under 6 months'],['mid','6–24 months'],['adv','2+ years']])}
+     ${grp('exp','How long have you been lifting?',[['new','Just starting'],['mid','6+ months'],['adv','2+ years']])}
      ${grp('goal','Main goal',[['muscle','Build muscle'],['strength','Get stronger'],['both','Both'],['cut','Lose fat, keep strength'],['recomp','Lean and fit','Build muscle, lose belly fat']])}
      <div class="form-grid" style="grid-template-columns:1fr 1.4fr"><div><label class="flabel" for="setupGoalDate">Goal date</label><input id="setupGoalDate" class="field tn" type="date" value="${esc(t.goalDate||'')}"></div><div><label class="flabel" for="setupGoalText">What’s the goal?</label><input id="setupGoalText" class="field" maxlength="80" placeholder="e.g. Look fit in a t-shirt" value="${esc(t.goalText||'')}"></div></div>
-     ${grp('effort','How hard do you train now?',[['easy','Stop well before it gets hard'],['close','Go close to my limit'],['failure','Go to failure often']])}
-     ${grp('where','Where do you train?',[['gym','Full gym'],['machines','Mostly machines'],['home','Home, dumbbells']])}
+     ${grp('effort','How hard do you train now?',[['easy','Stop well before it gets hard'],['close','Go close to my limit'],['failure','Until I can’t do another rep']])}
+     ${grp('where','Where do you train?',[['gym','Full gym'],['machines','Mostly machines'],['home','Home, dumbbells'],['body','Home, no equipment']])}
      ${grp('mins','Session length',[['45','45 min'],['60','60 min'],['90','90 min']])}
      <div><label class="flabel" for="setupProtect">Anything to protect? (optional)</label><input id="setupProtect" class="field" maxlength="120" placeholder="e.g. left shoulder, no overhead pressing" value="${esc(t.protect||'')}"></div>
      ${grp('mode','How should training progress?',[['block','Build up (recommended)','A little harder each week, then a lighter week'],['steady','Keep it the same','Same effort every week']])}

@@ -3,7 +3,7 @@
    ACC.plan / ACC.ai come from the server. Until AI is on, every AI spot shows what works without it. */
 const noAI=()=>!aiOn();
 const tierNow=()=>ACC.plan==='plus'?'plus':ACC.wish||S.profile.tier||'free';
-const TIER_FREE=['Workout plan made for you','Built-in coach, works offline','Exercise videos','Food log you fill in','Saved on this phone only'];
+const TIER_FREE=['Workout plan made for you','Built-in coach, works offline','Exercise videos','Food log, just type what you ate','Saved on this phone only'];
 const TIER_PLUS=['Saved online, safe if you lose your phone','Protein from food photos','AI coach for every set','Ask your coach anything','Report after each workout'];   /* the first one isn't AI, so it gets a tick */
 const TIER_SAY={free:'Your data stays on this phone. You can move to Plus later in Settings.',plus:'You don’t pay today. AI and online saving start when we turn Plus on for your account.'};
 const tierRow=(ai,t)=>`<li>${ai?I('coach',16):'<svg class="tr-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.600 4 4 8.200-8.800"/></svg>'}<span>${t}</span></li>`;

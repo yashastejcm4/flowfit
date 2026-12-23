@@ -225,7 +225,9 @@ function guessMus(n){n=String(n||'').toLowerCase();
 const guidesOn=()=>S.settings.guides!==false;
 function M(){if(!S.media)S.media={};return S.media}
 try{localStorage.removeItem('flowfit.edb')}catch(e){}
-function mediaFor(name){const m=M()[mkey(name)];if(!m||!LIB)return null;const x=m.key&&LIB.by[m.key];return x?{m,x}:null}
+function mediaFor(name){const m=M()[mkey(name)];if(!LIB)return null;
+  /* no link yet, but the library has an entry with exactly this name */
+  const r=(!m||!m.key)&&pickRec(name),x=m&&m.key?LIB.by[m.key]:r&&r.imgs.length?r:null;return x?{m:m||{},x}:null}
 /* gym name → the library's own words, for reels ("Reverse Pec Deck" → "machine reverse fly") */
 function aliasFor(name){const a=xnorm(name).join(' ');return a&&a!==String(name||'').toLowerCase().trim()?a:null}
 const SRC_NAME={r:'RepDB',f:'free-exercise-db'};
@@ -239,11 +241,12 @@ async function ensureMatches(names){
   if(!guidesOn()||Date.now()-libFail<60000) return;
   try{await loadLib()}catch(e){libFail=Date.now();return}
   let ch=false;
-  names.forEach(n=>{const k=mkey(n),m=M()[k];if(!needsMatch(m))return;
+  names.forEach(n=>{const k=mkey(n),m=M()[k],ex=m&&m.auto&&!m.key&&pickRec(n);if(ex&&LIB.by[ex.k]===ex){M()[k]={key:ex.k,auto:true,conf:1,d:1,v:LIB_V,have:LIB.have};ch=true;return}if(!needsMatch(m))return;
     if(m&&!m.auto&&m.v!==LIB_V){ /* your own pick from before: keep it if it still exists */
       if(m.fid&&LIB.by['f:'+m.fid]){M()[k]={key:'f:'+m.fid,auto:false,v:LIB_V};ch=true;return}
       if(m.none||m.fid===null&&!m.gif){M()[k]={key:null,auto:false,none:true,v:LIB_V};ch=true;return}}
-    const r=matchName(n);M()[k]={key:r.key,ask:r.ask,conf:r.conf,auto:true,d:1,v:LIB_V,have:LIB.have};ch=true});
+    const r=matchName(n),x=!r.key&&pickRec(n);if(x&&LIB.by[x.k]===x){r.key=x.k;r.conf=1;delete r.ask}
+    M()[k]={key:r.key,ask:r.ask,conf:r.conf,auto:true,d:1,v:LIB_V,have:LIB.have};ch=true});
   if(ch){save();rerender()}
 }
 function mediaThumb(name,cls=''){

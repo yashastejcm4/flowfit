@@ -70,7 +70,7 @@ function recDetail(m){
   const l=recLevel(m), h=(r.readyAt-Date.now())/36e5, pct=Math.round(r.R*100);
   const head=l===2?`<b>Ready to train.</b>`:`<b>${pct}% recovered</b> · ready in about ${hrs(h)}.`;
   const tip=l===0?' Train other muscles today.':l===1?' Light work is fine; it’s at its best soon.':'';
-  const speed=r.n<2?`Still learning how fast your ${m.toLowerCase()} recover${m==='Back'||m==='Chest'||m==='Core'?'s':''} (${r.n} comeback${r.n===1?'':'s'} so far).`
+  const speed=r.n<2?`Still learning how fast your ${m.toLowerCase()} recover${m==='Back'||m==='Chest'||m==='Core'?'s':''} (${r.n} workout${r.n===1?'':'s'} so far).`
     :(()=>{const v=['Back','Chest','Core'].includes(m)?'recovers':'recover',sp=r.tau<r.tau0*.88?'faster than average':r.tau>r.tau0*1.12?'slower than average':'at about the average pace';return `Your ${m.toLowerCase()} ${v} ${sp}, learned from ${r.n} comeback${r.n===1?'':'s'}.`})();
   const ai=r.ai?`<span class="md-ai">${aiMark(16)}AI: ready ${(()=>{const ah=(r.lastT+r.ai.h*36e5-Date.now())/36e5;return ah<=0?'now':'in ~'+hrs(ah)})()}${r.ai.note?' · '+esc(r.ai.note):''}</span>`:'';
   return `${head}<span class="muted">${tip}</span><span class="md-sub">${esc(lastText(m))} ${speed}</span>${ai}`;
