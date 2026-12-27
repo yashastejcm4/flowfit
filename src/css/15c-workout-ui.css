@@ -70,7 +70,7 @@
 .fin-w{display:flex;align-items:center;gap:8px}
 .fin-w .pz{width:48px;height:48px;flex:none;border-radius:50%!important;background:var(--surface-3)!important;border:1px solid var(--edge)!important;color:var(--fg)!important;display:grid!important;place-items:center}
 
-.sug .aim.solo{--z:14px}
+
 
 /* target mark: direction, in the accent colour */
 .tgm{display:inline-grid;place-items:center;width:var(--z);height:var(--z);flex:none;color:var(--accent-fg)}

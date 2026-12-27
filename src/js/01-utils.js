@@ -21,5 +21,5 @@ const mdot=m=>`<span class="dot" style="background:var(--${MCOL[m]==='lime'?'acc
 /* filled by 26c-icon-set.js: every icon is Flowfit's own drawing, no icon library */
 const ICONS={},ICONF=new Set();
 /* the AI icon is the 3D blades themselves (01f-ai-mark.js), so it turns in 3D when tapped */
-const I=(n,s=20)=>n==='coach'?aiMark(s).replace('class="aim"','class="aim ic"'):`<svg class="i${typeof ICONF!=='undefined'&&ICONF.has(n)?' f ic-'+n:''}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const I=(n,s=20)=>n==='smart'?aiMark(s,'idle',true):n==='coach'?aiMark(s).replace('class="aim"','class="aim ic"'):`<svg class="i${typeof ICONF!=='undefined'&&ICONF.has(n)?' f ic-'+n:''}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICONS[n]||''}</svg>`;
 
