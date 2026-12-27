@@ -61,7 +61,7 @@ async function fdPendRun(id){if(fdPendBusy||!online()||!aiOn())return;const L=fd
 function fdPendCard(p){const busy=fdPendBusy===p.id,t=FD_TH.get(p.id);if(!t&&p.img)fdThumbLoad(p.id);
   return `<div class="fdc fdc-w" data-id="${p.id}"><div class="fdc-h"><span class="fdc-th" data-th="${p.id}">${t?`<img src="${t}" alt="">`:I(p.img?'image':'food',26)}</span>
    <span class="fdc-bd"><span class="fdc-r1"><b>${esc(p.text||'Food photo')}</b><time>${fdTime(p)}</time></span>
-    <span class="fdw-s">${busy?'<i class="fdw-sp"></i>Reading it now':p.err?esc(p.err):online()?'Saved. Waiting to be read':'Saved. It gets read when you’re online'}</span>
+    <span class="fdw-s">${busy?aiMark(18,'think')+'Reading it now':p.err?esc(p.err):online()?'Saved. Waiting to be read':'Saved. It gets read when you’re online'}</span>
     <span class="fdw-b">${busy?'':`${p.err||online()?`<button class="tap" data-a="pendTry" data-id="${p.id}">${p.err?'Try again':'Read it now'}</button>`:''}${p.err?`<button class="tap" data-a="pendType" data-id="${p.id}">Type it</button>`:''}<button class="tap" data-a="pendDel" data-id="${p.id}">Delete</button>`}</span></span></div></div>`}
 addEventListener('online',()=>setTimeout(()=>fdPendRun(),1800));setTimeout(()=>fdPendRun(),5000);
 

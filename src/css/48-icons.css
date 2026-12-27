@@ -1,0 +1,9 @@
+/* ===== Icons (26c-icon-set.js): solid with a little glass. The bottom bar's glass icons are in 21-nav-glass.css and 30-system.css ===== */
+#fiDefs{position:absolute;pointer-events:none}
+svg.i.f{overflow:visible}
+.aim.solo{color:var(--fg)}
+.btn-primary .aim{color:inherit}
+.i .fg{opacity:.52}
+.i .fl{fill:url(#fiG)}
+.fi-0{stop-color:#0a0a0a;stop-opacity:0}.fi-1{stop-color:#0a0a0a;stop-opacity:.34}
+html.lt .fi-0{stop-color:#fff;stop-opacity:.26}html.lt .fi-1{stop-color:#fff;stop-opacity:0}

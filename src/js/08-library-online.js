@@ -130,19 +130,17 @@ async function findReels(name){
 /* the player: YouTube with its own controls hidden; our timeline + mute on top; starts muted */
 const reelEmbed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 const reelSearchUrl=name=>`https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery(name))}`;
-const ICO_MUTE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
-const ICO_SOUND='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICO_YT='<svg width="30" height="21" viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" rx="5" fill="#FF0033"/><path d="M12 6v9l8-4.5z" fill="#fff"/></svg>';
 function ytCmd(func,args,box){const b=box||$('#reelVp .reel-box.cur'),f=b&&b.querySelector('iframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
 const curReel=()=>{const st=ui.reel;return st&&st.list&&st.list[st.i]||null};
 const ytThumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const reelLoadHTML=st=>`<div class="reel-load"><div class="reel-sh"></div><div class="reel-ld"><span class="reel-spark">${I('coach',16)}</span><span id="reelStage">${esc(st.stage||'Finding videos…')}</span></div><div class="reel-bar"><i></i></div></div>`;
+const reelLoadHTML=st=>`<div class="reel-load"><div class="reel-sh"></div><div class="reel-ld"><span class="reel-spark">${I('play',16)}</span><span id="reelStage">${esc(st.stage||'Finding videos…')}</span></div><div class="reel-bar"><i></i></div></div>`;
 /* one reel layer: blurred thumbnail underneath (so it's never blank), the player on top */
 function reelBoxHTML(st,v,cls){return `<div class="reel-box ${cls||''}"><div class="reel-bg" style="background-image:url('${esc(ytThumb(v.id))}')"></div>${`<iframe src="${esc(reelEmbed(v.id))}" title="${esc(st.for)} video" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>${reelLoadHTML({stage:'Loading…'})}
   <div class="reel-tap" data-a="reelTap"></div><div class="reel-paused" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></div>
   <div class="reel-ui">
     <div class="reel-tl" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100"><div class="reel-track"><i class="reel-tli"></i><b class="reel-knob"></b></div><span class="reel-time"></span></div>
-    <div class="reel-ctl"><div class="reel-ctl-l"><button class="reel-mute tap" data-a="reelMute" aria-label="${st.muted===false?'Mute':'Unmute'}">${st.muted===false?ICO_SOUND:ICO_MUTE}</button><button class="reel-spd tap" data-a="reelSpeed" aria-label="Playback speed">${reelRateTxt(st)}</button></div>
+    <div class="reel-ctl"><div class="reel-ctl-l"><button class="reel-mute tap" data-a="reelMute" aria-label="${st.muted===false?'Mute':'Unmute'}">${st.muted===false?I('sound',20):I('mute',20)}</button><button class="reel-spd tap" data-a="reelSpeed" aria-label="Playback speed">${reelRateTxt(st)}</button></div>
     <a class="reel-yt" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener" aria-label="Open on YouTube">${ICO_YT}</a></div></div>`}</div>`.replace('<div class="reel-box ','<div data-id="'+esc(v.id)+'" class="reel-box ')}
 const REEL_RATES=[1,1.5,.5];
 const reelRateTxt=st=>`${(st&&st.rate)||1}×`.replace('0.5','.5');
@@ -179,7 +177,7 @@ function reelMount(){const st=ui.reel,v=curReel(),b=$('#reelVp .reel-box.cur');i
   st.shown=false;st.dur=b._dur||0;st.cur=0;st.loops=0;st.chTap=false;st.t0=0;st.paused=false;st.wrap=0;b.classList.remove('paused');
   if(st.unmuted==null)st.unmuted=false;
   reelListen(b);
-  {const m=b.querySelector('.reel-mute');if(m){m.innerHTML=st.muted===false?ICO_SOUND:ICO_MUTE;m.setAttribute('aria-label',st.muted===false?'Mute':'Unmute')}const x=b.querySelector('.reel-spd');if(x)x.textContent=reelRateTxt(st)}
+  {const m=b.querySelector('.reel-mute');if(m){m.innerHTML=st.muted===false?I('sound',20):I('mute',20);m.setAttribute('aria-label',st.muted===false?'Mute':'Unmute')}const x=b.querySelector('.reel-spd');if(x)x.textContent=reelRateTxt(st)}
   if(b._ready){ytCmd('seekTo',[0,true],b);reelApply(b);ytCmd('playVideo',[],b);reelShow()}
   clearTimeout(st.showT); st.showT=setTimeout(()=>reelShow(),7000); tlBind(); reelChrome()}
 /* sound and speed follow you from reel to reel */
@@ -268,7 +266,7 @@ function closeReel(fromPop){if(!ui.reel)return;reelLearn('close');clearTimeout(u
 function mediaSheet(){
   const name=ui.mediaFor, k=mkey(name), m=M()[k], yt=`https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery(name))}`;
   const head=sheetHead('Exercise',esc(name));
-  const ytLink=`<div class="ytrow join"><button class="btn tap yt-go" data-a="reelOpen">Play video</button><svg class="yt-neck" viewBox="0 -26 60 52" aria-hidden="true"><path d="M22 -13.6A8.970 8.970 0 0 0 38 -13.600L38 13.600A8.970 8.970 0 0 0 22 13.600Z"/></svg><button class="btn ytplay tap" data-a="reelOpen" tabindex="-1" aria-hidden="true"><i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.800a1 1 0 0 0 1.500.9l10.200-6.400a1 1 0 0 0 0-1.800L9.500 4.700A1 1 0 0 0 8 5.600z" fill="currentColor"/></svg></i></button></div><a class="link tap yt-more" href="${yt}" target="_blank" rel="noopener">Search on YouTube</a>`;
+  const ytLink=`<div class="ytrow join"><button class="btn tap yt-go" data-a="reelOpen">Play video</button><svg class="yt-neck" viewBox="0 -26 60 52" aria-hidden="true"><path d="M22 -13.6A8.970 8.970 0 0 0 38 -13.600L38 13.600A8.970 8.970 0 0 0 22 13.600Z"/></svg><button class="btn ytplay tap" data-a="reelOpen" tabindex="-1" aria-hidden="true"><i>${I('play',22)}</i></button></div><a class="link tap yt-more" href="${yt}" target="_blank" rel="noopener">Search on YouTube</a>`;
   if(!guidesOn()) return head+`<div class="sheet-body"><p class="muted" style="margin:0">Exercise guides are off. Turn them on in Settings › App.</p>${ytLink}</div>`;
   if(ui.mediaState==='loading'||!LIB&&ui.mediaState!=='error') return head+`<div class="sheet-body"><div class="mviewer skel"></div>${skel(4)}</div>`;
   if(!LIB) return head+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">${inFrame?'Exercise pictures load from free online libraries once the app runs on your phone. This web preview blocks other websites.':'Couldn’t reach the exercise library. Check your connection and try again.'}</p>${inFrame?'':`<button class="btn btn-primary btn-block tap" data-a="openMedia" data-n="${esc(name)}">Try again</button>`}${ytLink}</div>`;

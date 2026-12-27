@@ -1,5 +1,5 @@
-"""Android's own launch screen: the logo on the app's dark background, from the moment the app is tapped.
-The page then shows the same logo at the same size and place (src/index.html), so there is no black gap and no jump.
+"""Android's own launch screen: the first frame of the opening animation on the app's dark background, from the moment the app is tapped.
+The page then shows the same picture at the same size and place (src/index.html), so there is no black gap and no jump.
 Runs in CI after `npx cap add android` and `capacitor-assets generate`."""
 import re, shutil, pathlib
 res = pathlib.Path('android/app/src/main/res')

@@ -1,5 +1,4 @@
+<!-- written by art/brand/make_brand.py -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <group android:scaleX="0.03584" android:scaleY="0.03584" android:translateX="-6.387" android:translateY="-6.351">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M380,297 L768,297 Q792,297 775,314 L649,440 Q632,457 608,457 L486,457 C392,457 316,540 262,664 Q242,694 238,656 C248,470 282,300 380,297 Z M484,567 L666,567 Q690,567 673,584 L547,710 Q530,727 506,727 L324,727 Q300,727 317,710 L443,584 Q460,567 484,567 Z"/>
-    </group>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M2.07 5.27A0.58 0.58 0 0 1 2.57 4.39L21.55 4.39A0.58 0.58 0 0 1 22.05 5.27L19.23 10.16A0.58 0.58 0 0 1 18.72 10.45L12.49 10.45A0.58 0.58 0 0 0 12.20 11.54L18.92 15.43A0.58 0.58 0 0 1 18.63 16.52L15.90 16.52A0.58 0.58 0 0 0 15.39 16.81L12.57 21.70A0.58 0.58 0 0 1 11.55 21.70Z"/>
 </vector>

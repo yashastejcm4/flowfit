@@ -27,8 +27,8 @@ const pub=process.argv.includes('--public'),api=String(process.env.FLOWFIT_API??
 if(api&&!/^https:\/\/[\w.-]+$/.test(api)&&!/^http:\/\/127\.0\.0\.1:\d+$/.test(api)){console.error('The address in src/config.json should look like https://flowfit.name.workers.dev');process.exit(1)}
 if(process.argv.includes('--release')&&!api){console.error('src/config.json has no server address yet');process.exit(1)}
 js=`const DEV=${!pub},API_URL=${JSON.stringify(api)};\n`+js;
-/* the launch logo is written into the page, so it shows before any code runs. It is the app's own logoMark(), so the two can't differ */
-const mark=vm.runInNewContext(read('src/js/01-utils.js')+';logoMark(120)',{}).replace(/\s*\n\s*/g,'').replaceAll('lg1','lg0');
+/* the first frame of the opening animation is written into the page, so it shows before any code runs */
+const mark=vm.runInNewContext(read('src/js/01e-logo.js')+';launchMark()',{}).replace(/\s*\n\s*/g,'').replaceAll('lf1','lf0');
 const files={'www/app.css':css,'www/app.js':js,'www/index.html':read('src/index.html').replace('<!-- @mark -->',()=>mark)};
 
 const check=process.argv.includes('--check');

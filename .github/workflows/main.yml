@@ -74,6 +74,18 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon -x lintVitalRelease $SIGN_ARGS
 
+      # a phone only installs an update that has the same signing key as the app it already has
+      - name: Same signing key as the last release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern flowfit.apk --output "$RUNNER_TEMP/last.apk"
+          S=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          key() { "$S" verify --print-certs "$1" | grep -m1 'certificate SHA-256'; }
+          NEW=$(key android/app/build/outputs/apk/release/app-release.apk); OLD=$(key "$RUNNER_TEMP/last.apk")
+          echo "new: $NEW"; echo "old: $OLD"
+          [ -n "$NEW" ] && [ "$NEW" = "$OLD" ]
+
       - uses: actions/upload-artifact@v4
         with:
           name: flowfit-apk

@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0a0a0a">
 <title>Flowfit</title>
 <style>
-/* the first thing drawn: the logo on the app's dark background, before any of the app's own code or styles are read */
+/* the first thing drawn: the start of the opening animation on the app's dark background, before any of the app's own code or styles are read */
 html{background:#0a0a0a}body{margin:0}
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none;background:#0a0a0a;--accent:#dcf25b}
-#splash svg{display:block;transform:translateY(var(--sy,0px))}
+#splash svg{grid-area:1/1;display:block;transform:translateY(var(--sy,0px))}
 </style>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sora.woff2" as="font" type="font/woff2" crossorigin>

@@ -18,13 +18,13 @@ import org.json.JSONObject;
 final class FlowfitNotif {
     static final int ID_LIVE = 7101, ID_REST = 7102, ID_DONE = 7103;
     static final String CH_LIVE = "ff_workout", CH_REST = "ff_rest", CH_DONE = "ff_done";
-    static final int RED = 0xFFE4484D;
+    static final int LIME = 0xFFDCF25B;
 
-    /* the accent colour the user picked in Settings (sent with the live state); red by default */
+    /* the accent colour the user picked in Settings (sent with the live state); lime by default */
     static int accent(JSONObject st) {
         String h = st == null ? "" : st.optString("accent", "");
         try { if (h.length() == 7 && h.charAt(0) == '#') return 0xFF000000 | Integer.parseInt(h.substring(1), 16); } catch (Exception ignored) { }
-        return RED;
+        return LIME;
     }
     static double lum(int c) {
         double[] v = { (c >> 16 & 255) / 255.0, (c >> 8 & 255) / 255.0, (c & 255) / 255.0 };
@@ -33,7 +33,7 @@ final class FlowfitNotif {
     }
     /* text on the accent: white when it reads well enough for bold labels, else near-black (same rule as the app) */
     static int ink(int c) { return 1.05 / (lum(c) + .05) >= 3 ? 0xFFFFFFFF : 0xFF0F0F0F; }
-    /* recolour a shape background; older Android keeps the default red from the drawable */
+    /* recolour a shape background; older Android keeps the default lime from the drawable */
     static void tintBg(RemoteViews v, int id, int color) {
         if (Build.VERSION.SDK_INT >= 31) v.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(color));
     }
