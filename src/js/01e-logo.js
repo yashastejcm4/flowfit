@@ -29,8 +29,6 @@ function logoMark(size=28){return logoSvg(size,logoFace()+logoLight(),'logo')}
 
 /* Opening animation (about 1.5 s, only when the app starts from closed). Only movement and opacity change, plus the outline in "cut".
    cut:   a plain triangle comes up, one cut opens in it and it becomes the F, then the light arrives on the edges
-   light: the edges light up first in the dark, then the colour fills in
-   glide: the F slides a short way up its own 60° slant and settles, then the light arrives
    Developer options › Slow-motion logo plays it 3× slower. Phones set to reduce motion get the plain logo. */
 const SPLASH='cut';
 const SPLASH_IN={
@@ -39,14 +37,7 @@ const SPLASH_IN={
     set(0);an(m,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],420);
     const T0=performance.now()+330*k,D=620*k,ease=x=>1-Math.pow(1-x,4);
     requestAnimationFrame(function f(t){if(!m.isConnected)return;const x=Math.max(0,Math.min(1,(t-T0)/D));set(ease(x));if(x<1)requestAnimationFrame(f)});
-    an(m.querySelector('.sp-l'),[{opacity:0},{opacity:1}],520,640,'ease-out')},
-  light(m,an){
-    an(m,[{transform:'scale(.965)'},{transform:'none'}],1100);
-    an(m.querySelector('.sp-l'),[{opacity:0},{opacity:1}],480,0,'ease-out');
-    an(m.querySelector('.sp-f'),[{opacity:0},{opacity:1}],620,380,'ease-in-out')},
-  glide(m,an){
-    an(m,[{opacity:0,transform:'translate(-22px,38px)'},{opacity:1,offset:.4},{opacity:1,transform:'none'}],760);
-    an(m.querySelector('.sp-l'),[{opacity:0},{opacity:1}],520,520,'ease-out')}
+    an(m.querySelector('.sp-l'),[{opacity:0},{opacity:1}],520,640,'ease-out')}
 };
 function playSplash(sp=$('#splash'),how=SPLASH,slow=S.settings&&S.settings.splashSlow?3:1){
   if(!sp){sp=document.createElement('div');sp.id='splash';sp.setAttribute('aria-hidden','true');document.body.appendChild(sp)}
