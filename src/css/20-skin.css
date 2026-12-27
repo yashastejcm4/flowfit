@@ -33,7 +33,7 @@ html:root :is(#main,body) .me-btn:not(.st-on){box-shadow:inset 0 0 0 1px var(--s
 #toast .toast button{color:var(--bg)!important}
 .fdg-mid>svg{color:var(--accent-fg)}
 /* matte charts */
-.mr-bar i.l1,.mr-bar i.l2,.mr-bar i.l3{background-image:none!important}
-.mr-bar i.l1{background-color:var(--bm-m1a)!important}.mr-bar i.l2{background-color:var(--bm-m2a)!important}.mr-bar i.l3{background-color:var(--accent)!important}
+.mr-bar i.l1{background-image:none!important}
+.mr-bar i.l1{background-color:var(--bm-m1a)!important}
 /* progress stays "good" green when someone picks another accent, so a red accent never reads as going down */
 .lifts .lt span em.up,.lead b.c-lime{color:var(--good)!important}

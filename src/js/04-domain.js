@@ -68,7 +68,7 @@ function lastPerf(name,before){
   return null;
 }
 function lastDone(dayId){const s=sorted().reverse().find(x=>x.dayId===dayId);return s?s.date:null}
-function roundStepKg(kg,mode,name){const st=name?stepFor(name):stepSize(),v=toDisp(kg)/st;const n=mode==='down'?Math.floor(v+1e-9):mode==='up'?Math.ceil(v-1e-9):Math.round(v);return fromDisp(Math.max(0,n*st))}
+function roundStepKg(kg,mode,name){const st=name?stepFor(name):stepSize(),b=name?rungNear(name,toDisp(kg)):0,v=(toDisp(kg)-b)/st;const n=mode==='down'?Math.floor(v+1e-9):mode==='up'?Math.ceil(v-1e-9):Math.round(v);return fromDisp(Math.max(0,b+n*st))}
 /* today's target per exercise: double progression, computed on the phone */
 /* ---- program: muscle-building blocks (offline coach brain) ---- */
 function prog(){

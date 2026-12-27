@@ -18,7 +18,7 @@ function fdCtl(u){const m=u.mode;
     ${fdRecent(u).length?`<div class="fd-trec">${fdRecent(u).map(n=>`<button class="tap" data-a="foodTareSet" data-g="${n}">${n} g</button>`).join('')}</div>`:''}`;
   if(m==='check')return `<div class="fd-shoot"><i></i><div class="fd-pill"><button class="tap" data-a="foodNo" aria-label="${u.pick?'Cancel':'Take it again'}">${I('x',24)}</button><button class="ok tap" data-a="foodOk" aria-label="Use this photo">${I('check',26)}</button></div>
     <button class="fd-side fd-tare tap" data-a="foodTare" aria-label="Take off the weight of the empty plate">${I('scale',18)}<span>Plate</span></button></div>`;
-  if(m==='reading')return `<div class="fd-shoot"><i></i><div class="fd-pill busy" role="status"><i></i><span>Reading</span></div><i></i></div>`;
+  if(m==='reading')return `<div class="fd-shoot"><i></i><div class="fd-pill busy" role="status">${aiMark(22,'think')}<span>Reading</span></div><i></i></div>`;
   return `<div class="fd-shoot"><button class="fd-side tap" data-a="foodGallery" aria-label="Pick a photo">${I('image',22)}</button><button class="fd-shutter tap" data-a="foodShoot" aria-label="Take photo"><i></i></button><i></i></div>`}
 function fdCam(u){const live=u.mode==='live'||u.mode==='starting';
   return `<div class="fd-card fd-cam">${live?`<video id="foodVid" class="fd-vid${u.playing?' on':''}" playsinline muted autoplay></video><div class="fd-load" aria-live="polite"><i></i>Starting camera…</div>
@@ -39,7 +39,7 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
   const totals=fdTotals(T,G);
   let card=totals,actions='';
   if(u.mode==='live'||u.mode==='starting'||u.mode==='check'||(u.mode==='reading'&&u.img))card=fdCam(u);
-  else if(u.mode==='reading')card=`<div class="fd-card fd-type fd-wait"><span>Working out ${esc(u.text||'it')}…</span></div>`;
+  else if(u.mode==='reading')card=`<div class="fd-card fd-type fd-wait" role="status">${aiMark(26,'think')}<span>Working out ${esc(u.text||'it')}</span></div>`;
   else if(u.mode==='oops'){
     card=`<div class="fd-card fd-oops">${u.img?`<img src="${u.img}" alt="">`:''}<p>${esc(u.note)}</p></div>`;
     const b=(a,t,k)=>`<button class="btn ${k||'btn-ghost'} btn-block tap" data-a="${a}">${t}</button>`;
@@ -108,7 +108,7 @@ function fdMore(x){const L=(x.parts||[]).filter(q=>q.g>0),fx=ui.fdFix&&ui.fdFix.
   return `<div class="fdx">${L.length>1?`<p class="fdx-p">${L.map(q=>esc(q.n)).join(', ')}</p>`:''}
    <div class="fdx-r"><span>Weight${x.gs?'<small>guessed from the photo</small>':''}</span><span class="fdx-st">${b(-1,'minus','Less',!x.g)}<label><input inputmode="numeric" data-num="int" data-fp="-1" data-id="${x.id}" value="${Math.round(x.g||0)}" aria-label="Weight in grams"><em>g</em></label>${b(1,'plus','More')}</span></div>
    ${ai?'':`<div class="fdx-g">${num('p','Protein')}${num('kcal','Calories')}${num('c','Carbs')}${num('f','Fat')}</div>`}
-   ${fx?`<div class="fdx-f${fx.busy?' busy':''}"><input id="fdFixIn" data-id="${x.id}" placeholder="${esc(L.length>1?`No ${String(L.at(-1).n).toLowerCase()}`:'It was brown rice')}" value="${esc(fx.t||'')}" maxlength="120" enterkeyhint="done" aria-label="What is wrong?" ${fx.busy?'disabled':''}><button class="tap" data-a="foodFixGo" data-id="${x.id}" aria-label="Fix it" ${fx.busy?'disabled':''}>${fx.busy?'<i></i>':I('check',20)}</button></div>${fx.err?`<p class="fdx-e">${esc(fx.err)}</p>`:''}`:''}
+   ${fx?`<div class="fdx-f${fx.busy?' busy':''}"><input id="fdFixIn" data-id="${x.id}" placeholder="${esc(L.length>1?`No ${String(L.at(-1).n).toLowerCase()}`:'It was brown rice')}" value="${esc(fx.t||'')}" maxlength="120" enterkeyhint="done" aria-label="What is wrong?" ${fx.busy?'disabled':''}><button class="tap" data-a="foodFixGo" data-id="${x.id}" aria-label="Fix it" ${fx.busy?'disabled':''}>${fx.busy?aiMark(18,'think'):I('check',20)}</button></div>${fx.err?`<p class="fdx-e">${esc(fx.err)}</p>`:''}`:''}
    <div class="fdx-b"><button class="tap" data-a="foodDel" data-id="${x.id}">${I('trash',15)}<span>Delete</span></button>${ai&&!fx?`<button class="tap" data-a="foodFix" data-id="${x.id}">${I('pencil',15)}<span>Something wrong?</span></button>`:''}<button class="tap fdx-ok" data-a="foodOpen" data-id="${x.id}">Done</button></div></div>`}
 const fdItem=id=>foodS().items.find(y=>y.id===id);
 /* the card's edge moves together with the cards under it: opening uncovers the new part, closing covers it again */
@@ -402,7 +402,7 @@ function shakeSub(){const s=foodS().shake;if(!shakeSet())return 'Not set up yet'
 SHEETS.shake=function(){const nw=!shakeSet(),s=nw?{name:'',p:'',kcal:'',c:'',f:'',g:'',...(ui.shakeRead&&ui.shakeRead.v||{})}:foodS().shake,u=ui.shakeRead||{},f=(id,l,v,x)=>`<label class="fd-f"><span>${l}</span><span class="fd-in"><input id="${id}" inputmode="decimal" value="${v}"><em>${x}</em></span></label>`;
   return sheetHead('Food',nw?'Set up your shake':'Your protein shake',ui.shakeNew?undefined:'shakeBack')+`<div class="sheet-body">
    ${nw?'<p class="muted" style="margin:0 0 12px;line-height:1.5">Do this once. After that, one tap on Shake logs it.</p>':''}
-   <button class="btn btn-line btn-block tap sh-read" data-a="shakeLabel" ${u.busy?'disabled':''}>${I('camera',18)} ${u.busy?'Reading the label…':`Read it from the label${aiOn()?'':' · Plus'}`}</button>
+   <button class="btn btn-line btn-block tap sh-read" data-a="shakeLabel" ${u.busy?'disabled':''}>${u.busy?aiMark(18,'think'):I('camera',18)} ${u.busy?'Reading the label':`Read it from the label${aiOn()?'':' · Plus'}`}</button>
    <p class="sm muted" style="margin:8px 2px 14px;line-height:1.5">${u.note?esc(u.note):aiOn()?'Take or pick photos of the nutrition table on your tub. You can add several photos if the label is spread out.':'Or copy the numbers for one scoop from the tub.'}</p>
    <label class="fd-f"><span>Name</span><span class="fd-in"><input id="sh_name" value="${esc(s.name)}" placeholder="Whey, soya, plant protein…" maxlength="40"></span></label>
    <div class="flabel">Per scoop</div>
@@ -459,7 +459,7 @@ SHEETS.mine=function(){const L=mineList();
 SHEETS.mineEdit=function(){const id=ui.mineId,x=(id&&mineList().find(y=>y.id===id))||ui.mineDraft||{},u=ui.mineRead||{},
   f=(k,l,suf)=>`<label class="fd-f"><span>${l}</span><span class="fd-in"><input id="mf_${k}" inputmode="decimal" value="${x[k]==null?'':x[k]}"><em>${suf}</em></span></label>`;
   return sheetHead('My foods',id?x.name:'Add a food','openMine')+`<div class="sheet-body">
-   <button class="btn btn-line btn-block tap" data-a="mineLabel" ${u.busy?'disabled':''}>${I('camera',18)} ${u.busy?'Reading the label…':`Read it from the label${aiOn()?'':' · Plus'}`}</button>
+   <button class="btn btn-line btn-block tap" data-a="mineLabel" ${u.busy?'disabled':''}>${u.busy?aiMark(18,'think'):I('camera',18)} ${u.busy?'Reading the label':`Read it from the label${aiOn()?'':' · Plus'}`}</button>
    <p class="sm muted" style="margin:8px 2px 14px;line-height:1.5">${u.note?esc(u.note):'Take a photo of the nutrition table on the packet. You can pick a few photos if it’s spread out.'}</p>
    <label class="fd-f"><span>Name</span><span class="fd-in"><input id="mf_name" value="${esc(x.name||'')}" placeholder="High-protein oats" maxlength="40"></span></label>
    <div class="flabel">Per ${x.nog?'serving':'100 g'}</div>

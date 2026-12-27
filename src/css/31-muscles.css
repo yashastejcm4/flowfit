@@ -19,3 +19,12 @@ html[data-theme="light"] .mstage::after,html.lt .mstage::after{background:radial
 .mt-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mt-n{font-size:14px;font-weight:500;color:var(--fg);line-height:1.25}
 .mcard .mdetail{margin-top:18px}
+
+/* Recovery: red = still resting, orange = nearly there, green = ready. The dots and the body read the same three */
+:root{--rec0:#f0524a;--rec1:#ff9f3d;--rec2:#3fcf73}
+html[data-theme="light"],html.lt{--rec0:#e5443c;--rec1:#f58a1f;--rec2:#2fb862}
+.mr-dot.r0,.pt-rec .mr-dot.r0{background:var(--rec0)}.mr-dot.r1{background:var(--rec1)}.mr-dot.r2{background:var(--rec2)}.mrow2 .mr-w .mr-dot{width:9px;height:9px}
+/* a muscle seen close */
+.mstage::after{transition:opacity .3s ease}.mstage.near::after{opacity:0}
+html:root:root:root:root:root:root .mall{position:absolute;z-index:2;left:50%;bottom:2px;transform:translate(-50%,6px);opacity:0;pointer-events:none;white-space:nowrap;height:34px;min-height:34px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:500;color:var(--fg);background:var(--g-glass);box-shadow:var(--g-up);transition:opacity .24s ease,transform .32s cubic-bezier(.22,1,.36,1)}
+html:root:root:root:root:root:root .mstage.near .mall{opacity:1;transform:translate(-50%,0);pointer-events:auto}

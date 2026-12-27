@@ -38,26 +38,21 @@ function streakWeek(){
 /* the flame changes colour as the streak grows: [from, name, top, middle, bottom] */
 const FLAMES=[[1,'amber','#fff0a0','#ffbf2b','#ff7a12'],[7,'red','#ffd84a','#ff6a1c','#f01f4e'],[21,'pink','#ffb07a','#ff3d86','#8a35ff'],[50,'blue','#9af5ff','#2f9bff','#5b34ff'],[100,'green','#f2ff8a','#5fe08a','#1b8dff']];
 const flameLv=n=>{let k=0;FLAMES.forEach((f,i)=>{if(n>=f[0])k=i});return k};
-let flN=0;
-const flameMini=(k,w,on=true)=>{const f=FLAMES[k],id='fm'+(++flN);return `<svg width="${w}" height="${Math.round(w*1.3)}" viewBox="-6 -8 498 664" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f[2]}"/><stop offset=".5" stop-color="${f[3]}"/><stop offset="1" stop-color="${f[4]}"/></linearGradient></defs><path d="${FLAME_D[0]}" fill="${on?`url(#${id})`:'#2c2c30'}"/><path d="${FLAME_IN[0]}" fill="#fff" fill-opacity="${on?.88:.10}"/></svg>`};
 function openStreak(o={}){
   if(ui.stk)return;const s=streaks(),n=s.cur,from=o.from,grew=from!=null&&from<n,out=!n,fin=!!o.finish,len=String(n).length;
   const by=s.last?new Date(addDays(s.last,s.gap)+'T12:00'):null,next=STREAK_MILES.find(m=>m>n);
   const when=by?by.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}):'';
-  const nx0=FLAMES[flameLv(n)+1];
-  const note=out?'Finish a workout to light it again.':`Train again by ${when} to keep it.${nx0?` <span>${nx0[0]-n} more for a ${nx0[1]} flame.</span>`:''}`;
+  const note=out?'Finish a workout to light it again.':`Train again by ${when} to keep it.`;
   const r=document.createElement('div');r.id='stk';r.className=`${fin?'fin':'view'}${grew?' grew':''}${out?' out':''} l${Math.min(len,3)}`;
   r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');r.setAttribute('aria-label',`Streak: ${n} workout${n===1?'':'s'} in a row`);
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const lv=flameLv(n),nx=FLAMES[lv+1],F=FLAMES[lv];
-  const goal=out||!nx?'':`<div class="sk-goal"><div class="sk-gt"><span><b>${nx[0]-n}</b> more for a ${nx[1]} flame</span>${flameMini(lv+1,18)}</div><div class="sk-bar"><i style="width:${Math.max(4,(n-F[0])/(nx[0]-F[0])*100).toFixed(1)}%"></i></div></div>`;
-  const lvs=`<div class="sk-lv">${FLAMES.map((f,i)=>`<div class="${i===lv?'on':''}">${flameMini(i,24,i<=lv&&!out)}<span>${f[0]}</span></div>`).join('')}</div>`;
+  const F=FLAMES[flameLv(n)];
   r.innerHTML=`${fin?'':`<div class="sk-top"><button class="sk-x tap" data-a="streakClose" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><b>Streak</b></div>`}
   <div class="sk-em" aria-hidden="true">${EMBERS.map(([x,y,z,b,d,w])=>`<i style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;filter:blur(${b}px);animation-duration:${d}s;animation-delay:-${w}s"></i>`).join('')}</div>
   <div class="sk-hero"><div class="sk-fire"><div class="sk-halo"></div>${[0,1,2,3].map(i=>`<i class="sk-sp s${i}"></i>`).join('')}${flameArt(!calm&&!out)}</div>
    <div class="sk-n"><b class="a">${grew?from||0:n}</b>${grew?`<b class="b">${n}</b>`:''}</div>
    <p class="sk-t">${n===1?'Workout':'Workouts'} in a row</p></div>
-  ${fin?goal:lvs}<div class="sk-card"><div class="sk-w">${streakWeek()}</div>${fin?'':`<div class="sk-note"><p>${note}</p></div>`}</div>
+  <div class="sk-card"><div class="sk-w">${streakWeek()}</div>${fin?'':`<div class="sk-note"><p>${note}</p></div>`}</div>
   ${fin?`<button class="sk-go tap" data-a="streakClose">Continue</button>`:''}`;
   r.style.setProperty('--sk-1',F[2]);r.style.setProperty('--sk-2',F[3]);r.style.setProperty('--sk-3',F[4]);
   document.body.appendChild(r);ui.stk=r;document.documentElement.classList.add('stk-on');statusBar();ovOpen();

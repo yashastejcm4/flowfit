@@ -189,14 +189,14 @@ const act={
   swapSel(d){ui.swapSel=ui.swapSel===d.n?null:d.n;buzz(6);renderSheet()},
   swapDo(d){doSwap(d.v==='plan')},
   mapPick(d){ui.mapSel=d.m;buzz(6);openSheet('muscle')},
-  bmSel(d){if(ui.bmSel===d.m)return;ui.bmSel=d.m;buzz(6);const v=BODYSIDE[d.m],n=ui.bmSide||'front';
-    /* show the other side only when the picked muscle can't be seen from this one */
-    render();if(v&&!BODYSEE[d.m].includes(n))bodyTurn(v)},
+  /* pick a muscle: it comes close and is lit alone. Pick it again to see the whole body */
+  bmSel(d){buzz(6);if(ui.bmFoc===d.m){act.bmAll();return}ui.bmSel=ui.bmFoc=d.m;render();const v=BODYSIDE[d.m];if(v)bodyTurn(v)},
+  bmAll(){ui.bmFoc=null;render()},
   bodyTap(d,el,ev){if(ui.bmSwiped&&Date.now()-ui.bmSwiped<400)return;const r=el.getBoundingClientRect(),e=ev||window.event;if(!e||e.clientX==null)return;
-    const g=bodyAt(ui.bmSide||'front',(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);if(!g||!document.querySelector(`.mrow2[data-m="${g}"]`)||ui.bmSel===g)return;ui.bmSel=g;buzz(6);render()},
+    const g=bodyAt(ui.bmSide||'front',(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);if(!g||!document.querySelector(`.mrow2[data-m="${g}"]`)||ui.bmFoc===g){if(ui.bmFoc)act.bmAll();return}ui.bmSel=ui.bmFoc=g;buzz(6);render()},
   bmView(d){buzz(6);bodyTurn(d.s)},
   partSheet(d){ui.mapPart=d.p;buzz(6);openSheet('part')},
-  bmMode(d){if((ui.bmMode||'week')===d.v)return;ui.bmMode=d.v;ui.bmSel=null;buzz(6);render()},
+  bmMode(d){if((ui.bmMode||'week')===d.v)return;ui.bmMode=d.v;buzz(6);render()},
   openEx(d){const cur=isOpen({id:d.id});
     /* only the part under the top row moves: the old card's details fold away, the new card's details unfold */
     const prev=document.querySelector('#main .exc.open'), pb=prev&&prev.querySelector('.ex-body'), ghost=pb&&pb.cloneNode(true), pid=prev&&prev.id, h0=pb?pb.getBoundingClientRect().height:0;

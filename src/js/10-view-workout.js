@@ -2,8 +2,9 @@ let lastTick=-1;
 /* workout time without paused stretches */
 const wElapsed=a=>a&&a.started?Math.max(0,(a.pausedAt||Date.now())-a.started):0;
 /* the same top-right buttons on every tab: page actions as round icons, then the profile button with an accent ring */
+const PFP='<img class="pfp" src="img/pfp.webp" alt="" width="46" height="46" decoding="sync">';
 const meBtn=()=>{const on=ui.streakShow&&Date.now()<ui.streakShow.until;
-  return `<button class="icon-round tap me-btn${on?' st-on':''}" data-a="meTap" aria-label="Profile and settings"><span class="me-st" aria-hidden="true">${FLAME_SVG}<b>${on?ui.streakShow.n:''}</b></span>${S.profile.name&&S.profile.name.trim()?`<span class="me-i">${esc(S.profile.name.trim()[0].toUpperCase())}</span>`:I('user',21)}</button>`};
+  return `<button class="icon-round tap me-btn${on?' st-on':''}" data-a="meTap" aria-label="Profile and settings"><span class="me-st" aria-hidden="true">${FLAME_SVG}<b>${on?ui.streakShow.n:''}</b></span>${PFP}</button>`};
 const topActs=(x='')=>`<div class="hello-acts">${x}${meBtn()}</div>`;
 /* ---------- views: workout ---------- */
 function curIdx(e){const c=ui.curSet[e.id];if(c!=null&&c<e.sets.length)return c;const u=e.sets.findIndex(s=>!s.done);return u<0?e.sets.length-1:u}
@@ -45,7 +46,7 @@ const sayNote=y=>`<div class="note ai" role="status"><span class="ai-tag" role="
 function closedSay(e,all){const a=S.active;if(!all||e.skipped||!a||a.lastDone!==e.id||ui.busy['set:'+e.id]||e.coachDone)return '';const y=replyNow(e);return y&&y.fin?`<div class="exc-ask">${sayNote(y)}</div>`:''}
 const MENU=(e,i)=>`<div class="exmenu" role="menu">${e.sets.some(x=>x.done)?'':`<button class="tap" role="menuitem" data-a="openSwap" data-i="${i}"><span>Swap exercise</span>${I('repeat',18)}</button>`}<button class="tap" role="menuitem" data-a="openInc" data-i="${i}" data-n="${esc(e.name)}"><span>Weight steps<small>${stepFor(e.name)} ${U()} each time</small></span>${I('layers',18)}</button>${e.sets.some(x=>x.done)||!nextOpenAfter(i)?'':`<button class="tap" role="menuitem" data-a="later" data-i="${i}"><span>Do it later<small>Moves to the end</small></span>${I('clock',18)}</button>`}<button class="tap" role="menuitem" data-a="skip" data-i="${i}"><span>Skip exercise</span>${I('x',18)}</button></div>`;
 function sugWhy(e,i,lp,now){const tg=e.tg,k='why:'+e.name,w=C().why&&C().why[e.name],wv=w&&w.date===todayISO()&&Math.abs(w.w-tg.w)<0.01&&w.r===tg.r;
-  return `<div class="why-pop"><span class="sm muted">${lp&&lp.sets.length?`Last time ${lp.w>0?`${fmtW(lp.w)} ${U()} × `:''}${lp.sets.slice(0,5).map(x=>x.r).join(', ')}${isTime(e.name)?' s':lp.w>0?'':' reps'}. `:''}${esc(now?now.why||'':tg.why||'')}</span>${e.setsWhy?`<span class="sm muted">${esc(e.setsWhy)}</span>`:''}${ui.busy[k]?skel(2):wv?`<div class="why-ai">${aiMark(18)}<span>${esc(w.text)}</span></div>`:coachReady()&&tg.kind!=='new'?`<button class="link tap" data-a="whyTarget" data-i="${i}" ${offBtn()}>Ask the coach why</button>`:''}${errLine(k)}</div>`}
+  return `<div class="why-pop"><span class="sm muted">${lp&&lp.sets.length?`Last time ${lp.w>0?`${fmtW(lp.w)} ${U()} × `:''}${lp.sets.slice(0,5).map(x=>x.r).join(', ')}${isTime(e.name)?' s':lp.w>0?'':' reps'}. `:''}${esc((now?now.why||'':tg.why||'').replace(lp&&lp.sets.length?/ *\(last time[^)]*\)/i:/$^/,''))}</span>${e.setsWhy?`<span class="sm muted">${esc(e.setsWhy)}</span>`:''}${ui.busy[k]?aiWait(2):wv?`<div class="why-ai">${aiMark(18)}<span class="why-t${aiIn(k)}">${esc(w.text)}</span></div>`:coachReady()&&tg.kind!=='new'?`<button class="link tap" data-a="whyTarget" data-i="${i}" ${offBtn()}>Ask the coach why</button>`:''}${errLine(k)}</div>`}
 function exCard(e,i){
   const all=e.sets.every(x=>x.done), dn=e.sets.filter(x=>x.done), nMain=e.sets.filter(x=>!x.drop).length, open=isOpen(e)&&!e.skipped;
   const md=mainSets(dn), top=md.length?md.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a):null, nd=dn.length-md.length;

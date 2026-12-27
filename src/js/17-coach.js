@@ -185,6 +185,10 @@ function actList(src){
   if(src==='report') return C().report&&C().report.nextWeek;
   return null;
 }
+/* One look for every wait on the AI: his mark turns, a line says what it is doing, the lines under it shimmer.
+   aiIn: an answer that has just arrived is wiped in from the top, once; opening it again later shows it at once */
+const aiWait=(n=3,t='Thinking it over')=>`<div class="why-ai" role="status">${aiMark(18,'think')}<div class="aw"><span>${t}</span>${skel(n)}</div></div>`;
+const aiAt={},aiIn=k=>Date.now()-(aiAt[k]||0)<1300?' ai-in':'';
 const skel=(n=3)=>`<div class="skel-wrap">${Array.from({length:n},(_,i)=>`<div class="skel" style="width:${[92,78,64,85][i%4]}%"></div>`).join('')}</div>`;
 function errLine(key){
   const e=ui.cerr[key]; if(!e) return '';
@@ -195,13 +199,13 @@ const offBtn=()=>online()?'':'disabled';
 function fixBlock(name,st){
   if(!coachReady()||!['stalled','dropping'].includes(st.key)) return '';
   const key='fix:'+name, f=C().fixes[name], valid=f&&f.n===st.L.length;
-  if(ui.busy[key]) return `<div class="fix">${skel(3)}</div>`;
-  if(valid) return `<div class="fix"><div class="row" style="gap:8px">${aiMark(20)}<b>Coach</b></div>${f.cause?`<p class="coach-sum">${esc(f.cause)}</p>`:''}${actCards(f.options,'fix:'+name)}<span class="meta">${madeAt(f.made)}</span></div>`;
+  if(ui.busy[key]) return `<div class="fix">${aiWait(3,'Looking for a fix')}</div>`;
+  if(valid) return `<div class="fix${aiIn(key)}"><div class="row" style="gap:8px">${aiMark(20)}<b>Coach</b></div>${f.cause?`<p class="coach-sum">${esc(f.cause)}</p>`:''}${actCards(f.options,'fix:'+name)}<span class="meta">${madeAt(f.made)}</span></div>`;
   return `<div><button class="btn btn-line btn-block tap" data-a="runFix" data-n="${esc(name)}" ${offBtn()}>${aiMark(20)} ${online()?'Ask the coach for a fix':'Offline'}</button>${errLine(key)}</div>`;
 }
 async function runCoach(key,fn){
   if(ui.busy[key]) return; ui.busy[key]=true; delete ui.cerr[key]; rerender();
-  try{await fn();buzz(15)}catch(e){if(e.code!=='cancel')ui.cerr[key]={msg:e.message||'The coach couldn’t answer this time.',code:e.code||'other'}}
+  try{await fn();aiAt[key]=Date.now();buzz(15)}catch(e){if(e.code!=='cancel')ui.cerr[key]={msg:e.message||'The coach couldn’t answer this time.',code:e.code||'other'}}
   finally{delete ui.busy[key];rerender()}
 }
 const rerender=()=>{render();if(ui.sheet)renderSheet()};

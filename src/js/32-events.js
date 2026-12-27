@@ -29,7 +29,6 @@ document.addEventListener('input',e=>{
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.num;if(!k)return;let v=t.value.replace(',','.').replace(k==='int'?/[^0-9]/g:/[^0-9.]/g,'');if(k==='dec'){const i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'')}if(v!==t.value)t.value=v});
 document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches('input[data-num],.stp input'))return;document.body.classList.add('kb');setTimeout(()=>{try{t.select()}catch(_){}try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},60);setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},420)});
 document.addEventListener('focusout',e=>{if(e.target.matches('input[data-num],.stp input'))setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input[data-num],.stp input'))document.body.classList.remove('kb')},80)});
-/* swipe the day strip to change week */
 /* ---- touch gestures ---- */
 let G=null;
 const pt=e=>e.touches?e.touches[0]||e.changedTouches[0]:e;
@@ -109,9 +108,6 @@ document.addEventListener('touchend',e=>{
   }
 },{passive:true});
 document.addEventListener('touchcancel',()=>{if(G&&G.on&&G.el){G.el.style.transition='transform .3s var(--spring)';G.el.style.transform='';const sd=$('#sheetRoot .shade');if(sd)sd.style.opacity=''}G=null},{passive:true});
-let sx=null;
-document.addEventListener('touchstart',e=>{sx=e.target.closest('#week')?e.touches[0].clientX:null},{passive:true});
-document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){ui.sel=addDays(ui.sel,dx<0?7:-7);buzz(8);render()}},{passive:true});
 $('#fileIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{ui.importText=String(r.result||'');const days=parsePlan(ui.importText);
     if(days.length){ui.parsed=days;ui.imp='preview';ui.impErr=''}else{ui.imp='paste';ui.impErr=`No exercises found in ${f.name}. Check the text below and fix the lines that list sets and reps.`}

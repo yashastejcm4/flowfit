@@ -21,7 +21,7 @@ html:root:root:root #main .fdc:active{transform:none!important}
 .fdx-f input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--fg);font:inherit;font-size:16px;outline:none}
 .fdx-f input::placeholder{color:var(--faint)}
 .fdx-f button{width:40px;height:40px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
-.fdx-f.busy{opacity:.75}.fdx-f button i,.fd-pill.busy>i{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-top-color:transparent;animation:fdSpin .8s linear infinite}
+.fdx-f.busy{opacity:.75}
 .fdx-e{margin:6px 0 0 16px;font-size:14px;color:var(--danger)}
 .fdx-b{display:flex;align-items:center;gap:2px;margin:6px -6px -4px}
 .fdx-b button{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px;border:0;background:none;border-radius:999px;font:inherit;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}
@@ -49,7 +49,7 @@ html:root .fd-shoot{height:76px;margin:10px 0 var(--s6)!important;gap:18px!impor
 .fd-pill button{width:76px;height:64px;padding:0;border:0;background:none;color:var(--fg);display:grid;place-items:center;border-radius:0}
 .fd-pill .ok{background:var(--accent);color:var(--accent-ink)}
 .fd-pill.busy{width:152px;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600}
-.fd-pill.busy>i{color:var(--accent-fg)}
+.fd-pill.busy .aim{color:var(--accent-fg)}
 html:root .fd-shoot .fd-tare{width:auto;height:48px;padding:0 16px 0 13px;color:var(--fg)}
 .fd-trow{display:flex;align-items:center;gap:10px;height:76px;margin-top:10px}
 .fd-tb{width:56px;height:56px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:var(--g-up);box-shadow:var(--g-up-e);color:var(--fg)}

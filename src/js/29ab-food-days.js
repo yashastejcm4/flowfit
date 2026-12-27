@@ -90,6 +90,3 @@ Object.assign(act,{
 /* the form where you fill in the numbers yourself, started with whatever the list already knew */
 function foodForm(t,R){const u=foodUi();u.mode='result';u.img=null;u.res=R&&R.items.length?{name:t.replace(/^./,c=>c.toUpperCase()),g:R.g,kcal:R.kcal,p:Math.round(R.p),c:R.c,f:R.f}:{name:t.replace(/^./,c=>c.toUpperCase())};
   u.note=R&&R.items.length&&R.miss.length?`${fdName(R)} is counted. Add the numbers for ${R.miss.join(', ')} on top.`:'Type the numbers from the packet, or your best guess. Protein and calories are enough.';fdMorph(()=>render());fdTop()}
-/* swipe the strip to another week */
-{let x0=null;document.addEventListener('touchstart',e=>{x0=e.target.closest&&e.target.closest('#fdWeek')?e.touches[0].clientX:null},{passive:true});
-document.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<50)return;const d=addDays(fdDay(),dx<0?7:-7),t=todayISO();if(dx<0&&fdIsToday())return;act.foodDay({d:d>t?t:d})},{passive:true})}

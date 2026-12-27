@@ -35,7 +35,6 @@ html.stk-on{overflow:hidden}
 #stk.fin .sk-fire{width:56px;height:74px}
 #stk.fin .sk-hero{padding-top:14px}
 #stk.fin .sk-n{font-size:min(188px,22.500vh);margin-top:min(74px,8.500vh);z-index:0}
-#stk.fin.l3 .sk-n{font-size:min(158px,20vh)}
 #stk.fin .sk-t{font-size:26px;margin-top:min(20px,2vh)}
 #stk .sk-n .b{position:absolute;left:50%;top:0;transform:translate(-50%,14%);opacity:0}
 #stk.grew .sk-n b{transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .16s ease}#stk.grew .sk-n .b{transition-delay:.12s;transition-duration:.55s,.26s}

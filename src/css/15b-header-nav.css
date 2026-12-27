@@ -8,7 +8,7 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 .me-btn{border:1.5px solid var(--accent-fg)!important}
 .me-btn span{color:var(--fg)}
 .me-btn{width:auto!important;min-width:48px;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:999px!important;transition:background-color .3s var(--ease),padding .42s cubic-bezier(.22,1,.36,1)!important}
-.me-btn .me-i{display:grid;place-items:center;width:46px;height:46px;flex:none}
+.pfp{display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}.avatar-l{overflow:hidden}.avatar-l .pfp{width:100%;height:100%}
 .me-st{display:inline-flex;align-items:center;gap:4px;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .42s cubic-bezier(.22,1,.36,1),opacity .25s ease,padding .42s cubic-bezier(.22,1,.36,1);padding-left:0}
 .me-st img{width:22px;height:22px;flex:none;transform-origin:50% 90%}
 .me-st b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg);display:inline-block}

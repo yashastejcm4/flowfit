@@ -15,7 +15,7 @@ function viewProfile(){
   const c30=Math.min(100,Math.round(n30/(p.freq*30/7)*100));
   const about=tr?[TRAIN_L.goal[tr.goal],TRAIN_L.exp[tr.exp],TRAIN_L.where[tr.where],tr.mins&&`${tr.mins} min`].filter(Boolean).join(' · '):'Goal, experience and where you train';
   const coachSub=!c.on?'Off':k?'On':aiOffTxt();
-  return `<div class="prof"><div class="avatar-l" aria-hidden="true">${(p.name||'').trim()?esc(p.name.trim().charAt(0).toUpperCase()):I('user',26)}</div><div class="grow"><h1>${esc(p.name||'Add your name')}</h1><div class="sm muted">Training ${p.freq} day${p.freq===1?'':'s'} a week</div></div><button class="icon-round tap" data-a="editProfile" aria-label="Edit profile">${I('pencil',18)}</button></div>
+  return `<div class="prof"><div class="avatar-l" aria-hidden="true">${PFP}</div><div class="grow"><h1>${esc(p.name||'Add your name')}</h1><div class="sm muted">Training ${p.freq} day${p.freq===1?'':'s'} a week</div></div><button class="icon-round tap" data-a="editProfile" aria-label="Edit profile">${I('pencil',18)}</button></div>
 
   <section class="card">
    <div class="body4${p.age?'':' three'}">

@@ -17,7 +17,7 @@ html:root #toast .toast.bye{animation:tUp .2s ease forwards!important}@keyframes
 /* week: a small tick on days you trained */
 html:root:root:root:root:root:root:root #main .week .day b{position:relative}
 /* light mode: small amounts still show */
-html.lt:root:root:root:root:root:root:root .mr-bar i.l1{background-color:color-mix(in srgb,var(--accent) 62%,#6f8400)!important}html.lt:root:root:root:root:root:root:root :is(.mr-bar i.l2,.mr-bar i.l3){background-color:color-mix(in srgb,var(--accent) 72%,#6f8400)!important}
+html.lt:root:root:root:root:root:root:root .mr-bar i.l1{background-color:color-mix(in srgb,var(--accent) 62%,#6f8400)!important}
 html.lt:root:root:root:root:root:root:root :is(.mr-bar,.fdg-t){background:rgba(30,34,20,.11)!important}
 /* settings rows with an icon */
 .s-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--g-tint);color:var(--fg)}

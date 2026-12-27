@@ -51,13 +51,13 @@ function reportCard(){
   if(!c.on||!aiOn()) return '';
   if(!l) return `<section class="card"><div class="card-top"><h3>Coach report</h3></div><p class="muted" style="margin:0">Finish your first workout and your coach writes your report here.</p></section>`;
   const r=reportFor(); let body;
-  if(ui.busy.report) body=`<span class="sm muted">Your coach is reviewing ${esc(l.dayName)}…</span>${skel(3)}`;
+  if(ui.busy.report) body=aiWait(3,`Reviewing ${esc(l.dayName)}`);
   else if(r){
     const ln=(cls,lab,txt)=>txt?`<li><i class="d ${cls}"></i><div><span class="k">${lab}</span><span>${esc(txt)}</span></div></li>`:'';
     const nx=r.nextWeek[0];
-    body=`<h2 class="rep-h">${esc(r.headline)}</h2>
+    body=`<div class="ai-res${aiIn('report')}"><h2 class="rep-h">${esc(r.headline)}</h2>
      <ul class="rep3">${ln('ok','Went well',r.wins[0]&&r.wins[0].text)}${ln('warn','Watch',r.watch[0]&&r.watch[0].text)}${ln('next','Next time',nx&&nx.title)}</ul>
-     <button class="btn btn-ghost btn-sm btn-block tap" data-a="openReport">Full report</button>`;
+     <button class="btn btn-ghost btn-sm btn-block tap" data-a="openReport">Full report</button></div>`;
   } else body=`<span class="sm muted">Your coach hasn’t reviewed ${esc(l.dayName)} yet.</span><button class="btn btn-primary btn-block tap" data-a="runReport" ${offBtn()}>${online()?'Get my report':'Offline'}</button>`;
   return `<section class="card"><div class="card-top"><h3>Coach report</h3><span class="sm muted">${reportWhen(l)}</span></div>${body}${errLine('report')}</section>`;
 }

@@ -17,27 +17,39 @@ const curMach=name=>(S.mach&&S.mach[incKey(name)])||'';
 const stepKey=name=>incKey(name)+(curMach(name)?'#'+curMach(name):'');
 const hasInc=name=>incs()[stepKey(name)]!=null;
 const incDefaultKg=name=>MACHINE_RX.test(name||'')&&!DB_RX.test(name||'')?5:2.5;
-/* learn a machine's weight step from the weights you've logged on it (e.g. 25, 32, 39 → 7 kg) */
+/* ---- the real weights of a machine or a dumbbell rack, learned from the sets you finish (this workout counts at once) ----
+   29, 36, 43 → 7 kg apart. 10, 15, 20 → 5 kg apart. The widest step that explains what you lift wins; a weight used once, long ago or
+   by mistake, doesn't spoil it. Recent workouts count more, so a new gym is picked up after a few visits.
+   Gives {step, rungs}: rungs are the weights you've really used that sit on it, lightest first. */
 let _lsKey='',_ls={};
-function learnedStep(name){
+function learnedLadder(name){
   const a=S.active, key=S.sessions.length+':'+(a?a.exercises.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0):0)+':'+U();
   if(key!==_lsKey){_lsKey=key;_ls={}}
   const k=stepKey(name), base=incKey(name), m=curMach(name); if(k in _ls) return _ls[k];
-  const ws=new Set(), add=sets=>sets.forEach(x=>{if(x.w>0&&!x.d&&!x.drop)ws.add(Math.round(toDisp(x.w)*4)/4)}), onM=e=>!m||(e.machine||'')===m;
-  S.sessions.forEach(s=>s.exercises.forEach(e=>{if(incKey(e.name)===base&&onM(e))add(e.sets)}));
-  if(a)a.exercises.forEach(e=>{if(incKey(e.name)===base&&onM(e))add(e.sets.filter(x=>x.done))});
-  const v=[...ws].sort((x,y)=>x-y), diffs=v.slice(1).map((x,i)=>r1(x-v[i])).filter(d=>d>0);
-  let out=null;
-  if(diffs.length){const d=Math.min(...diffs);if(d>=toDisp(MACHINE_RX.test(name||'')&&!DB_RX.test(name||'')?2:1)-0.06&&d<=20&&diffs.every(x=>Math.abs(x/d-Math.round(x/d))<0.15))out=d}
-  return _ls[k]=out;
+  const days=[],add=(e,done)=>{if(incKey(e.name)!==base||m&&(e.machine||'')!==m)return;const c={};e.sets.forEach(x=>{if(x.w>0&&!x.d&&!x.drop&&(!done||x.done)){const w=Math.round(toDisp(x.w)*4)/4;c[w]=(c[w]||0)+1}});if(Object.keys(c).length)days.push(c)};
+  sorted().forEach(s=>s.exercises.forEach(e=>add(e))); if(a)a.exercises.forEach(e=>add(e,true));
+  const sup={},seen={};days.reverse().forEach((c,i)=>{for(const w in c){sup[w]=(sup[w]||0)+c[w]*Math.pow(.5,i/10);seen[w]=(seen[w]||0)+1}});
+  const v=Object.keys(sup).map(Number).sort((x,y)=>x-y),all=v.reduce((t,w)=>t+sup[w],0),mach=MACHINE_RX.test(name||'')&&!DB_RX.test(name||''),min=toDisp(mach?2:1)-.06;
+  /* a weight may be left out only if it is rare and from a single workout */
+  const rare=w=>seen[w]===1&&sup[w]<all*.12;let best=null;
+  const ds=[...new Set(v.flatMap((x,i)=>v.slice(i+1).map(y=>r1(y-x))))].filter(d=>d>=min&&d<=toDisp(20)).sort((x,y)=>y-x);
+  for(const d of ds){for(const b of v){if(rare(b)&&v.length>2)continue;const on=v.filter(w=>{const q=(w-b)/d;return Math.abs(q-Math.round(q))<.15});if(on.length>1&&v.every(w=>on.includes(w)||rare(w))){/* two weights on the same rung (29 and a stray 30): the one you use */best={step:d,rungs:on.filter(w=>on.every(o=>o===w||Math.abs(o-w)>d*.5||sup[o]<sup[w]))};break}}if(best)break}
+  return _ls[k]=best;
 }
+const learnedStep=name=>(learnedLadder(name)||{}).step||null;
+/* the learned weight closest to w: the point its steps are counted from (29, 36, 43 aren't multiples of 7) */
+const rungNear=(name,w)=>{const L=hasInc(name)?null:learnedLadder(name);return L?L.rungs.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a):0};
 const customStep=name=>hasInc(name)||!!learnedStep(name);
 /* step for this exercise, in display units: what you set > what the app learned > a sensible default */
 function stepFor(name){const v=incs()[stepKey(name)];if(v!=null)return r1(toDisp(v));const l=learnedStep(name);if(l)return l;return U()==='lb'?incDefaultKg(name)*2:incDefaultKg(name)}
-/* move a weight (display units) by k steps. A set jump (e.g. 7 kg) adds on top of the current weight; the default snaps to clean numbers */
-function stepFrom(name,cur,dir,k=1){const st=stepFor(name);if(customStep(name))return Math.max(0,r1(cur+dir*st*k));const v=cur/st,n=dir>0?Math.floor(v+1e-9)+k:Math.ceil(v-1e-9)-k;return Math.max(0,r1(n*st))}
+/* move a weight (display units) by k steps. A step you set adds on top of the current weight. A learned one goes to the next weight you've used,
+   or one step on. Not learned yet: a stack that isn't on round numbers (29) still moves a whole step (34), the rest snaps to clean numbers */
+function stepFrom(name,cur,dir,k=1){const st=stepFor(name);if(hasInc(name))return Math.max(0,r1(cur+dir*st*k));
+  const L=learnedLadder(name);if(L){let w=cur;for(let i=0;i<k;i++){const near=L.rungs.filter(x=>dir>0?x>w+.3*st&&x<=w+1.3*st:x<w-.3*st&&x>=w-1.3*st);w=near.length?(dir>0?near[0]:near.at(-1)):w+dir*st}return Math.max(0,r1(w))}
+  const v=cur/st;if(MACHINE_RX.test(name||'')&&!DB_RX.test(name||'')&&Math.abs(v-Math.round(v))>.04)return Math.max(0,r1(cur+dir*st*k));
+  const n=dir>0?Math.floor(v+1e-9)+k:Math.ceil(v-1e-9)-k;return Math.max(0,r1(n*st))}
 /* put any weight (display units) on this exercise's real weight steps */
-function snapW(name,w,ref){const st=stepFor(name);if(!(st>0)||!isFinite(w)||!customStep(name))return w;const base=customStep(name)&&ref!=null?ref:0;return Math.max(0,r1(base+Math.round((w-base)/st)*st))}
+function snapW(name,w,ref){const st=stepFor(name);if(!(st>0)||!isFinite(w)||!customStep(name))return w;const base=ref!=null?ref:rungNear(name,w);return Math.max(0,r1(base+Math.round((w-base)/st)*st))}
 /* about pct lighter, on real steps (kg in, kg out). If one step is already more than that, keep the weight */
 function lighterKg(name,kg,pct){const st=stepFor(name),cur=r1(toDisp(kg));if(!customStep(name))return roundStepKg(kg*(1-pct),'down',name);const k=Math.round(cur*pct/st+1e-9);return fromDisp(Math.max(0,r1(cur-k*st)))}
 /* reps you'd likely get at a new weight, from a set you did (Epley) */

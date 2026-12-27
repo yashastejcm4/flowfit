@@ -147,9 +147,11 @@ function muscleCard(){
   const t=m=>volTarget(m)||0, ratio=m=>t(m)?done[m]/t(m):1;
   const order=mode==='week'?used.slice().sort((a,b)=>ratio(a)-ratio(b)):used.slice().sort((a,b)=>recLevel(b)-recLevel(a)||ratio(a)-ratio(b));
   const sel=ui.bmSel&&used.includes(ui.bmSel)?ui.bmSel:order[0];
-  /* the muscle lights up more as it gets its sets (or as it recovers) */
+  const foc=ui.bmFoc===sel?sel:null;
+  /* This week: a muscle lights up more as it gets its sets. Recovery: red, orange or green, like its dot. A picked muscle is lit alone */
   const soon=m=>{const r=recModel()[m],l=recLevel(m);if(l<0)return 'New';if(l===2)return 'Ready';const h=(r.readyAt-Date.now())/36e5;return h<1?'Soon':h<36?`${Math.round(h)} h`:`${Math.round(h/24)} days`};
-  const lit=m=>{const l=!used.includes(m)?0:mode==='week'?muscleLevel(m,done):recLevel(m)+1;return [0,.45,.72,1][l]||0};
+  const lit=m=>foc?+(m===foc):!used.includes(m)?0:mode==='week'?[0,.45,.72,1][muscleLevel(m,done)]||0:+(recLevel(m)>=0);
+  const col=m=>mode==='week'||recLevel(m)<0?'a':recLevel(m);
   const side=ui.bmSide||BODYSIDE[sel]||'front';ui.bmSide=side;
   const row=m=>{const tt=t(m),d=done[m]||0,pct=tt?Math.min(100,Math.round(d/tt*100)):0,l=muscleLevel(m,done);
     return `<button class="mrow2 tap${m===sel?' on':''}" data-a="bmSel" data-m="${m}" aria-pressed="${m===sel}"><span class="mr-n">${m}</span>${mode==='week'?`<span class="tn">${d}<span class="faint">/${tt}</span></span><span class="mr-bar"><i class="l${l}" style="width:${pct}%"></i></span>`:`<span class="mr-w"><span class="mr-dot r${recLevel(m)}"></span>${soon(m)}</span>`}</button>`};
@@ -160,7 +162,7 @@ function muscleCard(){
   return `<section class="card mcard">
    <div class="card-top"><h3>Muscles</h3><div class="seg2" role="tablist">${[['week','This week'],['rec','Recovery']].map(([k,l])=>`<button class="tap" role="tab" aria-selected="${mode===k}" data-a="bmMode" data-v="${k}">${l}</button>`).join('')}</div></div>
    <div class="mgrid">
-    <div class="mfig"><div class="mstage">${bodyFig(side,lit,sel)}</div>
+    <div class="mfig"><div class="mstage${foc?' near':''}">${bodyFig(side,lit,col,foc)}<button class="mall tap" data-a="bmAll" ${foc?'':'tabindex="-1" aria-hidden="true"'}>Whole body</button></div>
      <div class="mside" role="tablist">${[['front','Front'],['side','Side'],['back','Back']].map(([k,l])=>`<span class="tap${side===k?' on':''}" data-a="bmView" data-s="${k}" role="tab" aria-selected="${side===k}">${l}</span>`).join('')}</div></div>
     <div class="mrows">${order.map(row).join('')}</div>
    </div>
