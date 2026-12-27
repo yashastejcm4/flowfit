@@ -17,16 +17,16 @@ const AIM3=(()=>{
   const io=x=>x<=0?0:x>=1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,D=.95,CAM=34;
   const rot=(p,ax,a)=>{const c=Math.cos(a),s=Math.sin(a),[x,y,z]=p,[u,v]=ax,d=(u*x+v*y)*(1-c);return [x*c+v*z*s+u*d,y*c-u*z*s+v*d,z*c+(u*y-v*x)*s]};
   const AX=[0,1,2].map(i=>turn([1,0],T*i)),mean=P=>P.reduce((m,p)=>[m[0]+p[0]/P.length,m[1]+p[1]/P.length],[0,0]);
-  /* e: 0 = F, 1 = blades;  a: turn of each piece about its own length;  y: turn of the whole mark;  out: how far the pieces move apart */
-  function draw(cv,rgb,{e=1,a=[0,0,0],y=[0,0,0],out=0}={}){
+  /* e: 0 = F, 1 = blades;  a: turn of each piece about its own length;  out: how far the pieces move apart */
+  function draw(cv,rgb,{e=1,a=[0,0,0],out=0}={}){
     const dpr=Math.min(3,devicePixelRatio||1),z=cv.clientWidth,W=Math.round(z*dpr);if(!W)return;if(cv.width!==W)cv.width=cv.height=W;
-    const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,W);const k=W/15.2,oy=-.95*(1),X=(p,zoff)=>{const s=CAM/(CAM-(p[2]-D));return [W/2+p[0]*s*k,W/2+(p[1]+oy)*s*k]};
+    const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,W);const k=W/15.2,oy=-.95,X=(p,zoff)=>{const s=CAM/(CAM-(p[2]-D));return [W/2+p[0]*s*k,W/2+(p[1]+oy)*s*k]};
     const col=n=>{const s=(n[0]*L[0]+n[1]*L[1]+n[2]*L[2])-L[2],m=s>0?Math.min(.6,s*2.6):Math.min(.5,-s*.42),to=s>0?255:0;return `rgb(${rgb.map(v=>Math.round(v+(to-v)*m))})`};
     const fill=(P,c,seam)=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=c;g.fill();if(seam){g.strokeStyle=c;g.lineWidth=dpr*.35;g.lineJoin='round';g.stroke()}};
     if(e<=0){fill(round(WHOLE,WHOLE.map(()=>1)).map(p=>X([p[0],p[1],D])),`rgb(${rgb})`);return}
     const parts=[0,1,2].map(i=>{
       const P=F[i].map((p,j)=>[p[0]+(bl[i][j][0]-p[0])*e,p[1]+(bl[i][j][1]-p[1])*e]),R=R0[i].map(r=>r+(1-r)*Math.min(1,e*1.6)),C=mean(P),r=round(P,R),m=Math.hypot(C[0],C[1])||1,ox=C[0]/m*out,oy2=C[1]/m*out;
-      const M=(x,yy,zz)=>{let q=rot([x-C[0],yy-C[1],zz],AX[i],a[i]);q=[q[0]+C[0]+ox,q[1]+C[1]+oy2,q[2]];return rot(q,[0,1],y[i])},N=v=>rot(rot(v,AX[i],a[i]),[0,1],y[i]);
+      const M=(x,yy,zz)=>{let q=rot([x-C[0],yy-C[1],zz],AX[i],a[i]);q=[q[0]+C[0]+ox,q[1]+C[1]+oy2,q[2]];return q},N=v=>rot(v,AX[i],a[i]);
       return {f:r.map(p=>M(p[0],p[1],D)),b:r.map(p=>M(p[0],p[1],-D)),N,r,z:M(C[0],C[1],0)[2]}}).sort((p,q)=>p.z-q.z);
     for(const p of parts){const n=p.r.length,cap=p.N([0,0,1]),see=(P)=>{let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-a[1]*b[0]}return s};
       const fr=p.f.map(q=>X(q)),bk=p.b.map(q=>X(q)),sg=Math.sign(see(p.r));
@@ -34,13 +34,26 @@ const AIM3=(()=>{
         const Q=[fr[i],fr[j],bk[j],bk[i]];if(see(Q)*sg>=0)continue;fill(Q,col(p.N([dy/l*sg,-dx/l*sg,0])),1)}
       if(see(fr)*sg>0)fill(fr,col(cap));else fill(bk,col(cap.map(v=>-v)))}
   }
-  /* one second of thought, twice over: P is the loop length in seconds */
-  const P=2.3,MOVES={
-    /* each piece turns over once, one after the other */
-    flip:t=>({a:[0,1,2].map(i=>io((t-i*.34)/1.3)*Math.PI*2),out:.5*Math.sin(Math.PI*Math.min(1,t/2))**2}),
-    /* the whole mark turns once like a solid object, the pieces slightly behind each other */
-    turn:t=>({y:[0,1,2].map(i=>io((t-i*.1)/1.9)*Math.PI*2),out:.7*Math.sin(Math.PI*Math.min(1,t/2.1))**2})};
+  /* while it thinks: P is the loop length in seconds */
+  const P=2.3,think=t=>({a:[0,1,2].map(i=>io((t-i*.34)/1.3)*Math.PI*2),out:.5*Math.sin(Math.PI*Math.min(1,t/2))**2});
   /* F to blades (q 0 to 1): the pieces part, lift and settle */
   const change=q=>{const s=Math.sin(Math.PI*Math.min(1,Math.max(0,q)));return {e:io(q),a:[.5*s,.5*s,-.5*s],out:.5*s}};
-  return {draw,MOVES,change,P};
+  const path=(L,k=100,x=700,y=700)=>L.map(q=>'M'+q.map(p=>(x+p[0]*k).toFixed(1)+' '+(y+p[1]*k).toFixed(1)).join('L')+'Z').join('');
+  /* still marks as SVG paths in a 1520 box, same size and place as the drawing above */
+  const still=path(bl.map(P=>round(P,P.map(()=>1))),100,760,665),f=path([round(WHOLE,WHOLE.map(()=>1))],100,760,665);
+  return {draw,think,change,P,still,f};
 })();
+/* The mark in the app. solo = the F: the built-in coach said it. Without solo = the blades: AI made it.
+   st 'think': the F turns into the blades, and each piece turns over until the answer is there; then the last turn finishes. */
+const AIM_BOX='0 0 1520 1520';
+function aiMark(z=20,st='idle',solo=false){if(st==='think'&&MO.on())aimStart();
+  return `<span class="aim${solo?' solo':''}" data-s="${st}" style="--z:${z}px" aria-hidden="true"><svg viewBox="${AIM_BOX}"><path d="${solo?AIM3.f:AIM3.still}"/></svg>${solo?'':'<canvas></canvas>'}</span>`}
+let aimOn=0;
+function aimStart(){if(!aimOn){aimOn=1;requestAnimationFrame(aimTick)}}
+function aimTick(n){let live=0;
+  document.querySelectorAll('.aim canvas').forEach(c=>{const s=c.parentNode,go=s.dataset.s==='think';if(!go&&!c._t)return;if(!c._t){c._t=n;c._e=0}
+    let t=(n-c._t)/1000;const A=.85;if(!go&&!c._e)c._e=t<A?A:A+Math.ceil((t-A)/AIM3.P)*AIM3.P;
+    if(c._e&&(go||t>=c._e)){if(go){c._t=n-A*1000;t=A}c._e=0;if(!go){c._t=0;s.classList.remove('run');return}}
+    live=1;s.classList.add('run');const m=getComputedStyle(s).color.match(/[\d.]+/g).slice(0,3).map(Number);
+    AIM3.draw(c,m,t<A?AIM3.change(t/A):AIM3.think((t-A)%AIM3.P))});
+  aimOn=live||document.querySelector('.aim[data-s=think] canvas')?1:0;if(aimOn)requestAnimationFrame(aimTick)}

@@ -136,7 +136,7 @@ const ICO_YT='<svg width="30" height="21" viewBox="0 0 30 21" aria-hidden="true"
 function ytCmd(func,args,box){const b=box||$('#reelVp .reel-box.cur'),f=b&&b.querySelector('iframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
 const curReel=()=>{const st=ui.reel;return st&&st.list&&st.list[st.i]||null};
 const ytThumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const reelLoadHTML=st=>`<div class="reel-load"><div class="reel-sh"></div><div class="reel-ld"><span class="reel-spark">${I('coach',16)}</span><span id="reelStage">${esc(st.stage||'Finding videos…')}</span></div><div class="reel-bar"><i></i></div></div>`;
+const reelLoadHTML=st=>`<div class="reel-load"><div class="reel-sh"></div><div class="reel-ld"><span class="reel-spark">${I('play',16)}</span><span id="reelStage">${esc(st.stage||'Finding videos…')}</span></div><div class="reel-bar"><i></i></div></div>`;
 /* one reel layer: blurred thumbnail underneath (so it's never blank), the player on top */
 function reelBoxHTML(st,v,cls){return `<div class="reel-box ${cls||''}"><div class="reel-bg" style="background-image:url('${esc(ytThumb(v.id))}')"></div>${`<iframe src="${esc(reelEmbed(v.id))}" title="${esc(st.for)} video" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>${reelLoadHTML({stage:'Loading…'})}
   <div class="reel-tap" data-a="reelTap"></div><div class="reel-paused" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></div>
