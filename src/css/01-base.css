@@ -342,6 +342,10 @@ textarea.field{height:auto;min-height:250px;padding:16px;line-height:1.6;resize:
 .brand-hero.sm{justify-content:flex-start}
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none;transition:opacity .35s var(--ease)} /* same look as Android's launch screen, so the hand-off is invisible */
 #splash.out{opacity:0}
+.sp-m{position:relative;width:132px;height:132px;will-change:transform,opacity}
+.sp-m svg{position:absolute;inset:0;will-change:opacity}
+.lt .logo .lg-f{fill:#0a0a0a!important}
+.lt .logo :is(.lg-s,.lg-l){display:none}
 /* progress v3 */
 path[data-a]{cursor:pointer}
 
