@@ -4,7 +4,9 @@ html:root:root:not(.lt){--bg:#0a0a0b;--muted:#a8a8a3;--faint:#8c8c87;--g-sky:non
 
 /* type */
 :is(html,#z#z#z#z) :is(#main,#ob) :is(.page-head,.hello,.prof) h1,:is(html,#z#z#z#z) #main .hello .who h1{font:600 28px/34px Sora,sans-serif!important;letter-spacing:-.035em!important}
-:is(html,#z#z#z#z) #main .page-head{align-items:center!important;min-height:48px!important}:is(html,#z#z#z#z) #main .page-head p,:is(html,#z#z#z#z) #main .hello .who p{font-size:14px!important;line-height:20px!important;margin-top:2px!important}
+/* the top row is in exactly the same place on every tab: title, buttons and profile picture */
+:is(html,#z#z#z#z) #main :is(.page-head,.hello){align-items:flex-start!important;min-height:48px!important}:is(html,#z#z#z#z) #main :is(.page-head>div:first-child,.hello .who){position:relative!important;padding-top:5px!important}.t-old{position:absolute;left:0;top:5px;font:600 28px/34px Sora,sans-serif;letter-spacing:-.035em;white-space:nowrap;pointer-events:none}
+:is(html,#z#z#z#z) #main .page-head p,:is(html,#z#z#z#z) #main .hello .who p{font-size:14px!important;line-height:20px!important;margin-top:2px!important}
 :is(html,#z#z#z#z) #main .sec{margin-top:32px!important;align-items:baseline!important}:is(html,#z#z#z#z) #main .sec h2,:is(html,#z#z#z#z) #main .card-top h2:not(.pl-n),:is(html,#z#z#z#z) #main .hero-b h2{letter-spacing:-.025em!important}
 :is(html,#z#z#z#z) #main .sec h2{font:600 20px/26px Sora,sans-serif!important}
 :is(html,#z#z#z#z) :is(.li .lt b,.lgo .lt b,.fdc-r1 b,.exc-n,.xc-t b,.exn i){font-weight:500!important;letter-spacing:-.011em!important;font-size:16px!important;line-height:22px!important}
@@ -92,7 +94,7 @@ html:root:root:not(.lt){--bg:#0a0a0b;--muted:#a8a8a3;--faint:#8c8c87;--g-sky:non
 
 /* the coach's answer: his mark beside it, the words come in from the top */
 .why-ai{align-items:flex-start;gap:9px}.why-ai .aim{flex:none;margin-top:1px}.why-ai .aw{flex:1;min-width:0}.why-ai .aw>span{display:block;margin-bottom:9px;color:var(--muted)}.why-ai .coach-sum{flex:1;font-size:15px;line-height:22px;margin-top:-1px}
-.ai-res{display:flex;flex-direction:column;gap:14px}.ai-res .rep3{margin:0}
+.ai-res{display:flex;flex-direction:column;gap:14px}.rep-say{margin:0;font-size:16px;line-height:25px;color:color-mix(in srgb,var(--fg) 86%,transparent)}.ai-res .link{align-self:flex-start;padding-inline:0}
 .ai-in{-webkit-mask:linear-gradient(#000 0 50%,transparent 75%) 0 0/100% 260% no-repeat;mask:linear-gradient(#000 0 50%,transparent 75%) 0 0/100% 260% no-repeat;animation:whyIn .75s cubic-bezier(.3,.1,.3,1) backwards}
 @keyframes whyIn{from{-webkit-mask-position:0 100%;mask-position:0 100%;opacity:.2;translate:0 4px}}
 /* workout card: the smaller text he had before */

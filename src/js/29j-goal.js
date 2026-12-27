@@ -63,6 +63,8 @@ function goalState(g){
   else if(done)next=nx('You got there. Finish this goal and pick the next one.',g.lift?`You lifted ${fmtW(g.lift.w)} ${U()} for 5 reps or more on ${g.lift.n}.`:`Your average this week is ${fmtW(kg)} ${U()}, and the goal was ${fmtW(g.kg)} ${U()}.`,'goalEnd','Finish goal');
   else if(train==='bad')next=nx('You’ve had some days off. Start again with one easy workout.',ratio,'nav','Go to today','workout');
   else if(st==='learn')next=nx(`Keep logging your workouts. I’ll have a clearer picture ${S.sessions.length<4?`after ${4-S.sessions.length} more`:'soon'}.`,'A trend needs a few workouts and a few weigh-ins. One good or bad day says very little.','nav','Go to today','workout');
+  /* eating to grow under a "stay lean" goal: the goal may be out of date, so ask instead of telling him off */
+  else if(g.k==='recomp'&&n&&n.status==='up'&&str==='ok')next=nx('Your weight and your lifts are both going up. Are you building muscle now?',`${wtWhy} “Lean and fit” expects your weight to stay about the same.`,'goalTry','Switch to Build muscle','muscle');
   else if(wt==='bad'&&n)next=nx(n.msg,wtWhy,'nav','Open food','food');
   else if(str==='bad')next=nx(`${mv.down[0]} is going down. Rest well and keep the weight where it is.`,`${mv.down.length} of ${lifts} lifts are below your own recent average.`,'openLift','See the lift',mv.down[0]);
   else{const late=goalLate(g,pw,kg,weighs,age);
@@ -87,11 +89,11 @@ function goalCard(){goalOld();const g=S.goal;
    <span class="gst ${sc}">${sl}</span>
    ${goalTrack(g,x.kg)}
    ${g.paused?'':`<div class="grows">${x.rows.map(r=>`<div><i class="${r.c}"></i><span>${r.k}</span><b class="tn">${r.v}${r.s?` <small>${r.s}</small>`:''}</b></div>`).join('')}</div>`}
-   <div class="gnext"><p>${esc(nx.txt)}</p>${open?`<div class="why-pop"><span class="sm muted">${esc(nx.why)}</span>${ui.busy.goal?aiWait(2):wv?`<div class="why-ai">${aiMark(18)}<span class="why-t${aiIn('goal')}">${esc(w.text)}</span></div>`:coachReady()?`<button class="link tap" data-a="goalAsk" ${offBtn()}>Ask the coach</button>`:''}${errLine('goal')}</div>`:''}
+   <div class="gnext"><p>${esc(nx.txt)}</p>${open?`<div class="why-pop"><span class="sm muted">${esc(nx.why)}</span>${ui.busy.goal?aiWait(2):wv?`<div class="why-ai">${aiMark(18)}<span class="why-t${aiIn('goal')}">${esc(w.text)}</span></div>`:coachReady()&&!ui.cerr.goal?`<button class="link tap" data-a="goalAsk" ${offBtn()}>Ask the coach</button>`:''}${errLine('goal')}</div>`:''}
     <div class="gn-a">${nx.a?`<button class="btn ${x.st==='done'?'btn-primary':'btn-ghost'} btn-sm tap" data-a="${nx.a}" data-v="${esc(nx.d)}" data-n="${esc(nx.d)}" data-d="${esc(nx.d)}">${nx.l}</button>`:''}<button class="link tap" data-a="goalWhy" aria-expanded="${open}">${open?'Hide':'Why this?'}</button></div></div></section>`}
 function runGoalWhy(){const g=S.goal;if(!g)return;return runCoach('goal',async()=>{const x=goalState(g),data=coachData({weeks:4,limit:4});
   data.goal={name:GOALS[g.k][0],target:goalTo(g)||null,endDate:g.end,status:GOAL_ST[x.st][0],signals:x.rows.map(r=>`${r.k}: ${r.v} ${r.s}`.trim()),nextStep:x.next.txt,reason:x.next.why};
-  const out=await coachJSON('goal',{type:'object',additionalProperties:false,required:['explain'],properties:{explain:{type:'string'}}},ask('Explain in 2 short, friendly sentences (under 45 words) why DATA.goal.nextStep is the right next step, using only DATA. The status, the numbers and the target are already worked out: never change them, never add a number that is not in DATA, and never claim fat or muscle change from body weight alone.',data),{effort:'low'});
+  const out=await /* 'why' is a job the server knows; it refuses names it doesn't */coachJSON('why',{type:'object',additionalProperties:false,required:['explain'],properties:{explain:{type:'string'}}},ask('Explain in 2 short, friendly sentences (under 45 words) why DATA.goal.nextStep is the right next step, using only DATA. The status, the numbers and the target are already worked out: never change them, never add a number that is not in DATA, and never claim fat or muscle change from body weight alone.',data),{effort:'low'});
   const t=typeof out.explain==='string'?out.explain.trim():'';if(!t||!numbersOK(t,data))throw new CoachErr('bad','The coach couldn’t explain this one. The reason above is how the app set it.');C().goalWhy={date:todayISO(),k:g.k,text:t.slice(0,320)}})}
 /* ---- the goal sheet: pick, see the suggestion and why, change it, start. One page ---- */
 const goalWks=g=>Math.max(1,Math.round(diffDays(g.set,g.end)/7));
@@ -118,6 +120,7 @@ Object.assign(SHEETS,{goal(){const d=ui.gd,cur=S.goal,same=cur&&cur.k===d.k,p=go
    ${past?'':`<button class="btn btn-primary btn-block tap" data-a="goalEndGo">Finish this goal</button><button class="btn btn-ghost btn-block tap" data-a="closeSheet">Keep going</button>`}</div>`}});
 Object.assign(act,{
   goalOpen(){const c=S.goal,k=c?c.k:goalPick(),wk=c?[8,12,16].reduce((a,b)=>Math.abs(b-goalWks(c))<Math.abs(a-goalWks(c))?b:a):12;ui.gd={k,wk,g:c?JSON.parse(JSON.stringify(c)):goalMake(k,wk)};if(c&&!c.kg&&goalKgPlan(k,wk))ui.gd.g.kg=goalMake(k,wk).kg;if(c&&k==='strength'&&!c.lift){const l=goalLift(wk);if(l)ui.gd.g.lift=l}openSheet('goal')},
+  goalTry(d){act.goalOpen();act.goalK({v:d.v})},
   goalK(d){const c=S.goal,x=ui.gd;if(x.k===d.v)return;x.k=d.v;x.g=c&&c.k===d.v?JSON.parse(JSON.stringify(c)):goalMake(d.v,x.wk);buzz(6);renderSheet()},
   goalW(d){const x=ui.gd;x.wk=+d.v;const n=goalMake(x.k,x.wk),c=S.goal;x.g=c&&c.k===x.k?{...c,kg:n.kg,lift:n.lift||c.lift,end:addDays(c.set,x.wk*7)<=todayISO()?n.end:addDays(c.set,x.wk*7)}:n;buzz(6);renderSheet()},
   goalStep(d){const x=ui.gd,g=x.g;if(g.lift){const c=r1(toDisp(g.lift.w)),v=stepFrom(g.lift.n,c,+d.d),w0=r1(toDisp(g.lift.w0));if(v<=w0||v>w0*1.5){buzz([10,40,10]);return}g.lift.w=fromDisp(v)}

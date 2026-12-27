@@ -36,8 +36,10 @@ function weightCard(){const from=addDays(todayISO(),-84),L=[...S.profile.weights
    <div class="big"><span class="v">${fmtW(last.kg)}</span><span class="u">${U()}${L.length>1?` · ${ch} since ${fmtD(L[0].date)}`:''}</span></div>
    ${L.length>1?lineChart(L.map(x=>({y:toDisp(x.kg)})),{h:104,label:'Body weight over time'})+`<div class="chart-axis"><span>${fmtD(L[0].date)}</span><span>${fmtD(last.date)}</span></div>`:'<p class="sm muted" style="margin:0">Log it once a week and your trend shows here.</p>'}</section>`}
 function latestSession(){return sorted().at(-1)}
-function reportFor(){const r=C().report,l=latestSession();return r&&l&&r.sid===l.id?r:null}
+function reportFor(){const r=C().report,l=latestSession();return r&&r.v===2&&l&&r.sid===l.id?r:null} /* older reports read like a printout: they are written again */
 function reportWhen(l){return `${WD[parseISO(l.date).getDay()].slice(0,1)+WD[parseISO(l.date).getDay()].slice(1).toLowerCase()} · ${esc(l.dayName)}`}
+/* a line of the report, with the exercise in front when the coach forgot to say which one */
+const repTxt=w=>!w?'':(w.exercise&&!w.text.toLowerCase().includes(w.exercise.toLowerCase())?w.exercise+': ':'')+sayDates(w.text);
 function reportCard(){
   const c=C(), l=latestSession();
   if(!c.on||!aiOn()) return '';
@@ -45,21 +47,18 @@ function reportCard(){
   const r=reportFor(); let body;
   if(ui.busy.report) body=aiWait(3,`Reviewing ${esc(l.dayName)}`);
   else if(r){
-    const ln=(cls,lab,txt)=>txt?`<li><i class="d ${cls}"></i><div><span class="k">${lab}</span><span>${esc(txt)}</span></div></li>`:'';
-    const nx=r.nextWeek[0];
-    body=`<div class="ai-res${aiIn('report')}"><h2 class="rep-h">${esc(r.headline)}</h2>
-     <ul class="rep3">${ln('ok','Went well',r.wins[0]&&r.wins[0].text)}${ln('warn','Watch',r.watch[0]&&r.watch[0].text)}${ln('next','Next time',nx&&nx.title)}</ul>
-     <button class="btn btn-ghost btn-sm btn-block tap" data-a="openReport">Full report</button></div>`;
+    body=`<div class="ai-res${aiIn('report')}"><h2 class="rep-h">${esc(r.headline)}</h2><p class="rep-say">${esc(r.summary)}</p>
+     ${r.nextWeek.length||r.wins.length>1?'<button class="link tap" data-a="openReport">What to do next</button>':''}</div>`;
   } else body=`<span class="sm muted">Your coach hasn’t reviewed ${esc(l.dayName)} yet.</span><button class="btn btn-primary btn-block tap" data-a="runReport" ${offBtn()}>${online()?'Get my report':'Offline'}</button>`;
   return `<section class="card"><div class="card-top"><h3>Coach report</h3><span class="sm muted">${reportWhen(l)}</span></div>${body}${errLine('report')}</section>`;
 }
 function reportFull(){
   const r=reportFor(), l=latestSession(); if(!r||!l) return !coachReady()?`<p class="muted" style="margin:0">With AI on, your coach writes a report after each workout.</p>`:!l?'<p class="muted" style="margin:0">Your first report appears after you save a workout.</p>':`<p class="muted" style="margin:0">No report for your last workout yet.</p><button class="btn btn-primary btn-block tap" data-a="runReport" ${offBtn()}>Write my report</button>`;
-  const f=C().focus, list=(arr,cls)=>arr.map(w=>`<li><i class="d ${cls}"></i><span>${esc(w.text)}</span></li>`).join('');
-  return `<h2 class="rep-h">${esc(r.headline)}</h2>${r.summary?`<p class="muted" style="margin:0;line-height:1.5">${esc(r.summary)}</p>`:''}
+  const f=C().focus, list=(arr,cls)=>arr.map(w=>`<li><i class="d ${cls}"></i><span>${esc(repTxt(w))}</span></li>`).join('');
+  return `<h2 class="rep-h">${esc(r.headline)}</h2><p class="rep-say">${esc(r.summary)}</p>
    ${r.wins.length?`<div class="rep-sec"><span class="lbl">Went well</span><ul class="rep3 plain">${list(r.wins,'ok')}</ul></div>`:''}
-   ${r.watch.length?`<div class="rep-sec"><span class="lbl">Watch</span><ul class="rep3 plain">${list(r.watch,'warn')}</ul></div>`:''}
-   ${r.nextWeek.length?`<div class="rep-sec"><span class="lbl">Next week</span>${actCards(r.nextWeek,'report')}</div>`:''}
+   ${r.watch.length?`<div class="rep-sec"><span class="lbl">Keep an eye on</span><ul class="rep3 plain">${list(r.watch,'warn')}</ul></div>`:''}
+   ${r.nextWeek.length?`<div class="rep-sec"><span class="lbl">What to do next</span>${actCards(r.nextWeek,'report')}</div>`:''}
    ${r.focus.length?`<div class="rep-sec"><span class="lbl">Pick your focus</span><div class="focus">${r.focus.map((x,i)=>`<button class="tap ${f&&f.label===x.label?'on':''}" data-a="setFocus" data-i="${i}"><b>${esc(x.label)}</b><span>${esc(x.why)}</span></button>`).join('')}</div></div>`:''}
    <div class="row spread"><span class="sm muted">After ${reportWhen(l)}</span>${(r.refreshes||0)<2?`<button class="link tap" data-a="runReport" ${offBtn()}>Rewrite</button>`:''}</div>`;
 }

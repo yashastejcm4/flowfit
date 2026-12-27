@@ -68,7 +68,7 @@ const SHEETS={
      ${fixBlock(n,st)}
      <div><span class="lbl">Past workouts</span><section class="grp flat">${[...L].reverse().slice(0,12).map(x=>`<button class="li tap" data-a="openDay" data-d="${x.date}"><div class="lt"><b>${fmtD(x.date)}${x.pr?' <span class="badge">Best</span>':''}</b><span class="tn sgrs">${grp(x.sets)}</span></div><span class="lv">${I('chevR',16)}</span></button>`).join('')}</section></div></div>`;
   },
-  report(){return sheetHead('Coach','Full report')+`<div class="sheet-body">${reportFull()}</div>`},
+  report(){return sheetHead('Coach','Your last workout')+`<div class="sheet-body">${reportFull()}</div>`},
   planset(){
     const p=prog(), ph=phaseNow();
     return sheetHead('Training','Weekly plan')+`<div class="sheet-body">

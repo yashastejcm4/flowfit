@@ -72,11 +72,14 @@ function coachStream(messages,onText,signal){
     done(); return text;
   });
 }
+/* the coach reads dates as 2026-12-24; people read 24 Dec */
+const sayDates=t=>String(t||'').replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,m=>fmtD(m));
 const SYS=`You are a strength coach for one lifter inside their personal workout tracking app.
 Rules:
 - Use only numbers that appear in the DATA block. Never invent weights, reps, dates or records. Do not calculate new numbers such as percentages; quote numbers from DATA as they are.
 - Weights are in DATA.units. Each exercise has its own weight step (its "step" field; DATA.step is only the default): machines and cable stacks often move in 5 or 7 kg jumps. Only suggest weights that are the current weight plus or minus whole steps. A weight increase is at most one step per session. When one step is a big jump (over about 10% of the weight), keep the weight and add reps first, up to about 5 above the top of the rep range, before going up. A deload is at most 10% below the current top set; if one step is bigger than that, keep the weight and cut reps or sets instead.
 - Name exercises exactly as they appear in DATA.
+- Write dates like 24 Dec, never 2026-12-24.
 - Plain, direct words. No emoji, no hype, no exclamation marks.
 - If DATA.totalWorkoutsLogged is under 3, say the data is thin and keep advice general.
 - No medical advice. If a lift dropped sharply, suggest rest, and seeing a professional if there is pain.
@@ -123,7 +126,7 @@ function knownEx(name){if(!name)return null;const n=String(name).toLowerCase().t
 const curTop=name=>{const L=liftSessions(name);return L.length?L.at(-1).w:null};
 function validAction(a,onlyEx){
   if(!a||!ACT_TYPES.includes(a.type)) return null;
-  const ex=knownEx(a.exercise), st=stepFor(ex||a.exercise), clean=s=>String(s||'').trim().slice(0,160);
+  const ex=knownEx(a.exercise), st=stepFor(ex||a.exercise), clean=s=>sayDates(String(s||'').trim()).slice(0,160);
   if(onlyEx&&a.type!=='recover'&&(!ex||ex.toLowerCase()!==onlyEx.toLowerCase())) return null;
   const base={type:a.type,title:clean(a.title)||a.type,reason:clean(a.reason)};
   switch(a.type){

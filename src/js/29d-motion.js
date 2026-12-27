@@ -39,9 +39,18 @@ function moSlide(els,dx){if(!MO.on())return;for(const e of els){if(e.classList.c
   moParts(e).forEach(p=>moIn(p,dx*.6,0,220,false));const im=e.classList.contains('hero')&&e.querySelector('.hero-pic img');if(im)im.animate([{translate:`${dx*.4}px 0`},{translate:'0 0'}],{duration:260,easing:MO.ease})}}
 function moBelow(sel,dir){const s=document.querySelector('#main .vsec'),a=s&&s.querySelector(sel);if(!a)return;let t=a;while(t.parentElement!==s)t=t.parentElement;const out=[];for(let n=t.nextElementSibling;n;n=n.nextElementSibling)out.push(n);moSlide(out,dir*28)}
 const moOrder=v=>{const i=TABS.findIndex(t=>t[0]===v);return i<0?TABS.length:i};
-let moView=null;
-function moEnter(sec,v){const from=moView;moView=v;if(from==null||from===v)return;/* the screen moves as one piece: far less work for the phone than moving every card */
-  if(MO.on())sec.animate([{translate:`${moOrder(v)>moOrder(from)?22:-22}px 0`},{translate:'0 0'}],{duration:220,easing:MO.ease})}
+let moView=null,moTitle='';
+/* Changing tabs: the top row belongs to every tab, so it stays where it is. The profile picture doesn't move at all, the title and the
+   extra buttons change in place, and only what is under them comes in from the side you're going to. Nothing is measured here: the page is
+   laid out once. Only the first few blocks move; the rest is below the screen. */
+function moEnter(sec,v){const from=moView;moView=v;const head=[...sec.children].find(e=>e.matches('.page-head,.hello')),t=head&&head.querySelector('h1'),old=moTitle;moTitle=t?t.textContent:'';
+  if(from==null||from===v||!MO.on())return;const dx=moOrder(v)>moOrder(from)?1:-1,E='cubic-bezier(.2,.8,.2,1)';let n=0;
+  for(const e of sec.children){if(e===head||e.classList.contains('slid'))continue;if(n++>6)break;e.animate([{opacity:0},{opacity:1}],{duration:210,easing:'cubic-bezier(.3,0,.5,1)'});e.animate([{translate:`${dx*26}px 0`},{translate:'0 0'}],{duration:380,easing:E})}
+  if(!head)return;
+  if(t&&old&&old!==t.textContent){const g=document.createElement('div');g.className='t-old';g.setAttribute('aria-hidden','true');g.textContent=old;t.parentElement.appendChild(g);g.animate([{opacity:1},{opacity:0}],{duration:110,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove();setTimeout(()=>g.remove(),260);
+    t.animate([{opacity:0},{opacity:1}],{duration:200,delay:70,easing:'ease-out',fill:'backwards'})}
+  const p=head.querySelector('p');if(p)p.animate([{opacity:0},{opacity:1}],{duration:200,delay:70,easing:'ease-out',fill:'backwards'});
+  head.querySelectorAll('.hello-acts>*').forEach(b=>{if(b.classList.contains('me-btn')&&from!=='profile')return;b.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:220,delay:50,easing:MO.ease,fill:'backwards'})})}
 
 /* ---------- rows glide, new rows settle ---------- */
 const MO_ROWS='.exc[id],.fdc[data-id],.exc.open .set,.exc.open .stp,.exc.open .feelrow';
