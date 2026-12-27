@@ -83,7 +83,6 @@ button.li:active,.li[data-a]:active,.exlist .exr:active{transform:none;opacity:.
 .hint{margin:0 0 -4px;font-size:13px;color:var(--muted)}
 .sheet .li{border-radius:0}
 .exlist .exr.dragging{opacity:1!important}
-#splash{background:#0a0a0a}
 .grp .chip:not([aria-pressed="true"]),.sheet .chip:not([aria-pressed="true"]),.card .chip:not([aria-pressed="true"]){background:var(--surface-2)}
 .sheet .grp.flat .seg,.sheet .grp.flat .mini-step{background:var(--surface-3)}
 

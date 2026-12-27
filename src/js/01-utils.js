@@ -40,34 +40,34 @@ function logoMark(size=28){
    <path d="${LOGO_D}" transform="translate(0 8)" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="9" clip-path="url(#${id}c)"/>
    <path d="${LOGO_D}" transform="translate(0 -8)" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="9" clip-path="url(#${id}c)"/></svg>`;
 }
-/* Opening animation: the two bars glide in along the logo's 45° slant with a faint speed trail, their depth settles under them,
-   one light shine crosses the F, then it lifts and fades into the app (~1.4 s, only when the app starts from closed).
-   Developer options › Slow-motion logo plays it 3× slower. Phones set to reduce motion get the plain logo. */
+/* Opening. The logo is on screen from the first instant (Android's launch screen, then the same logo in the page), so the
+   animation is only the way out: one light shine crosses the F while it lifts and fades into the app, under half a second.
+   It starts when Home is ready behind it. The app never waits for it.
+   Developer options › Slow-motion logo plays it 3× slower. Phones set to reduce motion get a plain fade. */
 function playSplash(){
   let sp=$('#splash');
-  if(!sp){sp=document.createElement('div');sp.id='splash';sp.setAttribute('aria-hidden','true');document.body.appendChild(sp)}
-  sp.getAnimations&&sp.getAnimations().forEach(a=>a.cancel());sp.classList.remove('out');
-  if(!sp.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
-    sp.innerHTML=logoMark(120);setTimeout(()=>sp.classList.add('out'),450);setTimeout(()=>sp.remove(),850);return}
-  const k=S.settings&&S.settings.splashSlow?3:1,EZ='cubic-bezier(.16,.84,.24,1)',A='style="fill:var(--accent)"';
-  const bar=(d,c)=>`<g class="${c}"><path class="tr1" d="${d}" ${A} opacity="0"/><path class="tr2" d="${d}" ${A} opacity="0"/>
-    <g class="core"><g class="dep"><path d="${d}" ${A}/><path d="${d}" fill="rgba(0,0,0,.42)"/></g><path d="${d}" ${A}/><path d="${d}" fill="url(#spg)"/></g></g>`;
-  sp.innerHTML=`<svg width="120" height="120" viewBox="193 192 640 640" style="overflow:visible"><defs>
-    <linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
-    <clipPath id="spc"><path d="${LOGO_D}"/></clipPath></defs>
-    <g class="spw">${bar(LOGO_T,'bt')}${bar(LOGO_B,'bb')}<g clip-path="url(#spc)"><rect class="sh" x="-300" y="150" width="140" height="800" fill="#fff" opacity="0"/></g></g></svg>`;
-  const q=s=>sp.querySelector(s),an=(el,kf,ms,dl=0,ez=EZ)=>el.animate(kf,{duration:ms*k,delay:dl*k,easing:ez,fill:'both'});
-  const from='translate(-150px,150px)';
-  const glide=(g,dl)=>{
-    an(g.querySelector('.core'),[{opacity:0,transform:from},{opacity:1,offset:.35},{opacity:1,transform:'none'}],750,dl);
-    an(g.querySelector('.tr1'),[{opacity:0,transform:from},{opacity:.22,offset:.3},{opacity:0,transform:'translate(-14px,14px)'}],760,dl+40);
-    an(g.querySelector('.tr2'),[{opacity:0,transform:from},{opacity:.12,offset:.3},{opacity:0,transform:'translate(-34px,34px)'}],780,dl+80);
-    an(g.querySelector('.dep'),[{transform:'none'},{transform:'none',offset:.55},{transform:'translate(0,14px)'}],900,dl)};
-  glide(q('.bt'),0);glide(q('.bb'),110);
-  an(q('.sh'),[{opacity:0,transform:'skewX(-35deg) translateX(0)'},{opacity:.3,offset:.3},{opacity:.3,offset:.7},{opacity:0,transform:'skewX(-35deg) translateX(1150px)'}],650,720,'ease-in-out');
-  const w=q('.spw');w.style.transformOrigin='512px 512px';w.style.transformBox='view-box';
-  an(w,[{transform:'scale(1)'},{transform:'scale(1.06)'}],300,1120,'cubic-bezier(.4,0,1,1)');
-  an(sp,[{opacity:1},{opacity:0}],300,1120,'cubic-bezier(.4,0,1,1)').finished.then(()=>sp.remove()).catch(()=>{});
+  if(!sp){sp=document.createElement('div');sp.id='splash';sp.setAttribute('aria-hidden','true');sp.style.setProperty('--accent',accNow());sp.innerHTML=logoMark(120);document.body.appendChild(sp)}
+  if(sp.dataset.on)return;sp.dataset.on=1;
+  const m=sp.querySelector('svg'),end=()=>sp.remove();if(!m||!sp.animate){end();return}
+  const k=S.settings&&S.settings.splashSlow?3:1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(end,1200*k); /* never leave it on top, even if the phone skips the animation */
+  if(calm){sp.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=end;return}
+  const c=m.querySelector('clipPath');
+  if(c){m.insertAdjacentHTML('beforeend',`<g clip-path="url(#${c.id})"><rect x="-300" y="150" width="150" height="800" fill="#fff" opacity="0"/></g>`);
+    m.lastElementChild.firstElementChild.animate([{opacity:0,transform:'skewX(-35deg) translateX(0)'},{opacity:.4,offset:.3},{opacity:.4,offset:.7},{opacity:0,transform:'skewX(-35deg) translateX(1150px)'}],{duration:380*k,easing:'ease-in-out',fill:'both'})}
+  const y='translateY(var(--sy,0px))',o={duration:220*k,delay:230*k,easing:'cubic-bezier(.4,0,1,1)',fill:'both'};
+  m.animate([{transform:y},{transform:y+' scale(1.06)'}],o);sp.animate([{opacity:1},{opacity:0}],o).onfinish=end;
+}
+/* Home is drawn: hand over from Android's launch screen to the same logo in the page, then open */
+async function openApp(){
+  if(!$('#splash'))return;
+  const P=isNative()&&window.Capacitor.Plugins||{},wait=ms=>new Promise(r=>setTimeout(r,ms));
+  if(P.SplashScreen){
+    /* the page is a little lower than the whole screen (status bar), so move the logo to where Android drew it */
+    try{const n=P.FlowfitNative,r=n&&n.place&&await Promise.race([n.place(),wait(250)]);if(r&&Math.abs(r.dy)<80)$('#splash').style.setProperty('--sy',r.dy+'px')}catch(e){}
+    try{P.SplashScreen.hide().catch(()=>{})}catch(e){}await wait(130)}
+  await Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(300)]);
+  playSplash();
 }
 const I=(n,s=20)=>`<svg class="i${typeof ICONF!=='undefined'&&ICONF.has(n)?' f ic-'+n:''}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICONS[n]||''}</svg>`;
 

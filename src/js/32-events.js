@@ -145,8 +145,8 @@ setInterval(()=>{
     document.querySelectorAll('[data-tick="ring"]').forEach(c=>{const C=2*Math.PI*(+c.getAttribute('r')||19);c.setAttribute('stroke-dashoffset',(C*(1-left/ui.restTotal)).toFixed(1))})}
 },1000);
 
-if($('#splash'))playSplash();
 restBack();buildNav(); render();
 if(!tourSeen()&&!(S.active&&S.active.started))tourOpen(true);
+openApp();
 addEventListener('resize',()=>requestAnimationFrame(()=>{padForDock();updateNav()}));
 if(!TOUR&&!S.ob&&!S.profile.train&&!S.profile.trainSkip)setTimeout(()=>act.setupOpen(),600);

@@ -11,6 +11,7 @@ function rgb2hsv([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.mi
   if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,M?d/M:0,M]}
 function applyAccent(){
   let st=document.getElementById('accentCss');const c=accNow();
+  try{if(c===ACC_DEF)localStorage.removeItem('flowfit.accent');else localStorage.setItem('flowfit.accent',c)}catch(e){} /* the launch logo reads this before the app's data is loaded */
   if(c===ACC_DEF){if(st)st.remove();return}
   const mx=(a,b,t)=>rgbHex(hexRgb(a).map((v,i)=>v*t+hexRgb(b)[i]*(1-t))),bm=(base,hi)=>`--bm-m1a:${mx(c,base,.38)};--bm-m1b:${mx(c,base,.26)};--bm-m2a:${mx(c,base,.7)};--bm-m2b:${mx(c,base,.55)};--bm-m3a:${mx(c,hi,.86)};--bm-m3b:${rgbHex(hexRgb(c))};--bm-glow:${c}`;
   if(!st){st=document.createElement('style');st.id='accentCss';document.head.appendChild(st)}

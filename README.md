@@ -38,7 +38,7 @@ Two apps come from this code: **Flowfit** (public, `--public`) and **Flowfit Dev
 
 ## Project structure
 
-The app's code lives in `src/`; `www/index.html` is built from it and is not committed.
+The app's code lives in `src/`; `www/index.html`, `www/app.css` and `www/app.js` are built from it and are not committed.
 
 ```
 src/index.html      page shell
@@ -54,7 +54,7 @@ capacitor.config.json   app id, name and plugin settings
 .github/workflows/  APK build on every push to main
 ```
 
-- `npm run build` builds `www/index.html` (`node scripts/build.mjs --min` also minifies; CI uses that)
+- `npm run build` builds those three files (`node scripts/build.mjs --min` also minifies; CI uses that)
 - `npm run dev` builds and serves the app at http://localhost:8765
 
 

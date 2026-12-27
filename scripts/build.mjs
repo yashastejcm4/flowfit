@@ -1,13 +1,14 @@
-// Builds www/index.html from src/: the page shell, then every file in src/css and src/js in name order.
+// Builds www/index.html, www/app.css and www/app.js from src/: the page shell, then every file in src/css and src/js in name order.
 // The app has no imports between files: they share one page scope, so the file order is the load order.
-// Usage: node scripts/build.mjs            (writes www/index.html)
+// Usage: node scripts/build.mjs            (writes the three files)
 //        node scripts/build.mjs --min      (also minifies CSS and JS; used for the APK)
 //        node scripts/build.mjs --public   (the public Flowfit. Without it: Flowfit Dev, with developer tools and the People page)
 //        node scripts/build.mjs --release  (stops if src/config.json has no server address)
-//        node scripts/build.mjs --check    (fails if www/index.html is out of date)
+//        node scripts/build.mjs --check    (fails if they are out of date)
 import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import vm from 'node:vm';
 
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(join(root,p),'utf8');
@@ -26,16 +27,14 @@ const pub=process.argv.includes('--public'),api=String(process.env.FLOWFIT_API??
 if(api&&!/^https:\/\/[\w.-]+$/.test(api)&&!/^http:\/\/127\.0\.0\.1:\d+$/.test(api)){console.error('The address in src/config.json should look like https://flowfit.name.workers.dev');process.exit(1)}
 if(process.argv.includes('--release')&&!api){console.error('src/config.json has no server address yet');process.exit(1)}
 js=`const DEV=${!pub},API_URL=${JSON.stringify(api)};\n`+js;
-const out=read('src/index.html')
-  .replace('<!-- @css -->\n',()=>css)
-  .replace('<!-- @js -->\n',()=>js);
+/* the launch logo is written into the page, so it shows before any code runs. It is the app's own logoMark(), so the two can't differ */
+const mark=vm.runInNewContext(read('src/js/01-utils.js')+';logoMark(120)',{}).replace(/\s*\n\s*/g,'').replaceAll('lg1','lg0');
+const files={'www/app.css':css,'www/app.js':js,'www/index.html':read('src/index.html').replace('<!-- @mark -->',()=>mark)};
 
-const target=join(root,'www/index.html');
-if(process.argv.includes('--check')){
-  const cur=existsSync(target)?readFileSync(target,'utf8'):'';
-  if(cur!==out){console.error('www/index.html is out of date: run  npm run build');process.exit(1)}
-  console.log('www/index.html is up to date');
-}else{
-  writeFileSync(target,out);
-  console.log(`www/index.html built (${(out.length/1024).toFixed(0)} KB)`);
+const check=process.argv.includes('--check');
+for(const [name,out] of Object.entries(files)){
+  const target=join(root,name);
+  if(!check){writeFileSync(target,out);console.log(`${name} built (${(out.length/1024).toFixed(0)} KB)`);continue}
+  if((existsSync(target)?readFileSync(target,'utf8'):'')!==out){console.error(`${name} is out of date: run  npm run build`);process.exit(1)}
 }
+if(check)console.log('www is up to date');

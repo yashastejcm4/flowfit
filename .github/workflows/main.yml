@@ -64,25 +64,26 @@ jobs:
             echo "SIGN_ARGS=-Pandroid.injected.signing.store.file=$RUNNER_TEMP/flowfit.keystore -Pandroid.injected.signing.store.password=android -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android" >> "$GITHUB_ENV"
             echo "Fixed signing key in place"
           else
-            echo "::warning::FLOWFIT_KEYSTORE secret is not set. This APK gets a random key and won't install over older builds."
+            echo "::error::FLOWFIT_KEYSTORE secret is not set"; exit 1
           fi
 
-      - name: Build debug APK
+      # a release build: Android runs it faster than a debug one, and it opens sooner
+      - name: Build release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon $SIGN_ARGS
+          ./gradlew assembleRelease --no-daemon -x lintVitalRelease $SIGN_ARGS
 
       - uses: actions/upload-artifact@v4
         with:
           name: flowfit-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
 
       - name: Publish as latest release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk flowfit.apk
+          cp android/app/build/outputs/apk/release/app-release.apk flowfit.apk
           TAG="build-${{ github.run_number }}"
           gh release create "$TAG" flowfit.apk --title "Flowfit Dev (build ${{ github.run_number }})" --notes "Flowfit Dev, for testing. Friends use the other release, flowfit-app, built from ${GITHUB_SHA::7}." --latest

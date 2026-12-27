@@ -1,5 +1,5 @@
-"""Make Android's own launch screen match the app's splash: same dark background, no logo and no grey circle
-(the F appears in the app's opening animation).
+"""Android's own launch screen: the logo on the app's dark background, from the moment the app is tapped.
+The page then shows the same logo at the same size and place (src/index.html), so there is no black gap and no jump.
 Runs in CI after `npx cap add android` and `capacitor-assets generate`."""
 import re, shutil, pathlib
 res = pathlib.Path('android/app/src/main/res')
@@ -15,12 +15,13 @@ s = styles.read_text()
 items = {
     'windowSplashScreenBackground': '@color/flowfit_bg',
     'windowSplashScreenAnimatedIcon': '@drawable/splash_icon',
-    'windowSplashScreenIconBackgroundColor': '@color/flowfit_bg',
-    'android:windowBackground': '@color/flowfit_bg',
+    'windowSplashScreenIconBackgroundColor': '@android:color/transparent',
 }
 m = re.search(r'(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)', s, re.S)
 assert m, 'launch theme not found'
 body = m.group(2)
+# the template's full-screen splash picture would cover the logo on older Androids and is slow to load
+body = re.sub(r'\s*<item name="android:background">[^<]*</item>', '', body)
 for k, v in items.items():
     body = re.sub(r'\s*<item name="%s">[^<]*</item>' % re.escape(k), '', body)
     body += '\n        <item name="%s">%s</item>' % (k, v)

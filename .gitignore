@@ -5,3 +5,5 @@ ios/
 .DS_Store
 # built from src/ by scripts/build.mjs
 www/index.html
+www/app.js
+www/app.css

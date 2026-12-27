@@ -27,7 +27,8 @@
       window.__onSave = () => { clearTimeout(t); t = setTimeout(() => Preferences.set({ key: KEY, value: JSON.stringify(S) }).catch(() => {}), 400); };
       window.__onAcc = v => { Preferences.set({ key: AKEY, value: v }).catch(() => {}); };
       if (accOn()) window.__onAcc(JSON.stringify(ACC));
-      window.__onSave();
+      /* the first copy waits: sending the whole app data over at launch made the first taps slow */
+      setTimeout(() => window.__onSave(), 8000);
     } catch (e) {}
   }
 

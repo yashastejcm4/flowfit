@@ -51,6 +51,22 @@ public class FlowfitNative extends Plugin {
         } catch (Exception ignored) { }
     }
 
+    /* how far the middle of the page is from the middle of the screen, in dp, so the page's logo sits exactly on the launch screen's */
+    @PluginMethod
+    public void place(PluginCall call) {
+        android.webkit.WebView v = getBridge().getWebView();
+        v.postDelayed(() -> {
+            JSObject r = new JSObject();
+            try {
+                int[] p = new int[2];
+                v.getLocationOnScreen(p);
+                android.view.View root = v.getRootView();
+                r.put("dy", (root.getHeight() / 2f - p[1] - v.getHeight() / 2f) / v.getResources().getDisplayMetrics().density);
+            } catch (Exception e) { r.put("dy", 0); }
+            call.resolve(r);
+        }, 32);
+    }
+
     @PluginMethod
     public void takeLaunch(PluginCall call) {
         JSObject r = new JSObject();

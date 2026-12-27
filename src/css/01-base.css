@@ -340,8 +340,7 @@ textarea.field{height:auto;min-height:250px;padding:16px;line-height:1.6;resize:
 
 .brand-hero{display:flex;justify-content:center;align-items:center;padding:4px 0}
 .brand-hero.sm{justify-content:flex-start}
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none;transition:opacity .35s var(--ease)} /* same look as Android's launch screen, so the hand-off is invisible */
-#splash.out{opacity:0}
+/* #splash is styled in src/index.html, because it has to show before this file is read */
 /* progress v3 */
 path[data-a]{cursor:pointer}
 
