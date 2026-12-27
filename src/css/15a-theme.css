@@ -1,11 +1,10 @@
 /* ===== Theme: light edges, accent colour, solid scrims, small shared controls ===== */
-:root{--edge:rgba(255,255,255,.15)}
 :root[data-theme="light"]{--edge:rgba(0,0,0,.1)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--edge:rgba(0,0,0,.1)}}
 .navbar,.navbar.nav6{border:1px solid var(--edge)!important}
 
 /* accent colour */
-.acc-dot{width:34px;height:34px;border-radius:50%;border:0;padding:0;flex:none;outline:1px solid var(--edge);outline-offset:3px;transition:transform .12s var(--ease),background-color .25s var(--ease)}
+.acc-dot{border-radius:50%;border:0;padding:0;flex:none;outline:1px solid var(--edge);outline-offset:3px;transition:transform .12s var(--ease),background-color .25s var(--ease)}
 .acc-dot:active{transform:scale(.92)}
 .acc-body{display:flex;flex-direction:column;align-items:center;gap:var(--s4)}
 .acc-wheel{position:relative;width:min(240px,64vw);aspect-ratio:1;border-radius:50%;touch-action:none;cursor:crosshair;

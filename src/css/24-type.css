@@ -13,7 +13,6 @@ html:root :is(.hero-n b,.fdg-n,.fdc-p b,.stat .v,.kv .v,.body4 .v){font-weight:7
 html:root .hero-n span{font-weight:600;letter-spacing:-.02em;font-size:16px;margin-top:4px}
 html:root .hero-b h2{font-size:25px;line-height:31px}
 html:root .fdg-n{font-size:37px;letter-spacing:-.06em}
-html:root .fdc-p b{font-size:23px}
 html:root :is(.stat .v,.kv .v,.body4 .v) small{font-family:var(--font);letter-spacing:0}
 html:root .fdg-n small{font-family:var(--font);letter-spacing:-.01em}
 @media (max-height:720px){html:root .hero-n b{font-size:56px}html:root .hero-n span{font-size:15px;margin-top:0}html:root .hero-b h2{font-size:26px;line-height:27px}html:root .hero-b p{margin:2px 0 6px}html:root .hero-list{padding-top:2px;margin-bottom:8px}html:root .hero-b{padding-top:82px}html:root .hero-list>*{min-height:34px;line-height:34px}html:root .hero-list:is(.n8,.n12)>*{min-height:29px;line-height:29px}}

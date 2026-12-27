@@ -16,7 +16,7 @@
 
 /* reels: speed button next to mute */
 .reel-ctl-l{display:flex;align-items:center;gap:8px}
-.reel-spd{height:38px;min-width:46px;padding:0 10px;border-radius:999px;border:0;color:#fff;background:rgba(0,0,0,.42);font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:transform .12s var(--ease)}
+.reel-spd{height:38px;min-width:46px;padding:0 10px;border-radius:999px;border:0;color:#fff;font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:transform .12s var(--ease)}
 .reel-spd:active{transform:scale(.92)}
 
 /* tare: pill beside the shutter, a small row under it */
@@ -29,11 +29,9 @@
 /* camera hint: a small pill inside the frame, never on the dashed line */
 /* tare pill: icon always shown; the scale plate dips once when a tare is set */
 .fd-tare .i{flex:none}
-@keyframes plateDip{0%{transform:none}35%{transform:translateY(1.6px)}100%{transform:none}}
 
 /* logged food: the whole row opens it; the × still deletes */
 /* result card: remember this food */
 .fd-mine{display:inline-flex;align-items:center;gap:6px;margin-top:12px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:0;background:var(--surface-3);color:var(--fg);font:inherit;font-size:14px;font-weight:600;transition:background-color .2s var(--ease),color .2s var(--ease)}
 .fd-mine.on{background:var(--accent-soft);color:var(--accent-fg)}
-.fd-act2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .fd-delb{color:var(--danger)!important;display:inline-flex;align-items:center;justify-content:center;gap:6px}

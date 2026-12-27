@@ -79,7 +79,14 @@ function fromFedb(x,base){return xrec({k:'f:'+x.id,src:'f',name:x.name,eqc:xeqca
 function fromRep(e,base){return xrec({k:'r:'+e.i,src:'r',name:e.n,eqc:e.q?xeqcat(e.q):'bodyweight',eq:(e.q||'bodyweight').replace(/_/g,' '),mus:xmus(e.p,e.b),prim:(e.p||[]).map(m=>m.replace(/_/g,' ')),sec:(e.s||[]).map(m=>m.replace(/_/g,' ')),lvl:e.d||'',steps:e.st||[],tips:e.tp||[],imgs:(e.im||[]).map(p=>base+p),cat:e.c||''})}
 
 function repCompact(j){return (j.exercises||[]).map(e=>({i:e.id,n:e.name_en,q:e.equipment||'',b:e.body_part||'',p:e.primary_muscles||[],s:e.secondary_muscles||[],d:e.difficulty||'',st:e.instructions_en||[],tp:e.tips_en||[],c:e.category||'',im:e.images&&e.images.flat?[e.images.flat.start,e.images.flat.peak].filter(Boolean):[]}))}
-function repCached(){try{const o=JSON.parse(localStorage.getItem(REPK)||'null');return o&&Array.isArray(o.list)&&o.list.length?o:null}catch(e){return null}}
+/* the online list is big, so it lives in the browser's file store: localStorage is read in full every time the app opens */
+const REPF='/flowfit-repdb.json',repStore=()=>caches.open('flowfit');
+async function repSave(list){const o=JSON.stringify({at:Date.now(),list});try{await(await repStore()).put(REPF,new Response(o));localStorage.removeItem(REPK)}catch(e){try{localStorage.setItem(REPK,o)}catch(e2){}}}
+async function repCached(){const ok=o=>o&&Array.isArray(o.list)&&o.list.length?o:null;
+  try{const r=await(await repStore()).match(REPF),o=r&&ok(await r.json());if(o)return o}catch(e){}
+  /* saved by an older version: move it once */
+  try{const t=localStorage.getItem(REPK),o=t&&ok(JSON.parse(t));if(o){try{await(await repStore()).put(REPF,new Response(t));localStorage.removeItem(REPK)}catch(e){}return o}}catch(e){}
+  return null}
 async function getJSON(urls,ms){for(const u of urls){try{const t=await nget(u,{},ms);if(t){const j=JSON.parse(t);if(j)return j}}catch(e){}try{const r=await fetchT(u,ms);if(r.ok)return await r.json()}catch(e){}}return null}
 /* the big list is read in small bites with pauses between them, so taps and scrolling never wait for it */
 const libPause=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:120}):setTimeout(r,8));
@@ -105,17 +112,16 @@ function loadLib(){
   libP=(async()=>{
     if(!FEDB){for(const src of ['data/exercises.json',...MEDIA_SRC.fedb.map(b=>b+'dist/exercises.json')]){try{const r=await fetchT(src,15000);if(!r.ok)continue;const j=await r.json();if(Array.isArray(j)&&j.length){FEDB={list:j,byId:Object.fromEntries(j.map(x=>[x.id,x]))};break}}catch(e){}}}
     if(!XCUR){try{const r=await fetchT('data/curated.json',15000);if(r.ok){const j=await r.json();if(j&&Array.isArray(j.list))XCUR=j.list}}catch(e){}}
-    let rep=repCached();
+    let rep=await repCached();
     if(!rep&&online()&&Date.now()-repTry>60000){repTry=Date.now();
       const j=await getJSON(MEDIA_SRC.repdb.map(b=>b+'exercises.json'),20000);
-      if(j&&Array.isArray(j.exercises)){rep={at:Date.now(),list:repCompact(j)};try{localStorage.setItem(REPK,JSON.stringify(rep))}catch(e){}}}
-    else if(rep&&online()&&Date.now()-(rep.at||0)>30*864e5){getJSON(MEDIA_SRC.repdb.map(b=>b+'exercises.json'),20000).then(j=>{if(j&&Array.isArray(j.exercises)){try{localStorage.setItem(REPK,JSON.stringify({at:Date.now(),list:repCompact(j)}))}catch(e){}}})}
+      if(j&&Array.isArray(j.exercises)){rep={at:Date.now(),list:repCompact(j)};repSave(rep.list)}}
+    else if(rep&&online()&&Date.now()-(rep.at||0)>30*864e5){getJSON(MEDIA_SRC.repdb.map(b=>b+'exercises.json'),20000).then(j=>{if(j&&Array.isArray(j.exercises))repSave(repCompact(j))})}
     if(!FEDB&&!rep&&!XCUR){libP=null;throw new Error('unreachable')}
     await buildLib(FEDB&&FEDB.list,rep); libP=null; return LIB;
   })();
   return libP;
 }
-function libAdd(rec){if(!LIB)return;rec.hide=xHide(rec);rec.pop=xPop(rec);LIB.by[rec.k]=rec;if(!LIB.list.includes(rec))LIB.list.push(rec)}
 /* --- scoring --- */
 /* how well a typed word matches a library word (1 exact … 0 none) */
 function xword(w,c,last){if(c===w)return 1;if(last&&w.length>=2&&c.startsWith(w))return .92;const tl=xtol(w);if(tl&&Math.abs(c.length-w.length)<=tl&&xdl(w,c,tl)<=tl)return .82;if(w.length>=5&&c.length>=5&&(c.startsWith(w)||w.startsWith(c)))return .7;return 0}
@@ -173,27 +179,6 @@ function matchName(name){
   return {key:null,ask:res.slice(0,3).map(x=>x.r.k),conf:a?+a.sc.toFixed(2):0};
 }
 /* ===== POPSTART ===== which exercises to show, and how popular each one is (for ordering lists) */
-const XHIDE=new RegExp([
- '\\btests?\\b','static position','default pose','pose (front|side) view','^quads$','warming up in','^(squat|deadlift|bent over row) (back|hips)$','squats? knees? (end |middle )?position',
- 'chest bench press (arms|butt|elbows|grip width|shoulders|forearms)','^barbell chest bench press forearms$','^barbell squat (hips|knees end position)$','push up (start|end) position',
- '^(lateral raise|biceps curl|concentration curl|dumbbell chest fly) arms','arms body$','^preacher curl wrists$','^lunge thighs$','\\(back view\\)',
- 'kickboxing','with partner','\\bpartner\\b','^assisted .*stretch','^assisted (lying|sitting|pulling|straight|trunk|oblique|prone|seated|standing chest|side)','assisted .*throw down','^stick assisted','behind head chest stretch',
- 'vibrate plate','hydrotherapy','aquabike','machine outdoor','pilates machine','wave machine','^strongman (fingal|hood|iceland|mas wrestling|circle|hercules|apollon|power stairs|timber|shield|keg|car flip|weight for height|truck|wheelbarrow|loading|crucifix|front hold|iron block)','steel mace','^bottle (weighted|hammer)',
- '^roll\\b','^roller\\b','roll ball','rollball','tiger tail','self massage','self anterior','foam roll','nerve','\\bfloss\\b','mobiliz','^seated patella',
- '\\bfingers?\\b','\\bthumb\\b','handboard','separation','^explosive fingers','hands position','gripper',
- 'yoga','asana\\b','\\bpose\\b','meditation','breathing','savasana','vinyasa','sun salutation',
- '^(shoulder|hip|knee|elbow|wrist|ankle|spine|forearm|neck)( \\(lumbar\\))? (abduction|adduction|extension|flexion|transverse|lateral|medial|dorsal|plantar|rotation|pronation|supination|circles?)\\b','^(lateral|medial) rotation','^ankle (dorsal|plantar)','^(hip|shoulder) (lateral|medial) rotation','^forearm (pronation|supination)$','^plantar flexion','^(dorsal|plantar) flexion',
- '\\bdrill\\b','^figure run$','^celebratory','^basketball','^cone ','^balloon','^swing 360$','^wheel run$',
- '^suspender ','bed sheet','with towels?\\b','\\btowels?\\)','on towel','under table','in doorway','wall bars','stall bar','^one arm against wall$',
- '\\bfront machine\\b','^back machine$','maltese','^elevator$','^butt walking$','^boomerang$','^cocoons$','^seal$','^saw$','^mermaid$','^corkscrew$','^control balance$','^rocker with open legs$','^rolling back$','^leg pull( side| front supported| in flat bench)?$','^swan dive$','^rocking$','^hundred$','^teaser$','^swimming all fours$',
- '^machine push up','^inverse leg curl','^chair leg extended','^armless','^body extension$','^quick feet$','^place jog$','^prancing$','^push to run$','^run \\(equipment\\)$','^walk \\(equipment\\)$','^short stride run$','^quickly ','^repeated small jumps$','^elastic bed','^square hop$',
- 'with mag grip','with arm blaster','hanging band technique','band suspended','\\(turned torso\\)','\\(knees at 90 degrees\\)','_','^isometric wipers$','^wipers','^half wipers','^lean planche$','^skin the cat$','^impossible dips$','^korean dips$','^stalder press$','^body-up$','^london bridge$','^strongman arm over arm$',
- '^weighted (round arm|kneeling step|reduction|stone|lunge with swing|backpack)','^power push aways$','^push and pull bodyweight$','^diagonal reach on chair$','^twist turn lift$','^crawl to crab$','^frogger$','^headbanger$','^sitting uppercut','^seated rotating boxing','^stationary arms throw$','^overhead clap$','^backhand raise$','^arm crossover$','^circles arm$','^quickly swing arms',
- 'depressor|retractor|protractor|deviator|everter|inverter|elevator and','(knee|toe|plantar|trunk|neck) (flexor|extensor)','bowling motion','^rack delivery$','back slaps','to lower arms','^static glutes','^static quadriceps',
- 'boxing (jab|left|right|block)','^left hook','^boxing right hook$','^diagonal punch$','^punch step','^alternate punching$','single leg balance cross punch','cross body punch','^v sit cross punch$'
-].join('|'),'i');
-const XKEEPNAMES=/^(child pose|downward facing dog|cobra yoga pose|cat cow stretch|bird dog|dead bug|plank|side plank|superman)$/i;
-function xHide(r){const n=r.name;if(XKEEPNAMES.test(n))return false;return XHIDE.test(n)}
 /* popularity: the classic gym lifts first, then common accessories, then everything else */
 const XPOP=[
  [100,/^(barbell )?bench press$|^barbell bench press( - medium grip)?$|^barbell squat$|^(barbell )?back squat$|^(barbell )?deadlift$|^barbell deadlift$|^lat pulldown$|^cable (wide grip )?lat pulldown$|^pull ?-?ups?$|^dumbbell bench press$|^incline dumbbell press$|^dumbbell incline bench press$|^leg press$|^machine (seated )?leg press$|^sled 45.? leg press$|^(seated )?cable row$|^cable seated row$|^(barbell )?overhead press$|^barbell standing military press$|^dumbbell (seated )?shoulder press$|^dumbbell lateral raise$|^lateral raises?$|^(dumbbell )?biceps? curls?$|^dumbbell biceps curl$|^hammer curls?$|^dumbbell hammer curl$|^(cable )?triceps? pushdown( - (rope|v-bar) attachment)?$|^cable pushdown( \(with rope attachment\))?$|^push ?-?ups?$|^romanian deadlift$|^barbell romanian deadlift$|^(barbell )?hip thrusts?$|^barbell hip thrust$|^leg extensions?$|^machine leg extension$|^(lying |seated )?leg curls?$|^machine (lying|seated) leg curl$|^(barbell )?bent over row$|^barbell bent over row$|^dumbbell (one arm |single arm )?(bent over )?row$|^chin ?-?ups?$|^plank$|^front plank$/],

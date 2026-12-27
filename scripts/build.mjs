@@ -20,8 +20,8 @@ let css=fastCss(part('src/css')),js=part('src/js');
 if(min){
   const {transformSync}=await import('esbuild');
   css=transformSync(css,{loader:'css',minify:true}).code;
-  // whitespace and syntax only: names stay, because every file shares one page scope
-  js=transformSync(js,{loader:'js',minifyWhitespace:true,minifySyntax:true}).code;
+  // names used across files stay (they share one page scope); only names inside functions get short
+  js=transformSync(js,{loader:'js',minifyWhitespace:true,minifySyntax:true,minifyIdentifiers:true}).code;
 }
 const pub=process.argv.includes('--public'),api=String(process.env.FLOWFIT_API??JSON.parse(read('src/config.json')).api??'').trim().replace(/\/+$/,'');
 if(api&&!/^https:\/\/[\w.-]+$/.test(api)&&!/^http:\/\/127\.0\.0\.1:\d+$/.test(api)){console.error('The address in src/config.json should look like https://flowfit.name.workers.dev');process.exit(1)}

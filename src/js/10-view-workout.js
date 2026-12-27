@@ -7,20 +7,11 @@ const meBtn=()=>{const on=ui.streakShow&&Date.now()<ui.streakShow.until;
 const topActs=(x='')=>`<div class="hello-acts">${x}${meBtn()}</div>`;
 /* ---------- views: workout ---------- */
 function curIdx(e){const c=ui.curSet[e.id];if(c!=null&&c<e.sets.length)return c;const u=e.sets.findIndex(s=>!s.done);return u<0?e.sets.length-1:u}
-const TG_W={up:'Go up',hold:'Same as last time',down:'Go lighter',new:'First time',coach:'',ai:''};
 /* reps compared with last time when the weight stays the same (0 if the weight changes or there is no last time) */
-function tgReps(e){const tg=e.tg,lp=tg&&tg.kind!=='new'&&lastPerf(e.name,todayISO());return lp&&Math.abs(lp.w-tg.w)<0.01&&lp.sets.length?tg.r-Math.max(...lp.sets.map(x=>x.r)):0}
-function tgWord(e){const k=e.tg.kind;if(k==='new'||k==='down')return TG_W[k];const n=tgReps(e);return n>0?isTime(e.name)?`${n} s longer`:`${n} more rep${n>1?'s':''}`:n<0&&k==='hold'?'Same weight':TG_W[k]}
 /* exercises done with your own weight need no number */
 const isBody=n=>{if(nameBody(n))return true;if(LOADED_RX.test(n||''))return false;const m=mediaFor(n);return !!(m&&m.x&&m.x.eqc==='bodyweight')};
 const setText=(e,x)=>!x.done&&!x.drop&&!(x.w>0)?isTime(e.name)||isBody(e.name)?setTxt(e.name,0,x.r):`Add a weight × ${x.r}`:setTxt(e.name,x.w,x.r);
 function targetText(e){const tg=e.tg;if(!tg)return '';const reps=tg.lo===tg.hi?`${tg.lo}`:`${tg.lo}–${tg.hi}`;return tg.w>0?setTxt(e.name,tg.w,tg.r):tg.kind==='new'?isTime(e.name)?`${reps} seconds`:isBody(e.name)?`${reps} reps`:`Pick your weight · ${reps} reps`:setTxt(e.name,0,tg.r)}
-function targetLine(e,i){
-  const tg=e.tg; if(!tg) return '';
-  const k='why:'+e.name, w=C().why&&C().why[e.name], wv=w&&w.date===todayISO()&&Math.abs(w.w-tg.w)<0.01&&w.r===tg.r, showWhy=ui.whyOpen===e.id;
-  return `<div class="tl"><button class="tchip k-${tg.kind} tap" data-a="toggleWhy" data-id="${e.id}" aria-expanded="${showWhy}"><span class="tic" aria-hidden="true">${tgMark(tgDir(e),tg.kind==='ai'||tg.kind==='coach',`t:${e.id}:${tg.kind}:${tg.w}:${tg.r}`,22)}</span><b class="tn">${targetText(e)}</b>${ui.busy.plan&&!e.sets.some(x=>x.done)?'<span class="tw c-lime">The coach is planning…</span>':tgWord(e)?`<span class="tw">${tgWord(e)}</span>`:''}<span class="chev ${showWhy?'up':''}">${I('chevD',14)}</span></button></div>
-    ${showWhy?`<div class="why-pop"><span class="sm muted">${esc(tg.why)}</span>${ui.busy[k]?skel(2):wv?`<div class="why-ai">${aiMark(18)}<span>${esc(w.text)}</span></div>`:coachReady()&&tg.kind!=='new'?`<button class="link tap" data-a="whyTarget" data-i="${i}" ${offBtn()}>Ask the coach why</button>`:''}${errLine(k)}</div>`:''}`;
-}
 /* the exercise you're on: the one you last ticked a set on (if it has sets left), else the next unfinished one after it */
 function focusId(){const a=S.active;if(!a)return null;const L=a.exercises,open=x=>!x.skipped&&x.sets.some(s=>!s.done);
   let last=null,t=0;L.forEach(e=>e.sets.forEach(s=>{if(s.done&&(s.doneAt||0)>=t){t=s.doneAt||0;last=e}}));

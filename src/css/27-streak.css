@@ -37,12 +37,6 @@ html.stk-on{overflow:hidden}
 #stk.fin .sk-n{font-size:min(188px,22.500vh);margin-top:min(74px,8.500vh);z-index:0}
 #stk.fin.l3 .sk-n{font-size:min(158px,20vh)}
 #stk.fin .sk-t{font-size:26px;margin-top:min(20px,2vh)}
-#stk .sk-glow{position:absolute;left:50%;top:50%;width:215vw;max-width:1000px;aspect-ratio:1/.98;transform:translate(-50%,-50%) scale(.55);opacity:0;border-radius:50%;pointer-events:none;
- background:radial-gradient(closest-side,var(--sk-g1) 0,color-mix(in srgb,var(--sk-g1) 45%,var(--sk-g2)) 17%,var(--sk-g2) 34%,var(--sk-g3) 56%,color-mix(in srgb,var(--sk-g3) 34%,transparent) 77%,transparent 100%);transition:opacity .55s ease,transform .9s cubic-bezier(.22,1,.36,1)}
-#stk.in .sk-glow{opacity:.42;transform:translate(-50%,-50%) scale(.72)}
-#stk.hit .sk-glow{opacity:1;transform:translate(-50%,-50%)}
-#stk .sk-rays{position:absolute;left:50%;top:50%;width:100vw;height:153.850vw;transform:translate(-50%,-50%) scale(1.16,.80);opacity:0;pointer-events:none;transition:opacity .5s ease .05s,transform .95s cubic-bezier(.22,1,.36,1) .05s}
-#stk.hit .sk-rays{opacity:1;transform:translate(-50%,-50%)}
 #stk .sk-n .b{position:absolute;left:50%;top:0;transform:translate(-50%,14%);opacity:0}
 #stk.grew .sk-n b{transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .16s ease}#stk.grew .sk-n .b{transition-delay:.12s;transition-duration:.55s,.26s}
 #stk.hit .sk-n .a{opacity:1}#stk.grew.hit .sk-n .a{transform:translateY(-14%);opacity:0}#stk.hit .sk-n .b{transform:translate(-50%,0);opacity:1}
@@ -60,7 +54,7 @@ html.stk-on{overflow:hidden}
 #stk .sk-d.lk::after{content:"";position:absolute;left:50%;width:100%;bottom:0;height:38px;background:var(--sk-tr)}
 #stk.grew .sk-d.now i svg path{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .4s ease .3s}#stk.grew.hit .sk-d.now i svg path{stroke-dashoffset:0}
 #stk .sk-note{display:flex;gap:14px;align-items:center;margin:18px 8px 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.10);font-size:14px;line-height:1.5;color:#d2d2cc}
-#stk .sk-note span{white-space:nowrap}.flm-l{width:19px;height:25px;flex:none;color:#e6e6e0}
+#stk .sk-note span{white-space:nowrap}
 /* continue: dark glass with a thin light edge */
 #stk .sk-go{flex:none;z-index:1;margin-top:10px;height:54px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:-.02em;color:#fff;background:linear-gradient(180deg,rgba(28,29,26,.92),rgba(3,3,3,.94) 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.42),inset 0 1px 0 rgba(255,255,255,.28)}
 #stk .sk-go:active{background:#1b1c18}

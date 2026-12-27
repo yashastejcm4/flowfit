@@ -183,9 +183,9 @@ const SHEETS={
     return sheetHead('Coach','Plan review')+`<div class="sheet-body">${b}${errLine('review')}</div>`;
   },
   media(){return mediaSheet()},
-  credits(){const R=repCached();return sheetHead('App','Credits')+`<div class="sheet-body">
+  credits(){const R=LIB?LIB.list.filter(r=>r.src==='r').length:0;return sheetHead('App','Credits')+`<div class="sheet-body">
     <section class="grp">
-     ${LI('RepDB','Main library: ~700 exercises with start and end pictures, steps and tips · Exercise data by RepDB (repdb.co) · '+(R?`${R.list.length} saved on this phone`:'downloads the first time you’re online'))}
+     ${LI('RepDB','Main library: ~700 exercises with start and end pictures, steps and tips · Exercise data by RepDB (repdb.co) · '+(R?`${R} saved on this phone`:'downloads the first time you’re online'))}
      ${LI('free-exercise-db','873 exercises with start and end photos · public domain (Unlicense) · built into the app')}
      ${LI('YouTube','Videos are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
      ${LI('Capacitor','Runs the Android app · MIT licence · © Drifty Co.')}

@@ -1,5 +1,4 @@
 /* ===== Glass (22 Dec 2026): bottom bar and icons. Same sizes and places, new material. ===== */
-.ic-b{opacity:.42}
 .g-a{stop-color:#c9c9c4}.g-b{stop-color:#7d7d79}
 .navbar.nav6 button[aria-current="page"] .g-a{stop-color:color-mix(in srgb,var(--accent) 82%,#fff)}
 .navbar.nav6 button[aria-current="page"] .g-b{stop-color:var(--accent)}

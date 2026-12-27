@@ -3,11 +3,8 @@
    a solid accent colour for the one thing that matters on each screen, smaller gaps. Layout and behaviour are unchanged. */
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:block;src:url(fonts/inter.woff2) format('woff2')}
 :root,:root[data-theme="dark"]{
-  --bg:#0a0a0a; --surface:#171717; --surface-2:#212121; --surface-3:#2c2c2c; --line:#232323;
-  --fg:#f5f5f5; --muted:#9a9a9a; --faint:#8a8a8a;
   --accent:#e4484d; --accent-ink:#ffffff; --accent-fg:#e4484d; --accent-soft:rgba(228,72,77,.14); --accent-line:rgba(228,72,77,.5);
-  --hi:transparent; --lo:transparent; --well:transparent; --raise:none; --surf:none; --lime:#e4484d;
-  --shadow:0 18px 40px -18px rgba(0,0,0,.9); --r-lg:18px; --r-md:12px;
+  --hi:transparent; --lo:transparent; --well:transparent; --raise:none; --surf:none; --lime:#e4484d; --r-lg:18px; --r-md:12px;
 }
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
   --bg:#f4f4f1; --surface:#ffffff; --surface-2:#efefeb; --surface-3:#e2e2dc; --line:#ececE7;
@@ -17,10 +14,10 @@
   --bg:#f4f4f1; --surface:#ffffff; --surface-2:#efefeb; --surface-3:#e2e2dc; --line:#ececE7;
   --fg:#111; --muted:#64645f; --faint:#75756f; --accent:#e4484d; --accent-ink:#ffffff; --accent-fg:#c8323a;
   --accent-soft:rgba(228,72,77,.14); --accent-line:rgba(200,50,58,.55); --hi:transparent; --lo:transparent; --well:transparent; --raise:none; --surf:none; --lime:#e4484d; --shadow:0 16px 36px -18px rgba(20,20,10,.25)}
-body{font-family:var(--font);font-size:16px;letter-spacing:-.005em;font-feature-settings:"cv11","ss03";text-rendering:optimizeLegibility}
+body{font-family:var(--font);font-size:16px;font-feature-settings:"cv11","ss03";text-rendering:optimizeLegibility}
 svg.i{stroke-width:1.75}
 /* flat everything: no bevels, no inner shadows, no borders on cards */
-.card,.ex-row,.grp,.dock,.navbar,.sheet,.day,.chip,.stp,.stp button,.mini-step,.mini-step button,.icon-round,.sq,.btn-ghost,.opt,.day-opt,.kv-grid,.field,.seg,.stat,.rest,.check,.set,.opt2,.focus button,.rep-i,.tchip,.say,.feelbar,.plan-now,.mode-opts button,.cap .fill,.prog{box-shadow:none!important;background-image:none!important}
+.card,.grp,.dock,.navbar,.sheet,.day,.chip,.stp,.stp button,.mini-step,.mini-step button,.icon-round,.sq,.btn-ghost,.opt,.day-opt,.kv-grid,.field,.seg,.stat,.rest,.check,.set,.opt2,.focus button,.say,.feelbar,.plan-now,.mode-opts button,.cap .fill,.prog{box-shadow:none!important;background-image:none!important}
 .card,.grp{border:0}
 .btn-primary,.day.sel,.chip[aria-pressed="true"],.chip[aria-selected="true"],.seg button[aria-pressed="true"],.set.done .check,.opt .ic,.month button.has,.cap.on .fill,.badge.solid,.prog i,.focus button.on,.opt2.on{background:var(--accent)!important;color:var(--accent-ink);box-shadow:none!important}
 /* spacing: tighter, modern */
@@ -35,7 +32,6 @@ svg.i{stroke-width:1.75}
 .link{font-weight:400;font-size:14px}
 h1,h2,h3{letter-spacing:-.005em}
 .hello h1,.prof h1{font-weight:600}
-.page-head h1{font-size:26px;font-weight:600;letter-spacing:-.005em}
 /* buttons: solid pills, black pill for secondary on lime */
 .btn{height:52px;font-weight:600;font-size:16px}
 .btn-sm{height:42px;font-size:14px}
@@ -54,7 +50,7 @@ h1,h2,h3{letter-spacing:-.005em}
 .day{background:var(--surface);padding:10px 0;gap:4px}
 .day b{font-size:13px;font-weight:400}
 /* nav: a row of round buttons, the current one solid lime */
-.navbar{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);justify-content:space-around;border-radius:999px}
+.navbar{justify-content:space-around;border-radius:999px}
 .navbar button{width:56px;gap:0!important;background:var(--surface);color:var(--muted)}
 
 .navbar button[aria-current="page"]{background:var(--accent)!important;color:var(--accent-ink)}
@@ -69,16 +65,13 @@ h1,h2,h3{letter-spacing:-.005em}
 .stp button,.mini-step button{background:var(--surface-3)}
 .set{background:var(--surface-2)}
 .set.done{background:var(--accent-soft)}
-.kv-grid,.stat,.plan-now,.rep-i,.tchip,.say,.feelbar,.rest{background:var(--surface-2)}
+.kv-grid,.stat,.plan-now,.say,.feelbar,.rest{background:var(--surface-2)}
 .mode-opts button{border:0;background:var(--surface-2)}
 .mode-opts button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .mode-opts button[aria-pressed="true"] b{color:var(--accent-ink)}
 .mode-opts button[aria-pressed="true"] span{color:rgba(15,15,15,.65)}
 .opt2.on span,.focus button.on span{color:rgba(15,15,15,.65)}
 /* the one hero on the page: solid lime card with dark text */
-.card.coach-cta{background:var(--accent)!important;color:var(--accent-ink)}
-.card.coach-cta .muted,.card.coach-cta .sm{color:rgba(15,15,15,.68)!important}
-.card.coach-cta .btn-primary{background:#0f0f0f!important;color:#f5f5f5}
 /* lime fills for charts and body map follow the new lime */
 /* body map: dark figure, muscles shaded from grey to lime; a soft gradient on each muscle gives it volume */
 :root,:root[data-theme="dark"]{--bm-r0a:#ff8f7a;--bm-r1a:#ffc966;--bm-m0a:#4d5056;--bm-m1a:#717c3c;--bm-m1b:#4c5427;--bm-m2a:#b4c84b;--bm-m2b:#7e8e2b;--bm-m3a:#effc94;--bm-m3b:#c6de3a}
@@ -86,14 +79,14 @@ h1,h2,h3{letter-spacing:-.005em}
 :root[data-theme="light"]{--bm-r0a:#ff9b87;--bm-r1a:#ffd27a;--bm-m0a:#efefea;--bm-m1a:#e4efb0;--bm-m1b:#ccdc80;--bm-m2a:#cfe55a;--bm-m2b:#a8c02e;--bm-m3a:#c4e02a;--bm-m3b:#93ad12}
 .mcard .card-top{align-items:center}
 .seg2{display:flex;padding:3px;border-radius:999px;background:var(--surface-2);gap:4px}
-.seg2 button{height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
+.seg2 button{height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
 .seg2 button[aria-selected="true"]{background:var(--surface-3);color:var(--fg)}
 .md-sub{display:block;margin-top:6px;font-size:13px;color:var(--muted);line-height:1.45}
 .md-ai{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--muted)}
 .mr-bar{grid-column:1/-1;height:4px;border-radius:8px;background:var(--surface-3);overflow:hidden}
-.mr-bar i{display:block;height:100%;border-radius:8px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.mr-bar i{display:block;height:100%;border-radius:8px}
 .mr-bar i.l0{background:var(--surface-3)}.mr-bar i.l1{background:linear-gradient(90deg,var(--bm-m1b),var(--bm-m1a))}.mr-bar i.l2{background:linear-gradient(90deg,var(--bm-m2b),var(--bm-m2a))}.mr-bar i.l3{background:linear-gradient(90deg,var(--bm-m3b),var(--bm-m3a))}
-.mr-dot{width:10px;height:10px;border-radius:50%}.mr-dot.r0{background:var(--bm-r0a)}.mr-dot.r1{background:var(--bm-r1a)}.mr-dot.r2{background:var(--bm-m3a)}.mr-dot.r-1{background:var(--bm-m0a)}
+.mr-dot{width:10px;height:10px;border-radius:50%}.mr-dot.r0{background:var(--bm-r0a)}.mr-dot.r1{background:var(--bm-r1a)}.mr-dot.r2{background:var(--bm-m3a)}
 .mdetail{margin-top:14px;padding:13px 14px;border-radius:18px;background:var(--surface-2);display:flex;flex-direction:column;gap:4px;animation:rfade .25s ease}
 .pt-rec{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface-2);line-height:1.45}.pt-rec .mr-dot{margin-top:6px;flex:none}
 .pweeks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;height:118px;padding:4px 2px 0}

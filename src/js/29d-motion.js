@@ -61,7 +61,6 @@ function moUnfold(el,ms=280){if(!el||!MO.on())return;const h=el.getBoundingClien
 const moWrap=(k,fn)=>{const o=act[k];if(o)act[k]=function(...a){return fn(o,...a)}};
 moWrap('sel',(o,d,...a)=>{const p=ui.sel;o(d,...a);if(d.d!==p)moBelow('.week',d.d>p?1:-1)});
 moWrap('planDay',(o,d,...a)=>{const p=ui.planDay;o(d,...a);if(+d.i!==p)moBelow('.chips',+d.i>p?1:-1)});
-const PT=['strength','overview','history'];
 moWrap('ptab',(o,d,...a)=>{const L=[...document.querySelectorAll('#main .tabs3 [data-v]')].map(b=>b.dataset.v),p=L.indexOf(ui.ptab||L[0]),n=L.indexOf(d.v),same=ui.ptab===d.v;o(d,...a);if(!same)moBelow('.tabs3',n>p?1:-1)});
 moWrap('mTab',(o,d,...a)=>{const p=ui.mTab;o(d,...a);if(ui.mTab!==p&&MO.on())moIn(document.querySelector('#sheetRoot .mpane:not([hidden])'),ui.mTab==='mus'?26:-26,0)});
 moWrap('calMove',(o,d,...a)=>{o(d,...a);if(MO.on())moIn(document.querySelector('#sheetRoot .month'),+d.d>0?26:-26,0)});

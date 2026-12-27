@@ -199,16 +199,17 @@ const act={
   bmMode(d){if((ui.bmMode||'week')===d.v)return;ui.bmMode=d.v;ui.bmSel=null;buzz(6);render()},
   openEx(d){const cur=isOpen({id:d.id});
     /* only the part under the top row moves: the old card's details fold away, the new card's details unfold */
-    const prev=document.querySelector('#main .exc.open'), pb=prev&&prev.querySelector('.ex-body'), ghost=pb&&pb.cloneNode(true), pid=prev&&prev.id;
+    const prev=document.querySelector('#main .exc.open'), pb=prev&&prev.querySelector('.ex-body'), ghost=pb&&pb.cloneNode(true), pid=prev&&prev.id, h0=pb?pb.getBoundingClientRect().height:0;
     const top0=(t=>t?t.getBoundingClientRect().top:0)(document.getElementById('ex-'+d.id));
     ui.openEx=cur?'__none':d.id;ui.whyOpen=null;buzz(6);render();
     /* both folds share one length and one curve, so the list never lurches */
     const ms=340,ease='cubic-bezier(.4,0,.2,1)',el=document.getElementById('ex-'+d.id),b=!cur&&el&&el.querySelector('.ex-body');
     if(!MO.on()){if(b){const r=el.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.55)el.scrollIntoView({block:'start'})}return}
+    const h=b?b.getBoundingClientRect().height:0; /* every size is read before anything is changed, so the list is laid out once */
     if(ghost){const pc=document.getElementById(pid);if(pc&&!pc.classList.contains('open')){ghost.classList.add('ex-ghost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;pc.appendChild(ghost);
-      const h=ghost.getBoundingClientRect().height;ghost.animate([{height:h+'px',opacity:1},{opacity:0,offset:.7},{height:'0px',opacity:0}],{duration:ms,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}}
+      ghost.animate([{height:h0+'px',opacity:1},{opacity:0,offset:.7},{height:'0px',opacity:0}],{duration:ms,easing:ease,fill:'forwards'}).onfinish=()=>ghost.remove()}}
     if(!b)return;
-    const h=b.getBoundingClientRect().height;b.style.overflow='hidden';
+    b.style.overflow='hidden';
     b.animate([{height:'0px'},{height:h+'px'}],{duration:ms,easing:ease}).onfinish=()=>{b.style.overflow=''};
     const inn=b.firstElementChild;if(inn)inn.animate([{opacity:0},{opacity:1}],{duration:ms*.7,delay:ms*.3,easing:'ease-out',fill:'backwards'});
     /* the card you tapped stays under your finger, or glides up if it sat too low */
@@ -237,7 +238,7 @@ const act={
   libPlay(){const n=ui.libPlayN;if(!n){const q=$('#libQ');if(q)q.focus();return}ev('reel-from-search',n);openReel(n)},
   reelOpen(){openReel(ui.mediaFor)},
   reelClose(){closeReel()},
-  reelMute(){const st=ui.reel;if(!st)return;st.muted=st.muted===false;if(!st.muted)st.unmuted=true;ytCmd(st.muted?'mute':'unMute');if(!st.muted)ytCmd('setVolume',[100]);const b=$('#reelVp .reel-box.cur .reel-mute');if(b){b.innerHTML=st.muted?ICO_MUTE:ICO_SOUND;b.setAttribute('aria-label',st.muted?'Unmute':'Mute')}buzz(6)},
+  reelMute(){const st=ui.reel;if(!st)return;st.muted=st.muted===false;if(!st.muted)st.unmuted=true;ytCmd(st.muted?'mute':'unMute');if(!st.muted)ytCmd('setVolume',[100]);const b=$('#reelVp .reel-box.cur .reel-mute');if(b){b.innerHTML=st.muted?I('mute',20):I('sound',20);b.setAttribute('aria-label',st.muted?'Unmute':'Mute')}buzz(6)},
   reelSpeed(){const st=ui.reel;if(!st)return;const R=REEL_RATES,r=R[(R.indexOf(st.rate||1)+1)%R.length];st.rate=r;ytCmd('setPlaybackRate',[r]);
     document.querySelectorAll('#reelVp .reel-box').forEach(b=>{if(!b.classList.contains('cur'))ytCmd('setPlaybackRate',[r],b);const x=b.querySelector('.reel-spd');if(x)x.textContent=reelRateTxt(st)});buzz(6)},
   sayHide(){const c=ui.coachSay,b=$('#wbub');if(!c)return;c.hid=true;if(b&&b.animate){b.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6px) scale(.96)'}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>renderDock()}else renderDock()},

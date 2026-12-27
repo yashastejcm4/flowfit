@@ -1,6 +1,5 @@
 /* ===== Spacing pass: one scale everywhere (4 · 8 · 12 · 16 · 24 · 32) ===== */
 #main{gap:var(--s4)}
-.page-head{padding:0;gap:var(--s3)}
 .page-head p{margin:var(--s1) 0 0}
 .stats3,.body4{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
 .body4{grid-template-columns:repeat(4,minmax(0,1fr))}

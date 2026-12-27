@@ -9,7 +9,7 @@ html.lt:root:root:root .navbar.nav6 .nvl{color:#6c6f66}html.lt:root:root:root .n
 .navbar.nav6 span.nvl.nvon{color:var(--accent-fg);font-weight:600}
 html.lt:root:root:root .navbar.nav6 .nvl.nvon{color:var(--accent-fg)}
 /* day strip and month: a training day still to come has a small dot */
-html:root:root:root:root:root:root:root:root:root #main .week .day.pl b::after{content:"";position:absolute;left:50%;bottom:8px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent-fg)}
+html:root:root:root:root:root:root:root:root:root #main .week .day.pl b::after{content:"";position:absolute;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent-fg)}
 html:root:root:root:root:root:root:root:root:root #main .week .day.pl b{position:relative}
 html:root:root:root:root:root:root:root:root:root #main .week .day.pl b::after{bottom:4px}
 html:root:root:root:root:root:root:root:root:root #main .week .day.pl.sel b::after{background:#16170f}
@@ -36,12 +36,9 @@ html:root:root:root:root:root:root #ob .ob-seg.wide{height:44px;padding:3px}
 .exc-ask .feelrow{padding:6px 4px 0 6px}
 .exc-ask .feelrow span{white-space:normal;line-height:1.3}
 .exc-ask .feelrow button{min-width:0;padding:0 13px}
-.stp-for{font-size:14px;color:var(--muted);margin:2px 0 -2px 2px}.stp-for b{font-weight:600;color:var(--fg)}
 .steppers.one{grid-template-columns:1fr}
 .stp.need{animation:need .42s ease 1;box-shadow:inset 0 0 0 1.5px var(--accent-fg)!important}
 @keyframes need{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
-.ex-last+.ex-last{margin-top:2px}
-.ex-last{white-space:normal;line-height:1.4}
 /* anything sore? */
 .chk-sore{display:grid;gap:8px;padding:2px 0 4px}.chk-sore>span{font-size:14px}.chk-sore small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .chk-sore .mchips{gap:6px}.chk-sore .chip{height:40px;padding:0 13px;font-size:14px}
@@ -81,14 +78,13 @@ html:root:root:root #sheetRoot .fdmonth button.fdm{background:none!important;box
 /* a photo waiting for internet */
 .fdc-w .fdc-h{align-items:center}
 .fdw-s{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.4;color:var(--muted)}
-.fdw-sp{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent-fg);border-top-color:transparent;animation:fdSpin .8s linear infinite}
 .fdw-b{display:flex;gap:4px;margin:0 0 -4px -10px}.fdw-b button{height:40px;padding:0 10px;font:inherit;font-size:14px;font-weight:600;color:var(--fg);border-radius:999px}.fdw-b button:last-child{color:var(--muted)}
 /* import */
 .imp-g{font-style:normal;font-size:12px;padding:2px 7px;border-radius:99px;background:var(--g-tint);color:var(--muted);margin-left:4px}
 .imp-left{padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--danger) 11%,transparent)}.imp-left b{display:block;font-size:16px}.imp-left span{display:block;margin:6px 0 2px;font-size:14px;line-height:1.55;color:var(--muted)}.imp-left .link{padding-left:0}
 .body4.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:350px){.exc-ask .feelrow{flex-wrap:wrap}.exc-ask .feelrow span{flex-basis:100%}.fdwk{gap:4px!important}}
-@media (prefers-reduced-motion:reduce){.stp.need{animation:none}.fdw-sp{animation-duration:2s}}
+@media (prefers-reduced-motion:reduce){.stp.need{animation:none}}
 html:root:root #sheetRoot .sheet:has(#pickQ){min-height:min(88dvh,var(--vvh,88dvh))}
 .mr-w{white-space:nowrap}
 .es-row{grid-template-columns:46px minmax(0,1fr) 12px minmax(0,1fr) 44px}.es-f{min-width:0}

@@ -22,6 +22,4 @@ header.hello .who,.page-head>div:first-child{flex:1;min-width:0;padding-top:4px}
 @media (prefers-reduced-motion:reduce){.me-btn.st-on .me-st img,.me-st b.bump{animation:none}}
 
 /* tab bar: the lime pill sits flush, with an even ~5px gap all round */
-.navbar.nav6{height:60px!important;padding:5px!important}
 .navbar.nav6 button{grid-template-columns:minmax(0,1fr)}
-.navbar.nav6 .nvw{width:calc(100% - 4px)!important;height:48px!important}

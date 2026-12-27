@@ -8,8 +8,6 @@ html:root:root:root:root:root:root:root .why-pop{padding:0!important;margin-top:
 .stp-l{margin-left:0!important}.flabel{margin-left:0}
 .tl{margin-top:0}
 .calm-hint{margin:0;font-size:14px;color:var(--muted)}
-.ex-last{margin-bottom:-4px}
-.tchip .tw.c-lime{color:var(--accent-fg)}
 /* start panel */
 .dock-main .t{margin-top:8px}
 html:root:root:root:root:root:root:root .chk-row .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(216px,60%);flex:none}
@@ -33,13 +31,13 @@ body:has(#dock .wdock)::after{height:calc(env(safe-area-inset-bottom,0px) + 158p
 /* food camera while it wakes up */
 .fd-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,.72);font-size:14px;transition:opacity .25s ease;pointer-events:none}
 .fd-load i{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(255,255,255,.16);border-top-color:var(--accent);animation:fdSpin .8s linear infinite}@keyframes fdSpin{to{transform:rotate(1turn)}}
-.fd-vid.on~.fd-load{opacity:0}.fd-vid.on~.fd-load i{animation:none}.fd-guide,.fd-hint{transition:opacity .3s ease}video.fd-vid:not(.on)~:is(.fd-guide,.fd-hint){opacity:0}
+.fd-vid.on~.fd-load{opacity:0}.fd-vid.on~.fd-load i{animation:none}.fd-guide{transition:opacity .3s ease}video.fd-vid:not(.on)~:is(.fd-guide,.fd-hint){opacity:0}
 #fdTop:has(video.fd-vid:not(.on)) .fd-shutter{opacity:.4;pointer-events:none}
 /* video: our buttons sit above and below the player, never on it */
 .reel{--rw:min(86vw,calc((84dvh - 190px)*9/16));width:var(--rw)}
 .reel-vp{aspect-ratio:auto;height:calc(var(--rw)*16/9 + 144px)}
 .reel-vp::before{content:"";position:absolute;top:0;left:0;right:0;height:56px;background:#0d0d0d;z-index:5}
-.reel-box iframe{inset:56px 0 88px;height:auto;height:calc(100% - 144px)}
+.reel-box iframe{inset:56px 0 88px;height:calc(100% - 144px)}
 .reel-bg{inset:56px 0 88px}.reel-tap,.reel-paused{inset:56px 0 88px}
 .reel-ui{height:88px;padding:4px 12px 10px;gap:2px;background:#0d0d0d;opacity:1;justify-content:space-between}
 .reel-ld{bottom:128px}.reel-bar{bottom:110px}

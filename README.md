@@ -49,7 +49,7 @@ server/             Cloudflare Worker + D1 database: accounts, backup, rows, AI 
 scripts/            build, Android launch screen, and native patch (android-native.py)
 native/android-app  Java: MainActivity, FlowfitNative plugin, notification, widget, alarm and button receivers
 native/android-res  widget layout and icons copied into the Android project
-docs/               design notes and the exercise list
+docs/               design notes and the cover picture
 capacitor.config.json   app id, name and plugin settings
 .github/workflows/  APK build on every push to main
 ```

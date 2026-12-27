@@ -1,9 +1,7 @@
 /* ===== Progress v5 ===== */
 .tabs3{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-radius:999px;padding:4px;gap:4px}
 .tabs3 button{height:40px;border-radius:999px;font-size:14px;font-weight:400;color:var(--muted)}
-.tabs3 button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.fab{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:29;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);animation:fadeIn .25s var(--ease)}
-.fab svg.i{stroke-width:2}
+.tabs3 button[aria-selected="true"]{font-weight:600}
 .lead{margin:-4px 0 0;font-size:16px;color:var(--muted)}
 .lead b{font-weight:600}
 .c-danger{color:var(--danger)}
@@ -15,12 +13,9 @@ i.d.ok{background:var(--accent)} i.d.warn{background:var(--c-yellow)} i.d.next{b
 .lgo .lt b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lgo .lt span{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lifts .ex-ic.sm{width:44px;height:44px;border-radius:12px;flex:none}
-.lifts .lt span em{font-style:normal;font-weight:600}
-.lifts .lt span em.up{color:var(--accent-fg)} .lifts .lt span em.down{color:var(--danger)}
+.lifts .lt span em{font-style:normal;font-weight:600} .lifts .lt span em.down{color:var(--danger)}
 .lifts .spark{flex:none;width:44px}
 .pill{flex:none;height:24px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;background:var(--surface-2);color:var(--muted)}
-.pill.st-progressing{background:var(--accent-soft);color:var(--accent-fg)}
-.pill.st-dropping{background:rgba(255,138,128,.14);color:var(--danger)}
 .pr-strip{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--s4));padding:0 var(--s4)}
 .pr-strip::-webkit-scrollbar{display:none}
 .pr{flex:none;width:150px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--surface);border-radius:var(--r-md);padding:var(--s3)}
@@ -46,7 +41,6 @@ i.d.ok{background:var(--accent)} i.d.warn{background:var(--c-yellow)} i.d.next{b
 .sheet .li:disabled{opacity:.35}
 .srch{position:relative}
 .srch svg.i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-.srch .field{padding-left:52px}
 .exsug{margin-top:var(--s2)}
 
 .exsug .li{min-height:56px;padding:8px 0}
@@ -62,7 +56,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .es-ex{display:flex;flex-direction:column;gap:var(--s2);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
 .es-ex b{font-size:16px}
 .es-sets{display:flex;flex-direction:column;gap:var(--s2)}
-.es-row{display:grid;grid-template-columns:52px 1fr 14px 1fr 36px;align-items:center;gap:var(--s2)}
+.es-row{display:grid;align-items:center;gap:var(--s2)}
 .es-n{font-size:14px;color:var(--muted)}
 .es-f{display:flex;align-items:center;gap:4px;background:var(--surface-2);border-radius:12px;padding:0 10px;height:42px}
 .es-f input{width:100%;min-width:0;border:0;background:none;font-size:16px;font-weight:600;color:var(--fg);outline:none}
@@ -78,9 +72,7 @@ body.drag-on{-webkit-user-select:none;user-select:none}
 button,[data-a],.chip,.day,.li{transition:transform .22s var(--ease),opacity .18s var(--ease),background-color .2s var(--ease),color .2s var(--ease)}
 button:not(:disabled):active,[data-a]:active{transform:scale(.97);transition-duration:.08s}
 button.li:active,.li[data-a]:active,.exlist .exr:active{transform:none;opacity:.72}
-
-.sw{transition:background-color .2s var(--ease)}
-.hint{margin:0 0 -4px;font-size:14px;color:var(--muted)}
+.hint{font-size:14px;color:var(--muted)}
 .sheet .li{border-radius:0}
 .exlist .exr.dragging{opacity:1!important}
 .grp .chip:not([aria-pressed="true"]),.sheet .chip:not([aria-pressed="true"]),.card .chip:not([aria-pressed="true"]){background:var(--surface-2)}

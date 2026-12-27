@@ -2,11 +2,9 @@
 
 /* Set row: tighter gaps so weight, Drop and the tick fit on narrow phones */
 .set{gap:12px}
-.set .w{min-width:0}
 @media (max-width:380px){.set{gap:8px;padding-left:12px}}
 
 /* Pop-up messages sit just above the tab bar (and the workout chip), never over the page title */
-#toast{top:auto!important;bottom:var(--toast-b,96px)!important}
 @keyframes toastUp{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 #toast .toast{animation:toastUp .22s cubic-bezier(.22,1,.36,1)}
 
@@ -22,14 +20,11 @@
 
 /* Filled icons: solid shapes; plain marks keep a bold stroke so both weigh the same */
 svg.i.f{fill:currentColor;stroke:none}
-svg.i:not(.f){stroke-width:2}
 /* press: the icon gives a little, then springs back */
 .tap svg.i{transition:transform .2s cubic-bezier(.22,1,.36,1)}
 .tap:active svg.i{transform:scale(.86);transition-duration:.08s}
-.ic-lens,.ic-plate{transform-box:fill-box;transform-origin:center}
-.tap .ic-lens{transition:transform .24s cubic-bezier(.22,1,.36,1)}
-.tap:active .ic-lens{transform:scale(.6)}
-@media (prefers-reduced-motion:reduce){.tap svg.i,.tap .ic-lens{transition:none}.tap:active svg.i{transform:none}}
+.ic-plate{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.tap svg.i{transition:none}.tap:active svg.i{transform:none}}
 
 /* Links inside a sentence keep the sentence's line height */
 p .link,.sm .link{min-height:0;display:inline;padding:0}
@@ -61,17 +56,13 @@ p .link,.sm .link{min-height:0;display:inline;padding:0}
 .wv{display:inline-block}
 
 /* during a workout the timer chip sits on a solid band above the tab bar: the list fades out under it instead of overlapping */
-body:has(#dock .wdock)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 196px);background:linear-gradient(to top,var(--bg) 0,var(--bg) 66%,transparent);z-index:25;pointer-events:none}
+body:has(#dock .wdock)::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:25;pointer-events:none}
 body.kb::after{display:none}
 
 /* Home: a skipped day comes first, with one quiet line saying why */
 .od-note{display:flex;align-items:center;gap:8px;margin:0 2px var(--s3);font-size:14px;color:var(--muted)}
 .od-note .i{color:var(--accent-fg);flex:none}
-
-.calm-hint{margin:2px 2px 10px;font-size:14px;color:var(--muted)}
 .fin-card{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .fin-card .btn{margin-top:8px}
-.coach-on{display:inline-flex;align-items:center;gap:8px;margin:14px 2px 0}
 
 /* setup: ready-made plans */
-#toast{transition:bottom .22s cubic-bezier(.22,1,.36,1)}

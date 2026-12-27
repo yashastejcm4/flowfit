@@ -108,7 +108,7 @@ FI.kcal=FI.flame;FI.flash=FI.bolt;
    ms = length. f(t, A): t runs 0 to 1. A.m moves a piece, A.h moves one shape in it (a hole, a dot), A.w bends points,
    A.d draws a line from q to p, A.raw replaces one shape. */
 const fiE={io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,o:x=>1-Math.pow(1-x,3),i:x=>x*x*x,l:x=>x,s:x=>.5-Math.cos(Math.PI*x)/2};
-const fiS=(t,a,b,e='io')=>fiE[e](Math.max(0,Math.min(1,(t-a)/(b-a)))),fiB=(t,a,b)=>Math.sin(Math.PI*Math.max(0,Math.min(1,(t-a)/(b-a)))),fiMix=(a,b,x)=>a+(b-a)*x;
+const fiS=(t,a,b,e='io')=>fiE[e](Math.max(0,Math.min(1,(t-a)/(b-a)))),fiB=(t,a,b)=>Math.sin(Math.PI*Math.max(0,Math.min(1,(t-a)/(b-a))));
 /* out and back to rest: hold = part of the time spent out */
 const fiHold=(t,a,b,c,d)=>fiS(t,a,b)-fiS(t,c,d);
 /* clock hands as one hole, at any two angles (0 = up) */

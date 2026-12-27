@@ -1,7 +1,10 @@
 /* ---------- render ---------- */
 const isRip=n=>n.nodeType===1&&(n.classList.contains('rip')||n.classList.contains('slid'));
+const FIELDS=/^(INPUT|TEXTAREA|SELECT)$/;
 function updateNode(f,t){
   if(f.nodeType!==1){if(f.nodeValue!==t.nodeValue)f.nodeValue=t.nodeValue;return}
+  /* the browser compares a whole branch far faster than we can walk it: nothing changed here, nothing to do (typed text isn't part of that, so fields are always looked at) */
+  if(f.isEqualNode(t)&&!FIELDS.test(f.tagName)&&!f.querySelector('input,textarea,select'))return;
   for(const a of [...f.attributes]) if(!t.hasAttribute(a.name)) f.removeAttribute(a.name);
   for(const a of [...t.attributes]) if(f.getAttribute(a.name)!==a.value) f.setAttribute(a.name,a.value);
   if(f.tagName==='INPUT'){if(f!==document.activeElement){const v=t.getAttribute('value')??'';if(f.value!==v)f.value=v}return}

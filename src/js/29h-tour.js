@@ -60,7 +60,6 @@ function tourFilm(root,{AR,AI,EX,IMG,G}){
 const $c={},$=q=>$c[q]||($c[q]=root.querySelector(q)),cl=x=>x<0?0:x>1?1:x,L=(a,b,p)=>a+(b-a)*p,O=p=>1-Math.pow(1-p,4),IO=p=>p<.5?4*p**3:1-(-2*p+2)**3/2,I=p=>p**3,P=(t,a,d,e=O)=>e(cl((t-a)/d));
 const LOGO=c=>`<svg viewBox="223 282 572 460" style="width:100%;height:100%"><path d="M380 297 L768 297 Q792 297 775 314 L649 440 Q632 457 608 457 L486 457 C392 457 316 540 262 664 Q242 694 238 656 C248 470 282 300 380 297 Z M484 567 L666 567 Q690 567 673 584 L547 710 Q530 727 506 727 L324 727 Q300 727 317 710 L443 584 Q460 567 484 567 Z" fill="${c}"/></svg>`;
 $('.lg').innerHTML=LOGO('#131410');
-const CK='<svg viewBox="0 0 24 24" fill=none stroke=#131410 stroke-width=2.6 stroke-linecap=round stroke-linejoin=round><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const E=(p,x,y,w,h,c='',html='',st='')=>{const e=document.createElement('div');e.className=c;e.style.cssText=`position:absolute;left:${x}px;top:${y}px;${w?`width:${w}px;`:''}${h?`height:${h}px;`:''}${st}`;e.innerHTML=html;p.appendChild(e);return e};
 const X=(p,x,y,s,html,c='',st='')=>E(p,x,y,0,0,'tx '+c,html,`font-size:${s}px;${st}`);
 const S=(e,{x=0,y=0,s=1,o=1,r=0}={})=>{e.style.visibility=o<=.003?'hidden':'';e.style.opacity=o;e.style.transform=`translate(${x}px,${y}px) scale(${s})${r?` rotate(${r}deg)`:''}`};

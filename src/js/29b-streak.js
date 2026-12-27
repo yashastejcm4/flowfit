@@ -16,7 +16,6 @@ const FLAME_IN=['M206 288C214 352 268 404 358 406C352 490 304 552 240 552C176 55
  'M216 280C220 350 272 402 360 402C354 490 304 552 240 552C176 552 128 500 128 434C128 372 172 318 216 280Z',
  'M198 296C208 356 264 406 356 410C350 492 304 552 240 552C176 552 128 500 128 434C128 374 158 328 198 296Z'];
 const FLAME_SVG=`<svg class="flm" viewBox="-20 -14 526 676" aria-hidden="true"><path class="fa" d="${FLAME_D[0]}"/><path class="fb" d="${FLAME_IN[0]}"/></svg>`;
-const FLAME_LINE=`<svg class="flm-l" viewBox="-30 -30 546 710" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="42" stroke-linejoin="round"><path d="${FLAME_D[0]}"/><path d="${FLAME_IN[0]}"/></svg>`;
 function flameArt(live){
   const an=(p,d)=>live?`<animate attributeName="d" dur="${d}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.27;.52;.78;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="${[p[0],p[1],p[0],p[2],p[0]].join(';')}"/>`:'';
   return `<svg class="sk-flame" viewBox="-20 -24 526 690" aria-hidden="true"><defs>

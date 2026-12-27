@@ -41,7 +41,6 @@ html.lt:root{
 }
 html.lt body{
   background-color:var(--bg);
-  background-image:radial-gradient(circle,#d9d9de 1.1px,transparent 1.4px);
   background-size:22px 22px;background-attachment:fixed;
 }
 /* cards: pure white, no outline, a soft lift instead */
@@ -53,7 +52,6 @@ html.lt :is(#main,body) .icon-round{background:#fff!important;border:0!important
 html.lt :is(#main,body) .week .day:not(.sel){background:#fff!important;box-shadow:inset 0 0 0 1.5px #e6e6ea!important}
 /* segmented controls and chips sit on a quiet grey track */
 html.lt :is(#main,body) :is(.tabs3,.seg2,.seg){background:#ebebee!important;border:0!important}
-html.lt :is(#main,body) .tchip{box-shadow:inset 0 0 0 1px #e6e6ea!important}
 
 /* accent buttons, both themes: a light top edge and soft inner shade, so they read as pressed glass not flat paint */
 :is(#main,body) .btn-primary{
