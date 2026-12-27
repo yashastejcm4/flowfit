@@ -16,7 +16,7 @@ Object.assign(SHEETS,{foodcal(){const m=ui.fdMonth||fdDay().slice(0,7),[y,mo]=m.
   return sheetHead(D.length?`${D.length} day${D.length===1?'':'s'} logged · about ${avg} g protein a day`:'Nothing logged this month',`${MONTHS[mo-1]} ${y}`)+`<div class="sheet-body">
    <div class="row spread"><button class="sq tap" data-a="fdMonth" data-d="-1" aria-label="Previous month">${I('chevL')}</button><button class="link tap" data-a="foodDay" data-d="${t}">Today</button><button class="sq tap" data-a="fdMonth" data-d="1" aria-label="Next month" ${m>=t.slice(0,7)?'disabled':''}>${I('chevR')}</button></div>
    <div class="month fdmonth">${['M','T','W','T','F','S','S'].map(x=>`<span class="h">${x}</span>`).join('')}${cells}</div>
-   <p class="sm muted" style="margin:0">The ring fills up as you get closer to your protein goal. Tap a day to see it or add to it.</p></div>`}});
+   <p class="sm muted" style="margin:0">A full ring means you hit your protein goal. Tap a day to open it.</p></div>`}});
 
 /* ---- typing ---- */
 const fdRow=(a,o,t,s,r)=>`<button class="fdr tap" data-a="${a}" ${o}><span class="fdr-t"><b>${esc(t)}</b><span>${s}</span></span><i aria-hidden="true">${I(r||'plus',16)}</i></button>`;
@@ -25,7 +25,7 @@ function fdRecents(){const seen=new Set(),out=[];const L=foodS().items;for(let i
   return {items:out,mine:mineList().filter(m=>!seen.has(fdKey(m.name))).slice(0,4)}}
 const fdNums=(p,k)=>`${fnum(p)} g protein · ${fnum(k)} kcal`;
 function fdLiveHTML(t){t=(t||'').trim();
-  if(!t){const R=fdRecents();return (R.items.length?`<div class="flabel">Eat it again</div><div class="fdr-l">${R.items.map(x=>fdRow('foodAgain',`data-id="${x.id}"`,x.name,fdNums(x.p,x.kcal))).join('')}</div>`:'')
+  if(!t){const R=fdRecents();return (R.items.length?`<div class="flabel">Had before</div><div class="fdr-l">${R.items.map(x=>fdRow('foodAgain',`data-id="${x.id}"`,x.name,fdNums(x.p,x.kcal))).join('')}</div>`:'')
       +(R.mine.length?`<div class="flabel">My foods</div><div class="fdr-l">${R.mine.map(m=>fdRow('foodPick',`data-n="${esc(m.name)}"`,m.name,fdNums(m.p*(m.g||100)/100,m.kcal*(m.g||100)/100))).join('')}</div>`:'')
       ||`<div class="chips mchips fdq">${['Egg','Roti','Rice','Dal','Curd','Banana','Milk','Chicken curry'].map(n=>`<button class="chip tap" data-a="foodPick" data-n="${n}">${n}</button>`).join('')}</div><p class="fd-note">Try “2 rotis and dal” or “150 g curd”. ${FOOD_LIST.length} everyday foods work without internet.</p>`}
   const R=fdLocal(t),last=fdSplit(t).at(-1)||'',b=fdBit(last),L=b.name.length>1?fdFind(b.name,6,true).filter(o=>fdKey(o.as)!==fdKey(b.name)).slice(0,4):[];

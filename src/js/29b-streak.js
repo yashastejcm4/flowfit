@@ -1,7 +1,7 @@
 /* ---------- Streak: the profile button opens into a fire pill now and then ---------- */
 const STREAK_MILES=[3,7,14,21,30,50,75,100];
 function streakPeek(n,ms,from){if(!n)return;clearTimeout(streakPeek.t);clearTimeout(streakPeek.t2);
-  ui.streakShow={n:from!=null?from:n,until:Date.now()+ms};
+  ui.streakShow={n:from!=null?from:n,until:Date.now()+ms};{const f=FLAMES[flameLv(n)],e=document.documentElement.style;e.setProperty('--fl-a',f[3]);e.setProperty('--fl-b',f[2])}
   const paint=()=>document.querySelectorAll('.me-btn').forEach(b=>{b.classList.add('st-on');const x=b.querySelector('.me-st b');if(x)x.textContent=ui.streakShow.n});
   paint();
   if(from!=null&&from!==n)streakPeek.t2=setTimeout(()=>{if(!ui.streakShow)return;ui.streakShow.n=n;document.querySelectorAll('.me-st b').forEach(x=>{x.textContent=n;x.classList.remove('bump');void x.offsetWidth;x.classList.add('bump')});buzz(12)},900);
@@ -36,26 +36,31 @@ function streakWeek(){
     h+=`<div class="sk-d${on?' on':''}${d===t?' now':''}${d>t?' next':''}${link?' lk':''}" style="--i:${i}"><span>${'MTWTFSS'[i]}</span><i>${on?'<svg viewBox="0 0 24 24" width="16" height="16" aria-label="Trained"><path d="M5.500 12.500l4.300 4.300L18.500 8" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>':new Date(d+'T12:00').getDate()}</i></div>`}
   return h;
 }
+/* the flame changes colour as the streak grows: [from, name, top, middle, bottom] */
+const FLAMES=[[1,'amber','#fff0a0','#ffbf2b','#ff7a12'],[7,'red','#ffd84a','#ff6a1c','#f01f4e'],[21,'pink','#ffb07a','#ff3d86','#8a35ff'],[50,'blue','#9af5ff','#2f9bff','#5b34ff'],[100,'green','#f2ff8a','#5fe08a','#1b8dff']];
+const flameLv=n=>{let k=0;FLAMES.forEach((f,i)=>{if(n>=f[0])k=i});return k};
+let flN=0;
+const flameMini=(k,w,on=true)=>{const f=FLAMES[k],id='fm'+(++flN);return `<svg width="${w}" height="${Math.round(w*1.3)}" viewBox="-6 -8 498 664" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f[2]}"/><stop offset=".5" stop-color="${f[3]}"/><stop offset="1" stop-color="${f[4]}"/></linearGradient></defs><path d="${FLAME_D[0]}" fill="${on?`url(#${id})`:'#2c2c30'}"/><path d="${FLAME_IN[0]}" fill="#fff" fill-opacity="${on?.88:.10}"/></svg>`};
 function openStreak(o={}){
   if(ui.stk)return;const s=streaks(),n=s.cur,from=o.from,grew=from!=null&&from<n,out=!n,fin=!!o.finish,len=String(n).length;
   const by=s.last?new Date(addDays(s.last,s.gap)+'T12:00'):null,next=STREAK_MILES.find(m=>m>n);
   const when=by?by.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}):'';
-  const note=out?'Finish a workout to light it again.':`Train again by ${when} to keep it.${next?` <span>${next-n} more to reach ${next}.</span>`:''}`;
+  const nx0=FLAMES[flameLv(n)+1];
+  const note=out?'Finish a workout to light it again.':`Train again by ${when} to keep it.${nx0?` <span>${nx0[0]-n} more for a ${nx0[1]} flame.</span>`:''}`;
   const r=document.createElement('div');r.id='stk';r.className=`${fin?'fin':'view'}${grew?' grew':''}${out?' out':''} l${Math.min(len,3)}`;
   r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');r.setAttribute('aria-label',`Streak: ${n} workout${n===1?'':'s'} in a row`);
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const pane=(sx,sy)=>`<g transform="scale(${sx} ${sy})"><path d="M-195 -238L0 0L-195 -46Z" fill="url(#skG)"/><path d="M-195 -238L0 0" stroke="url(#skE)" stroke-width="1.100"/><path d="M-195 -46L0 0" stroke="url(#skE)" stroke-width=".8" opacity=".45"/></g>`;
+  const lv=flameLv(n),nx=FLAMES[lv+1],F=FLAMES[lv];
+  const goal=out||!nx?'':`<div class="sk-goal"><div class="sk-gt"><span><b>${nx[0]-n}</b> more for a ${nx[1]} flame</span>${flameMini(lv+1,18)}</div><div class="sk-bar"><i style="width:${Math.max(4,(n-F[0])/(nx[0]-F[0])*100).toFixed(1)}%"></i></div></div>`;
+  const lvs=`<div class="sk-lv">${FLAMES.map((f,i)=>`<div class="${i===lv?'on':''}">${flameMini(i,24,i<=lv&&!out)}<span>${f[0]}</span></div>`).join('')}</div>`;
   r.innerHTML=`${fin?'':`<div class="sk-top"><button class="sk-x tap" data-a="streakClose" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><b>Streak</b></div>`}
   <div class="sk-em" aria-hidden="true">${EMBERS.map(([x,y,z,b,d,w])=>`<i style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;filter:blur(${b}px);animation-duration:${d}s;animation-delay:-${w}s"></i>`).join('')}</div>
   <div class="sk-hero"><div class="sk-fire"><div class="sk-halo"></div>${[0,1,2,3].map(i=>`<i class="sk-sp s${i}"></i>`).join('')}${flameArt(!calm&&!out)}</div>
-   <div class="sk-n">${fin?`<div class="sk-glow"></div><svg class="sk-rays" viewBox="-195 -300 390 600" fill="none" aria-hidden="true"><defs><linearGradient id="skG" gradientUnits="userSpaceOnUse" x1="-195" y1="0" x2="-42" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".27"/><stop offset=".55" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="skE" gradientUnits="userSpaceOnUse" x1="-195" y1="0" x2="-88" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${pane(1,1)}${pane(1,-1)}${pane(-1,1)}${pane(-1,-1)}</svg>`:''}<b class="a">${grew?from||0:n}</b>${grew?`<b class="b">${n}</b>`:''}</div>
+   <div class="sk-n"><b class="a">${grew?from||0:n}</b>${grew?`<b class="b">${n}</b>`:''}</div>
    <p class="sk-t">${n===1?'Workout':'Workouts'} in a row</p></div>
-  <div class="sk-card"><div class="sk-w">${streakWeek()}</div>${fin?'':`<div class="sk-note">${FLAME_LINE}<p>${note}</p></div>`}</div>
-  ${fin?`<button class="sk-go tap" data-a="streakClose">Continue<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg></button>`:''}`;
-  /* the flame's three tones and the glow come from the accent, so another accent colour still works */
-  const c=hexRgb(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()),pw=k=>{const p=c.map(v=>Math.pow(v/255,k)),m=Math.max(...p)||1;return p.map(v=>v/m)},hx=(p,k)=>rgbHex(p.map(v=>Math.round(Math.min(255,v*k))));
-  r.style.setProperty('--sk-1',rgbHex(c.map(v=>Math.round(v+(255-v)*.10))));r.style.setProperty('--sk-2',rgbHex(c));r.style.setProperty('--sk-3',hx(pw(2.5),208));
-  r.style.setProperty('--sk-g1',hx(pw(2.5),176));r.style.setProperty('--sk-g2',hx(pw(2.9),122));r.style.setProperty('--sk-g3',hx(pw(2.9),50));
+  ${fin?goal:lvs}<div class="sk-card"><div class="sk-w">${streakWeek()}</div>${fin?'':`<div class="sk-note"><p>${note}</p></div>`}</div>
+  ${fin?`<button class="sk-go tap" data-a="streakClose">Continue</button>`:''}`;
+  r.style.setProperty('--sk-1',F[2]);r.style.setProperty('--sk-2',F[3]);r.style.setProperty('--sk-3',F[4]);
   document.body.appendChild(r);ui.stk=r;document.documentElement.classList.add('stk-on');statusBar();ovOpen();
   requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('in')));
   if(fin)r.t=setTimeout(()=>{r.classList.add('hit');if(grew)buzz([14,50,26])},650);
@@ -63,5 +68,6 @@ function openStreak(o={}){
 function closeStreak(fromPop){const r=ui.stk;if(!r)return;ui.stk=null;clearTimeout(r.t);r.classList.remove('in');document.documentElement.classList.remove('stk-on');statusBar();
   setTimeout(()=>{r.remove()},260);if(!fromPop)ovClosed();const f=ui.stkAfter;ui.stkAfter=null;if(f)setTimeout(f,300)}
 Object.assign(act,{streakOpen(){buzz(6);openStreak()},streakClose(){closeStreak()}});
+Object.assign(act,{allLifts(){ui.allLifts=!ui.allLifts;buzz(6);render()}});
 /* first open of the day */
 setTimeout(()=>{const t=todayISO(),s=streaks();if(!s.cur||S.streakSeen===t||S.ob)return;S.streakSeen=t;save();streakPeek(s.cur,STREAK_MILES.includes(s.cur)?5000:3200)},1100);

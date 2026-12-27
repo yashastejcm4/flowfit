@@ -51,7 +51,7 @@ function xmus(prim,body){const t=(prim||[]).join(' ').toLowerCase().replace(/_/g
 /* --- library --- */
 let LIB=null, libP=null, FEDB=null, XCUR=null;
 /* curated list (data/curated.json): [name, muscle, equipment, tier 1-4, picture key] — what people actually train */
-const XEQN={bodyweight:'bodyweight',barbell:'barbell',dumbbell:'dumbbell',machine:'machine',cable:'cable',smith:'smith machine',ezbar:'ez bar',kettlebell:'kettlebell',band:'band',other:''};
+const XEQN={bodyweight:'bodyweight',barbell:'barbell',dumbbell:'dumbbell',machine:'machine',cable:'cable',smith:'smith machine',ezbar:'EZ bar',kettlebell:'kettlebell',band:'band',other:''};
 function fromCur(row,i){const [n,m,q,t,pk,g,pm,sm]=row;const cat=/stretch|pose|cat cow|downward dog|thread the needle/i.test(n)?'stretching':'strength';
   const r=xrec({k:'c:'+mkey(n),src:'c',name:n,eqc:q,eq:XEQN[q]||'',mus:m,prim:[],sec:[],lvl:'',steps:[],tips:[],imgs:[],cat,pk:pk||null});r.g=g||G_OF[m]||'Full body';if(pm){r.pm=pm;r.sm=sm||[]}r.pop=[0,100,80,55,30][t||4]-i*.001;r.tier=t;return r}
 /* ---- muscles: groups for the Exercises tab, names and pictures (pictures: RepDB, recoloured) ---- */

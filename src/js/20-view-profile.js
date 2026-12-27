@@ -15,7 +15,7 @@ function viewProfile(){
   const c30=Math.min(100,Math.round(n30/(p.freq*30/7)*100));
   const about=tr?[TRAIN_L.goal[tr.goal],TRAIN_L.exp[tr.exp],TRAIN_L.where[tr.where],tr.mins&&`${tr.mins} min`].filter(Boolean).join(' · '):'Goal, experience and where you train';
   const coachSub=!c.on?'Off':k?'On':aiOffTxt();
-  return `<div class="prof"><div class="avatar-l" aria-hidden="true">${(p.name||'').trim()?esc(p.name.trim().charAt(0).toUpperCase()):I('user',26)}</div><div class="grow"><div class="sm muted">Training ${p.freq} day${p.freq===1?'':'s'} a week</div><h1>${esc(p.name||'Add your name')}</h1></div><button class="icon-round tap" data-a="editProfile" aria-label="Edit profile">${I('pencil',18)}</button></div>
+  return `<div class="prof"><div class="avatar-l" aria-hidden="true">${(p.name||'').trim()?esc(p.name.trim().charAt(0).toUpperCase()):I('user',26)}</div><div class="grow"><h1>${esc(p.name||'Add your name')}</h1><div class="sm muted">Training ${p.freq} day${p.freq===1?'':'s'} a week</div></div><button class="icon-round tap" data-a="editProfile" aria-label="Edit profile">${I('pencil',18)}</button></div>
 
   <section class="card">
    <div class="body4${p.age?'':' three'}">
@@ -26,7 +26,7 @@ function viewProfile(){
    <label class="flabel wl" for="wLog">Today’s weight (${U()})</label><div class="row"><input id="wLog" class="field grow" inputmode="decimal" data-num="dec" enterkeyhint="done" value="${w!=null?fmtW(w):''}"><button class="btn btn-primary tap" style="flex:none" data-a="logWeight">Log weight</button></div>
    <div class="stats3">
     <div class="stat tap" role="button" tabindex="0" data-a="streakOpen" aria-label="Open streak"><div class="k">Streak</div><div class="v">${st.cur}<small> best ${st.best}</small></div></div>
-    <div class="stat"><div class="k">Last 30 days</div><div class="v">${n30}<small> done</small></div></div>
+    <div class="stat"><div class="k">Last 30 days</div><div class="v">${n30}<small> workouts</small></div></div>
     <div class="stat"><div class="k">Heaviest lift</div><div class="v">${(()=>{const w=Math.max(0,...S.sessions.flatMap(s=>s.exercises.flatMap(e=>e.sets.map(x=>x.w||0))));return w?`${fmtW(w)}<small> ${U()}</small>`:'—'})()}</div></div></div>
   </section>
 
@@ -49,16 +49,16 @@ function profSettings(sec){
    ${LINK('setupOpen','Your profile',esc(about)+(tr&&tr.protect?`<br>Protect: ${esc(tr.protect)}`:''),tr?'':'Set up')}
    ${LINK('openSched','Training days',esc(schedTxt()))}
    ${LINK('openPlanSet','Weekly plan',esc(phaseShort(ph)))}
-   <div class="li col"><div class="lt"><b>Focus muscles</b><span>${pg.priority.length?`${esc(pg.priority.join(' and '))} ${pg.priority.length>1?'get':'gets'} extra sets and ${pg.priority.length>1?'come':'comes'} first`:'Pick up to 2 to train more'}</span></div><div class="mchips">${VGROUPS.map(m=>`<button class="chip tap" aria-pressed="${pg.priority.includes(m)}" data-a="progPrio" data-m="${m}">${m}</button>`).join('')}</div></div>
-   ${LI('Rest timer','For exercises without their own rest',stepper('restDef','rest',S.settings.rest,'s',15,'rest in seconds'))}
-   ${LI('Protein tips','Show your protein on Progress › Goal',SWITCH('nutriToggle',nutriOn(),'Protein tips'))}
+   <div class="li col"><div class="lt"><b>Focus muscles</b><span>${pg.priority.length?`${esc(pg.priority.join(' and '))} ${pg.priority.length>1?'get':'gets'} extra sets and ${pg.priority.length>1?'come':'comes'} first`:'Pick up to 2 for extra sets'}</span></div><div class="mchips">${VGROUPS.map(m=>`<button class="chip tap" aria-pressed="${pg.priority.includes(m)}" data-a="progPrio" data-m="${m}">${m}</button>`).join('')}</div></div>
+   ${LI('Rest timer','When an exercise has no rest time of its own',stepper('restDef','rest',S.settings.rest,'s',15,'rest in seconds'))}
+   ${LI('Protein tips','Show protein on the Goal page',SWITCH('nutriToggle',nutriOn(),'Protein tips'))}
   </section>
 
   <div class="sec"><h2>Food</h2></div>
   <section class="grp">
    ${LINK('openFoodGoals','Daily goals',esc(`${fnum(foodS().goals.kcal)} kcal · ${fnum(foodS().goals.p)} g protein`))}
    ${LINK('openShake','Your protein shake',esc(shakeSub()))}
-   ${LINK('openMine','My foods',esc((foodS().mine||[]).length?`${(foodS().mine||[]).length} saved · ${foodS().mine.slice(0,2).map(x=>x.name).join(', ')}`:'Foods you eat often, with their own numbers'))}
+   ${LINK('openMine','My foods',esc((foodS().mine||[]).length?`${(foodS().mine||[]).length} saved · ${foodS().mine.slice(0,2).map(x=>x.name).join(', ')}`:'Foods you eat often'))}
   </section>
   <div class="sec" id="coach-settings"><h2>Coach</h2></div>
   <p class="set-intro">The built-in coach is free and works offline.${noAI()?' Plus adds AI.':''}</p>
@@ -79,7 +79,7 @@ function profSettings(sec){
    ${devOn()&&quotesOn()?LINK('quoteNext','Show the next quote','To check how they look'):''}
    ${LI('Exercise guides','Pictures and steps. Uses internet.',SWITCH('guidesToggle',guidesOn(),'Exercise guides'))}
    ${isNative()?remRow():''}
-   ${LINK('openTour','How Flowfit works','The short tutorial')}
+   ${LINK('openTour','How Flowfit works','Watch the short tutorial')}
    ${LINK('openCredits','Credits','Exercise libraries and licences')}
   </section>
 
@@ -87,7 +87,7 @@ function profSettings(sec){
   <section class="grp">
    ${devOn()?LI('Slow-motion logo','Plays the opening animation 3× slower',SWITCH('splashSlowToggle',!!S.settings.splashSlow,'Slow-motion logo')):''}
    ${DEV?`<div class="dev-tap" data-a="devTap">${updLine()}</div>`:updLine()}${devOn()?'<p class="hint sm muted">Developer options are on. Tap App version 7 times to turn them off.</p>':''}
-   ${LINK('openDataSet','Backup and restore','Save or bring back all your data')}
+   ${LINK('openDataSet','Backup and restore','Save a copy, or bring one back')}
   </section>`;
   const parts=all.split(/(?=<div class="sec")/).filter(x=>x.trim()),i={train:0,food:1,coach:2,app:3,data:4}[sec]||0;
   return (parts[i]||'').replace(/<div class="sec"[^>]*><h2>[^<]*<\/h2><\/div>/,'');

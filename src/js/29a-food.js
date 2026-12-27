@@ -24,7 +24,7 @@ function fdCam(u){const live=u.mode==='live'||u.mode==='starting';
   return `<div class="fd-card fd-cam">${live?`<video id="foodVid" class="fd-vid${u.playing?' on':''}" playsinline muted autoplay></video><div class="fd-load" aria-live="polite"><i></i>Starting camera…</div>
       <div class="fd-guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>${flashBtn()}<button class="fd-x tap" data-a="foodClose" aria-label="Close camera">${I('x',18)}</button>`:`<img class="fd-vid" src="${u.img}" alt="Your photo">`}</div>
     <p class="fd-tip" id="fdHint">${fdTip(u)}</p>${fdCtl(u)}`}
-function fdTip(u){return u.mode==='check'?(u.tareOpen?'How much does the empty plate weigh?':'Is the plate’s weight on the scale too? Tap Plate to take it off.'):u.mode==='reading'?(u.tare?`Taking off ${u.tare} g for the plate`:'Working out what it is and how much'):camHint()}
+function fdTip(u){return u.mode==='check'?(u.tareOpen?'How much does the empty plate weigh?':'Plate on the scale too? Tap Plate to leave out its weight.'):u.mode==='reading'?(u.tare?`Taking off ${u.tare} g for the plate`:'Working out what it is and how much'):camHint()}
 /* back to the top once the keyboard is gone, so the picture is whole again */
 const fdTop=()=>{if(scrollY>0)scrollTo({top:0,behavior:MO.on()?'smooth':'auto'})};
 /* the round button opens into the pill */
@@ -96,8 +96,8 @@ function fdTile(x){const t=FD_TH.get(x.id);if(t)return `<img src="${t}" alt="">`
 function fdCard(x){const open=ui.fdOpen===x.id;return `<div class="fdc${open?' open':''}" data-id="${x.id}">
   <button class="fdc-h" data-a="foodOpen" data-id="${x.id}" aria-expanded="${open}" aria-label="${esc(x.name)}, ${fnum(x.p)} g protein, ${fnum(x.kcal)} kcal, ${fnum(x.c)} g carbs, ${fnum(x.f)} g fat. ${open?'Close':'Open to change it'}">
   <span class="fdc-th" data-th="${x.id}">${fdTile(x)}</span>
-  <span class="fdc-bd"><span class="fdc-r1"><b>${esc(x.name)}</b><time>${fdTime(x)}</time></span>
-   <span class="fdc-p">${I('protein',20)}<b>${fnum(x.p)}</b><small>g protein</small></span>
+  <span class="fdc-bd"><span class="fdc-r1"><b>${esc(x.name)}</b></span><span class="fdc-s">${fnum(x.kcal)} kcal · ${fdTime(x)}</span></span><span class="fdc-g"><b>${fnum(x.p)}<small>g</small></b><small>protein</small></span></button>${open?fdMore(x):''}</div>`}
+const _old=x=>{const open=false;return `<div><button><span><span>
    <span class="fdc-m"><span>${I('kcal',14)}${fnum(x.kcal)}<em>kcal</em></span><span>${I('carbs',14)}${fnum(x.c)}<em>g</em></span><span>${I('fat',14)}${fnum(x.f)}<em>g</em></span></span></span></button>${open?fdMore(x):''}</div>`}
 
 /* ---- a logged food opens where it is: tap the card, change what's wrong, tap it again. Every change counts at once ----
@@ -165,7 +165,7 @@ const FLASH_L={off:'off',on:'on',auto:'automatic'},FLASH_I={off:'flashOff',on:'f
 /* off, on, automatic: three icons side by side, one tap each */
 function flashBtn(){const t=ui.torch||{},m=flashMode();if(!t.ok)return '';
   return `<div class="fd-fl" id="fdFlash" role="group" aria-label="Flash" data-m="${m}"><i></i>${['off','on','auto'].map(k=>`<button class="tap" data-a="foodFlash" data-v="${k}" aria-pressed="${m===k}" aria-label="Flash ${FLASH_L[k]}">${I(FLASH_I[k],18)}</button>`).join('')}</div>`}
-function camHint(){const t=ui.torch||{};return t.dark&&!t.on?(t.ok?'It’s dark here. Turn the flash on.':'It’s dark here. Turn on a light.'):'Get the whole plate and any scale in view.'}
+function camHint(){const t=ui.torch||{};return t.dark&&!t.on?(t.ok?'It’s dark here. Turn the flash on.':'It’s dark here. Turn on a light.'):'Fit the whole plate in. Keep the scale in view if you use one.'}
 function camUi(){const b=$('#fdFlash'),h=$('#fdHint'),m=flashMode();if(h&&ui.food&&ui.food.mode==='live')h.textContent=camHint();
   if(b){b.dataset.m=m;b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===m)))}else{const x=$('.fd-cam .fd-x');if(x&&(ui.torch||{}).ok)x.insertAdjacentHTML('beforebegin',flashBtn())}}
 function torchSet(on){const t=ui.torch;if(!t||!t.track||!t.ok)return;t.on=!!on;t.track.applyConstraints({advanced:[{torch:!!on}]}).catch(()=>{t.on=false;camUi()});camUi()}
@@ -409,13 +409,13 @@ SHEETS.shake=function(){const nw=!shakeSet(),s=nw?{name:'',p:'',kcal:'',c:'',f:'
   return sheetHead('Food',nw?'Set up your shake':'Your protein shake',ui.shakeNew?undefined:'shakeBack')+`<div class="sheet-body">
    ${nw?'<p class="muted" style="margin:0 0 12px;line-height:1.5">Do this once. After that, one tap on Shake logs it.</p>':''}
    <button class="btn btn-line btn-block tap sh-read" data-a="shakeLabel" ${u.busy?'disabled':''}>${I('camera',18)} ${u.busy?'Reading the label…':`Read it from the label${aiOn()?'':' · Plus'}`}</button>
-   <p class="sm muted" style="margin:8px 2px 14px;line-height:1.5">${u.note?esc(u.note):aiOn()?'Take or pick photos of the nutrition table on your tub. You can add several photos if the label is spread out.':'Or copy the numbers for one scoop from the back of the tub.'}</p>
+   <p class="sm muted" style="margin:8px 2px 14px;line-height:1.5">${u.note?esc(u.note):aiOn()?'Take or pick photos of the nutrition table on your tub. You can add several photos if the label is spread out.':'Or copy the numbers for one scoop from the tub.'}</p>
    <label class="fd-f"><span>Name</span><span class="fd-in"><input id="sh_name" value="${esc(s.name)}" placeholder="Whey, soya, plant protein…" maxlength="40"></span></label>
    <div class="flabel">Per scoop</div>
    <div class="fd-grid">${f('sh_p','Protein',s.p,'g')}${f('sh_kcal','Calories',s.kcal,'kcal')}${f('sh_c','Carbs',s.c,'g')}${f('sh_f','Fat',s.f,'g')}${f('sh_g','Scoop size',s.g||'','g')}</div>
    <div class="flabel">Usual scoops</div>
    <div class="seg seg-full" role="group" aria-label="Usual scoops">${SCOOPS.map(n=>`<button class="tap" aria-pressed="${(s.scoops||1)===n}" data-a="shakeScoops" data-n="${n}">${n===.5?'½':n}</button>`).join('')}</div>
-   <p class="sm muted" style="margin:10px 2px 16px">Tapping Shake on the Food tab logs this amount.</p>
+   <p class="sm muted" style="margin:10px 2px 16px">One tap on Shake logs this much.</p>
    <button class="btn btn-primary btn-block tap" data-a="shakeSave">${ui.shakeNew?'Save and log one':'Save'}</button>
    <input type="file" id="shakeFiles" accept="image/*" multiple hidden></div>`};
 const LABEL_PROMPT=`These photos show the nutrition label of a protein powder (several photos may show parts of the same label). Read the values PER SERVING / PER SCOOP (not per 100 g). If only per 100 g is shown, convert using the serving size.
@@ -459,7 +459,7 @@ async function labelAsk(imgs,prompt){const txt=await labelTxt(imgs,prompt);
 const minePer=x=>`${fnum(x.p)} g protein · ${fnum(x.kcal)} kcal per ${x.nog?'serving':'100 g'}`;
 SHEETS.mine=function(){const L=mineList();
   return sheetHead('Food','My foods','shakeBack')+`<div class="sheet-body">
-   <p class="sm muted" style="margin:0 2px 14px;line-height:1.5">Foods you buy, from their packet labels. When a photo or typed meal has one of these, the app uses your numbers instead of general food tables.</p>
+   <p class="sm muted" style="margin:0 2px 14px;line-height:1.5">Foods you buy, with the numbers from the packet. The app uses these when you log them.</p>
    ${L.length?`<section class="grp">${L.map(x=>LINK2('mineOpen',x.id,esc(x.name),esc(minePer(x)))).join('')}</section>`:''}
    <button class="btn btn-line btn-block tap" data-a="mineOpen" style="margin-top:12px">${I('plus',18)} Add a food</button></div>`};
 SHEETS.mineEdit=function(){const id=ui.mineId,x=(id&&mineList().find(y=>y.id===id))||ui.mineDraft||{},u=ui.mineRead||{},

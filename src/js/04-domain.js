@@ -11,7 +11,7 @@ function sessMins(s){const raw=Math.max(1,Math.round((s.end-s.start)/60000)),r=s
   return Math.min(raw,Math.max(1,Math.round((known.reduce((t,v)=>t+Math.min(v,360),0)+(r.length-known.length)*90)/60)))}
 const repsTxt=e=>`${e.reps}${e.repsHi?'–'+e.repsHi:''}`;
 const sessVol=s=>s.exercises.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+x.w*x.r,0),0);
-const sessSets=s=>s.exercises.reduce((a,e)=>a+e.sets.length,0);
+const sessSets=s=>s.exercises.reduce((a,e)=>a+e.sets.filter(x=>!x.d&&!x.drop).length,0);
 /* drop sets (marked d / drop) are extra work: they never count as your weight for progression */
 const mainSets=sets=>sets.filter(x=>!x.d&&!x.drop);
 const COMPOUND_RX=/press|row|pulldown|pull-down|pull-?up|chin|dip|squat|deadlift|lunge|bench/i;
@@ -204,16 +204,16 @@ function nutri(){const b=bodyTrend();if(!b)return null;const kg=b.avg7, gl=(S.pr
   if(pct==null) msg='Weigh in a few times a week and your pace shows here.';
   else if(rc){status=pct>0.25?'up':pct<-0.75?'fast':'ok';msg={ok:'Weight steady or slowly dropping while you train hard: that’s how belly fat goes and muscle shows. Keep protein high.',up:'Your weight is climbing. Drop one snack a day to keep losing belly fat.',fast:'Dropping fast. Eat a little more so you keep building muscle.'}[status]}
   else if(cut){status=pct>0.1?'up':pct<-1?'fast':'ok';msg={ok:'Losing at a pace that keeps your muscle.',up:'Your weight is going up. Eat a little less to lose fat.',fast:'Losing fast. Eat a little more so you keep your muscle.'}[status]}
-  else{status=pct<-0.05?'losing':pct<0.2?'slow':pct>0.6?'fast':'ok';msg={losing:'You’re losing weight. Muscle grows best when you gain a little: add a snack a day.',slow:'Gaining very slowly. A small extra snack a day helps you grow.',ok:'Gaining at a good pace for muscle.',fast:'Gaining fast, likely some extra fat. Eat a little less.'}[status]}
+  else{status=pct<-0.05?'losing':pct<0.2?'slow':pct>0.6?'fast':'ok';msg={losing:'You’re losing weight. To build muscle, eat a little more, like one extra snack a day.',slow:'Gaining very slowly. A small extra snack a day helps you grow.',ok:'Gaining at a good pace for muscle.',fast:'Gaining fast, likely some extra fat. Eat a little less.'}[status]}
   return {kg,p,pLo,pHi,pct,status,msg,cut,rc,gLo:kg*0.0025,gHi:kg*0.005}}
 /* one protein target in the whole app: the one in Food */
 const protGoal=()=>{const p=+foodS().goals.p;return p>0?p:null};
 function nutriCtx(){if(!nutriOn())return null;const n=nutri();if(!n)return null;return {proteinGramsPerDay:protGoal()||n.p,weeklyWeightChangePct:n.pct==null?null:Math.round(n.pct*100)/100,status:n.status,proteinHitToday:!!(S.nutri&&S.nutri[todayISO()])||protToday()>=(protGoal()||n.p)}}
 function nutriCard(){if(!nutriOn())return '';const n=nutri();if(!n)return '';const goal=protGoal()||n.p,had=protToday(),hit=had>=goal;
   return `<section class="card"><div class="card-top"><h3>Protein today</h3><span class="sm muted">${n.cut?'Losing fat':n.rc?'Lean and fit':'Building muscle'}</span></div>
-   <div class="big"><span class="v">${fnum(had)}</span><span class="u">of ${fnum(goal)} g</span></div><span class="wk-bar" style="display:block"><i style="width:${Math.min(100,Math.round(had/goal*100))}%"></i></span><div class="sm muted">${hit?'Goal reached. ':''}${n.pLo}–${n.pHi} g a day suits your weight</div>
-   <p class="coach-sum" style="font-size:13px">${esc(n.msg)}</p>
-   ${n.cut||n.rc?'':`<div class="faint" style="font-size:12px;margin-top:-4px">A good pace is about ${fmtW(n.gLo)}–${fmtW(n.gHi)} ${U()} a week.</div>`}
+   <div class="big"><span class="v">${fnum(had)}</span><span class="u">of ${fnum(goal)} g</span></div><span class="wk-bar" style="display:block"><i style="width:${Math.min(100,Math.round(had/goal*100))}%"></i></span><div class="sm muted">${hit?'Goal reached. ':''}${n.pLo}–${n.pHi} g a day is right for your weight</div>
+   <p class="coach-sum" style="font-size:14px">${esc(n.msg)}</p>
+   ${n.cut||n.rc?'':`<div class="faint" style="font-size:13px;margin-top:-4px">A good pace is about ${fmtW(n.gLo)}–${fmtW(n.gHi)} ${U()} a week.</div>`}
    <button class="btn btn-ghost btn-block tap" data-a="nav" data-v="food">${I('food',18)} Log food</button></section>`}
 /* ---- weekly sets, check-ins, pump ---- */
 

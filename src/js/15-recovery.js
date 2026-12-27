@@ -155,7 +155,7 @@ function muscleCard(){
     return `<button class="mrow2 tap${m===sel?' on':''}" data-a="bmSel" data-m="${m}" aria-pressed="${m===sel}"><span class="mr-n">${m}</span>${mode==='week'?`<span class="tn">${d}<span class="faint">/${tt}</span></span><span class="mr-bar"><i class="l${l}" style="width:${pct}%"></i></span>`:`<span class="mr-w"><span class="mr-dot r${recLevel(m)}"></span>${soon(m)}</span>`}</button>`};
   const tt=t(sel), d=done[sel]||0, left=Math.max(0,tt-d);
   const detail=mode==='week'
-    ?`${!tt?'Not in your plan this week.':left?`<b>${left} more set${left>1?'s':''}</b> to hit this week’s target.`:'<b>Target hit</b> for this week.'} <span class="muted">${esc(lastText(sel))}</span>`
+    ?`${!tt?'Not in your plan this week.':left?`<b>${left} more set${left>1?'s':''}</b> to reach this week’s goal.`:'<b>Target hit</b> for this week.'} <span class="muted">${esc(lastText(sel))}</span>`
     :recDetail(sel);
   return `<section class="card mcard">
    <div class="card-top"><h3>Muscles</h3><div class="seg2" role="tablist">${[['week','This week'],['rec','Recovery']].map(([k,l])=>`<button class="tap" role="tab" aria-selected="${mode===k}" data-a="bmMode" data-v="${k}">${l}</button>`).join('')}</div></div>
@@ -165,6 +165,6 @@ function muscleCard(){
     <div class="mrows">${order.map(row).join('')}</div>
    </div>
    <div class="mdetail"><div class="md-t"><b class="md-n">${sel}</b>${mode==='week'&&tt?`<span class="tn muted">${d} of ${tt} sets</span>`:''}</div><p>${detail}</p>
-    <button class="link tap" data-a="mapPick" data-m="${sel}">See ${sel.toLowerCase()} in detail ${I('chevR',14)}</button></div>
+    <button class="link tap" data-a="mapPick" data-m="${sel}">More about ${sel.toLowerCase()} ${I('chevR',14)}</button></div>
   </section>`;
 }

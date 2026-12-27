@@ -7,7 +7,7 @@ html:root:root:root:root:root:root:root .why-pop{padding:0!important;margin-top:
 .why-pop .link,.mdetail .link{padding-inline:0}
 .stp-l{margin-left:0!important}.flabel{margin-left:0}
 .tl{margin-top:0}
-.calm-hint{margin:0;font-size:13px;color:var(--muted)}
+.calm-hint{margin:0;font-size:14px;color:var(--muted)}
 .ex-last{margin-bottom:-4px}
 .tchip .tw.c-lime{color:var(--accent-fg)}
 /* start panel */
@@ -20,7 +20,7 @@ html:root:root:root:root:root:root:root .link.plain.mid{align-self:center;paddin
 /* plan: the star stays beside the name */
 .exr .lt b.exn{display:flex;align-items:center;gap:6px;overflow:visible}.exn i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}.exn svg{flex:none;color:var(--accent-fg)}
 /* lifts: every state reads the same way */
-.lst{flex:none;font-size:12.5px;color:var(--muted);text-align:right}.lst.progressing{color:var(--accent-fg)}.lst.dropping{color:var(--danger)}
+.lst{flex:none;font-size:13px;color:var(--muted);text-align:right}.lst.progressing{color:var(--accent-fg)}.lst.dropping{color:var(--danger)}
 .sgrs{display:flex;flex-wrap:wrap;gap:2px 14px;white-space:normal!important}
 /* muscles: the list runs the height of the body */
 .mgrid{align-items:stretch;gap:12px 8px}.mfig{display:contents}.mstage{margin-left:-8px;grid-area:1/1;align-self:start}.mside{grid-area:2/1;justify-self:center}.mrows{grid-area:1/2;justify-content:space-around;gap:0;padding-block:10px 4px}
@@ -31,7 +31,7 @@ body:has(#dock .wdock)::after{height:calc(env(safe-area-inset-bottom,0px) + 158p
 /* exercises: a dot marks today's muscles */
 .mus-t{top:8px;left:auto;right:8px;width:8px;height:8px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2.5px var(--bg)}
 /* food camera while it wakes up */
-.fd-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,.72);font-size:13px;transition:opacity .25s ease;pointer-events:none}
+.fd-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,.72);font-size:14px;transition:opacity .25s ease;pointer-events:none}
 .fd-load i{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(255,255,255,.16);border-top-color:var(--accent);animation:fdSpin .8s linear infinite}@keyframes fdSpin{to{transform:rotate(1turn)}}
 .fd-vid.on~.fd-load{opacity:0}.fd-vid.on~.fd-load i{animation:none}.fd-guide,.fd-hint{transition:opacity .3s ease}video.fd-vid:not(.on)~:is(.fd-guide,.fd-hint){opacity:0}
 #fdTop:has(video.fd-vid:not(.on)) .fd-shutter{opacity:.4;pointer-events:none}
@@ -43,7 +43,7 @@ body:has(#dock .wdock)::after{height:calc(env(safe-area-inset-bottom,0px) + 158p
 .reel-bg{inset:56px 0 88px}.reel-tap,.reel-paused{inset:56px 0 88px}
 .reel-ui{height:88px;padding:4px 12px 10px;gap:2px;background:#0d0d0d;opacity:1;justify-content:space-between}
 .reel-ld{bottom:128px}.reel-bar{bottom:110px}
-.reel-vote{top:10px;left:10px;gap:6px}.reel-vote button{width:auto;height:36px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.09);font-size:13px;font-weight:500}
+.reel-vote{top:10px;left:10px;gap:6px}.reel-vote button{width:auto;height:36px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.09);font-size:14px;font-weight:500}
 .reel-x{top:9px;right:9px;background:rgba(255,255,255,.09)}.reel-mute,.reel-spd{background:rgba(255,255,255,.09)}.reel-time{bottom:22px}
 @media (prefers-reduced-motion:reduce){.dock.open:not(.leave){animation:none}}
 html:root:root:root:root:root:root:root #main .fd-cam:has(video){background:#0d0d0d!important}

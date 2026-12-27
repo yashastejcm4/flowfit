@@ -65,10 +65,10 @@ body:has(#dock .wdock)::after{content:"";position:fixed;left:0;right:0;bottom:0;
 body.kb::after{display:none}
 
 /* Home: a skipped day comes first, with one quiet line saying why */
-.od-note{display:flex;align-items:center;gap:8px;margin:0 2px var(--s3);font-size:13px;color:var(--muted)}
+.od-note{display:flex;align-items:center;gap:8px;margin:0 2px var(--s3);font-size:14px;color:var(--muted)}
 .od-note .i{color:var(--accent-fg);flex:none}
 
-.calm-hint{margin:2px 2px 10px;font-size:13px;color:var(--muted)}
+.calm-hint{margin:2px 2px 10px;font-size:14px;color:var(--muted)}
 .fin-card{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .fin-card .btn{margin-top:8px}
 .coach-on{display:inline-flex;align-items:center;gap:8px;margin:14px 2px 0}

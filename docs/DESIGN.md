@@ -20,10 +20,10 @@ One look across every screen, in dark and light. The rules live in `src/css/30-s
 
 ## Type
 Sora for headings, big numbers and main buttons. Inter for everything you read, regular or semi-bold only.
-Sizes: 11, 12, 13, 15, 17, 22. Numbers: 19, 35, 76.
+Sizes: 12, 13, 14, 16, 18, 20, 22, 28. Big numbers 40 and up.
 
 ## Sizes
-Main button 48, secondary 44 to 48, small 38. Round buttons 44. Cards 22 radius, inner boxes 14, buttons fully round.
+Main button 54, secondary 44 to 48, small 40. Round buttons 44. Cards 24 radius, inner boxes 14, buttons fully round.
 
 ## Motion
 Subtle and calm: 0.2 to 0.35 s, no bounce, no staggered entrances. The streak screen is the one big moment.
@@ -42,3 +42,9 @@ Subtle and calm: 0.2 to 0.35 s, no bounce, no staggered entrances. The streak sc
 - **Workout time** (`sessMins`): a rest longer than 6 minutes counts as 6, so long breaks don't inflate the time.
 - **Sharing** (`trackOn`): off until the user turns it on.
 - **First-run setup** (`27-setup.js`, `35-setup.css`, `img/setup`): four screens (name and email, goal, days, Free or Plus) over one figure that lights up with every answer. Always dark. The ending is `ready.mp4` (3 s, first frame = `3.webp`); the words on top are live text. `index.html#setup` shows it in a browser without saving anything.
+
+## The 27 Dec 2026 look
+
+- `60-improved.css` sits on top of the older layers: flat background with no glow, glass cards and buttons, one type scale, no box in a box, bottom bar without names. Use `var(--fg)`, `var(--bg)` and `var(--accent)` there, never a fixed colour, so light mode and other accents keep working.
+- **Streak** has its own colours, not the accent: yellow from 1, red from 7, pink from 21, blue from 50, green from 100 (`FLAMES` in `29b-streak.js`).
+- A drop set is extra work: it never counts as a set or teaches the weight step. Correcting a finished set never changes the sets after it.

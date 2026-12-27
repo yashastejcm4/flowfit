@@ -2,12 +2,13 @@
 function viewProgress(){
   if(!['strength','overview','history'].includes(ui.ptab)) ui.ptab='strength';
   const tabs=[['strength','Strength'],['overview','Goal'],['history','History']];
-  const h=`<div class="page-head"><div><h1>Progress</h1><p>${ui.ptab==='strength'?'Are you getting stronger?':ui.ptab==='overview'?'Your goal, weight and food':'Every workout you’ve done'}</p></div>${topActs(coachReady()?`<button class="icon-round tap ask-c" data-a="openChat" aria-label="Ask the coach">${aiMark(22)}</button>`:'')}</div>
+  const h=`<div class="page-head"><div><h1>Progress</h1></div>${topActs(coachReady()?`<button class="icon-round tap ask-c" data-a="openChat" aria-label="Ask the coach">${aiMark(22)}</button>`:'')}</div>
    <div class="tabs3" role="tablist">${tabs.map(([k,l])=>`<button class="tap" role="tab" aria-selected="${ui.ptab===k}" data-a="ptab" data-v="${k}">${l}</button>`).join('')}</div>`;
   return h+({strength:pStrength,overview:pOverview,history:pHistory}[ui.ptab])();
 }
 /* ---- Strength: muscles this week, are lifts going up, new bests ---- */
-const STATUS_TXT={progressing:'Going up',stalled:'Stuck',dropping:'Slipping',new:'New'};
+const LPC=(m,k)=>{const x=String(m).match(/[+−-]\d+%/);return x?x[0]:STATUS_TXT[k]};
+const STATUS_TXT={progressing:'Getting stronger',stalled:'Stuck',dropping:'Slipping',new:'New'};
 function weekDone(){const d={};VGROUPS.forEach(m=>d[m]=doneThisWeek(m));return d}
 function muscleLevel(m,d){const t=volTarget(m)||1,n=d[m]||0;return !n?0:n<t*0.5?1:n<t?2:3}
 function liftChange(n){const L=liftSessions(n);if(L.length<2)return null;const last=L.at(-1),base=L.filter(x=>diffDays(x.date,last.date)>=21).at(-1)||L[0];if(base===last||!base.e)return null;return {pct:Math.round((last.e-base.e)/base.e*100),since:base.date}}
@@ -16,11 +17,11 @@ function pStrength(){
   const names=strengthNames().filter(n=>liftSessions(n).length);
   if(!names.length) return h+`<section class="card empty"><h3>No lifts yet</h3><p>Finish a workout and each lift shows here with whether it’s going up.</p></section>`;
   const cnt={progressing:0,stalled:0,dropping:0,new:0}; names.forEach(n=>cnt[liftStatus(n).key]++);
-  const parts=[cnt.progressing&&`<b class="c-lime">${cnt.progressing} going up</b>`,cnt.stalled&&`${cnt.stalled} stuck`,cnt.dropping&&`<b class="c-danger">${cnt.dropping} slipping</b>`,cnt.new&&`${cnt.new} new`].filter(Boolean);
+  const parts=[cnt.progressing&&`<b class="c-lime">${cnt.progressing} getting stronger</b>`,cnt.stalled&&`${cnt.stalled} stuck`,cnt.dropping&&`<b class="c-danger">${cnt.dropping} slipping</b>`,cnt.new&&`${cnt.new} new`].filter(Boolean);
   h+=`<div class="sec"><h2>Your lifts</h2></div><p class="lead">${parts.join(' · ')}</p>${tiredNote(phaseNow())}
-   <section class="grp lifts">${names.map(n=>{const st=liftStatus(n),l=st.L.at(-1),c=liftChange(n);
+   <section class="grp lifts">${(ui.allLifts?names:names.slice(0,5)).map(n=>{const st=liftStatus(n),l=st.L.at(-1),c=liftChange(n);
     const more=st.key==='stalled'?' · no new best in 3 workouts':c?` · <em class="${c.pct>0?'up':c.pct<0&&st.key==='dropping'?'down':''}">${c.pct>0?'+':''}${c.pct}%</em> in ${Math.max(1,Math.round(diffDays(c.since,todayISO())/7))} wk`:'';
-    return `<div class="li lift">${mediaThumb(n,'sm')}<button class="lgo tap" data-a="openLift" data-n="${esc(n)}"><div class="lt"><b>${esc(n)}</b><span class="tn">${setTxt(n,l.w,l.r)}${more}</span></div>${spark(st.L.slice(-8).map(x=>x.e))}<span class="lst ${st.key}">${STATUS_TXT[st.key]}</span></button></div>`}).join('')}</section>`;
+    return `<div class="li lift">${mediaThumb(n,'sm')}<button class="lgo tap" data-a="openLift" data-n="${esc(n)}"><div class="lt"><b>${esc(n)}</b><span class="tn">${setTxt(n,l.w,l.r)}</span></div>${spark(st.L.slice(-8).map(x=>x.e))}<span class="lst ${st.key}">${LPC(more,st.key)}</span></button></div>`}).join('')}</section>${names.length>5?`<button class="btn btn-ghost btn-block tap" data-a="allLifts">${ui.allLifts?'Show less':`Show all ${names.length}`}</button>`:''}`;
   const prs=prList().filter(p=>diffDays(p.date,todayISO())<=30).reverse().slice(0,6);
   if(prs.length) h+=`<div class="sec"><h2>New bests</h2><span class="sm muted">last 30 days</span></div><div class="pr-strip">${prs.map(p=>`<button class="pr tap" data-a="openLift" data-n="${esc(p.name)}"><span class="c-lime">${I('trophy',16)}</span><b class="tn">${fmtW(p.w)} ${U()}</b><span>${esc(p.name)}</span><span class="faint">${fmtD(p.date)}</span></button>`).join('')}</div>`;
   return h;
@@ -78,7 +79,7 @@ function pHistory(){
   const first=S.sessions.length?weekStart(sorted()[0].date):ws,weeks=[...Array(8)].map((_,k)=>addDays(ws,-7*k)).filter(w=>w>=first); let hit=0,past=0;
   const rows=weeks.map(w=>{const n=weekSessions(w).length; if(n>=goal)hit++;if(w<ws||n>=goal)past++;
     return `<div class="cw"><span>${fmtD(w)}</span>${[0,1,2,3,4,5,6].map(i=>{const d=addDays(w,i);return `<i class="${S.sessions.some(s=>s.date===d)?'on':''} ${d>t?'fut':''}"></i>`}).join('')}<span class="r ${n>=goal?'c-lime':''}">${n}/${goal}</span></div>`}).join('');
-  h+=`<section class="card"><div class="card-top"><h3>Your consistency</h3><span class="sm muted">${past?`${hit} of ${past} week${past===1?'':'s'} on target`:'Your first week'}</span></div><div class="cw head"><span></span>${['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('')}<span></span></div><div class="consist">${rows}</div></section>`;
+  h+=`<section class="card"><div class="card-top"><h3>Your weeks</h3><span class="sm muted">${past?`${hit} of ${past} week${past===1?'':'s'} done`:'Your first week'}</span></div><div class="cw head"><span></span>${['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('')}<span></span></div><div class="consist">${rows}</div></section>`;
   const ss=sorted().slice().reverse(), groups=[];
   ss.forEach(s=>{const w=weekStart(s.date);let g=groups.at(-1);if(!g||g.w!==w){g={w,list:[]};groups.push(g)}g.list.push(s)});
   h+=groups.length?groups.map(g=>`<div class="sec"><h2>Week of ${fmtD(g.w)}</h2><span class="sm muted tn">${g.list.length} workout${g.list.length>1?'s':''}</span></div><section class="grp">${g.list.map(s=>LINK2('openDay',s.date,esc(s.dayName),`${WD[parseISO(s.date).getDay()].slice(0,1)+WD[parseISO(s.date).getDay()].slice(1,3).toLowerCase()} ${fmtD(s.date)} · ${sessSets(s)} set${sessSets(s)===1?'':'s'} · ${sessMins(s)} min`)).join('')}</section>`).join(''):`<section class="card empty"><h3>No workouts yet</h3><p>Saved workouts show up here, grouped by week.</p></section>`;

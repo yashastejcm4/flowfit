@@ -66,8 +66,8 @@ function readSet(e,j){
 }
 const WHY=[['heavy','Too heavy'],['light','Too light'],['taken','Machine taken'],['other','Other machine'],['pain','Pain'],['felt','Felt like it']], WHY_TXT=Object.fromEntries(WHY);
 
-function setW(e,c,kg){if(!e.sets[c].edited&&e.sets[c].pw==null)e.sets[c].pw=e.sets[c].w;e.sets[c].w=kg;e.sets[c].edited=true;if(!e.sets[c].drop)for(let j=c+1;j<e.sets.length;j++)if(!e.sets[j].done&&!e.sets[j].drop)e.sets[j].w=kg;render()}
-function propR(e,c){if(e.sets[c].drop)return;for(let j=c+1;j<e.sets.length;j++)if(!e.sets[j].done&&!e.sets[j].drop)e.sets[j].r=e.sets[c].r}
+function setW(e,c,kg){if(!e.sets[c].edited&&e.sets[c].pw==null)e.sets[c].pw=e.sets[c].w;e.sets[c].w=kg;e.sets[c].edited=true;if(!e.sets[c].drop&&!e.sets[c].done)for(let j=c+1;j<e.sets.length;j++)if(!e.sets[j].done&&!e.sets[j].drop)e.sets[j].w=kg;render()}
+function propR(e,c){if(e.sets[c].drop||e.sets[c].done)return;for(let j=c+1;j<e.sets.length;j++)if(!e.sets[j].done&&!e.sets[j].drop)e.sets[j].r=e.sets[c].r}
 const change={
   msSet(d,el){const v=parseInt(el.value,10);if(v>0){if(d.k==='freq'){freqTo(v);refreshDraft()}else if(d.k==='rest')S.settings.rest=clamp(Math.round(v/5)*5,15,300);else if(d.k==='len'){prog().len=clamp(v,3,8);refreshDraft()}}render()},
   setW(d,el){const e=S.active.exercises[d.i],c=curIdx(e),v=parseFloat(el.value.replace(',','.'));if(!(v>=0)){el.value=toDisp(e.sets[c].w).toFixed(1);return}

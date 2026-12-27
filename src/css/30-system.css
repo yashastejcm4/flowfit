@@ -113,41 +113,41 @@ html:root:root:root:root:root:root #main .week .day.sel{background:linear-gradie
 html:root:root:root:root:root:root :is(#main,#sheetRoot) .range{display:inline-flex;gap:3px;padding:3px;border-radius:999px;align-self:flex-start}
 html:root:root:root:root:root:root :is(#main,#sheetRoot) .range button:not([aria-pressed="true"]){background:none!important;box-shadow:none!important}
 html:root:root:root:root:root:root #main .fd-in{border-radius:14px!important}
-html:root:root:root:root:root:root :is(.lbl,.focus-on .k,.act .ty){text-transform:none;letter-spacing:0;font-size:13px;font-weight:400}
+html:root:root:root:root:root:root :is(.lbl,.focus-on .k,.act .ty){text-transform:none;letter-spacing:0;font-size:14px;font-weight:400}
 /* messages: a glass pill, lime only on the thing you can press */
-html:root:root:root:root:root:root #toast .toast{background:var(--g-float)!important;color:var(--fg)!important;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:var(--g-bar-e),var(--g-float-s)!important;font-size:13px;font-weight:600;min-height:46px;padding:7px 8px 7px 18px}
+html:root:root:root:root:root:root #toast .toast{background:var(--g-float)!important;color:var(--fg)!important;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:var(--g-bar-e),var(--g-float-s)!important;font-size:14px;font-weight:600;min-height:46px;padding:7px 8px 7px 18px}
 html:root:root:root:root:root:root #toast .toast:not(:has(button)){padding-right:18px}
-html:root:root:root:root:root:root #toast .toast button{background:var(--g-up)!important;color:var(--accent-fg)!important;box-shadow:var(--g-up-e)!important;font-size:13px;height:32px;padding:0 14px}
+html:root:root:root:root:root:root #toast .toast button{background:var(--g-up)!important;color:var(--accent-fg)!important;box-shadow:var(--g-up-e)!important;font-size:14px;height:32px;padding:0 14px}
 /* ---- text ---- */
-html:root:root:root:root:root:root :is(header.hello,.page-head) h1{font-size:22px!important;line-height:28px!important}
-html:root:root:root:root:root:root .page-head p{font-size:13px!important;line-height:18px;margin-top:2px}
-html:root:root:root:root:root:root #main .sec h2{font-size:17px;line-height:24px}
-html:root:root:root:root:root:root :is(#main,#ob) :is(.card h2,.ob-wrap h1){font-size:21px!important;line-height:27px}
-html:root:root:root:root:root:root #sheetRoot .sheet-head h2{font-size:19px;line-height:25px}
-html:root:root:root:root:root:root :is(.stat .v,.kv .v,.body4 .v){font-size:19px;line-height:24px;font-weight:600;letter-spacing:-.025em}
-html:root:root:root:root:root:root :is(.stat .v,.kv .v,.body4 .v) small{font-size:12px}
-html:root:root:root:root:root:root .hero-n b{font-size:76px;font-weight:600;letter-spacing:-.07em;line-height:1.02}html:root:root:root:root:root:root .hero-n span{font-size:14px;margin-top:2px}
-html:root:root:root:root:root:root .hero-b h2{font-size:22px;line-height:28px}html:root:root:root:root:root:root .hero-b p{font-size:13px;margin:3px 0 10px}html:root:root:root:root:root:root .hero-list>*{font-size:13px}
-html:root:root:root:root:root:root .fdg-n{font-size:35px;font-weight:600;letter-spacing:-.055em}html:root:root:root:root:root:root .fdg-n small{font-size:15px}
-html:root:root:root:root:root:root .fdc-p b{font-size:19px;font-weight:600;line-height:22px}
-html:root:root:root:root:root:root .set :is(.wv){font-size:15px}html:root:root:root:root:root:root .set .n{font-size:13px}html:root:root:root:root:root:root #main .set .rir{font-size:12px;background:none!important;box-shadow:none!important;color:var(--faint);padding-left:4px}
-html:root:root:root:root:root:root #dock .dock .t{font-size:15px}html:root:root:root:root:root:root #dock .rest .tt{font-size:18px}
-html:root:root:root:root:root:root .btn{font-size:15px}html:root:root:root:root:root:root .btn-sm{font-size:13px}html:root:root:root:root:root:root .field{font-size:15px}
+html:root:root:root:root:root:root :is(header.hello,.page-head) h1{font-size:26px!important;line-height:28px!important}
+html:root:root:root:root:root:root .page-head p{font-size:14px!important;line-height:18px;margin-top:2px}
+html:root:root:root:root:root:root #main .sec h2{font-size:18px;line-height:24px}
+html:root:root:root:root:root:root :is(#main,#ob) :is(.card h2,.ob-wrap h1){font-size:22px!important;line-height:27px}
+html:root:root:root:root:root:root #sheetRoot .sheet-head h2{font-size:20px;line-height:25px}
+html:root:root:root:root:root:root :is(.stat .v,.kv .v,.body4 .v){font-size:20px;line-height:24px;font-weight:600;letter-spacing:-.025em}
+html:root:root:root:root:root:root :is(.stat .v,.kv .v,.body4 .v) small{font-size:13px}
+html:root:root:root:root:root:root .hero-n b{font-size:76px;font-weight:600;letter-spacing:-.07em;line-height:1.02}html:root:root:root:root:root:root .hero-n span{font-size:15px;margin-top:2px}
+html:root:root:root:root:root:root .hero-b h2{font-size:26px;line-height:28px}html:root:root:root:root:root:root .hero-b p{font-size:14px;margin:3px 0 10px}html:root:root:root:root:root:root .hero-list>*{font-size:14px}
+html:root:root:root:root:root:root .fdg-n{font-size:35px;font-weight:600;letter-spacing:-.055em}html:root:root:root:root:root:root .fdg-n small{font-size:16px}
+html:root:root:root:root:root:root .fdc-p b{font-size:20px;font-weight:600;line-height:22px}
+html:root:root:root:root:root:root .set :is(.wv){font-size:16px}html:root:root:root:root:root:root .set .n{font-size:14px}html:root:root:root:root:root:root #main .set .rir{font-size:13px;background:none!important;box-shadow:none!important;color:var(--faint);padding-left:4px}
+html:root:root:root:root:root:root #dock .dock .t{font-size:16px}html:root:root:root:root:root:root #dock .rest .tt{font-size:18px}
+html:root:root:root:root:root:root .btn{font-size:16px}html:root:root:root:root:root:root .btn-sm{font-size:14px}html:root:root:root:root:root:root .field{font-size:16px}
 
 html:root:root:root:root:root:root .mside span:not(.on){color:var(--muted)}
 /* ---- control sizes ---- */
 html:root:root:root:root:root:root :is(header.hello,.page-head){min-height:48px}
 html:root:root:root:root:root:root .btn:not(.btn-sm){height:48px;min-height:48px}html:root:root:root:root:root:root .btn-sm{height:38px;min-height:38px;padding:0 15px}
-html:root:root:root:root:root:root .fd-photo{height:50px;margin-bottom:10px}html:root:root:root:root:root:root .fd-quick .btn{height:44px;min-height:44px;font-size:14px}
+html:root:root:root:root:root:root .fd-photo{height:50px;margin-bottom:10px}html:root:root:root:root:root:root .fd-quick .btn{height:44px;min-height:44px;font-size:15px}
 html:root:root:root:root:root:root :is(#main,#sheetRoot,#dock,#ob) :is(.icon-round,.sq){width:44px;height:44px}
 html:root:root:root:root:root:root :is(#main,body) .me-btn:not(.st-on){width:44px;min-width:44px;max-width:44px;padding:0}html:root:root:root:root:root:root :is(#main,body) .me-btn.st-on{width:auto;max-width:none}
 html:root:root:root:root:root:root .hero-go .icon-round{width:48px;height:48px}
 html:root:root:root:root:root:root :is(#main,#ob,#sheetRoot) .field:not(textarea){height:46px;border-radius:14px!important}
-html:root:root:root:root:root:root .tabs3{padding:3px;gap:3px}html:root:root:root:root:root:root .tabs3 button{height:36px;min-height:36px;font-size:13px}
-html:root:root:root:root:root:root .mseg{padding:3px}html:root:root:root:root:root:root .mseg button{height:36px;min-height:36px;font-size:13px}html:root:root:root:root:root:root .mseg .seg-ind{top:3px;bottom:3px;height:auto}
+html:root:root:root:root:root:root .tabs3{padding:3px;gap:3px}html:root:root:root:root:root:root .tabs3 button{height:36px;min-height:36px;font-size:14px}
+html:root:root:root:root:root:root .mseg{padding:3px}html:root:root:root:root:root:root .mseg button{height:36px;min-height:36px;font-size:14px}html:root:root:root:root:root:root .mseg .seg-ind{top:3px;bottom:3px;height:auto}
 html:root:root:root:root:root:root .seg2 button{min-height:32px;height:32px;padding:0 11px}html:root:root:root:root:root:root .seg button{min-height:34px;height:34px}
-html:root:root:root:root:root:root .chip:not(.round){height:36px;min-height:36px;padding:0 14px;font-size:13px}html:root:root:root:root:root:root .chip.round{width:36px;height:36px;min-height:36px}
-html:root:root:root:root:root:root #main .week .day{height:74px;padding:11px 4px 4px!important;font-size:12px}html:root:root:root:root:root:root #main .week .day b{font-size:14px;max-width:36px}
+html:root:root:root:root:root:root .chip:not(.round){height:36px;min-height:36px;padding:0 14px;font-size:14px}html:root:root:root:root:root:root .chip.round{width:36px;height:36px;min-height:36px}
+html:root:root:root:root:root:root #main .week .day{height:74px;padding:11px 4px 4px!important;font-size:13px}html:root:root:root:root:root:root #main .week .day b{font-size:15px;max-width:36px}
 html:root:root:root:root:root:root #main .stat{padding:11px 12px}
 html:root:root:root:root:root:root .fdg{padding:18px 16px 16px!important}
 html:root:root:root:root:root:root .fdc-th{width:72px;height:72px}
@@ -159,7 +159,7 @@ html:root:root:root:root:root:root :is(.ex-ic,.xc-pic) img{border-radius:0}
 html:root:root:root:root:root:root #dock .wchip{min-height:50px;padding:6px 20px 6px 16px}
 html:root:root:root:root:root:root .ytrow.join,html:root:root:root:root:root:root .ytrow.join .btn{height:52px;min-height:52px}
 html:root:root:root:root:root:root .avatar-l{width:52px;height:52px;font-size:20px}
-html:root:root:root:root:root:root .badge,html:root:root:root:root:root:root .pill{height:21px;font-size:12px}
+html:root:root:root:root:root:root .badge,html:root:root:root:root:root:root .pill{height:21px;font-size:13px}
 
 /* ---- Home: in light mode the picture is one framed dark card on the light page ---- */
 html.lt:root:root:root:root:root:root .hero:not(.lp){margin:4px 0 -60px;height:calc(var(--hh,640px) - 92px - env(safe-area-inset-bottom,0px));padding:14px;border-radius:24px;overflow:hidden;background:#0b0b0c;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 34px -24px rgba(34,40,14,.7)}

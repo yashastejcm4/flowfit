@@ -33,7 +33,7 @@ function heroFade(){const l=document.querySelector('.hero-list');if(l)l.classLis
 document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('hero-list'))heroFade()},{capture:true,passive:true});
 function heroHome(a){const L=a.exercises.filter(e=>!e.skipped),n=L.reduce((t,e)=>t+e.sets.length,0),m=(leftText(a).match(/(\d+) min/)||[])[1];
   const pk=heroPic(L);return `<section class="hero${L.length>6?' long':''}${heroLt(pk)?' lp':''}" id="hero">${heroImg(pk)}
-    <div class="hero-n"><b class="tn">${m||n}</b><span>${m?'minutes':'sets'}</span></div>
-    <div class="hero-b"><h2>${esc(a.dayName)}</h2><p>${L.length} exercise${L.length===1?'':'s'}</p>${heroRows(L,true)}
+    
+    <div class="hero-b"><h2>${esc(a.dayName)}</h2><p>${L.length} exercise${L.length===1?'':'s'}${m?` · ${m} min`:''}</p>${heroRows(L,true)}
     <div class="hero-go"><button class="btn btn-primary tap" data-a="start">Start</button><button class="icon-round tap" data-a="dockToggle" aria-label="Details and change workout">${I('dots',20)}</button>${extraDraft()?`<button class="icon-round tap" data-a="dropDraft" aria-label="Remove this workout">${I('x',18)}</button>`:''}</div></div></section>`}
 function heroPlain(k,t,p,rows=''){return `<section class="hero plain${heroLt(k)?' lp':''}">${heroImg(k)}<div class="hero-b"><h2>${t}</h2><p>${p}</p>${rows}</div></section>`}

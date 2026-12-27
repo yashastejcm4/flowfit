@@ -295,7 +295,7 @@ function mTabs(x,L,ytLink,credit){
     ${ytLink}
     ${x&&x.steps.length?`<div><div class="flabel">Steps</div><ol class="steps">${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:x&&x.src==='w'?skel(3):`<p class="muted" style="margin:0;line-height:1.5">No pictures or steps for this one yet. Play a video to see the form.</p>`}
     ${x&&x.tips.length?`<div><div class="flabel">Tips</div><ul class="tips">${x.tips.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
-    ${credit?`<p class="faint" style="margin:0;font-size:12px;line-height:1.5">${credit} Pictures and steps come from the same exercise.</p>`:''}`;
+    ${credit?`<p class="faint" style="margin:0;font-size:13px;line-height:1.5">${credit} Pictures and steps come from the same exercise.</p>`:''}`;
   return `<div class="mseg" role="tablist" data-t="${t}"><i class="seg-ind" aria-hidden="true"></i><button class="tap" role="tab" aria-selected="${t==='how'}" data-a="mTab" data-v="how">How to do it</button><button class="tap" role="tab" aria-selected="${t==='mus'}" data-a="mTab" data-v="mus">Muscles worked</button></div>
     <div class="mpanes" data-t="${t}"><div class="mpane" data-p="how" role="tabpanel"${t==='how'?'':' hidden'}>${how}</div><div class="mpane" data-p="mus" role="tabpanel"${t==='mus'?'':' hidden'}>${musPaneHTML(x,L)}</div></div>`;
 }
@@ -308,5 +308,5 @@ function musPaneHTML(x,L){
     <div><div class="flabel">Main muscles</div><div class="mtiles${M.p.length===1?' one':''}">${M.p.map(m=>tile(m,true)).join('')}</div></div>
     ${M.s.length?`<div><div class="flabel">Also works</div><div class="mtiles sec">${M.s.slice(0,6).map(m=>tile(m,false)).join('')}</div></div>`:''}
     <div class="row wrap" style="gap:6px">${g?`<span class="tk up">${esc(g)}</span>`:''}${eq?`<span class="tk">${esc(eq)}</span>`:''}${lvl?`<span class="tk">${esc(lvl)}</span>`:''}</div>
-    <p class="faint" style="margin:0;font-size:12px;line-height:1.5">Muscle pictures by <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>.</p>`;
+    <p class="faint" style="margin:0;font-size:13px;line-height:1.5">Muscle pictures by <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>.</p>`;
 }

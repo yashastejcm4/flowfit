@@ -54,7 +54,7 @@ function libPlaySync(){const w=$('#libSrch');if(!w)return;const n=libPlayFor(ui.
 function viewLibrary(){
   if(!LIB&&!libP&&Date.now()-libFail>=60000) loadLib().then(()=>{if(ui.view==='library'){if($('#libList'))libSet();else render()}}).catch(()=>{libFail=Date.now();if(ui.view==='library')render()});
   const total=LIB?libBrowse(null).length:0;
-  return `<div class="page-head"><div><h1>Exercises</h1><p>${total?'Tap any exercise to see how it’s done':'Every exercise, with steps and videos'}</p></div>${topActs()}</div>
+  return `<div class="page-head"><div><h1>Exercises</h1></div>${topActs()}</div>
     <div class="srch${libPlayFor(ui.libQ)?' ready':''}" id="libSrch">${SRCH_PLAY}<input id="libQ" class="field" type="search" placeholder="Search exercises" value="${esc(ui.libQ||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"></div>
     ${musRowHTML()}
     <div id="libList">${libListHTML()}</div>`;

@@ -23,7 +23,7 @@ function learnedStep(name){
   const a=S.active, key=S.sessions.length+':'+(a?a.exercises.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0):0)+':'+U();
   if(key!==_lsKey){_lsKey=key;_ls={}}
   const k=stepKey(name), base=incKey(name), m=curMach(name); if(k in _ls) return _ls[k];
-  const ws=new Set(), add=sets=>sets.forEach(x=>{if(x.w>0)ws.add(Math.round(toDisp(x.w)*4)/4)}), onM=e=>!m||(e.machine||'')===m;
+  const ws=new Set(), add=sets=>sets.forEach(x=>{if(x.w>0&&!x.d&&!x.drop)ws.add(Math.round(toDisp(x.w)*4)/4)}), onM=e=>!m||(e.machine||'')===m;
   S.sessions.forEach(s=>s.exercises.forEach(e=>{if(incKey(e.name)===base&&onM(e))add(e.sets)}));
   if(a)a.exercises.forEach(e=>{if(incKey(e.name)===base&&onM(e))add(e.sets.filter(x=>x.done))});
   const v=[...ws].sort((x,y)=>x-y), diffs=v.slice(1).map((x,i)=>r1(x-v[i])).filter(d=>d>0);

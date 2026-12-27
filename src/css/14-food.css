@@ -1,7 +1,7 @@
 /* ===== Food tab ===== */
 .hello-acts{display:flex;gap:var(--s2);align-items:center}
-.me-btn span{font-weight:600;font-size:15px}
-.fd-date{margin:2px 0 0;font-size:13px}
+.me-btn span{font-weight:600;font-size:16px}
+.fd-date{margin:2px 0 0;font-size:14px}
 .fd-card{display:block;width:100%;background:var(--surface);border:0;border-radius:22px;padding:var(--s4);color:var(--fg);font:inherit;text-align:left;margin-bottom:var(--s3);position:relative;overflow:hidden;animation:fdin .28s var(--ease)}
 @keyframes fdin{from{opacity:.4;transform:scale(.985)}to{opacity:1;transform:none}}
 /* camera inside the card */
@@ -10,7 +10,7 @@
 .fd-guide{position:absolute;inset:16px;border:2px dashed var(--accent-line);border-radius:16px;pointer-events:none}
 .fd-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
 .fd-reading{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35)}
-.fd-reading span{background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;animation:fdpulse 1.4s ease-in-out infinite}
+.fd-reading span{background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;animation:fdpulse 1.4s ease-in-out infinite}
 @keyframes fdpulse{50%{opacity:.55}}
 .fd-shoot{display:flex;justify-content:center;align-items:center;gap:40px;margin:var(--s2) 0 var(--s6)}
 .fd-side{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);color:var(--muted);display:grid;place-items:center}
@@ -21,15 +21,15 @@
 .fd-res,.fd-type{display:flex;flex-direction:column;gap:var(--s3)}
 .fd-thumb{width:100%;max-height:180px;object-fit:cover;border-radius:14px}
 .fd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
-.fd-f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.fd-f{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted)}
 .fd-in{display:flex;align-items:center;background:var(--surface-2);border-radius:12px;padding:0 12px;height:44px}
-.fd-in input,.fd-in select{flex:1;min-width:0;background:none;border:0;color:var(--fg);font:inherit;font-size:15px;font-weight:600;outline:none;height:100%}
-.fd-in em{font-style:normal;color:var(--muted);font-size:13px;margin-left:4px}
+.fd-in input,.fd-in select{flex:1;min-width:0;background:none;border:0;color:var(--fg);font:inherit;font-size:16px;font-weight:600;outline:none;height:100%}
+.fd-in em{font-style:normal;color:var(--muted);font-size:14px;margin-left:4px}
 .fd-name .fd-in input{font-weight:600}
-.fd-note{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.fd-note{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
 .fd-wait{min-height:120px;justify-content:center;align-items:center;color:var(--muted);animation:fdpulse 1.4s ease-in-out infinite}
 .fd-act{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s6)}
-.fd-photo{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;font-size:15px;margin-bottom:var(--s3)}
+.fd-photo{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;font-size:16px;margin-bottom:var(--s3)}
 .fd-quick{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-bottom:var(--s6)}
 .fd-quick .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .fd-empty{text-align:center;padding:var(--s4) var(--s3);line-height:1.5}
@@ -46,12 +46,12 @@
 .fdc-th img{width:100%;height:100%;object-fit:cover;display:block}
 .fdc-bd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:2px 2px 2px 0}
 .fdc-r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.fdc-r1 b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fdc-r1 time{flex:none;font-size:12px;color:var(--muted)}
+.fdc-r1 b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fdc-r1 time{flex:none;font-size:13px;color:var(--muted)}
 .fdc-p{display:flex;align-items:center;gap:6px;color:var(--accent-fg)}
-.fdc-p b{font-size:22px;font-weight:600;letter-spacing:-.005em;line-height:1;color:var(--fg)}
-.fdc-p small{font-size:13px;font-weight:400;color:var(--muted)}
-.fdc-m{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px;font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums}
+.fdc-p b{font-size:26px;font-weight:600;letter-spacing:-.005em;line-height:1;color:var(--fg)}
+.fdc-p small{font-size:14px;font-weight:400;color:var(--muted)}
+.fdc-m{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px;font-size:14px;color:var(--fg);font-variant-numeric:tabular-nums}
 .fdc-m>span{display:flex;align-items:center;white-space:nowrap;min-width:0}
 .fdc-m svg{color:var(--faint);margin-right:5px}
 .fdc-m em{font-style:normal;color:var(--muted);margin-left:3px}
@@ -64,16 +64,16 @@
 .fdg-arc{stroke:var(--accent);transition:stroke-dasharray .6s var(--ease)}
 .fdg-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:8px;color:var(--accent-fg)}
 .fdg-n{margin-top:8px;font-size:32px;font-weight:600;letter-spacing:-.005em;line-height:1;color:var(--fg);font-variant-numeric:tabular-nums}
-.fdg-n small{font-size:17px;font-weight:600;margin-left:2px}
-.fdg-mid span{font-size:13px;color:var(--muted);margin-top:6px}
+.fdg-n small{font-size:18px;font-weight:600;margin-left:2px}
+.fdg-mid span{font-size:14px;color:var(--muted);margin-top:6px}
 .fdg-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:4px;text-align:left}
-.fdg-v{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fdg-v{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fdg-v b{font-weight:600}.fdg-v b.over{color:var(--accent-fg)}
-.fdg-v em{font-style:normal;font-size:13px;color:var(--muted);margin-left:4px}
+.fdg-v em{font-style:normal;font-size:14px;color:var(--muted);margin-left:4px}
 .fdg-t{height:5px;border-radius:3px;background:var(--surface-3);margin:8px 0 9px;overflow:hidden}
 .fdg-t i{display:block;height:100%;border-radius:3px;background:var(--muted);transition:width .6s var(--ease)}
 .fdg-t.over i{background:var(--accent)}
-.fdg-l{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+.fdg-l{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--muted)}
 .fdg-l svg{color:var(--faint)}
 /* camera: controls sit in a strip above the guide, the hint in a strip below it, so nothing touches the dashed lines */
 .fd-cam{aspect-ratio:4/5}
