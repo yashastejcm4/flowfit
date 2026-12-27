@@ -191,7 +191,7 @@ const act={
   mapPick(d){ui.mapSel=d.m;buzz(6);openSheet('muscle')},
   bmSel(d){if(ui.bmSel===d.m)return;ui.bmSel=d.m;buzz(6);const v=BODYSIDE[d.m],n=ui.bmSide||'front';
     /* show the other side only when the picked muscle can't be seen from this one */
-    if(v&&v!==n&&(!BODYF[n].m[d.m]||d.m==='Back'||d.m==='Triceps'))bodyFade(v);else render()},
+    render();if(v&&!BODYSEE[d.m].includes(n))bodyTurn(v)},
   bodyTap(d,el,ev){if(ui.bmSwiped&&Date.now()-ui.bmSwiped<400)return;const r=el.getBoundingClientRect(),e=ev||window.event;if(!e||e.clientX==null)return;
     const g=bodyAt(ui.bmSide||'front',(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);if(!g||!document.querySelector(`.mrow2[data-m="${g}"]`)||ui.bmSel===g)return;ui.bmSel=g;buzz(6);render()},
   bmView(d){buzz(6);bodyTurn(d.s)},

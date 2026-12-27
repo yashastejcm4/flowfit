@@ -86,3 +86,6 @@ html:root:root:not(.lt){--bg:#0a0a0b;--muted:#a8a8a3;--faint:#8c8c87;--g-sky:non
 :is(html,#z#z#z#z) .li .lt :is(.badge,.best,.tagb){color:var(--accent-ink)!important}
 
 :is(html,#z#z#z#z) #main .steppers{gap:12px!important;margin:4px 0 0!important}:is(html,#z#z#z#z) #main .stp-l{font-size:14px!important}
+/* Add exercise: an empty, dashed place where the next card would go */
+:is(html,#z#z#z#z) #main .btn.add-ex{height:64px!important;margin-top:4px!important;border-radius:24px!important;background:none!important;box-shadow:none!important;border:1.5px dashed color-mix(in srgb,var(--fg) 26%,transparent)!important;color:color-mix(in srgb,var(--fg) 82%,transparent)!important;font-weight:500!important}
+:is(html,#z#z#z#z) #main .btn.add-ex:active{background:color-mix(in srgb,var(--fg) 5%,transparent)!important;border-color:color-mix(in srgb,var(--fg) 44%,transparent)!important}

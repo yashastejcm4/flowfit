@@ -54,7 +54,7 @@ let LIB=null, libP=null, FEDB=null, XCUR=null;
 const XEQN={bodyweight:'bodyweight',barbell:'barbell',dumbbell:'dumbbell',machine:'machine',cable:'cable',smith:'smith machine',ezbar:'EZ bar',kettlebell:'kettlebell',band:'band',other:''};
 function fromCur(row,i){const [n,m,q,t,pk,g,pm,sm]=row;const cat=/stretch|pose|cat cow|downward dog|thread the needle/i.test(n)?'stretching':'strength';
   const r=xrec({k:'c:'+mkey(n),src:'c',name:n,eqc:q,eq:XEQN[q]||'',mus:m,prim:[],sec:[],lvl:'',steps:[],tips:[],imgs:[],cat,pk:pk||null});r.g=g||G_OF[m]||'Full body';if(pm){r.pm=pm;r.sm=sm||[]}r.pop=[0,100,80,55,30][t||4]-i*.001;r.tier=t;return r}
-/* ---- muscles: groups for the Exercises tab, names and pictures (pictures: RepDB, recoloured) ---- */
+/* ---- muscles: groups for the Exercises tab, names and pictures (cut from our own figure, see 14-body.js) ---- */
 const MGROUPS=[['Chest','pectoralis-major'],['Back','latissimus-dorsi'],['Shoulders','lateral-deltoid'],['Biceps','biceps-brachii'],['Triceps','triceps-brachii'],['Forearms','forearm-flexors'],['Traps','trapezius'],['Abs','rectus-abdominis'],['Lower back','erector-spinae'],['Quads','quadriceps'],['Hamstrings','hamstrings'],['Glutes','gluteus-maximus'],['Calves','gastrocnemius'],['Adductors','adductors'],['Full body',null]];
 const G_OF={Chest:'Chest',Back:'Back',Shoulders:'Shoulders',Biceps:'Biceps',Triceps:'Triceps',Legs:'Quads',Core:'Abs',Other:'Full body'};
 const MUSN={pectoralis_major:'Chest',anterior_deltoid:'Front delts',lateral_deltoid:'Side delts',posterior_deltoid:'Rear delts',latissimus_dorsi:'Lats',rhomboids:'Upper back',trapezius:'Traps',erector_spinae:'Lower back',

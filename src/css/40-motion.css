@@ -56,3 +56,4 @@ html:root:root:root .vsec.enter{animation:none!important}
 .check{overflow:visible!important}
 .bump,.set,.feelrow{animation:none!important}
 @media (prefers-reduced-motion:reduce){.slid,.tap,.btn,.sw,.sw::after,.mr-bar i,.fdg-t i{transition:none!important}#sheetRoot .sheet,#sheetRoot .shade,#sheetRoot.closing .sheet,.toast,.exmenu,.enter :is(.mr-bar,.fdg-t) i,.enter .fdg-arc,#libList.swap{animation-duration:.01s!important}}
+.fin-fly{position:fixed;z-index:95;border-radius:999px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;overflow:hidden;pointer-events:none}.fin-fly>span{grid-area:1/1;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}

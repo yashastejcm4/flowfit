@@ -38,7 +38,7 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 .mus-row::-webkit-scrollbar{display:none}
 .mus{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--muted);scroll-snap-align:start;font:inherit}
 .mus-pic{position:relative;width:74px;height:74px;border-radius:18px;background:var(--surface);display:grid;place-items:center;overflow:hidden;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .2s var(--ease),background .2s var(--ease)}
-.mus-pic img{width:64px;height:64px;object-fit:contain;transition:transform .25s var(--ease)}
+.mus-pic img{width:100%;height:100%;object-fit:cover;transition:transform .25s var(--ease)}
 .mus-all{color:var(--muted);display:grid;place-items:center}
 .mus-n{font-size:13px;font-weight:600;line-height:1.2;text-align:center;white-space:nowrap;transition:color .2s var(--ease)}
 .mus[aria-selected="true"] .mus-pic{outline-color:var(--accent);background:var(--surface-2)}
@@ -78,12 +78,12 @@ button.li.tap:active,.navbar.nav6 button:active{transform:none}
 .mtiles.sec{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mtile{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .mtile .mt-pic{width:100%;aspect-ratio:1;border-radius:18px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden}
-.mtile .mt-pic img{width:84%;height:84%;object-fit:contain}
+.mtile .mt-pic img{width:100%;height:100%;object-fit:cover}
 .mtile.main .mt-pic{box-shadow:inset 0 0 0 1.5px var(--accent-line)}
 .mtile b{font-size:14px;font-weight:600;line-height:1.25}
 .mtile span{font-size:12px;font-weight:600;color:var(--accent-fg);margin-top:-4px}
 .mtiles.one{grid-template-columns:1fr}
-.mtiles.one .mt-pic{aspect-ratio:16/10}.mtiles.one .mt-pic img{width:auto;height:92%}
+.mtiles.one .mt-pic{width:min(100%,232px)}
 @media (prefers-reduced-motion:reduce){.xcard,#libList.swap,.mpane.in{animation:none}.mseg .seg-ind{transition:none}}
 .lib-sent i{width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.35;animation:libdot 1.1s ease-in-out infinite}
 .lib-sent i:nth-child(2){animation-delay:.15s}.lib-sent i:nth-child(3){animation-delay:.3s}

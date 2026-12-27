@@ -160,8 +160,8 @@ function muscleCard(){
   return `<section class="card mcard">
    <div class="card-top"><h3>Muscles</h3><div class="seg2" role="tablist">${[['week','This week'],['rec','Recovery']].map(([k,l])=>`<button class="tap" role="tab" aria-selected="${mode===k}" data-a="bmMode" data-v="${k}">${l}</button>`).join('')}</div></div>
    <div class="mgrid">
-    <div class="mfig"><div class="mstage">${bodyFig(side,lit)}</div>
-     <div class="mside" role="tablist">${[['front','Front'],['back','Back']].map(([k,l])=>`<span class="tap${side===k?' on':''}" data-a="bmView" data-s="${k}" role="tab" aria-selected="${side===k}">${l}</span>`).join('')}</div></div>
+    <div class="mfig"><div class="mstage">${bodyFig(side,lit,sel)}</div>
+     <div class="mside" role="tablist">${[['front','Front'],['side','Side'],['back','Back']].map(([k,l])=>`<span class="tap${side===k?' on':''}" data-a="bmView" data-s="${k}" role="tab" aria-selected="${side===k}">${l}</span>`).join('')}</div></div>
     <div class="mrows">${order.map(row).join('')}</div>
    </div>
    <div class="mdetail"><div class="md-t"><b class="md-n">${sel}</b>${mode==='week'&&tt?`<span class="tn muted">${d} of ${tt} sets</span>`:''}</div><p>${detail}</p>

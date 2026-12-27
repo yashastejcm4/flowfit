@@ -266,7 +266,7 @@ function closeReel(fromPop){if(!ui.reel)return;reelLearn('close');clearTimeout(u
 function mediaSheet(){
   const name=ui.mediaFor, k=mkey(name), m=M()[k], yt=`https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery(name))}`;
   const head=sheetHead('Exercise',esc(name));
-  const ytLink=`<div class="ytrow join"><button class="btn tap yt-go" data-a="reelOpen">Play video</button><svg class="yt-neck" viewBox="0 -26 60 52" aria-hidden="true"><path d="M22 -13.6A8.970 8.970 0 0 0 38 -13.600L38 13.600A8.970 8.970 0 0 0 22 13.600Z"/></svg><button class="btn ytplay tap" data-a="reelOpen" tabindex="-1" aria-hidden="true"><i>${I('play',22)}</i></button></div><a class="link tap yt-more" href="${yt}" target="_blank" rel="noopener">Search on YouTube</a>`;
+  const ytLink=`<div class="ytrow join"><a class="btn tap yt-go" href="${yt}" target="_blank" rel="noopener">Search on YouTube</a><svg class="yt-neck" viewBox="0 -26 60 52" aria-hidden="true"><path d="M22 -13.6A8.970 8.970 0 0 0 38 -13.600L38 13.600A8.970 8.970 0 0 0 22 13.600Z"/></svg><button class="btn ytplay tap" data-a="reelOpen" aria-label="Play a short video"><i>${I('play',22)}</i></button></div>`;
   if(!guidesOn()) return head+`<div class="sheet-body"><p class="muted" style="margin:0">Exercise guides are off. Turn them on in Settings › App.</p>${ytLink}</div>`;
   if(ui.mediaState==='loading'||!LIB&&ui.mediaState!=='error') return head+`<div class="sheet-body"><div class="mviewer skel"></div>${skel(4)}</div>`;
   if(!LIB) return head+`<div class="sheet-body"><p class="muted" style="margin:0;line-height:1.5">${inFrame?'Exercise pictures load from free online libraries once the app runs on your phone. This web preview blocks other websites.':'Couldn’t reach the exercise library. Check your connection and try again.'}</p>${inFrame?'':`<button class="btn btn-primary btn-block tap" data-a="openMedia" data-n="${esc(name)}">Try again</button>`}${ytLink}</div>`;
@@ -308,5 +308,5 @@ function musPaneHTML(x,L){
     <div><div class="flabel">Main muscles</div><div class="mtiles${M.p.length===1?' one':''}">${M.p.map(m=>tile(m,true)).join('')}</div></div>
     ${M.s.length?`<div><div class="flabel">Also works</div><div class="mtiles sec">${M.s.slice(0,6).map(m=>tile(m,false)).join('')}</div></div>`:''}
     <div class="row wrap" style="gap:6px">${g?`<span class="tk up">${esc(g)}</span>`:''}${eq?`<span class="tk">${esc(eq)}</span>`:''}${lvl?`<span class="tk">${esc(lvl)}</span>`:''}</div>
-    <p class="faint" style="margin:0;font-size:13px;line-height:1.5">Muscle pictures by <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>.</p>`;
+    `;
 }

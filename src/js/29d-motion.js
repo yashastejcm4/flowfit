@@ -76,3 +76,12 @@ moWrap('tick',(o,d,...a)=>{o(d,...a);if(!MO.on())return;const b=document.querySe
 moWrap('dockToggle',(o,...a)=>{const el=()=>document.querySelector('#dock .dock,#dock .wchip'),b=el(),h0=b&&b.offsetHeight,c0=b&&b.className;o(...a);const n=el();if(!n||!MO.on())return;
   if(b===n&&h0&&n.offsetHeight!==h0){n.style.overflow='hidden';const an=n.animate([{height:h0+'px'},{height:n.offsetHeight+'px'}],{duration:260,easing:MO.ios});an.onfinish=an.oncancel=()=>{n.style.overflow=''}}
   else if(c0!==n.className)n.animate([{opacity:0,translate:'0 14px',scale:.96},{opacity:1,translate:'0 0',scale:1}],{duration:300,easing:MO.ease})});
+/* Finish becomes Save workout: the same button travels down and widens, its words change on the way. So there is only one button to press */
+moWrap('finish',(o,...a)=>{const f=document.querySelector('.dock.open .fin-w .btn-primary'),r=f&&MO.on()?f.getBoundingClientRect():null,cs=r&&getComputedStyle(f).font;o(...a);if(!r)return;
+  const s=document.querySelector('.dock [data-a="saveWorkout"]');if(!s||!s.animate)return;const t=s.getBoundingClientRect(),g=document.createElement('div');
+  g.className='fin-fly';g.setAttribute('aria-hidden','true');g.innerHTML=`<span>Finish</span><span>${s.innerHTML}</span>`;g.style.font=cs;document.body.appendChild(g);s.style.visibility='hidden';
+  const box=b=>({left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'}),O={duration:420,easing:MO.ios,fill:'both'},[x,y]=g.children;
+  const run=g.animate([box(r),box(t)],O);x.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-out',fill:'both'});y.animate([{opacity:0},{opacity:1}],{duration:190,delay:90,easing:'ease-out',fill:'both'});
+  document.querySelectorAll('.dock .dock-more .inner>*').forEach(e=>{if(e!==s)e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,delay:140,easing:MO.ease,fill:'backwards'})});
+  /* a redraw while it flies (the timer ticks) may bring the real button back early, so it is found again at the end */
+  const end=()=>{g.remove();document.querySelectorAll('.dock [data-a="saveWorkout"]').forEach(e=>e.style.visibility='')};run.onfinish=end;run.oncancel=end;setTimeout(end,700)});

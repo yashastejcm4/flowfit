@@ -185,7 +185,6 @@ const SHEETS={
   media(){return mediaSheet()},
   credits(){const R=repCached();return sheetHead('App','Credits')+`<div class="sheet-body">
     <section class="grp">
-     ${LI('Body drawing','Muscle shapes from react-native-body-highlighter · MIT licence · © 2022 ELABBASSI Hicham · redrawn and shaded for Flowfit')}
      ${LI('RepDB','Main library: ~700 exercises with start and end pictures, steps and tips · Exercise data by RepDB (repdb.co) · '+(R?`${R.list.length} saved on this phone`:'downloads the first time you’re online'))}
      ${LI('free-exercise-db','873 exercises with start and end photos · public domain (Unlicense) · built into the app')}
      ${LI('YouTube','Videos are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
