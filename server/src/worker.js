@@ -299,6 +299,15 @@ async function adminRows(url, env) {
   return json({ ok: true, rows: r.results.map(x => [x.who, ...JSON.parse(x.body)]), more: r.results.length === 1000 });
 }
 
+/* a read-only look at the owner's own training rows, for the coach review. Off until the secret REVIEW_KEY is saved.
+   It opens nothing else: no other people, no emails, no changes */
+async function review(req, url, env) {
+  const key = String(env.REVIEW_KEY || '').trim(), got = (/^Bearer (.+)$/.exec(req.headers.get('authorization') || '') || [])[1] || '';
+  if (key.length < 24 || await sha(got) !== await sha(key)) no(401, 'signin', 'Please sign in.');
+  const o = await env.DB.prepare('SELECT id FROM users WHERE admin=1 AND active=1 ORDER BY created LIMIT 1').first(); if (!o) no(404, 'none', 'There is nothing here.');
+  url.searchParams.set('uid', o.id); return await adminRows(url, env);
+}
+
 /* ---------- setup: makes its own tables, and says what is still missing ---------- */
 let made = null;
 const tables = env => made || (made = (async () => { try { await env.DB.prepare('SELECT 1 FROM settings LIMIT 1').first() } catch (e) { await env.DB.batch(TABLES.map(t => env.DB.prepare(t))) } })().catch(e => { made = null; throw e }));
@@ -323,12 +332,13 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url), p = url.pathname, m = req.method;
     try {
-      await gate(env.GATE_ALL, ipOf(req), 300); if (m === 'POST' && Object.hasOwn(OPEN, p)) await gate(env.GATE_OPEN, ipOf(req), 30);
+      await gate(env.GATE_ALL, ipOf(req), 300); if (m === 'POST' && Object.hasOwn(OPEN, p) || p === '/review/rows') await gate(env.GATE_OPEN, ipOf(req), 30);
       if (p === '/' && m === 'GET') return await status(req, env);
       if (p === '/owner' && m === 'GET') { const n = rand(12); return new Response(OWNER.replaceAll('NONCE', n), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': `default-src 'none'; connect-src 'self'; style-src 'nonce-${n}'; script-src 'nonce-${n}'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'` } }) }
       if (!env.PEPPER || !env.DB) no(503, 'setup', 'The server is not set up yet.');
       await tables(env); ctx.waitUntil(tidyDaily(env));
       if (m === 'POST' && Object.hasOwn(OPEN, p)) return await OPEN[p](req, env);
+      if (p === '/review/rows' && m === 'GET') return await review(req, url, env);
       const u = await who(req, env), k = m + ' ' + p;
       switch (k) {
         case 'GET /me': return json({ ok: true, me: await me(env, u) });

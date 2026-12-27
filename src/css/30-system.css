@@ -179,3 +179,5 @@ html:root:root:root:root:root:root .xc-pic>svg{display:none}html:root:root:root:
 html:root:root:root:root:root:root :is(.xc-pic,.ex-ic.thumb) img.xm:not(.broken){color:transparent}
 @media (max-height:720px){html:root:root:root:root:root:root .hero-n b{font-size:52px}html:root:root:root:root:root:root .hero-b h2{font-size:20px;line-height:25px}}
 @media (prefers-reduced-transparency:reduce){html:root:root:root:root:root:root #nav .navbar.nav6::after,html:root:root:root:root:root:root #dock .dock,html:root:root:root:root:root:root #dock .wchip{background:var(--surface)!important}}
+/* the coach's words after a set need room around them */
+html:root:root:root:root:root:root :is(#main) .card .note.ai{padding:9px 12px!important;margin:0!important}

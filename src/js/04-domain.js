@@ -158,7 +158,7 @@ function calcFor(pe,tg){
   return {last:last?`${last.sets.map(x=>`${fmtW(x.w)}×${x.r}`).join(', ')} (${fmtD(last.date)})`:'none yet',
     range:`${lo}–${hi} reps`, step:`${stepFor(name)} ${u} (${src})`, needBeforeJump:need, status:st.label,
     phase:ph.key==='block'?`${ph.label}, aim ${ph.rir} reps left`:ph.label, sessions:L.length,
-    rule:tg.kind==='new'?'No history: find a working weight':tg.kind==='up'?'Hit the target reps: add one step':tg.kind==='down'?'Lighter: lighter week or a dip':need&&need>hi?`Big jump: build reps to ${need} before +${stepFor(name)} ${u}`:'Same weight, add a rep'};
+    rule:tg.kind==='new'?'No history: find a working weight':tg.kind==='up'?'Hit the target reps: add one step':tg.kind==='down'?'Lighter: lighter week or a dip':need&&need>hi?`Big jump: build reps to ${need} before ${realStep(name,r1(toDisp(last.w)),1)} ${u}`:'Same weight, add a rep'};
 }
 function lastTarget(name){const n=name.toLowerCase();for(const s of sorted().reverse()){const e=s.exercises.find(x=>x.name.toLowerCase()===n);if(e)return e.target||null}return null}
 function targetCore(pe){
@@ -175,15 +175,15 @@ function targetCore(pe){
   if(st.key==='stalled'&&L.length>=4&&!/^Stuck/.test((lastTarget(name)||{}).why||'')){const w=lighterKg(name,last.w,0.05);if(w<last.w-1e-9)return {w,r:hi,lo,hi,kind:'down',why:`Stuck for 3 sessions: about 5% lighter, go for ${hi} reps to restart progress`}}
   if(last.w===0){const r=Math.max(lo,Math.min(...last.sets.map(x=>x.r))+1);return {w:0,r,lo,hi,kind:'hold',why:`No added weight: aim for ${r} reps, one more than last time`}}
   const hard=last.sets.some(x=>x.f==='hard'), early=ph==='block'&&phx.wk===1, late=ph==='block'&&phx.rir<=1;
-  const atTop=last.sets.filter(x=>x.w>=last.w-1e-9), minR=Math.min(...atTop.map(x=>x.r)), curD=r1(toDisp(last.w)), need=jumpNeed(name,curD,lo,hi), pct=Math.round(stp/curD*100);
+  const atTop=last.sets.filter(x=>x.w>=last.w-1e-9), minR=Math.min(...atTop.map(x=>x.r)), curD=r1(toDisp(last.w)), need=jumpNeed(name,curD,lo,hi), nwD=realStep(name,curD,1), dW=r1(nwD-curD), pct=Math.round(dW/curD*100);
   if(minR>=need){
     if(early&&hard) return {w:last.w,r:Math.min(need,hi),lo,hi,kind:'hold',why:'First week of the block: it felt hard, so hold this weight'};
-    const nwD=stepFrom(name,curD,1), nr=need>hi?clamp(Math.floor(repsAt(curD,minR,nwD)),Math.max(4,lo-3),hi):lo;
-    return {w:fromDisp(nwD),r:nr,lo,hi,kind:'up',why:need>hi?`+${stp} ${u}, the next step on this machine. That's a ${pct}% jump, so expect about ${nr} reps and build back up`:`+${stp} ${u}: you hit ${hi} reps on every set last time`};
+    const nr=clamp(expectReps(name,curD,minR,nwD,hard),Math.max(1,lo-2),hi);
+    return {w:fromDisp(nwD),r:nr,lo,hi,kind:'up',why:pct>15?`+${dW} ${u}, the next step here. It’s a big one, so expect about ${nr} reps and build back up`:`+${dW} ${u}: you hit ${minR} reps on every set last time`};
   }
   const climb=minR+1>=lo?clamp(minR+1,lo,need):Math.max(1,minR+1), r=late?Math.min(need,Math.max(hi,climb)):climb;
   const big=need>hi&&r>hi;
-  return {w:last.w,r,lo,hi,kind:'hold',why:big?(r>=need?`Same weight, aim for ${r} reps on every set. Hit that and next time it’s +${stp} ${u}`:`Same weight, aim for ${r} reps. The next step is +${stp} ${u} (${pct}% heavier), so build to ${need} reps first`):late?`Hard week: same weight, go for ${r} reps`:`Same weight, aim for ${r} reps (last time ${last.sets.map(x=>x.r).join(', ')})`};
+  return {w:last.w,r,lo,hi,kind:'hold',why:big?(r>=need?`Same weight, aim for ${r} reps on every set. Hit that and next time it’s +${dW} ${u}`:`Same weight, aim for ${r} reps. The next step is +${dW} ${u} (${pct}% heavier), so build to ${need} reps first`):late?`Hard week: same weight, go for ${r} reps`:`Same weight, aim for ${r} reps (last time ${last.sets.map(x=>x.r).join(', ')})`};
 }
 function buildDraft(dayId){
   const d=S.plan.find(x=>x.id===dayId); if(!d) return null;
@@ -307,42 +307,45 @@ function adjustNext(e,j){
   const s=e.sets[j], tg=e.tg, nx=e.sets.findIndex((x,k)=>k>j&&!x.done&&!x.drop);
   if(!tg||nx<0||!s||!s.done||tg.kind==='new'&&s.w===0&&!isTime(e.name)){delete e.sug;return}
   if(isTime(e.name)){const g=e.sets[nx].r,r=s.feel==='easy'?Math.max(g,s.r+10):s.feel==='hard'&&s.r<=g?Math.max(10,s.r-5):g;if(r!==g)e.sug={w:s.w,r,dir:r>g?'up':'down',from:j,why:r>g?'Easy, so hold the next one a little longer':'That was hard. A little shorter is fine',src:'app',reps:true};else delete e.sug;return}
-  if(s.pain){const lw=stepFrom(e.name,r1(toDisp(s.w)),-1);e.sug={w:fromDisp(lw),r:s.r0src==='ai'?(e.tgApp||tg).r:(s.r0||tg.r),dir:'down',from:j,why:lw>0?'Pain on that set: one step lighter. Stop this exercise if it still hurts':'Pain on that set: stop this exercise if it still hurts',src:'app'};return}
+  if(s.pain){const lw=realStep(e.name,r1(toDisp(s.w)),-1);e.sug={w:fromDisp(lw),r:s.r0src==='ai'?(e.tgApp||tg).r:(s.r0||tg.r),dir:'down',from:j,why:lw>0?'Pain on that set: one step lighter. Stop this exercise if it still hurts':'Pain on that set: stop this exercise if it still hurts',src:'app',code:'pain'};return}
   const rd=S.active&&S.active.ready||'normal', ph=S.active&&S.active.phase||'block', late=S.active&&S.active.rirBase!=null&&S.active.rirBase<=1, st=stepFor(e.name), cur=r1(toDisp(s.w)), own=e.tgApp||tg, goal=s.r0src==='ai'?own.r:(s.r0||own.r); /* the app judges against its OWN target, never the AI's, so the two coaches stay independent */
-  const want=s.rir==null?2:s.rir, felt=s.feel?FEEL_RIR[s.feel]-want:null, k=s.strain;
-  let dir=null, why='';
-  if(k!=null&&k>=80&&s.r<=goal){dir='down';why=`That looked like a real struggle (${s.r} reps)`}
-  else if(k!=null&&k<=25&&s.r>=goal&&rd!=='tired'&&ph!=='deload'){dir='up';why='That looked easy'}
-  else if(s.feel==='easy'&&s.r>=goal&&rd!=='tired'&&ph!=='deload'){dir='up';why=`Easy at ${s.r} reps`}
-  const lo=tg.lo||goal;
-  if(!dir){
-  /* reps inside your rep range are a success: only go lighter when you fall below the bottom of the range */
-  if(s.r<lo||(felt!=null&&felt<=-1.5&&s.r<lo+1)){dir='down';why=s.feel==='hard'?`That felt hard and you got ${s.r} reps (your range starts at ${lo})`:`You got ${s.r} reps, below your ${lo}–${tg.hi||goal} range`}
-  else if(s.r<goal&&(()=>{const fa=fatigueFor(e.name);return fa&&s.r-fa.avg<lo-1&&cur>0&&st/cur<0.25})()){const fa=fatigueFor(e.name);dir='down';why=`${s.r} reps and yours usually drop about ${fa.avg} per set, so one step lighter keeps the next set in your ${lo}–${tg.hi||goal} range`}
-  else if(s.r<goal){e.sug={w:s.w,r:Math.max(lo,s.r),dir:'same',from:j,why:`${s.r} reps is inside your ${lo}–${tg.hi||goal} range: same weight, aim for ${Math.max(lo,s.r)}`,src:'app',reps:true};return}
-  else if(ph!=='deload'&&s.feel!=='hard'&&(rd!=='tired'||s.r-goal>=4)&&(s.r-goal>=upNeed(e.name,rd==='fresh'||late?1:2)||(felt!=null&&felt>=1.5&&s.r>=goal))){dir='up';why=s.r-goal>=1?`You beat the target by ${s.r-goal} rep${s.r-goal>1?'s':''}`:`That felt easy for a “${rirText(want)}” set`}
-  }
-  if(!dir){const fa=fatigueFor(e.name),pr=fa?s.r-fa.avg:null;
-    if(pr!=null&&pr<lo-1&&cur>0&&st/cur<0.25){const nw=stepFrom(e.name,cur,-1);e.sug={w:fromDisp(nw),dir:'down',from:j,why:`Your reps usually drop about ${fa.avg} per set here, so one step lighter keeps the next set in your ${lo}–${tg.hi||goal} range`,src:'app'};return}
-    delete e.sug;return}
-  const rs=s.read||{};
-  if(dir==='up'&&rs.longRest){delete e.sug;return} /* extra reps after a very long rest don't mean you're stronger */
-  if(dir==='down'&&rs.shortRest&&cur>0){e.sug={w:s.w,r:goal,dir:'same',from:j,why:'Reps dropped after a short rest: take the full rest, same weight',src:'app',reps:true};return}
-  if(dir==='down'&&cur===0){delete e.sug;return}
-  /* small weights: one step down can be a third of the load or more, so keep the weight and aim for the bottom of the range */
-  if(dir==='down'&&!(k!=null&&k>=80)&&st/cur>=0.25){e.sug={w:s.w,r:lo,dir:'same',from:j,why:`${why}. One step lighter would be a big drop at ${fmtW(s.w)} ${U()}, so stay here and aim for ${lo}`,src:'app',reps:true};return}
-  let nw=dir==='up'?stepFrom(e.name,cur,1):customStep(e.name)?stepFrom(e.name,cur,-1):Math.floor(cur*0.95/st+1e-9)*st; if(dir==='down'&&nw>=cur)nw=stepFrom(e.name,cur,-1);
-  /* a big machine step mid-workout: only go up if you'd still get a sensible number of reps */
-  /* "Easy" means a few more reps were in there, so they count when working out what the next weight would allow */
-  const spare=s.feel==='easy'?FEEL_RIR.easy:s.feel==='good'?1:0,can=w=>repsAt(cur,s.r+spare,w),low=Math.max(5,(tg.lo||goal)-(s.feel==='easy'?1:2));
-  /* first time on this exercise: jump straight to a weight that fits the rep range, not one small step at a time */
-  if(dir==='up'&&tg.kind==='new'&&s.feel==='easy'){for(let q=stepFrom(e.name,nw,1);q<=cur*1.5+1e-6&&can(q)>=(tg.hi||goal)+want-1;q=stepFrom(e.name,q,1))nw=q}
-  if(dir==='up'&&cur>0&&can(nw)>=low){const r=clamp(Math.floor(can(nw)-1),tg.lo||goal,tg.hi||goal);e.sug={w:fromDisp(nw),r,dir,from:j,why:`${why}. ${tg.kind==='new'?'This should suit you better':'Go up a step'}`,src:'app',reps:(nw-cur)/cur>=.1||tg.kind==='new'};if(!e.sug.reps)delete e.sug.r;return}
-  if(dir==='up'&&can(nw)<low){
-    if(s.r>=goal+1||s.feel==='easy'){const nr=Math.min(Math.max(s.r,s.feel==='easy'?s.r+2:s.r),(tg.hi||goal)+5);e.sug={w:s.w,r:nr,dir:'same',from:j,why:cur>0?`${why}. The next weight up (+${st} ${U()}) is a big jump from here, so stay and go for ${nr} reps`:`${why}. Go for ${nr} reps`,src:'app',reps:true}}
-    else delete e.sug;
-    return}
-  e.sug={w:fromDisp(nw),dir,from:j,why,src:'app'};
+  const lo=tg.lo||goal, hi=Math.max(tg.hi||goal,lo), floor=Math.max(1,lo-2), want=s.rir==null?2:s.rir, felt=s.feel?FEEL_RIR[s.feel]-want:null, k=s.strain, rs=s.read||{}, easy=s.feel==='easy';
+  const rng=lo===hi?`${lo}`:`${lo}–${hi}`, call=(wD,r,dir,code,why,x)=>{e.sug={w:Math.abs(wD-cur)<0.01?s.w:fromDisp(wD),r,dir,from:j,code,why,src:'app',reps:true,...(x||{})}};
+  const heavier=e.sets.slice(0,j).some(x=>x.done&&!x.drop&&x.w<s.w-0.01);
+  let dir=null, code='', why='';
+  if(k!=null&&k>=80&&s.r<=goal&&s.r<=hi){dir='down';code='struggling';why=`That looked like a real struggle (${s.r} reps)`}
+  else if(s.r<lo||(felt!=null&&felt<=-1.5&&s.r<lo+1)){
+    /* you went up today: a couple of reps under the range is what a heavier weight costs */
+    if(heavier&&s.r>=floor&&s.feel!=='hard'){call(cur,s.r,'same','heavier_today','Heavier than before today, so a few less reps is fine');return}
+    dir='down';code=s.feel==='hard'?'felt_hard':'reps_below_range';why=`You got ${s.r} reps, below your ${rng} range`}
+  if(dir==='down'){
+    if(cur===0){delete e.sug;return}
+    if(rs.shortRest&&e.sets.slice(0,j).some(x=>x.done)){call(cur,goal,'same','short_rest','Reps dropped after a short rest: take the full rest, same weight');return}
+    const nw=realStep(e.name,cur,-1), big=(cur-nw)/cur>=0.25;
+    /* small weights: one step down can be a third of the load, so keep the weight and expect the reps you really get */
+    if(!(nw>0)||big&&code!=='struggling'){call(cur,s.r,'same','reps_below_range',`${why}. One step lighter would be a big drop, so stay here and build up`);return}
+    call(nw,clamp(expectReps(e.name,cur,s.r,nw),floor,hi),'down',code,why);return}
+  const up=cur>0&&ph!=='deload'&&rd!=='tired'?earnedStep(e,j):null;
+  if(up&&up.now){e.offer={from:j,w:s.w};call(up.w,up.r,'up','earned_step',`${s.r} reps after another good set, with room left`);return}
+  const above=ph!=='deload'&&s.feel!=='hard'&&(rd!=='tired'||s.r-goal>=4)&&s.r>=goal&&(rd!=='tired'&&(k!=null&&k<=25||easy)||s.r-goal>=upNeed(e.name,rd==='fresh'||late?1:2)||(felt!=null&&felt>=1.5));
+  const passed=e.offer&&e.offer.from<j&&Math.abs(e.offer.w-s.w)<0.01; /* you saw the step up and stayed: don't ask again at this weight */
+  if(above&&!rs.longRest&&!passed){
+    if(cur===0){call(0,Math.min(s.r+(easy?2:0),hi+5),'same','reps_above_range',`${s.r} reps, so go for a little more`);return}
+    let nw=realStep(e.name,cur,1);
+    /* first time on this exercise: jump straight to a weight that fits the rep range, not one small step at a time */
+    if(tg.kind==='new'&&easy){const can=w=>repsAt(cur,s.r+FEEL_RIR.easy,w);for(let q=stepFrom(e.name,nw,1);q<=cur*1.5+1e-6&&can(q)>=hi+want-1;q=stepFrom(e.name,q,1))nw=q;
+      call(nw,clamp(expectReps(e.name,cur,s.r+2,nw),lo,hi),'up','first_time','Light for a first try: this should suit you better');return}
+    const r=expectReps(e.name,cur,s.r+(easy?1:0),nw), pct=(nw-cur)/cur;
+    /* a small step after one good set. A big one (over 15%) has to be earned with two, or felt easy */
+    if(nw>cur&&r>=floor&&(pct<=0.15||easy&&pct<=0.4&&s.r>=Math.max(lo,goodTop(hi)))){e.offer={from:j,w:s.w};call(nw,clamp(r,floor,hi),'up',easy?'felt_easy':'reps_above_range',easy?'That felt easy':`You beat the target by ${s.r-goal} reps`);return}}
+  /* one good set at the top: say what the next one earns */
+  if(up){call(cur,s.r,'same','on_track',`${s.r} reps: one more like that earns ${up.w} ${U()}`,{earn:fromDisp(up.w)});return}
+  const fa=fatigueFor(e.name);
+  if(fa&&fa.n>=5&&fa.avg>=2&&s.r-fa.avg<lo-1&&cur>0){const nw=realStep(e.name,cur,-1);if(nw>0&&(cur-nw)/cur<0.25){call(nw,clamp(expectReps(e.name,cur,s.r,nw),floor,hi),'down','big_rep_drop',`Your reps usually drop about ${fa.avg} per set here, so one step lighter`);return}}
+  const nxt=e.sets[nx];
+  /* same weight again: expect the reps you just did. A set you've already changed yourself is left alone */
+  if(!nxt.edited&&(Math.abs(nxt.w-s.w)>0.01||nxt.r!==s.r)){call(cur,s.r,'same','on_track',s.r<goal?`${s.r} reps is inside your ${rng} range: same weight`:'Same weight, and the reps you just did');return}
+  delete e.sug;
 }
 function commit(a){
   const tgt=t=>t&&{w:t.w,r:t.r,kind:t.kind,why:t.why,calc:t.calc};

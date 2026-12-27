@@ -41,7 +41,7 @@ const act={
   tick(d){const a=S.active,e=a.exercises[d.i],s=e&&e.sets[d.j];if(!s)return;
     if(!s.done&&!d.force&&needW(e,s)){askW(e,+d.j);return}
     s.done=!s.done;if(!s.done)ev('untick',`${e.name} set ${+d.j+1}`);
-    if(s.done){if(!a.started){a.ready=a.ready||'normal';a.started=Date.now();ui.sel=todayISO();ui.finish=null;wakeOn()}a.lastAt=Date.now();s.doneAt=Date.now();decFill(e,+d.j);if(!s.drop){if(!s.r0&&e.tg){s.r0=e.tg.r;if(e.tg.kind==='ai')s.r0src='ai'}recordSignals(e,+d.j);adjustNext(e,+d.j);decLog(e,+d.j);ui.feel={eid:e.id,j:+d.j};queueAiSet(e,+d.j)}
+    if(s.done){if(!a.started){a.ready=a.ready||'normal';a.started=Date.now();ui.sel=todayISO();ui.finish=null;wakeOn()}a.lastAt=Date.now();s.doneAt=Date.now();decFill(e,+d.j);if(!s.drop){if(!s.r0&&e.tg){s.r0=e.tg.r;if(e.tg.kind==='ai')s.r0src='ai'}recordSignals(e,+d.j);adjustNext(e,+d.j);decLog(e,+d.j);settleReps(e);ui.feel={eid:e.id,j:+d.j};queueAiSet(e,+d.j)}
       const all=e.sets.every(x=>x.done), every=a.exercises.filter(x=>!x.skipped).every(x=>x.sets.every(y=>y.done));
       buzz(every?[30,60,30,60,60]:all?[20,50,40]:20);
       const nx=e.sets.findIndex(x=>!x.done);if(nx>=0)ui.curSet[e.id]=nx;else{delete ui.curSet[e.id];ui.openEx=null;a.lastDone=e.id;if(s.drop||every)setTimeout(()=>nextInView(e.id),300)}
@@ -280,7 +280,7 @@ const act={
   progFailFree(){prog().failureFree=!prog().failureFree;refreshDraft();render()},
   feel(d){const e=S.active.exercises[+d.i],s=e&&e.sets[+d.j];if(!s||!s.done)return;s.feel=d.v;computeStrain(e,+d.j);buzz(10);
     if(!(aiMode()&&online())&&maybeBonus(e,+d.j)){S.active.feelQ=null;render();exSee();return}
-    if(!(e.sug&&e.sug.src==='ai'))adjustNext(e,+d.j);
+    if(!(e.sug&&e.sug.src==='ai')){adjustNext(e,+d.j);decLog(e,+d.j);settleReps(e)}
     if(ui.aiPend&&ui.aiPend.eid===e.id&&ui.aiPend.j===+d.j){const p=ui.aiPend;clearTimeout(p.t);ui.aiPend=null;(ui.aiQ||(ui.aiQ=[])).unshift(p);aiPump()}
     const fin=e.sets.every(x=>x.done);S.active.feelQ=null;if(fin)ui.feel=null;else setTimeout(()=>{if(ui.feel&&ui.feel.eid===e.id&&ui.feel.j===+d.j){ui.feel=null;renderDock()}},700);render();if(fin&&!pumpAsk(S.active,e.muscle))setTimeout(()=>nextInView(e.id),260)},
   useSug(d){const e=S.active.exercises[+d.i];if(!e||!e.sug)return;const g=e.sug;ev('used-suggestion',`${e.name}: ${fmtW(g.w)} × ${g.r||''} (${g.src||'app'})`);e.sets.forEach((x,k)=>{if(!x.done&&!x.drop){x.w=g.w;if(g.reps){x.r=g.r;x.r0=g.r}if(g.src==='ai'){x.r=g.r;x.r0=g.r;if(k===e.sets.findIndex(y=>!y.done&&!y.drop))x.rir=g.rir}}});delete e.sug;buzz(15);render();bump('sw-'+e.id)},
@@ -364,7 +364,7 @@ function maybeBonus(e,j){
   const a=S.active, ph=a.phase||'block';
   if(e.sets[j].feel!=='easy'||j!==e.sets.length-1||!e.sets.every(x=>x.done)) return false;
   if(ph==='deload'||a.ready==='tired'||(e.bonus||0)>=2) return false;
-  const last=e.sets[j], cur=r1(toDisp(last.w)), up=last.w>0?stepFrom(e.name,cur,1):0, ok=up>0&&repsAt(cur,last.r,up)>=Math.max(5,last.r-3), w=ok?fromDisp(up):last.w, rr=ok?last.r:last.r+2;
+  const last=e.sets[j], cur=r1(toDisp(last.w)), up=last.w>0?realStep(e.name,cur,1):0, ex=up>0?expectReps(e.name,cur,last.r+1,up):0, ok=up>0&&up<=cur*1.2&&ex>=Math.max(5,last.r-3), w=ok?fromDisp(up):last.w, rr=ok?ex:last.r+2;
   const hard=failureOK(e.name)&&!(ph==='block'&&phaseNow().wk===1);
   e.sets.push({w,r:rr,rir:hard?0:1,bonus:true,done:false,r0:rr});
   decApp(e,j,{action:'extra',w:r1(toDisp(w)),r:rr,why:'Felt easy: one more set'});

@@ -6,19 +6,21 @@ function DEC(){if(!Array.isArray(S.decisions))S.decisions=[];return S.decisions}
 const decFind=(e,j,a=S.active)=>{return DEC().find(d=>d.key===(a&&a.started)&&d.eid===e.id&&d.j===j)};
 function decLog(e,j){try{
   const a=S.active, s=e.sets[j], nx=e.sets.findIndex((x,k)=>k>j&&!x.done&&!x.drop), g=e.sug&&e.sug.src!=='ai'&&e.sug.from===j?e.sug:null, ph=phaseNow();
-  const tr=traineeFor(e.name), fa=fatigueFor(e.name), lo=e.tg&&e.tg.lo||s.r0||s.r, extrasSoFar=e.sets.filter((x,k)=>k<=j&&x.bonus).length;
-  let app=nx<0?{action:'done',why:'Planned sets finished',code:'enough_for_today'}:{action:'continue',w:r1(toDisp(g?g.w:e.sets[nx].w)),r:g&&g.reps?g.r:e.sets[nx].r,why:g?g.why:'Keep the plan',code:appCode(g,s)};
-  /* learned: if you usually do one more set here (or keep going after "stop"), the trainee suggests it too */
-  if(nx<0&&tr&&(tr.extra>=0.5||tr.pushOn)&&extrasSoFar<2&&!s.pain&&!(s.read&&(s.read.drop||0)>=3)&&s.r>=lo-1)
-    app={action:'extra',w:r1(toDisp(s.w)),r:Math.max(lo,s.r-Math.round(fa?fa.avg:1)),why:'You usually do one more set here',code:'usual_extra_set'};
+  const tr=traineeFor(e.name), lo=e.tg&&e.tg.lo||s.r0||s.r, extrasSoFar=e.sets.filter((x,k)=>k<=j&&x.bonus).length;
+  setReply(e,j);
+  let app=nx<0?{action:'done',why:'Planned sets finished',code:'enough_for_today'}:{action:'continue',w:r1(toDisp(g?g.w:e.sets[nx].w)),r:g&&g.reps?g.r:e.sets[nx].r,why:g?g.why:'Keep the plan',code:g&&g.code||appCode(g,s)};
+  /* learned: only when you really do an extra set here most times. A drop set is not an extra set */
+  if(nx<0&&tr&&tr.extra>=0.5&&extrasSoFar<2&&!s.pain&&!(s.read&&(s.read.drop||0)>=3)&&s.r>=lo-1)
+    app={action:'extra',w:r1(toDisp(s.w)),r:s.r,why:'You usually do one more set here',code:'usual_extra_set'};
   if(g&&g.w!=null&&nx>=0&&!g.reps)app.r=e.sets[nx].r;
-  if(app.w!=null){const same=Math.abs(fromDisp(app.w)-s.w)<0.01,base=same?s.r:repsAt(r1(toDisp(s.w)),s.r,app.w);
-    if(base!=null&&isFinite(base))app.pred=Math.max(1,Math.round(base-(fa?fa.avg:1)-(s.read&&s.read.shortRest?1:0)+(tr&&tr.bias||0)))}
+  /* the reps it really expects. At the same weight that is what you just did: closer than taking a usual drop off */
+  if(app.w!=null&&app.w>0)app.pred=Math.max(1,Math.round(expectReps(e.name,r1(toDisp(s.w)),s.r,app.w,s.feel==='hard')-(s.read&&s.read.shortRest?1:0)+(tr&&tr.bias||0)));
+  if(e.say)app.say=e.say.text;
   app.conf=confidence(e,j);
   const prevD=decFind(e,j);if(prevD)DEC().splice(DEC().indexOf(prevD),1); /* re-ticking a set replaces its row (same ID, so the sheet updates it) */
   DEC().push({id:prevD?prevD.id:uid(),key:a.started,at:Date.now(),date:todayISO(),eid:e.id,ex:e.name,j,setNo:e.sets.slice(0,j+1).filter(x=>!x.drop).length,
     sit:{read:s.read?s.read.text:'',w:r1(toDisp(s.w)),r:s.r,tr:s.r0||null,rir:s.rir!=null?s.rir:null,strain:s.strain!=null?s.strain:null,rest:s.sig&&s.sig.restTakenSec,setSec:s.sig&&s.sig.setSec,min:s.sig&&s.sig.minutesIntoWorkout,ready:a.ready||'',block:ph.label,sleep:a.check&&a.check.sleep||'',energy:a.check&&a.check.energy||''},
-    app});
+    app,...(prevD&&prevD.ai&&prevD.sit.w===r1(toDisp(s.w))&&prevD.sit.r===s.r?{ai:prevD.ai,aiRead:prevD.aiRead}:{})});
   if(DEC().length>4000)DEC().splice(0,DEC().length-4000);
 }catch(err){ev('js-error','decLog: '+err.message)}}
 function decApp(e,j,app){const d=decFind(e,j);if(d)d.app=app}
@@ -42,12 +44,12 @@ function learnTrainee(){try{
     /* weight: did you go heavier or lighter than what was suggested to you (the AI's call when it answered) */
     let n=0,up=0,down=0;D.forEach(d=>{const c=d.ai&&d.ai.w!=null&&!d.ai.bg?d.ai:d.app;if(!c||c.w==null||d.did.w==null||d.did.action==='stopped'||d.did.action==='drop')return;n++;if(d.did.w>c.w+0.01)up++;else if(d.did.w<c.w-0.01)down++});
     /* stopping: when it said "stop", did you keep going? */
-    const st=D.filter(d=>d.app&&d.app.action==='done'),kept=st.filter(d=>d.did.action!=='stopped').length;
+    const st=D.filter(d=>d.app&&d.app.action==='done'),kept=st.filter(d=>d.did.action!=='stopped'&&d.did.action!=='drop').length,drops=st.filter(d=>d.did.action==='drop').length;
     /* extra sets: how often you did more sets than planned */
     const ses=S.sessions.filter(x=>!x.demo&&x.exercises.some(e=>mkey(e.name)===k)).slice(-6),xs=ses.filter(x=>x.exercises.some(e=>mkey(e.name)===k&&e.sets.some(z=>z.x))).length;
     /* how often the AI and the trainee agreed (the trainee's goal) */
     const both=D.filter(d=>d.ai&&d.app),agree=both.filter(d=>decScore(d).agree).length;
-    ex[k]={name:D[0]?D[0].ex:names[k],bias,biasN:errs.length,n,heavier:n>=3&&up/n>=0.4,lighter:n>=3&&down/n>=0.4,pushOn:st.length>=3&&kept/st.length>=0.5,stops:st.length,stopsIgnored:kept,
+    ex[k]={name:D[0]?D[0].ex:names[k],bias,biasN:errs.length,n,heavier:n>=3&&up/n>=0.4,lighter:n>=3&&down/n>=0.4,pushOn:st.length>=3&&kept/st.length>=0.5,dropEnd:st.length>=3&&drops/st.length>=1/3,dropEnds:drops,stops:st.length,stopsIgnored:kept,
       extra:ses.length>=2?Math.round(xs/ses.length*100)/100:0,sessions:ses.length,matchAI:both.length?Math.round(agree/both.length*100):null,pairs:both.length};
   });
   const before=JSON.stringify(S.trainee&&S.trainee.ex||{});S.trainee={v:1,at:Date.now(),ex};
@@ -56,7 +58,8 @@ function learnTrainee(){try{
 /* notes the AI reads before every set, learned from what you actually did (numbers only, never made up) */
 function coachNotes(name){try{
   const k=mkey(name), t=traineeFor(name), D=DEC().filter(d=>d.did&&mkey(d.ex)===k), out=[];
-  if(t&&t.stops>=3&&t.pushOn)out.push(`After a "stop" they kept going ${t.stopsIgnored} of ${t.stops} times: don't stop them early unless reps drop a lot or there is pain.`);
+  if(t&&t.stops>=3&&t.pushOn)out.push(`After a "stop" they kept going ${t.stopsIgnored} of ${t.stops} times.`);
+  if(t&&t.dropEnd)out.push(`They finished with a drop set ${t.dropEnds} of ${t.stops} times. That is not an extra set: "done" is still the right call.`);
   if(t&&t.extra>=0.5)out.push(`They did more sets than planned in ${Math.round(t.extra*t.sessions)} of their last ${t.sessions} workouts on this exercise.`);
   if(t&&t.heavier)out.push('They often chose a heavier weight than suggested: suggestions here have been too light.');
   if(t&&t.lighter)out.push('They often chose a lighter weight than suggested: suggestions here have been too heavy.');

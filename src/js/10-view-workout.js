@@ -48,6 +48,10 @@ function closedAsk(e,i,all){if(!all||e.skipped)return '';const f=ui.feel;
   const a=S.active,m=pumpAsk(a,e.muscle),at=x=>Math.max(0,...x.sets.map(y=>y.doneAt||0));
   /* only right after it: once the next exercise is going, the question is gone */
   return m===e.muscle&&!a.exercises.some(x=>x!==e&&at(x)>at(e))?`<div class="exc-ask"><div class="feelrow" role="group" aria-label="${pumpQ(m)}"><span>${pumpQ(m)}</span>${PUMP_L.map(([v,l])=>`<button class="tap" data-a="pump" data-m="${m}" data-v="${v}">${l}</button>`).join('')}</div></div>`:''}
+/* the built-in coach's words after a set: the app's own mark, plain text */
+const sayNote=y=>`<div class="note ai" role="status"><span class="ai-tag" role="img" aria-label="App">${aiMark(20,'idle',true)}</span><span>${esc(y.text)}</span></div>`;
+/* after the last set the card closes: the words stay under it until you start the next exercise */
+function closedSay(e,all){const a=S.active;if(!all||e.skipped||!a||a.lastDone!==e.id||ui.busy['set:'+e.id]||e.coachDone)return '';const y=replyNow(e);return y&&y.fin?`<div class="exc-ask">${sayNote(y)}</div>`:''}
 function exCard(e,i){
   const all=e.sets.every(x=>x.done), dn=e.sets.filter(x=>x.done), open=isOpen(e)&&!e.skipped;
   const md=mainSets(dn), top=md.length?md.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a):null, nd=dn.length-md.length;
@@ -57,13 +61,14 @@ function exCard(e,i){
   const head=`<div class="exc-row">${mediaThumb(e.name,'ext')}
       <button class="exc-main tap" data-a="openEx" data-id="${e.id}" aria-expanded="${open}"><span class="exc-n">${esc(e.name)}</span><span class="exc-s tn">${all?`<span class="c-lime">${I('check',13)}</span> `:''}${esc(sub)}</span></button>
       ${e.skipped?`<button class="link tap" data-a="skip" data-i="${i}">Undo</button>`:dropLink}</div>`;
-  if(!open) return `<section class="card exc ${all?'done':''} ${e.skipped?'skipped':''}" id="ex-${e.id}">${head}${closedAsk(e,i,all)}</section>`;
+  if(!open) return `<section class="card exc ${all?'done':''} ${e.skipped?'skipped':''}" id="ex-${e.id}">${head}${closedAsk(e,i,all)||closedSay(e,all)}</section>`;
   const lp=lastPerf(e.name,todayISO()), c=curIdx(e), s=e.sets[c];
   const nx=e.sug?e.sets.findIndex((x,k)=>k>e.sug.from&&!x.done&&!x.drop):-1;
   let note='';
   if(ui.busy['set:'+e.id]) note=`<div class="note ai">${aiTag(true)}<span class="muted">Reading that set…</span></div>`;
-  else if(e.sug&&nx>=0&&(e.sug.src==='ai'||Math.abs(e.sug.w-e.sets[nx].w)>0.01||e.sug.reps&&e.sug.r!==e.sets[nx].r)) note=`<div class="note ${e.sug.src==='ai'?'ai':e.sug.dir}">${e.sug.src==='ai'?aiTag():''}<span>${esc(e.sug.src==='ai'&&ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000?ui.coachSay.text:e.sug.why)}</span></div>`;
+  else if(e.sug&&nx>=0&&e.sug.src==='ai') note=`<div class="note ai">${aiTag()}<span>${esc(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000?ui.coachSay.text:e.sug.why)}</span></div>`;
   else if(ui.coachSay&&ui.coachSay.eid===e.id&&Date.now()-ui.coachSay.t<150000) note=`<div class="note ai"><span class="ai-tag" role="img" aria-label="${ui.coachSay.src==='app'?'App':'Coach'}">${aiMark(20,'idle',ui.coachSay.src==='app')}</span><span>${esc(ui.coachSay.text)}</span></div>`;
+  else{const y=replyNow(e);if(y)note=sayNote(y)}
   const calm=!e.sets.some(x=>x.done)&&ui.curSet[e.id]==null&&!(S.active&&S.active.started&&ui.calmOff);
   return `<section class="card exc ex open ${all?'allDone':''}" id="ex-${e.id}">${head}<div class="ex-body"><div class="ex-in">
    ${lp?`<div class="ex-last">Last time ${lp.w>0?`${fmtW(lp.w)} ${U()} × `:''}${(r=>r.length>4?r.slice(0,4).join(', ')+` +${r.length-4} more`:r.join(', '))(lp.sets.map(x=>x.r))}${isTime(e.name)?' s':lp.w>0?'':' reps'}</div>`:''}
