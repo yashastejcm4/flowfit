@@ -50,6 +50,8 @@ function aiMark(z=20,st='idle',solo=false){if(st==='think'&&MO.on())aimStart();
   return `<span class="aim${solo?' solo':''}" data-s="${st}" style="--z:${z}px" aria-hidden="true"><svg viewBox="${AIM_BOX}"><path d="${solo?AIM3.f:AIM3.still}"/></svg>${solo?'':'<canvas></canvas>'}</span>`}
 let aimOn=0;
 function aimStart(){if(!aimOn){aimOn=1;requestAnimationFrame(aimTick)}}
+/* one turn, when you tap a button that has the mark */
+function aimOnce(c){if(c._t||c.parentNode.dataset.s==='think')return;c._t=performance.now()-850;c._e=.85+AIM3.P;aimStart()}
 function aimTick(n){let live=0;
   document.querySelectorAll('.aim canvas').forEach(c=>{const s=c.parentNode,go=s.dataset.s==='think';if(!go&&!c._t)return;if(!c._t){c._t=n;c._e=0}
     let t=(n-c._t)/1000;const A=.85;if(!go&&!c._e)c._e=t<A?A:A+Math.ceil((t-A)/AIM3.P)*AIM3.P;

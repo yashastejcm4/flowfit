@@ -15,27 +15,13 @@ const NAV_MO={
  progress:s=>['.n1','.n2','.n3'].forEach((c,i)=>icGo(icEl(s,c),[{transform:'scaleY(.12)'},{transform:'none'}],480,{delay:i*90,ease:'cubic-bezier(.22,1,.36,1)'}))};
 function navPlay(v){const s=document.querySelector(`.navbar [data-v="${v}"] .nvi`);if(s&&NAV_MO[v]&&MO.on())NAV_MO[v](s)}
 /* ---------- the rest ---------- */
-const IC_MO={
- camera:s=>icGo(icEl(s,'.ic-lens'),[{transform:'none'},{transform:'scale(.25)',offset:.35},{transform:'scale(1.12)',offset:.7},{transform:'none'}],460),
- cup:s=>icGo([s],[{transform:'none'},{transform:'rotate(-14deg) translateY(-2px)'},{transform:'rotate(12deg) translateY(1px)'},{transform:'rotate(-10deg) translateY(-2px)'},{transform:'rotate(7deg)'},{transform:'none'}],620,{ease:'ease-in-out'}),
- upload:s=>icGo(icEl(s,'.ic-arr'),[{transform:'translateY(5px)',opacity:0},{transform:'translateY(-1.5px)',opacity:1,offset:.7},{transform:'none',opacity:1}],520),
- download:s=>icGo(icEl(s,'.ic-arr'),[{transform:'translateY(-5px)',opacity:0},{transform:'translateY(1.5px)',opacity:1,offset:.7},{transform:'none',opacity:1}],520),
- keyboard:s=>icGo(icEl(s,'.ic-keys rect'),[{opacity:0},{opacity:1,offset:.4},{opacity:0}],240,{step:90}),
- calendar:s=>icGo(icEl(s,'.ic-top'),[{transform:'none'},{transform:'scaleY(.15)',offset:.45},{transform:'none'}],480),
- pencil:s=>icGo(icEl(s,'.ic-pen'),[{transform:'none'},{transform:'translate(-1.5px,1px) rotate(-6deg)',offset:.3},{transform:'translate(2.5px,1px) rotate(5deg)',offset:.65},{transform:'none'}],560,{ease:'ease-in-out'}),
- trash:s=>icGo([s],[{transform:'none'},{transform:'rotate(-9deg)'},{transform:'rotate(7deg)'},{transform:'none'}],420,{ease:'ease-in-out'}),
- trophy:s=>icGo([s],[{transform:'scale(.7) rotate(-10deg)',opacity:.3},{transform:'scale(1.06) rotate(3deg)',opacity:1,offset:.6},{transform:'none'}],560),
- clip:s=>icGo([s],[{transform:'none'},{transform:'translateY(-2.5px)',offset:.4},{transform:'none'}],440),
- repeat:s=>icGo([s],[{transform:'rotate(0)'},{transform:'rotate(180deg)'}],520),
- dumbbell:s=>icGo([s],[{transform:'none'},{transform:'translateY(-3px) rotate(-8deg)',offset:.45},{transform:'none'}],520),
- food:s=>icGo([s],[{transform:'none'},{transform:'translateY(-2px)',offset:.4},{transform:'none'}],420),
- phone:s=>icGo([s],[{transform:'none'},{transform:'rotate(-8deg)'},{transform:'rotate(6deg)'},{transform:'none'}],420,{ease:'ease-in-out'}),
- data:s=>icGo(icEl(s,'path'),[{transform:'translateY(-3px)',opacity:.2},{transform:'none',opacity:1}],320,{step:70})};
-const icName=s=>{for(const c of s.classList)if(c.startsWith('ic-')&&IC_MO[c.slice(3)])return c.slice(3);return null};
-function icPlay(s){if(!s||!MO.on())return;const n=icName(s);if(n)IC_MO[n](s)}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-a]');if(!b||b.closest('.navbar'))return;const s=b.querySelector('svg.i.f');if(s&&!s.closest('.xc-pic'))icPlay(s)},{capture:true});
+const icName=s=>{for(const c of s.classList)if(c.startsWith('ic-')&&FI[c.slice(3)])return c.slice(3);return null};
+function icPlay(s){if(!s||!MO.on())return;const n=icName(s);if(n)fiPlay(s,n)}
+/* a tap plays every icon in what you tapped; the AI blades turn over once */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-a]');if(!b||b.closest('.navbar'))return;const L=[...b.querySelectorAll('svg.i.f')].filter(s=>!s.closest('.xc-pic'));if(L.length<5)L.forEach(icPlay);
+  if(MO.on())b.querySelectorAll('.aim canvas').forEach(aimOnce)},{capture:true});
 /* a screen opens: its main icons play one after another */
-const IC_IN={food:'.fd-photo svg.i.f,.fd-quick svg.i.f',workout:'.hello-acts svg.i.f',plan:'.hello-acts svg.i.f',profile:'.s-ic svg.i.f'};
+const IC_IN={food:'.fd-photo svg.i.f,.fd-quick svg.i.f',workout:'.hello svg.i.f',plan:'.page-head svg.i.f,.hello svg.i.f',progress:'.page-head svg.i.f',library:'.srch svg.i.f,.page-head svg.i.f',profile:'.s-ic svg.i.f'};
 function icEnter(v){if(!MO.on()||!IC_IN[v])return;document.querySelectorAll('#main '+IC_IN[v]).forEach((s,i)=>setTimeout(()=>icPlay(s),160+i*70))}
 
 /* ---------- numbers count to their value, only when it is new or has changed ---------- */
