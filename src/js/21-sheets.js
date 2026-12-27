@@ -191,7 +191,6 @@ const SHEETS={
      ${LI('YouTube','Videos are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
      ${LI('Capacitor','Runs the Android app · MIT licence · © Drifty Co.')}
      ${LI('Inter and Sora','Fonts · SIL Open Font License 1.1 · © The Inter Project Authors, © The Sora Project Authors')}
-     ${LI('Lucide','Some of the line icons · ISC licence · © Lucide Icons and Contributors')}
      ${LINK('openLicences','Full licence texts','The complete wording of each licence above')}
     </section>
     </div>`},
