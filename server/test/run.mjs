@@ -12,7 +12,7 @@ const fake = http.createServer((q, r) => { let b = ''; q.on('data', c => b += c)
   r.end(JSON.stringify({ content: j.tools ? [{ type: 'tool_use', name: j.tools[0].name, input: { ok: true } }] : [{ type: 'text', text: '{"name":"Rice","grams":200,"kcal":260,"protein":5,"carbs":57,"fat":1}' }], stop_reason: 'end_turn', usage })) }) });
 await new Promise(r => fake.listen(8797, r));
 rmSync(dir + '.wrangler', { recursive: true, force: true });
-const vars = on => writeFileSync(dir + '.dev.vars', `PEPPER=${'p'.repeat(40)}\nOWNER_CODE=ABCD-EFGH-JKLM\nANTHROPIC_KEY=sk-ant-test\nAI_URL=http://127.0.0.1:8797\n` + (on ? 'MAIL_URL=http://127.0.0.1:8797/mail\nMAIL_SECRET=shh\n' : ''));
+const vars = on => writeFileSync(dir + '.dev.vars', `PEPPER=${'p'.repeat(40)}\nREVIEW_KEY=${'r'.repeat(32)}\nOWNER_CODE=ABCD-EFGH-JKLM\nANTHROPIC_KEY=sk-ant-test\nAI_URL=http://127.0.0.1:8797\n` + (on ? 'MAIL_URL=http://127.0.0.1:8797/mail\nMAIL_SECRET=shh\n' : ''));
 const env = { ...process.env, NO_PROXY: '*', HTTPS_PROXY: '', HTTP_PROXY: '', https_proxy: '', http_proxy: '', WRANGLER_SEND_METRICS: 'false', CI: '1' };
 vars(true);
 let srv; const U = 'http://127.0.0.1:8798';
@@ -69,6 +69,7 @@ aiMode = 'dear'; await aiC('trainer', q, S); aiMode = 'ok'; r = await aiC('train
 /* owner tools */
 r = await call('POST', '/admin/set', { id: sid, reset: 1 }, A); T('owner makes a reset code', /^\d{6}$/.test(r.code)); { const c = r.code; T('forgot keeps the owner’s code', (await call('POST', '/forgot', { email: 'sunny@x.com', dev: D2 })).by === 'owner'); r = { code: c } } r = await call('POST', '/reset', { email: 'sunny@x.com', code: r.code, pw: pw('newpass99'), dev: D2 }); T('reset with it', r.token, r); const S2 = r.token; T('reset signs out other phones', (await call('GET', '/me', null, S)).s === 401);
 r = await call('GET', '/admin/rows?tab=Workouts', null, A); T('data for studying', r.rows.length === 2 && r.rows[0][0] === 'Yash' && r.rows[0][3] === 'changed', r); T('data is private', (await call('GET', '/admin/rows?tab=Workouts', null, S2)).s === 403);
+r = await call('GET', '/review/rows?tab=Workouts&uid=' + sid, null, 'r'.repeat(32)); T('review key: the owner’s rows only', r.ok && r.rows.length && r.rows.every(x => x[0] === 'Yash'), r); T('review key: wrong key', (await call('GET', '/review/rows?tab=Workouts', null, 'x'.repeat(32))).s === 401); T('review key opens nothing else', (await call('GET', '/admin/people', null, 'r'.repeat(32))).s === 401);
 await call('POST', '/admin/set', { id: sid, blocked: true }, A); T('blocked', (await call('GET', '/me', null, S2)).s === 401); r = await call('POST', '/login', { email: 'sunny@x.com', pw: pw('newpass99'), dev: D }); T('blocked can’t sign in', r.code === 'blocked', r); await call('POST', '/admin/set', { id: sid, blocked: false }, A); r = await call('POST', '/login', { email: 'sunny@x.com', pw: pw('newpass99'), dev: D }); T('unblocked', r.token); const S3 = r.token;
 /* spam */
 T('settings are the owner’s', (await call('POST', '/admin/settings', { signups: false }, S3)).s === 403); r = await call('POST', '/admin/settings', { signups: false, cap: 50 }, A); T('owner settings', r.signups === false && r.cap === 50, r); T('odd limit', (await call('POST', '/admin/settings', { cap: 9999 }, A)).s === 400);

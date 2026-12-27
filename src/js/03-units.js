@@ -28,7 +28,7 @@ function learnedStep(name){
   if(a)a.exercises.forEach(e=>{if(incKey(e.name)===base&&onM(e))add(e.sets.filter(x=>x.done))});
   const v=[...ws].sort((x,y)=>x-y), diffs=v.slice(1).map((x,i)=>r1(x-v[i])).filter(d=>d>0);
   let out=null;
-  if(diffs.length){const d=Math.min(...diffs);if(d>=0.5&&d<=20&&diffs.every(x=>Math.abs(x/d-Math.round(x/d))<0.15))out=d}
+  if(diffs.length){const d=Math.min(...diffs);if(d>=toDisp(MACHINE_RX.test(name||'')&&!DB_RX.test(name||'')?2:1)-0.06&&d<=20&&diffs.every(x=>Math.abs(x/d-Math.round(x/d))<0.15))out=d}
   return _ls[k]=out;
 }
 const customStep=name=>hasInc(name)||!!learnedStep(name);
@@ -61,5 +61,7 @@ function latePenalty(){const v=[];const ss=sorted();ss.forEach((s,i)=>s.exercise
   const a=e.sets.filter(x=>!x.d),b=pe.sets.filter(x=>!x.d);if(!a.length||!b.length)return;const wa=Math.max(...a.map(x=>x.w)),wb=Math.max(...b.map(x=>x.w));if(Math.abs(wa-wb)>0.01)return;v.push(Math.max(...b.map(x=>x.r))-Math.max(...a.map(x=>x.r)))}));
   return v.length>=2?clamp(Math.round(v.reduce((a,c)=>a+c,0)/v.length),0,4):1}
 /* reps to reach at this weight before the next step is a sensible jump: land no lower than ~2 under the range */
-function jumpNeed(name,wD,lo,hi){if(!(wD>0))return hi;const st=stepFor(name),land=Math.max(5,lo-2),K=strengthK();return clamp(Math.ceil(K*((wD+st)/wD*(1+land/K)-1)-1e-9),hi,hi+5)}
+function jumpNeed(name,wD,lo,hi){if(!(wD>0))return hi;const nw=realStep(name,wD,1),land=Math.max(1,lo-2),seen=repsSeen(name,nw);
+  if(seen&&seen.days<=14&&seen.r<land)return hi+2; /* you tried it lately and it was too heavy: a little more first */
+  return clamp(land+repsLost((nw-wD)/wD),hi,hi+5)}
 
