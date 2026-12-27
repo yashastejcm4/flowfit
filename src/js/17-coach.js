@@ -284,7 +284,7 @@ function confidence(e,j){const s=e.sets[j],r=s&&s.read||{},L=liftSessions(e.name
   if(L>=3)c+=2;else if(L>=1)c+=1; if(fatigueFor(e.name))c+=1;
   if(r.pain||r.mismatch||(r.drop||0)>=3)c-=3; if(r.away||r.longRest)c-=1; if(s&&s.why)c-=1;
   return c>=3?'high':c>=1?'medium':'low'}
-function trainCtx(){const t=S.profile.train||{},g=t.target;return {experience:t.exp||null,goal:t.goal==='recomp'?'Lean and fit: build muscle and lose belly fat at the same time':t.goal||null,goalDate:g&&g.date||null,daysToGoal:g&&g.date?diffDays(todayISO(),g.date):null,goalLooksLike:g&&g.text||null,usualEffort:t.effort||null,trainsAt:t.where||null,sessionMinutes:t.mins||null,protect:t.protect||null}}
+function trainCtx(){const t=S.profile.train||{},g=t.target;return {experience:t.exp||null,goal:t.goal==='recomp'?'Lean and fit: build muscle and lose belly fat at the same time':t.goal||null,goalDate:g&&g.date||null,daysToGoal:g&&g.date?diffDays(todayISO(),g.date):null,goalLooksLike:g&&g.text||null,goalPaused:!!(S.goal&&S.goal.paused),usualEffort:t.effort||null,trainsAt:t.where||null,sessionMinutes:t.mins||null,protect:t.protect||null}}
 function phaseCtx(){const ph=phaseNow(),p=prog();return {phase:ph.key==='block'?'Muscle-building block':ph.label,week:ph.wk,weeksInBlock:ph.len,repsInReserveThisWeek:ph.rir,guidance:effortText(ph),mode:p.mode,
   priorityMuscles:p.priority,weeklySets:Object.fromEntries(VGROUPS.map(m=>[m,{target:volTarget(m),doneThisWeek:doneThisWeek(m)}])),lastVolumeChanges:p.volLog&&p.volLog.changes||null,
   recovery:recovCtx(),nutrition:nutriCtx()}}

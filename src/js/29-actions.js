@@ -267,6 +267,7 @@ const act={
     grabSetup(); const old=S.profile.train&&S.profile.train.target;
     S.profile.train={exp:u.exp,goal:u.goal,effort:u.effort,where:u.where,mins:+u.mins||null,protect:(u.protect||'').trim().slice(0,120)};
     if(/^\d{4}-\d{2}-\d{2}$/.test(u.goalDate||''))S.profile.train.target={date:u.goalDate,text:(u.goalText||'').trim().slice(0,80),set:old&&old.date===u.goalDate&&old.set?old.set:todayISO()};
+    if(S.goal&&S.goal.k!==u.goal)goalStart(goalMake(u.goal,12));else if(S.goal){if(S.profile.train.target&&S.profile.train.target.date>todayISO())S.goal.end=S.profile.train.target.date;goalSync()}
     if(isNew||p.mode!==(u.mode||'block')){p.mode=u.mode||'block';p.anchor=weekStart(todayISO())}
     p.priority=(u.prio||[]).slice(0,2);
     refreshDraft();closeSheet();render();toast(`Saved · ${phaseLine(phaseNow())}`)},

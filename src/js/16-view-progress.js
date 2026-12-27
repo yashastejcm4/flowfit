@@ -13,30 +13,22 @@ function weekDone(){const d={};VGROUPS.forEach(m=>d[m]=doneThisWeek(m));return d
 function muscleLevel(m,d){const t=volTarget(m)||1,n=d[m]||0;return !n?0:n<t*0.5?1:n<t?2:3}
 function liftChange(n){const L=liftSessions(n);if(L.length<2)return null;const last=L.at(-1),base=L.filter(x=>diffDays(x.date,last.date)>=21).at(-1)||L[0];if(base===last||!base.e)return null;return {pct:Math.round((last.e-base.e)/base.e*100),since:base.date}}
 function pStrength(){
-  let h=muscleCard();
-  const names=strengthNames().filter(n=>liftSessions(n).length);
-  if(!names.length) return h+`<section class="card empty"><h3>No lifts yet</h3><p>Finish a workout and each lift shows here with whether it’s going up.</p></section>`;
-  const cnt={progressing:0,stalled:0,dropping:0,new:0}; names.forEach(n=>cnt[liftStatus(n).key]++);
-  const parts=[cnt.progressing&&`<b class="c-lime">${cnt.progressing} getting stronger</b>`,cnt.stalled&&`${cnt.stalled} stuck`,cnt.dropping&&`<b class="c-danger">${cnt.dropping} slipping</b>`,cnt.new&&`${cnt.new} new`].filter(Boolean);
-  h+=`<div class="sec"><h2>Your lifts</h2></div><p class="lead">${parts.join(' · ')}</p>${tiredNote(phaseNow())}
-   <section class="grp lifts">${(ui.allLifts?names:names.slice(0,5)).map(n=>{const st=liftStatus(n),l=st.L.at(-1),c=liftChange(n);
+  const all=strengthNames().filter(n=>liftSessions(n).length), foc=ui.bmFoc, names=foc?all.filter(n=>liftSessions(n).at(-1).muscle===foc):all;
+  /* one plain line first: only lifts with three workouts or more count */
+  const mv=liftMoves(addDays(todayISO(),-28)), tot=mv.up.length+mv.flat.length+mv.down.length;
+  const say=!tot?['Your strength trend','Shows here after 3 workouts of the same lift']:mv.up.length>tot/2?['You’re getting stronger',`${mv.up.length} of ${tot} lifts are going up`]:mv.down.length>mv.up.length?['Your lifts dipped a little',`${mv.down.length} of ${tot} lifts are down. Rest and food help most`]:['You’re holding steady',mv.up.length?`${mv.up.length} of ${tot} lifts are going up`:'No new bests lately. One more rep is enough'];
+  let h=`<div class="sline"><h2>${say[0]}</h2><p>${say[1]}</p></div>`+muscleCard();
+  if(!all.length) return h+`<section class="card empty"><h3>No lifts yet</h3><p>Finish a workout and each lift shows here with whether it’s going up.</p></section>`;
+  h+=`<div class="sec"><h2>${foc?`${foc} lifts`:'Your lifts'}</h2>${foc?'<button class="link tap" data-a="bmAll">Show all</button>':''}</div>${tiredNote(phaseNow())}${names.length?'':`<p class="sm muted" style="margin:0">Nothing logged for ${foc.toLowerCase()} yet.</p>`}
+   ${names.length?`<section class="grp lifts">${(ui.allLifts?names:names.slice(0,5)).map(n=>{const st=liftStatus(n),l=st.L.at(-1),c=liftChange(n);
     const more=st.key==='stalled'?' · no new best in 3 workouts':c?` · <em class="${c.pct>0?'up':c.pct<0&&st.key==='dropping'?'down':''}">${c.pct>0?'+':''}${c.pct}%</em> in ${Math.max(1,Math.round(diffDays(c.since,todayISO())/7))} wk`:'';
-    return `<div class="li lift">${mediaThumb(n,'sm')}<button class="lgo tap" data-a="openLift" data-n="${esc(n)}"><div class="lt"><b>${esc(n)}</b><span class="tn">${setTxt(n,l.w,l.r)}</span></div>${spark(st.L.slice(-8).map(x=>x.e))}<span class="lst ${st.key}">${LPC(more,st.key)}</span></button></div>`}).join('')}</section>${names.length>5?`<button class="btn btn-ghost btn-block tap" data-a="allLifts">${ui.allLifts?'Show less':`Show all ${names.length}`}</button>`:''}`;
-  const prs=prList().filter(p=>diffDays(p.date,todayISO())<=30).reverse().slice(0,6);
+    return `<div class="li lift">${mediaThumb(n,'sm')}<button class="lgo tap" data-a="openLift" data-n="${esc(n)}"><div class="lt"><b>${esc(n)}</b><span class="tn">${setTxt(n,l.w,l.r)}</span></div>${spark(st.L.slice(-8).map(x=>x.e))}<span class="lst ${st.key}">${LPC(more,st.key)}</span></button></div>`}).join('')}</section>`:''}${names.length>5?`<button class="btn btn-ghost btn-block tap" data-a="allLifts">${ui.allLifts?'Show less':`Show all ${names.length}`}</button>`:''}`;
+  const mine=new Set(names),prs=prList().filter(p=>(!foc||mine.has(p.name))&&diffDays(p.date,todayISO())<=30).reverse().slice(0,6);
   if(prs.length) h+=`<div class="sec"><h2>New bests</h2><span class="sm muted">last 30 days</span></div><div class="pr-strip">${prs.map(p=>`<button class="pr tap" data-a="openLift" data-n="${esc(p.name)}"><span class="c-lime">${I('trophy',16)}</span><b class="tn">${fmtW(p.w)} ${U()}</b><span>${esc(p.name)}</span><span class="faint">${fmtD(p.date)}</span></button>`).join('')}</div>`;
   return h;
 }
-/* ---- Coach: goal on one line, report in three lines; the rest in a sheet ---- */
-function goalLine(){
-  const g=(S.profile.train||{}).target; if(!g||!g.date) return '';
-  const t=todayISO(), left=diffDays(t,g.date); if(left<-14) return '';
-  const from=g.set&&g.set<g.date?g.set:t, span=Math.max(1,diffDays(from,g.date)), plan=Math.max(1,Math.round(span/7*S.profile.freq));
-  const done=S.sessions.filter(s=>s.date>=from&&s.date<=g.date).length, due=Math.round(plan*clamp(diffDays(from,t)/span,0,1)), on=done>=due;
-  return `<section class="card goal"><div class="card-top"><h3>${esc(g.text||'Your goal')}</h3><span class="sm muted tn">${left>1?`${left} days left`:left===1?'1 day left':left===0?'Today':fmtD(g.date)}</span></div>
-   <div class="row spread"><span class="tn"><b>${done}</b> <span class="muted">of ${plan} workouts</span></span><span class="sm ${on?'c-lime':'muted'}">${left<0?'Goal date passed':on?'On track':(()=>{const need=(plan-done)/Math.max(1,left/7),can=done+Math.round(S.profile.freq*left/7);return need<=S.profile.freq+.2?`${Math.ceil(need)} a week to make it`:`About ${Math.min(plan,can)} is still possible`})()}</span></div>
-   <span class="wk-bar" style="display:block"><i style="width:${Math.min(100,Math.round(done/plan*100))}%"></i></span></section>`;
-}
-function pOverview(){return goalLine()+(coachReady()?reportCard():'')+weightCard()+nutriCard()+(coachReady()||!noAI()?'':`<button class="card coach-card tap" data-a="openTier">${aiMark(26)}<span class="grow"><b>Flowfit Plus</b><span>${tierNow()==='plus'?'You picked Plus. AI isn’t on yet.':'AI food photos and an AI coach, ₹99 a month.'}</span></span>${I('chevR',16)}</button>`)}
+/* ---- Goal: the goal and where it stands, then weight, protein and the coach's report ---- */
+function pOverview(){return goalCard()+weightCard()+nutriCard()+(coachReady()?reportCard():'')+(coachReady()||!noAI()?'':`<button class="card coach-card tap" data-a="openTier">${aiMark(26)}<span class="grow"><b>Flowfit Plus</b><span>${tierNow()==='plus'?'You picked Plus. AI isn’t on yet.':'AI food photos and an AI coach, ₹99 a month.'}</span></span>${I('chevR',16)}</button>`)}
 /* body weight over the last 12 weeks */
 function weightCard(){const from=addDays(todayISO(),-84),L=[...S.profile.weights].filter(w=>w.date>=from).sort((a,b)=>a.date<b.date?-1:1);if(!L.length)return '';
   const last=L.at(-1),d=toDisp(last.kg)-toDisp(L[0].kg),ch=Math.abs(d)<.05?'No change':`${d>0?'Up':'Down'} ${fmtW(Math.abs(last.kg-L[0].kg))} ${U()}`;
@@ -71,18 +63,19 @@ function reportFull(){
    ${r.focus.length?`<div class="rep-sec"><span class="lbl">Pick your focus</span><div class="focus">${r.focus.map((x,i)=>`<button class="tap ${f&&f.label===x.label?'on':''}" data-a="setFocus" data-i="${i}"><b>${esc(x.label)}</b><span>${esc(x.why)}</span></button>`).join('')}</div></div>`:''}
    <div class="row spread"><span class="sm muted">After ${reportWhen(l)}</span>${(r.refreshes||0)<2?`<button class="link tap" data-a="runReport" ${offBtn()}>Rewrite</button>`:''}</div>`;
 }
-/* ---- History: showing up, then every workout ---- */
+/* ---- History: one month at a time ---- */
 function pHistory(){
-  const t=todayISO(), ws=weekStart(t), goal=S.profile.freq, wk=weekSessions(ws);
-  const vol=wk.reduce((a,s)=>a+sessVol(s),0), prs30=prList().filter(p=>diffDays(p.date,t)<=30).length;
-  let h=`<div class="stats3"><div class="stat"><div class="k">This week</div><div class="v tn">${wk.length}<small>/${goal}</small></div></div><div class="stat"><div class="k">This month</div><div class="v tn">${(n=>`${n}<small> workout${n===1?'':'s'}`)(S.sessions.filter(x=>x.date.slice(0,7)===todayISO().slice(0,7)).length)}</small></div></div><div class="stat"><div class="k">New bests</div><div class="v tn">${prs30}<small> in 30 days</small></div></div></div>`;
-  const first=S.sessions.length?weekStart(sorted()[0].date):ws,weeks=[...Array(8)].map((_,k)=>addDays(ws,-7*k)).filter(w=>w>=first); let hit=0,past=0;
-  const rows=weeks.map(w=>{const n=weekSessions(w).length; if(n>=goal)hit++;if(w<ws||n>=goal)past++;
-    return `<div class="cw"><span>${fmtD(w)}</span>${[0,1,2,3,4,5,6].map(i=>{const d=addDays(w,i);return `<i class="${S.sessions.some(s=>s.date===d)?'on':''} ${d>t?'fut':''}"></i>`}).join('')}<span class="r ${n>=goal?'c-lime':''}">${n}/${goal}</span></div>`}).join('');
-  h+=`<section class="card"><div class="card-top"><h3>Your weeks</h3><span class="sm muted">${past?`${hit} of ${past} week${past===1?'':'s'} done`:'Your first week'}</span></div><div class="cw head"><span></span>${['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('')}<span></span></div><div class="consist">${rows}</div></section>`;
-  const ss=sorted().slice().reverse(), groups=[];
-  ss.forEach(s=>{const w=weekStart(s.date);let g=groups.at(-1);if(!g||g.w!==w){g={w,list:[]};groups.push(g)}g.list.push(s)});
-  h+=groups.length?groups.map(g=>`<div class="sec"><h2>Week of ${fmtD(g.w)}</h2><span class="sm muted tn">${g.list.length} workout${g.list.length>1?'s':''}</span></div><section class="grp">${g.list.map(s=>LINK2('openDay',s.date,esc(s.dayName),`${WD[parseISO(s.date).getDay()].slice(0,1)+WD[parseISO(s.date).getDay()].slice(1,3).toLowerCase()} ${fmtD(s.date)} · ${sessSets(s)} set${sessSets(s)===1?'':'s'} · ${sessMins(s)} min`)).join('')}</section>`).join(''):`<section class="card empty"><h3>No workouts yet</h3><p>Saved workouts show up here, grouped by week.</p></section>`;
+  const t=todayISO(), f=S.profile.freq, m=ui.hMonth||t.slice(0,7), [y,mo]=m.split('-').map(Number), now=m===t.slice(0,7), ss=sorted().filter(s=>s.date.startsWith(m)).reverse(), min=ss.reduce((a,s)=>a+sessMins(s),0),
+    prs=prList().filter(p=>p.date.startsWith(m)).length, has=new Set(ss.map(s=>s.date)), first=new Date(y,mo-1,1), pad=(first.getDay()+6)%7, n=new Date(y,mo,0).getDate(), hm=Math.round(min/6)/10;
+  let cells='<i></i>'.repeat(pad);for(let d=1;d<=n;d++){const s=`${m}-${String(d).padStart(2,'0')}`;cells+=has.has(s)?`<button class="tap on${s===t?' now':''}" data-a="openDay" data-d="${s}" aria-label="${fmtD(s)}, workout done">${d}</button>`:`<span class="${s===t?'now':''}${s>t?' fut':''}">${d}</span>`}
+  let h=`<section class="card hcal"><div class="hc-h"><button class="icon-round tap" data-a="histMonth" data-d="-1" aria-label="Month before">${I('chevL',18)}</button><h3>${MONTHS[mo-1]} ${y}</h3><button class="icon-round tap" data-a="histMonth" data-d="1" aria-label="Month after" ${now?'disabled':''}>${I('chevR',18)}</button></div>
+   <div class="hc-g">${['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('')}${cells}</div>
+   <div class="stats3"><div class="stat"><div class="k">Workouts</div><div class="v tn">${ss.length}</div></div><div class="stat"><div class="k">Time</div><div class="v tn">${min<60?min:hm}<small> ${min<60?'min':'h'}</small></div></div><div class="stat"><div class="k">New bests</div><div class="v tn">${prs}</div></div></div></section>`;
+  if(!S.sessions.length)h+=`<section class="card empty"><h3>No workouts yet</h3><p>Saved workouts show up here.</p></section>`;
+  else{const L=ui.hAll?ss:ss.slice(0,5),wk=weekSessions(weekStart(t)).length;
+    h+=`<div class="sec"><h2>Workouts</h2><span class="sm muted tn">${now?`${wk} of ${f} this week`:''}</span></div>${L.length?`<section class="grp">${L.map(s=>LINK2('openDay',s.date,esc(s.dayName),`${WD[parseISO(s.date).getDay()].slice(0,1)+WD[parseISO(s.date).getDay()].slice(1,3).toLowerCase()} ${fmtD(s.date)} · ${sessSets(s)} set${sessSets(s)===1?'':'s'} · ${sessMins(s)} min`)).join('')}</section>`:'<p class="sm muted" style="margin:0">No workouts this month.</p>'}${ss.length>5?`<button class="btn btn-ghost btn-block tap" data-a="histAll">${ui.hAll?'Show less':`See all ${ss.length}`}</button>`:''}`}
+  const G=(S.goals||[]).map((g,i)=>[g,i]).reverse().slice(0,6);
+  if(G.length)h+=`<div class="sec"><h2>Past goals</h2></div><section class="grp">${G.map(([g,i])=>LINK2('goalPast',i,GOALS[g.k][0],`${{done:'Reached',changed:'Changed',stopped:'Ended'}[g.how]} · ${fmtD(g.set)} to ${fmtD(g.over)}`)).join('')}</section>`;
   return h;
 }
 const LINK3=(a,d,ic,title,sub)=>`<button class="li tap" data-a="${a}" data-d="${d}"><span class="s-ic">${I(ic,20)}</span><div class="lt"><b>${title}</b><span>${sub}</span></div><span class="lv">${I('chevR',16)}</span></button>`;

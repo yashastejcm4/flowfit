@@ -212,8 +212,8 @@ function nutriCtx(){if(!nutriOn())return null;const n=nutri();if(!n)return null;
 function nutriCard(){if(!nutriOn())return '';const n=nutri();if(!n)return '';const goal=protGoal()||n.p,had=protToday(),hit=had>=goal;
   return `<section class="card"><div class="card-top"><h3>Protein today</h3><span class="sm muted">${n.cut?'Losing fat':n.rc?'Lean and fit':'Building muscle'}</span></div>
    <div class="big"><span class="v">${fnum(had)}</span><span class="u">of ${fnum(goal)} g</span></div><span class="wk-bar" style="display:block"><i style="width:${Math.min(100,Math.round(had/goal*100))}%"></i></span><div class="sm muted">${hit?'Goal reached. ':''}${n.pLo}–${n.pHi} g a day is right for your weight</div>
-   <p class="coach-sum" style="font-size:14px">${esc(n.msg)}</p>
-   ${n.cut||n.rc?'':`<div class="faint" style="font-size:13px;margin-top:-4px">A good pace is about ${fmtW(n.gLo)}–${fmtW(n.gHi)} ${U()} a week.</div>`}
+   ${S.goal?'':`<p class="coach-sum" style="font-size:14px">${esc(n.msg)}</p>`}
+   ${S.goal||n.cut||n.rc?'':`<div class="faint" style="font-size:13px;margin-top:-4px">A good pace is about ${fmtW(n.gLo)}–${fmtW(n.gHi)} ${U()} a week.</div>`}
    <button class="btn btn-ghost btn-block tap" data-a="nav" data-v="food">${I('food',18)} Log food</button></section>`}
 /* ---- weekly sets, check-ins, pump ---- */
 
