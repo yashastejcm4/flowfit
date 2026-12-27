@@ -7,8 +7,8 @@ const DSW=(()=>{
   const live=()=>!!(S.active&&S.active.started);
   const as=(k,v,f)=>{const o=ui[k];ui[k]=v;try{return f()}finally{ui[k]=o}};
   const node=h=>{const t=document.createElement('div');t.innerHTML=h;t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return t};
-  /* the page that is dn weeks away: the same weekday, or today when that week holds it */
-  const weekTo=(d,dn)=>{const x=addDays(d,dn*7),t=todayISO();return weekStart(x)===weekStart(t)?t:x};
+  /* the week before opens on its Sunday and the week after on its Monday, as if the days were one long strip; today when that week holds it */
+  const weekTo=(d,dn)=>{const x=addDays(weekStart(d),dn<0?-1:7),t=todayISO();return weekStart(x)===weekStart(t)?t:x};
   function workoutTo(d,dn){const t=todayISO(),has=x=>x===t||S.sessions.some(s=>s.date===x)||x>t&&(p=>p&&!p.rest)(projectDay(x));
     for(let k=1,x=d;k<=(dn<0?400:21);k++){x=addDays(x,dn);if(has(x))return x}return null}
   const KIND={

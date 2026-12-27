@@ -29,6 +29,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.num;if(!k)return;let v=t.value.replace(',','.').replace(k==='int'?/[^0-9]/g:/[^0-9.]/g,'');if(k==='dec'){const i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'')}if(v!==t.value)t.value=v});
 document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches('input[data-num],.stp input'))return;document.body.classList.add('kb');setTimeout(()=>{try{t.select()}catch(_){}try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},60);setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},420)});
 document.addEventListener('focusout',e=>{if(e.target.matches('input[data-num],.stp input'))setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input[data-num],.stp input'))document.body.classList.remove('kb')},80)});
+/* the header of a sheet gets its soft edge only while something is scrolled under it */
+document.addEventListener('scroll',e=>{const s=e.target;if(s.classList&&s.classList.contains('sheet'))s.classList.toggle('sc',s.scrollTop>6)},{capture:true,passive:true});
 /* ---- touch gestures ---- */
 let G=null;
 const pt=e=>e.touches?e.touches[0]||e.changedTouches[0]:e;

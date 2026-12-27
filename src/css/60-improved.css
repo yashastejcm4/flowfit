@@ -102,3 +102,10 @@ html:root:root:not(.lt){--bg:#0a0a0b;--muted:#a8a8a3;--faint:#8c8c87;--g-sky:non
 :is(html,#z#z#z#z) #main .exc :is(.why-pop,.why-pop span,.why-pop .link,.note,.note span,.stp-l,.feelrow span){font-size:13px!important;line-height:18px!important}
 :is(html,#z#z#z#z) #main .exc .why-pop{gap:6px!important}
 :is(html,#z#z#z#z) #main .exc .set .n{font-size:13px!important}:is(html,#z#z#z#z) #main .exc .set .wv{font-size:15px!important}:is(html,#z#z#z#z) #main .exc .curl>b{font-size:15px!important}
+/* a sheet's header stays above whatever scrolls under it; a soft edge shows while something does (class sc, 32-events.js) */
+:is(html,#z#z#z#z) #sheetRoot .sheet-head{z-index:20!important}#sheetRoot .sheet-body{position:relative;z-index:0;isolation:isolate}
+.sheet-head::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:18px;pointer-events:none;opacity:0;transition:opacity .18s ease;background:linear-gradient(var(--sheet-edge),transparent)}.sheet.sc .sheet-head::after{opacity:1}
+:root{--sheet-edge:#141415}html.lt{--sheet-edge:#f5f7f1}
+/* food rows: a long name takes a second line and never reaches the protein number */
+:is(html,#z#z#z#z) .fdc-bd{grid-template-columns:minmax(0,1fr)!important}.fdc-r1{min-width:0}
+:is(html,#z#z#z#z) .fdc-r1 b{min-width:0!important;white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-height:20px!important;overflow-wrap:anywhere!important}
