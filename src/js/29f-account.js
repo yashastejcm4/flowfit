@@ -124,7 +124,7 @@ Object.assign(SHEETS,{
 const accErr=m=>{ui.accErr=m;ui.accBusy='';renderSheet()};
 Object.assign(act,{
   openAccount(){ui.outAsk=0;ui.outSure=false;ui.accErr='';ui.accBusy='';openSheet('account');accFresh(true)},
-  openPrivacy(){openSheet('privacy')},openNewer(){openSheet('newer')},openPw(){ui.accErr='';openSheet('pw')},openDel(){ui.accErr='';openSheet('del')},
+  openNewer(){openSheet('newer')},openPw(){ui.accErr='';openSheet('pw')},openDel(){ui.accErr='';openSheet('del')},
   openPeople(){ui.resetCode='';openSheet('people');peopleLoad()},openPerson(d){ui.personId=d.id;ui.resetCode='';ui.peSure=false;openSheet('person')},
   accIn(){closeSheet();setTimeout(()=>{askSignIn();render()},260)},
   accOut(){buzz(8);if(!ui.outSure&&!ui.outAsk){ui.outAsk=1;if(ui.sheet)renderSheet();return}ui.outAsk=0;accLeave()},accStay(){ui.outAsk=0;ui.outSure=0;renderSheet()},accData(){rowsAll()},
