@@ -77,7 +77,7 @@ function obScreen(){
     const T={new:['Create your account','Next'],in:['Welcome back','Sign in'],forgot:['Forgot your password?','Send me a code']}[md];
     return obTop()+`<div class="ob-body ob-low"><h1 class="ob-h">${T[0]}</h1>${md==='forgot'?'<p class="ob-sub">We’ll email you a code to set a new password.</p>':''}
       ${md==='new'?fld('obName','autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30"',o.name,'Your name'):''}${mail}${md==='forgot'?'':pw}${err}
-      ${md==='new'?'<p class="ob-say">You need this to sign in. <button class="ob-lk tap" data-a="openPrivacy">Privacy</button></p>':md==='in'?'<p class="ob-say"><button class="ob-lk tap" data-a="obMode" data-v="forgot">Forgot password?</button></p>':''}</div>
+      ${md==='new'?'<p class="ob-say">You need this to sign in. <button class="ob-lk tap" data-a="openPrivacy">Privacy Policy</button></p>':md==='in'?'<p class="ob-say"><button class="ob-lk tap" data-a="obMode" data-v="forgot">Forgot password?</button></p>':''}</div>
       <div class="ob-foot"><button class="btn btn-primary btn-block ob-next tap" data-a="obNext" id="obNextBtn" ${obWho()&&!busy?'':'disabled'}>${busy?'One moment…':T[1]}</button>
       <div class="ob-alt">${md==='new'?`<button class="tap" data-a="obMode" data-v="in">I already have an account</button>`:md==='in'?`<button class="tap" data-a="obMode" data-v="new">Create an account</button>`:`<button class="tap" data-a="obMode" data-v="in">Back to sign in</button>`}${DEV&&!TRIAL?`<button class="tap" data-a="obLocal">${o.only?'Not now':'Skip'}</button>`:''}</div></div>`}
   if(st==='code'){const rs=o.code==='reset',busy=!!ui.obBusy;
