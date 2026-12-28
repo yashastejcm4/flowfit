@@ -26,8 +26,9 @@ if(min){
 const pub=process.argv.includes('--public'),api=String(process.env.FLOWFIT_API??JSON.parse(read('src/config.json')).api??'').trim().replace(/\/+$/,'');
 if(api&&!/^https:\/\/[\w.-]+$/.test(api)&&!/^http:\/\/127\.0\.0\.1:\d+$/.test(api)){console.error('The address in src/config.json should look like https://flowfit.name.workers.dev');process.exit(1)}
 if(process.argv.includes('--release')&&!api){console.error('src/config.json has no server address yet');process.exit(1)}
-/* the medal films that exist in www, so a medal without one shows its picture */
-const films=existsSync(join(root,'www/img/medals/v'))?readdirSync(join(root,'www/img/medals/v')).filter(f=>f.endsWith('.mp4')).map(f=>f.slice(0,-4)).sort():[];
+/* the medal films in this build, and the second each one stops at in the app (after that comes the ending for sharing) */
+const vd=join(root,'www/img/medals/v'),ends=existsSync(join(vd,'stops.json'))?JSON.parse(readFileSync(join(vd,'stops.json'),'utf8')):{},films={};
+if(existsSync(vd))for(const f of readdirSync(vd).sort())if(f.endsWith('.mp4'))films[f.slice(0,-4)]=ends[f.slice(0,-4)]||99;
 js=`const MEDAL_FILMS=${JSON.stringify(films)};\nconst DEV=${!pub},API_URL=${JSON.stringify(api)};\n`+js;
 /* the first frame of the opening animation is written into the page, so it shows before any code runs */
 const mark=vm.runInNewContext(read('src/js/01e-logo.js')+';launchMark()',{}).replace(/\s*\n\s*/g,'').replaceAll('lf1','lf0');

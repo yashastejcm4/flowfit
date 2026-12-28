@@ -88,6 +88,7 @@ function profSettings(sec){
   <div class="sec"><h2>Data</h2></div>
   <section class="grp">
    ${devOn()?LI('Slow-motion logo','Plays the opening animation 3× slower',SWITCH('splashSlowToggle',!!S.settings.splashSlow,'Slow-motion logo')):''}
+   ${DEV?LI('All medals unlocked','Only in Flowfit Dev, to test them',SWITCH('allMedals',mdFree(),'All medals unlocked')):''}
    ${DEV?`<div class="dev-tap" data-a="devTap">${updLine()}</div>`:updLine()}${devOn()?'<p class="hint sm muted">Developer options are on. Tap App version 7 times to turn them off.</p>':''}
    ${LINK('openDataSet','Backup and restore','Save a copy, or bring one back')}
   </section>`;
