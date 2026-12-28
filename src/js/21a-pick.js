@@ -1,7 +1,7 @@
 /* ---------- picking an exercise: one list with pictures and search, used to add, to swap and to fix a saved workout ---------- */
 const pickRow=(n,o)=>{const L=liftSessions(n),l=L.at(-1),sub=[o.has?'Already in this workout':'',l&&!o.has?`Last ${setTxt(n,l.w,l.r)}`:'',o.sub||''].filter(Boolean).slice(0,2).join(' · ')||pickSub(n);
   return `<div class="pk-row${o.on?' on':''}">${pickPic(n)}<button class="pk-m tap" data-a="${o.a}" data-n="${esc(n)}" aria-pressed="${!!o.on}" ${o.has?'disabled':''}><b>${esc(n)}</b><span>${esc(sub)}</span></button><i class="pk-c" aria-hidden="true">${o.on?I('check',16):o.has?'':I('plus',16)}</i></div>`};
-const pickRec=n=>{if(!LIB)return null;const k=mkey(n);if(!pickRec.m||pickRec.l!==LIB.list){pickRec.l=LIB.list;pickRec.m=new Map();LIB.list.forEach(r=>{const q=mkey(r.name);if(!pickRec.m.has(q)||!pickRec.m.get(q).imgs.length)pickRec.m.set(q,r)})}return pickRec.m.get(k)||null};
+const pickRec=n=>{if(!LIB)return null;const k=mkey(n);if(!pickRec.m||pickRec.l!==LIB.list){pickRec.l=LIB.list;pickRec.m=new Map();LIB.list.forEach(r=>{const q=mkey(r.name);const o=pickRec.m.get(q);if(!o||!o.imgs.length||r.vid&&!o.vid)pickRec.m.set(q,r)})}return pickRec.m.get(k)||null};
 function pickPic(n){const m=mediaFor(n),r=pickRec(n),p=m&&m.x.imgs[0]||r&&r.imgs[0],g=gPic(groupOf(n,pickMus(n)));return `<span class="pk-p">${p?`<img class="xm" src="${esc(p)}" alt="" loading="lazy">`:g?`<img src="${g}" alt="" loading="lazy">`:I('dumbbell',20)}</span>`}
 const pickMus=n=>{const r=pickRec(n),p=planEx(n);if(p)return p.muscle;if(r&&MUSCLES.includes(r.mus)&&r.mus!=='Other')return r.mus;return guessMus(n)||'Other'};
 const pickSub=n=>{const r=pickRec(n);return [pickMus(n),r&&r.eq].filter(Boolean).join(' · ')};

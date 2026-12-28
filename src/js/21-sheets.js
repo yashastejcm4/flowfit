@@ -185,8 +185,9 @@ const SHEETS={
   media(){return mediaSheet()},
   credits(){const R=LIB?LIB.list.filter(r=>r.src==='r').length:0;return sheetHead('App','Credits')+`<div class="sheet-body">
     <section class="grp">
-     ${LI('RepDB','Main library: ~700 exercises with start and end pictures, steps and tips · Exercise data by RepDB (repdb.co) · '+(R?`${R} saved on this phone`:'downloads the first time you’re online'))}
-     ${LI('free-exercise-db','873 exercises with start and end photos · public domain (Unlicense) · built into the app')}
+     ${LI('Exercise animations','Made by Flowfit in 3D. The body is adapted from human-muscle-rig 1.2.0 by Robin Neubauer, which is adapted from BodyParts3D, © The Database Center for Life Science · CC BY 4.0 · posed, relit and coloured by Flowfit')}
+     ${LI('RepDB','Steps and tips for most exercises, and pictures for the ones we haven’t animated · Exercise data by RepDB (repdb.co) · '+(R?`${R} saved on this phone`:'downloads the first time you’re online'))}
+     ${LI('free-exercise-db','Steps, and photos for exercises we haven’t animated · public domain (Unlicense) · built into the app')}
      ${LI('YouTube','Videos are YouTube Shorts from YouTube’s own search, played muted in YouTube’s player. Spelling help uses YouTube’s search suggestions.')}
      ${LI('Capacitor','Runs the Android app · MIT licence · © Drifty Co.')}
      ${LI('Inter and Sora','Fonts · SIL Open Font License 1.1 · © The Inter Project Authors, © The Sora Project Authors')}

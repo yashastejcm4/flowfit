@@ -208,7 +208,7 @@ function seek(t){
 }
 return {seek,T,LEN:42.6}}
 /* ---- the app side: when it shows, how it fits the screen, and what its buttons do ---- */
-const TOUR_K='flowfit.tour',TOUR_TX=['chest-press-machine','incline-db-press','machine-shoulder-press','lateral-raise','tricep-pushdown'],TOUR_BG='#e8e9ea',TOUR_END='#0b0c0a';
+const TOUR_K='flowfit.tour',TOUR_TX=['machine-chest-press','incline-dumbbell-press','machine-shoulder-press','dumbbell-lateral-raise','tricep-pushdown'],TOUR_BG='#e8e9ea',TOUR_END='#0b0c0a';
 const tourSeen=()=>{try{return localStorage.getItem(TOUR_K)==='1'}catch(e){return true}};
 /* free people (and anyone new) choose at the end; people who are signed out or already have Plus just carry on */
 const tourAsks=()=>S.ob?!S.ob.only&&S.ob.step!=='code'&&!accOn():!aiOn()&&tierNow()!=='plus';
@@ -226,9 +226,9 @@ function tourOpen(wait){if(TOUR)return;
   $q('#c3 ul').innerHTML=li(['Tap Start on Home','Tick each set, say how it felt','Rest until the timer ends','Log your food',aiOn()?'Tap the star to ask your coach':'Check your progress']);
   $q('#en h2').textContent=asks?'Choose how to start':'You’re ready';$q('#en p').textContent=asks?'You can change this later in Settings.':'This tutorial is always in Settings.';
   root.querySelectorAll(asks?'.one':'.two').forEach(e=>e.classList.add('off'));if(!asks)$q('#rp').style.top='1250px';
-  /* exercise pictures come from RepDB like everywhere else in the app; without internet a dumbbell stands in */
-  const F=tourFilm(root,{AR,AI,EX:TOUR_TX.map(x=>MEDIA_SRC.repdb[0]+`images/flat/${x}-start.webp`),IMG:'img/tour/',G});
-  root.querySelectorAll('img[data-x]').forEach(i=>i.onerror=()=>{if(!i.dataset.b){i.dataset.b=1;i.src=i.src.replace(MEDIA_SRC.repdb[0],MEDIA_SRC.repdb[1]);return}i.onerror=null;i.parentNode.innerHTML=`<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="#33515f" stroke-width="1.8" stroke-linecap="round" style="padding:24%"><path d="M3 9.500v5M6.500 6.500v11M17.500 6.500v11M21 9.500v5M6.500 12h11"/></svg>`});
+  /* our own exercise renders, like everywhere else in the app; if one is missing a dumbbell stands in */
+  const F=tourFilm(root,{AR,AI,EX:TOUR_TX.map(x=>REN+x+'.webp'),IMG:'img/tour/',G});
+  root.querySelectorAll('img[data-x]').forEach(i=>i.onerror=()=>{i.onerror=null;i.parentNode.innerHTML=`<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="#33515f" stroke-width="1.8" stroke-linecap="round" style="padding:24%"><path d="M3 9.500v5M6.500 6.500v11M17.500 6.500v11M21 9.500v5M6.500 12h11"/></svg>`});
   const fit=()=>{const w=h.clientWidth||innerWidth,H=h.clientHeight||innerHeight,k=Math.min(w/1080,H/1920),x=(w-1080*k)/2,y=(H-1920*k)/2;st.style.transform=`translate(${x}px,${y}px) scale(${k})`;
     const far=(cx,cy)=>Math.max(...[[0,0],[w,0],[0,H],[w,H]].map(([a,b])=>Math.hypot((a-x)/k-cx,(b-y)/k-cy)))+30;G.lime=far(850,1236)/100;G.end=far(540,1114)};
   document.body.appendChild(h);fit();addEventListener('resize',fit);

@@ -9,9 +9,20 @@ const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.
 function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return [f(5),f(3),f(1)].map(x=>x*255)}
 function rgb2hsv([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;
   if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,M?d/M:0,M]}
+/* our exercise renders are lit in lime. A colour matrix turns exactly that lime into the accent and leaves every grey as it is,
+   so one filter does the pictures and the videos (.xm from img/ex and .xv, see 61-renders.css) */
+function exTint(c){let el=document.getElementById('exTint');document.documentElement.classList.toggle('extint',c!==ACC_DEF);if(c===ACC_DEF){if(el)el.remove();return}
+  const L=[.895,1,.29],a=hexRgb(c),k=Math.max(...a)||1,A=a.map(v=>v/k),W=[1,1,1],X=[L[1]-L[2],L[2]-L[0],L[0]-L[1]];
+  /* columns: grey stays, lime becomes the accent, the third direction stays */
+  const inv=(p,q,r)=>{const d=p[0]*(q[1]*r[2]-r[1]*q[2])-q[0]*(p[1]*r[2]-r[1]*p[2])+r[0]*(p[1]*q[2]-q[1]*p[2]);
+    return [[q[1]*r[2]-r[1]*q[2],r[0]*q[2]-q[0]*r[2],q[0]*r[1]-r[0]*q[1]],[r[1]*p[2]-p[1]*r[2],p[0]*r[2]-r[0]*p[2],r[0]*p[1]-p[0]*r[1]],[p[1]*q[2]-q[1]*p[2],q[0]*p[2]-p[0]*q[2],p[0]*q[1]-q[0]*p[1]]].map(v=>v.map(x=>x/d))};
+  const I3=inv(W,L,X),m=[0,1,2].map(i=>[0,1,2].map(j=>(W[i]*I3[0][j]+A[i]*I3[1][j]+X[i]*I3[2][j]).toFixed(4)).join(' ')+' 0 0').join(' ')+' 0 0 0 1 0';
+  if(!el){document.body.insertAdjacentHTML('beforeend','<svg id="exTint" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="exTintF" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix/></filter></svg>');el=document.getElementById('exTint')}
+  el.querySelector('feColorMatrix').setAttribute('values',m)}
 function applyAccent(){
   let st=document.getElementById('accentCss');const c=accNow();
   try{if(c===ACC_DEF)localStorage.removeItem('flowfit.accent');else localStorage.setItem('flowfit.accent',c)}catch(e){} /* the launch logo reads this before the app's data is loaded */
+  exTint(c);
   if(c===ACC_DEF){if(st)st.remove();return}
   const mx=(a,b,t)=>rgbHex(hexRgb(a).map((v,i)=>v*t+hexRgb(b)[i]*(1-t))),bm=(base,hi)=>`--bm-m1a:${mx(c,base,.38)};--bm-m1b:${mx(c,base,.26)};--bm-m2a:${mx(c,base,.7)};--bm-m2b:${mx(c,base,.55)};--bm-m3a:${mx(c,hi,.86)};--bm-m3b:${rgbHex(hexRgb(c))};--bm-glow:${c}`;
   if(!st){st=document.createElement('style');st.id='accentCss';document.head.appendChild(st)}

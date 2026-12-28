@@ -17,6 +17,7 @@ Flowfit is a workout logging app built for speed. Open it, log your set, put the
 - Dark and light mode in one glass style, lime by default or an accent colour of your choice
 - Home shows today's workout over a picture of the muscles it trains
 - Training phases (build, progress, push, deload) that set how hard each set should be
+- Around 390 exercises with our own looping 3D animation, the worked muscles lit in your accent colour. They ship in the app and play offline (`scripts/renders.py` adds new ones)
 - Import a plan from plain text, like `Bench Press 4x8`
 - Progress charts: estimated 1-rep max, PRs, bodyweight average, sets per muscle
 - Consistency grid and streaks that allow rest days

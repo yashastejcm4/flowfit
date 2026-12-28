@@ -1,6 +1,19 @@
 Flowfit uses the work below. These licences cover only those parts, not Flowfit itself.
 
 ========================================
+Body in the exercise animations
+========================================
+
+human-muscle-rig 1.2.0, (c) 2026 Robin Neubauer, licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+Adapted from BodyParts3D, (c) The Database Center for Life Science, licensed under
+CC Attribution 4.0 International.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+
+Changes: the body was reshaped, recoloured, posed and rendered for Flowfit.
+
+========================================
 Capacitor
 ========================================
 

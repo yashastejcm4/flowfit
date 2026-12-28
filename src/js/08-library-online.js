@@ -276,26 +276,34 @@ function mediaSheet(){
       <div class="mlist" id="mlist">${mlistHTML(mpickRes(q),q)}</div>
       <button class="btn btn-ghost btn-block tap" data-a="mediaNone">No picture for this exercise</button></div>`;
   }
-  const L=ui.mediaLib, x=L?(ui.mediaKey&&LIB.by[ui.mediaKey]):m&&m.key&&LIB.by[m.key];
+  const L=ui.mediaLib, x=L?(ui.mediaKey&&LIB.by[ui.mediaKey]):mRec(m,name);
   if(L&&!x) return head+`<div class="sheet-body">${libAddHTML(L)}${mTabs(null,L,ytLink,'')}</div>`;
-  if(!L&&!x&&m&&!m.none&&(m.ask||[]).length){const opts=m.ask.map(k=>LIB.by[k]).filter(Boolean);
+  if(!L&&!x&&m&&!m.none&&(m.ask||[]).length){const opts=[...new Set(m.ask.map(k=>LIB.by[k]).filter(Boolean).map(r=>r.cov?LIB.by[r.cov]:r))];
     return head+`<div class="sheet-body"><p style="margin:0;line-height:1.5"><b>Which one is it?</b><span class="muted"> Pick once and it’s remembered.</span></p>
       <div class="mlist">${mlistHTML(opts,name)}</div><button class="btn btn-ghost btn-block tap" data-a="mediaPick">${I('search',16)} Search all exercises</button>${ytLink}</div>`}
   if(!x) return head+`<div class="sheet-body"><p class="muted" style="margin:0">${m&&m.none?'No picture for this exercise.':'No match found in the exercise library.'}</p><button class="btn btn-primary btn-block tap" data-a="mediaPick">Search the library</button>${ytLink}</div>`;
-  const pics=x.imgs.slice(0,2), src=SRC_NAME[x.src];
-  const xs=x.from||x.src;const credit=xs==='r'?`Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>.`:`From free-exercise-db (public domain).`;
+  const xs=x.from||x.src,rep='<a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>',own=x.vid?'':' Pictures and steps come from the same exercise.';
+  const credit=!x.steps.length?'':xs==='r'?`${x.vid?'Steps':'Exercise data'} by ${rep}.${own}`:`${x.vid?'Steps from':'From'} free-exercise-db (public domain).${own}`;
   return head+`<div class="sheet-body">
-    ${L&&x.name===L.name?'':`<div class="row spread mguide"><span class="sm muted">${L||xnorm(x.name).sort().join()!==xnorm(name).sort().join()?`Guide for ${esc(x.name)}`:'Not the right pictures?'}</span>${L?'':`<button class="link tap" data-a="mediaPick">Change</button>`}</div>`}
+    ${L&&x.name===L.name?'':`<div class="row spread mguide"><span class="sm muted">${L||xnorm(x.name).sort().join()!==xnorm(name).sort().join()?`Guide for ${esc(x.name)}`:'Not the right exercise?'}</span>${L?'':`<button class="link tap" data-a="mediaPick">Change</button>`}</div>`}
     ${L?libAddHTML(L):''}${mTabs(x,L,ytLink,credit)}</div>`;
 }
+/* our own render of the exercise, looping. Tap to pause. With reduced motion it waits for a tap */
+function exFilm(x){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  return `<div class="mviewer exf tap" data-a="exFilm" role="button" aria-label="${esc(x.name)}. Tap to pause or play"><video class="xv" src="img/ex/v/${x.vid}.mp4" muted loop playsinline disableremoteplayback preload="auto"${calm?'':' autoplay'}></video><i class="exf-p" aria-hidden="true">${I('play',26)}</i></div>`}
+document.addEventListener('pause',e=>{const t=e.target;if(t.classList&&t.classList.contains('xv')&&t.isConnected)t.parentNode.classList.add('off')},true);
+document.addEventListener('play',e=>{const t=e.target;if(t.classList&&t.classList.contains('xv'))t.parentNode.classList.remove('off')},true);
+document.addEventListener('loadeddata',e=>{const t=e.target;if(t.classList&&t.classList.contains('xv')){t.classList.add('on');if(t.autoplay&&t.paused)t.play().catch(()=>{});else if(!t.autoplay)t.parentNode.classList.add('off')}},true);
+/* the screen was locked or the app was in the background: carry on */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;document.querySelectorAll('video.xv').forEach(v=>{if(v.autoplay&&!v._held)v.play().catch(()=>{})})});
 /* "How to do it" (pictures, reel, steps, tips) and "Muscles worked" (which muscles it hits, with pictures) */
 function mTabs(x,L,ytLink,credit){
   const t=ui.mTab==='mus'?'mus':'how', pics=x?x.imgs.slice(0,2):[];
-  const how=`${pics.length?`<div class="mviewer${(x.from||x.src)==='r'?' rep':''}">${pics.map((p,i)=>`<img class="xm f${i}" src="${esc(p)}" alt="${i?'End':'Start'} position">`).join('')}<span class="msrc">${pics.length>1?'Start and end position':''}</span></div>`:''}
+  const how=`${x&&x.vid?exFilm(x):pics.length?`<div class="mviewer${(x.from||x.src)==='r'?' rep':''}">${pics.map((p,i)=>`<img class="xm f${i}" src="${esc(p)}" alt="${i?'End':'Start'} position">`).join('')}<span class="msrc">${pics.length>1?'Start and end position':''}</span></div>`:''}
     ${ytLink}
-    ${x&&x.steps.length?`<div><div class="flabel">Steps</div><ol class="steps">${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:x&&x.src==='w'?skel(3):`<p class="muted" style="margin:0;line-height:1.5">No pictures or steps for this one yet. Play a video to see the form.</p>`}
+    ${x&&x.steps.length?`<div><div class="flabel">Steps</div><ol class="steps">${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:x&&x.src==='w'?skel(3):`<p class="muted" style="margin:0;line-height:1.5">${x&&x.vid?'No written steps for this one yet.':'No pictures or steps for this one yet.'} Play a video to see the form.</p>`}
     ${x&&x.tips.length?`<div><div class="flabel">Tips</div><ul class="tips">${x.tips.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
-    ${credit?`<p class="faint" style="margin:0;font-size:13px;line-height:1.5">${credit} Pictures and steps come from the same exercise.</p>`:''}`;
+    ${credit?`<p class="faint" style="margin:0;font-size:13px;line-height:1.5">${credit}</p>`:''}`;
   return `<div class="mseg" role="tablist" data-t="${t}"><i class="seg-ind" aria-hidden="true"></i><button class="tap" role="tab" aria-selected="${t==='how'}" data-a="mTab" data-v="how">How to do it</button><button class="tap" role="tab" aria-selected="${t==='mus'}" data-a="mTab" data-v="mus">Muscles worked</button></div>
     <div class="mpanes" data-t="${t}"><div class="mpane" data-p="how" role="tabpanel"${t==='how'?'':' hidden'}>${how}</div><div class="mpane" data-p="mus" role="tabpanel"${t==='mus'?'':' hidden'}>${musPaneHTML(x,L)}</div></div>`;
 }

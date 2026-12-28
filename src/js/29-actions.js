@@ -236,6 +236,7 @@ const act={
     toast(`Added to Day ${i+1} · ${day.name}`,()=>{day.exercises=day.exercises.filter(e=>e.id!==ex.id);save();render();const l=$('.addp-list');if(l&&ui.mediaLib===L)l.innerHTML=libDaysHTML(L)})},
   libMore(){libMore()},
   libPlay(){const n=ui.libPlayN;if(!n){const q=$('#libQ');if(q)q.focus();return}ev('reel-from-search',n);openReel(n)},
+  exFilm(d,el){const v=el.querySelector('video');if(!v)return;buzz(6);v._held=!v.paused;if(v.paused)v.play().catch(()=>{});else v.pause()},
   reelOpen(){openReel(ui.mediaFor)},
   reelClose(){closeReel()},
   reelMute(){const st=ui.reel;if(!st)return;st.muted=st.muted===false;if(!st.muted)st.unmuted=true;ytCmd(st.muted?'mute':'unMute');if(!st.muted)ytCmd('setVolume',[100]);const b=$('#reelVp .reel-box.cur .reel-mute');if(b){b.innerHTML=st.muted?I('mute',20):I('sound',20);b.setAttribute('aria-label',st.muted?'Unmute':'Mute')}buzz(6)},

@@ -1,0 +1,11 @@
+/* our own 3D exercise renders: black pictures in lists, a looping video on the exercise page */
+html:root:root:root:root:root:root :is(#main,#sheetRoot,#dock) :is(.xc-pic,.ex-ic.thumb,.pk-p):has(>img[src^="img/ex/"]){background:#000!important}
+html:root:root:root:root:root:root :is(#main,#sheetRoot,#dock) :is(.xc-pic):has(>img[src^="img/ex/"])::before{display:none}
+html:root:root:root:root:root:root img.xm[src^="img/ex/"]{filter:none;background:#000}
+html:root:root:root:root:root:root.extint :is(img.xm[src^="img/ex/"],video.xv){filter:url(#exTintF)}
+html:root:root:root:root:root:root:root :is(#main,#sheetRoot) .mviewer.exf{display:block;width:100%;height:auto;max-height:400px;aspect-ratio:1;background:#000!important;cursor:pointer}
+html:root:root:root:root:root:root .mviewer.exf::before{display:none}
+.exf video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s ease}
+.exf video.on{opacity:1}
+.exf-p{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.5);opacity:0;transition:opacity .2s ease;pointer-events:none}
+.exf.off .exf-p{opacity:1}

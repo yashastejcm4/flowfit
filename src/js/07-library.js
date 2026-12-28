@@ -52,8 +52,15 @@ function xmus(prim,body){const t=(prim||[]).join(' ').toLowerCase().replace(/_/g
 let LIB=null, libP=null, FEDB=null, XCUR=null;
 /* curated list (data/curated.json): [name, muscle, equipment, tier 1-4, picture key] — what people actually train */
 const XEQN={bodyweight:'bodyweight',barbell:'barbell',dumbbell:'dumbbell',machine:'machine',cable:'cable',smith:'smith machine',ezbar:'EZ bar',kettlebell:'kettlebell',band:'band',other:''};
+/* our own 3D renders (img/ex, listed in 07a-renders.js): an exercise finds its render by name; these names share another one's */
+const REN_AS={'cable crossover':'cable-fly','iso-lateral chest press':'machine-chest-press','iso-lateral row':'seated-machine-row','paused bench press':'barbell-bench-press','spoto press':'barbell-bench-press','pause squat':'barbell-squat',
+  'neutral grip dumbbell press':'dumbbell-bench-press','clap push-up':'plyometric-push-up','machine pulldown':'lat-pulldown','negative pull-up':'pull-up','kroc row':'dumbbell-row','alternating dumbbell curl':'dumbbell-curl','bicep curl 21s':'barbell-curl','cheat curl':'barbell-curl',cycling:'stationary-bike'};
+const renFor=n=>{n=mkey(n);const s=REN_AS[n]||n.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return RENDERS.has(s)?s:null};
+/* the same exercise under another name in the online libraries */
+const COV_AS={'machine chest fly':'pec deck','machine calf raise':'standing calf raise','standing calf raises':'standing calf raise'};
+const REN='img/ex/t/';
 function fromCur(row,i){const [n,m,q,t,pk,g,pm,sm]=row;const cat=/stretch|pose|cat cow|downward dog|thread the needle/i.test(n)?'stretching':'strength';
-  const r=xrec({k:'c:'+mkey(n),src:'c',name:n,eqc:q,eq:XEQN[q]||'',mus:m,prim:[],sec:[],lvl:'',steps:[],tips:[],imgs:[],cat,pk:pk||null});r.g=g||G_OF[m]||'Full body';if(pm){r.pm=pm;r.sm=sm||[]}r.pop=[0,100,80,55,30][t||4]-i*.001;r.tier=t;return r}
+  const r=xrec({k:'c:'+mkey(n),src:'c',name:n,eqc:q,eq:XEQN[q]||'',mus:m,prim:[],sec:[],lvl:'',steps:[],tips:[],imgs:[],cat,pk:pk||null});r.vid=renFor(n);if(r.vid)r.imgs=[REN+r.vid+'.webp'];r.g=g||G_OF[m]||'Full body';if(pm){r.pm=pm;r.sm=sm||[]}r.pop=[0,100,80,55,30][t||4]-i*.001;r.tier=t;return r}
 /* ---- muscles: groups for the Exercises tab, names and pictures (cut from our own figure, see 14-body.js) ---- */
 const MGROUPS=[['Chest','pectoralis-major'],['Back','latissimus-dorsi'],['Shoulders','lateral-deltoid'],['Biceps','biceps-brachii'],['Triceps','triceps-brachii'],['Forearms','forearm-flexors'],['Traps','trapezius'],['Abs','rectus-abdominis'],['Lower back','erector-spinae'],['Quads','quadriceps'],['Hamstrings','hamstrings'],['Glutes','gluteus-maximus'],['Calves','gastrocnemius'],['Adductors','adductors'],['Full body',null]];
 const G_OF={Chest:'Chest',Back:'Back',Shoulders:'Shoulders',Biceps:'Biceps',Triceps:'Triceps',Legs:'Quads',Core:'Abs',Other:'Full body'};
@@ -100,10 +107,15 @@ async function buildLib(fedbList,rep){
   if(XCUR)await libBites(XCUR,(row,i)=>list.push(fromCur(row,i)));
   await libBites(list,r=>{if(r.src==='c')return;r.hide=true;r.pop=xPop(r)});
   const by={};list.forEach(r=>by[r.k]=r);
-  list.forEach(r=>{if(r.src!=='c'||!r.pk)return;const x=by[r.pk];if(!x)return;r.imgs=x.imgs;r.steps=x.steps;r.tips=x.tips;r.prim=x.prim;r.sec=x.sec;r.lvl=x.lvl;r.from=x.src});
+  list.forEach(r=>{if(r.src!=='c'||!r.pk)return;const x=by[r.pk];if(!x)return;if(!r.vid)r.imgs=x.imgs;r.steps=x.steps;r.tips=x.tips;r.prim=x.prim;r.sec=x.sec;r.lvl=x.lvl;r.from=x.src});
+  /* a library entry we have drawn ourselves always shows as our own exercise: the closest name of those built on it */
+  {const G=/^(barbell|dumbbell|machine|smith|cable|kettlebell)$/,eqOff=(a,b)=>a.eqc!==b.eqc&&G.test(a.eqc)&&G.test(b.eqc)&&!/^(machine|cable)$/.test(a.eqc+'')||a.eqc==='machine'&&b.eqc==='smith';
+    const c={};list.forEach(r=>{if(r.src==='c'&&r.vid&&by[r.pk]&&!eqOff(by[r.pk],r))(c[r.pk]=c[r.pk]||[]).push(r)});
+    for(const k in c){const Q=xparse(by[k].name);by[k].cov=c[k].map(r=>[xscore(Q,r)+(r.pop||0)*.002,r.k]).sort((a,b)=>b[0]-a[0])[0][1]}
+    list.forEach(r=>{const o=r.src!=='c'&&COV_AS[mkey(r.name)];if(o&&by['c:'+o])r.cov='c:'+o})}
   const vocab=new Map();list.forEach(r=>r.tk.core.concat(Object.keys(r.tk.mods),[...r.tk.neq]).forEach(w=>vocab.set(w,(vocab.get(w)||0)+1)));
   XSLANG.forEach(([a])=>a.split(' ').forEach(w=>vocab.set(w,(vocab.get(w)||0)+1)));
-  LIB={list,by,vocab,have:(rep?'r':'')+(fedbList?'f':'')};return LIB;
+  LIB={list,by,vocab,have:(rep?'r':'')+(fedbList?'f':'')+'v'};return LIB;
 }
 let repTry=0;
 function loadLib(){
@@ -143,7 +155,7 @@ function xscore(Q,r,prefix){
   if(Q.eq.size) sc+=[...Q.eq].some(e=>R.eqAll.has(e))?([...Q.eq].some(e=>R.neq.has(e))?.17:.12):-.5;
   else{R.neq.forEach(e=>{if(!(qlast&&e.startsWith(qlast)))sc-=XNEQ[e]||.15});if(['band','kettlebell','other'].includes(r.eqc))sc-=.1}
   if(Q.str===R.str) sc+=.3;
-  if(r.src==='r') sc+=.04; if(!r.imgs.length) sc-=.05; if(r.cat&&!/strength|powerlifting|olympic/.test(r.cat)) sc-=.08;
+  if(r.vid) sc+=.06;else if(r.src==='r') sc+=.04; if(!r.imgs.length) sc-=.05; if(r.cat&&!/strength|powerlifting|olympic/.test(r.cat)) sc-=.08;
   return sc;
 }
 /* spelling fix: each word you typed that isn't a known gym word → the closest known one */
@@ -161,7 +173,7 @@ function xcorrect(q,prefix){
 function searchLib(q,opt){
   opt=opt||{}; if(!LIB||!String(q||'').trim()) return {res:[],fixed:null};
   const run=s=>{const Q=xparse(s);xwordMaps(Q,opt.prefix);const seen=new Map();
-    for(const r of LIB.list){if(opt.mus&&(r.g||G_OF[r.mus])!==opt.mus||opt.media&&(r.src==='x'||r.src==='c')||!opt.media&&r.hide)continue;const sc=xscore(Q,r,opt.prefix)+(opt.media?0:(r.pop||0)*.0012);if(sc<(opt.min!=null?opt.min:.45))continue;const k=r.src==='c'?r.k:r.tk.str;const o=seen.get(k);if(!o||sc>o.sc)seen.set(k,{r,sc})}
+    for(const r of LIB.list){if(opt.mus&&(r.g||G_OF[r.mus])!==opt.mus||opt.media&&(r.src==='x'||r.src==='c'&&!r.vid)||!opt.media&&r.hide)continue;const sc=xscore(Q,r,opt.prefix)+(opt.media?0:(r.pop||0)*.0012);if(sc<(opt.min!=null?opt.min:.45))continue;const x=opt.media&&r.cov?LIB.by[r.cov]:r,k=x.src==='c'?x.k:x.tk.str;const o=seen.get(k);if(!o||sc>o.sc)seen.set(k,{r:x,sc})}
     return [...seen.values()].sort((a,b)=>b.sc-a.sc||(b.r.pop||0)-(a.r.pop||0)||a.r.name.length-b.r.name.length).slice(0,opt.limit||12)};
   let res=run(q), fixed=null;
   if(!res.length||res[0].sc<.75){const c=xcorrect(q,opt.prefix);if(c){const r2=run(c);if(r2.length&&(!res.length||r2[0].sc>res[0].sc+.05)){res=r2;fixed=c}}}
@@ -169,7 +181,10 @@ function searchLib(q,opt){
 }
 /* the one library entry for an exercise name; unsure → up to 3 to choose from */
 function matchName(name){
-  const {res}=searchLib(name,{limit:4,min:.3,media:true}); const a=res[0],b=res[1];
+  const {res}=searchLib(name,{limit:4,min:.3,media:true}); let a=res[0];
+  /* nearly as good a match, and drawn by us: take that one ("Calf raises" → Standing Calf Raise, not the barbell one) */
+  if(a&&!a.r.vid){const o=res.find(x=>x.r.vid&&x.sc>=.8&&x.sc>=a.sc-.16);if(o){res.splice(res.indexOf(o),1);res.unshift(o);a=o}}
+  const b=res[1];
   if(a&&a.r.src==='f'&&a.sc>=.6){ /* the same exercise, drawn: always better than the old photo */
     const w=l=>[...l].map(xsing).sort().join(),m=o=>Object.keys(o).sort().join(),c=w(a.r.tk.core),q=m(a.r.tk.mods);
     const d=Object.values(LIB.by).find(r=>r.src==='r'&&r.imgs.length&&w(r.tk.core)===c&&m(r.tk.mods)===q&&(r.eqc===a.r.eqc||!a.r.eqc||r.eqc==='other'&&a.r.eqc==='bodyweight'))||(a.r.k==='f:Barbell_Squat'?LIB.by['r:squat']:null);
@@ -210,9 +225,14 @@ function guessMus(n){n=String(n||'').toLowerCase();
 const guidesOn=()=>S.settings.guides!==false;
 function M(){if(!S.media)S.media={};return S.media}
 try{localStorage.removeItem('flowfit.edb')}catch(e){}
+/* the library entry behind an exercise. Our own drawing of it comes first; a different one you picked yourself stays */
+function mRec(m,name){if(!LIB||m&&m.none)return null;const c=LIB.by['c:'+mkey(name)],x=m&&m.key?LIB.by[m.key]:null;
+  if(c&&c.vid&&(!x||m.auto||x===c||m.key===c.pk))return c;
+  if(x)return x.cov?LIB.by[x.cov]:x;
+  const r=(!m||!m.key)&&pickRec(name);return r&&r.imgs.length?r:null}
 function mediaFor(name){const m=M()[mkey(name)];if(!LIB)return null;
   /* no link yet, but the library has an entry with exactly this name */
-  const r=(!m||!m.key)&&pickRec(name),x=m&&m.key?LIB.by[m.key]:r&&r.imgs.length?r:null;return x?{m:m||{},x}:null}
+  const x=mRec(m,name);return x&&x.imgs.length?{m:m||{},x}:null}
 /* gym name → the library's own words, for reels ("Reverse Pec Deck" → "machine reverse fly") */
 function aliasFor(name){const a=xnorm(name).join(' ');return a&&a!==String(name||'').toLowerCase().trim()?a:null}
 const SRC_NAME={r:'RepDB',f:'free-exercise-db'};
