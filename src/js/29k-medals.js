@@ -48,8 +48,8 @@ function medalScan(){
         if(l!=='press'){now[l]=Math.max(now[l],a);upTo(l,now[l],d,id);const m=MEDALS.find(x=>x.l===l),kg=bw(d);if(kg&&a>=kg*m.n-.01)hit(m.id,d,id)}}}
     upTo('best',now.best,d,id);
     const v=sessVol(s);now.total+=v;for(const m of MEDALS)if(m.f==='total'&&now.total>=m.n)hit(m.id,d,id);
-    if(now.b1&&now.s1&&now.d1){for(const m of MEDALS)if(m.f==='club'&&m.id!=='plates'&&now.b1+now.s1+now.d1>=m.n-.3)hit(m.id,d,id)}
-    now.plates=(now.p1>=59.9)+(now.b1>=99.9)+(now.s1>=139.9)+(now.d1>=179.9);if(now.plates===4)hit('plates',d,id);
+    if(now.b1&&now.s1&&now.d1){for(const m of MEDALS)if(m.f==='club'&&m.id!=='plates'&&now.b1+now.s1+now.d1>=m.n-.3&&!got[m.id]){hit(m.id,d,id);got[m.id].l=[now.b1,now.s1,now.d1,now.p1]}}
+    now.plates=(now.p1>=59.9)+(now.b1>=99.9)+(now.s1>=139.9)+(now.d1>=179.9);if(now.plates===4&&!got.plates){hit('plates',d,id);got.plates.l=[now.b1,now.s1,now.d1,now.p1]}
     if(VGROUPS.every(g=>wk.has(g)))hit('all',d,id);
     const h=s.start?new Date(s.start).getHours():12;if(h>=3&&h<6)hit('early',d,id);if(h>=22||h<3)hit('night',d,id);if(d.slice(5)==='01-01')hit('newyear',d,id);
     if(d.slice(5)===SS[0].date.slice(5)&&d>SS[0].date)hit('anniv',d,id);if(reps>=300)hit('reps',d,id);if(v>=1e4)hit('tonnes',d,id);if(prs>=3)hit('three',d,id);
@@ -103,17 +103,20 @@ const MD_SHORT=m=>/^(bench|squat|dead)$/.test(m.f)?`${m.n} kg`:m.f==='total'?m.t
 
 /* the plate itself: its film if it has one, else its picture */
 function mdHero(id,play){const f=mdFilm(id),m=MD_BY[id],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(mdLive(id))return mdImg(id);
   return `<div class="md-glow" style="background:radial-gradient(closest-side,${m.c}42 0,${m.c}1c 42%,${m.c}07 72%,transparent 100%)"></div>${f&&!calm?`<video class="md-film" src="${f}" muted playsinline preload="auto" ${play?'autoplay':''} data-a="mdPlay" aria-label="${esc(m.t)}. Tap to play again"></video>`:`<div class="md-big">${mdPlate(id,null,{big:1})}</div>`}`}
 /* a film that can't play is swapped for the picture */
-function mdWatch(r,id){const v=r.querySelector('video');if(!v)return;v.addEventListener('error',()=>{const d=document.createElement('div');d.className='md-big';d.innerHTML=mdPlate(id,null,{big:1});v.replaceWith(d)});/* in the app it stops when the plate faces you */
+function mdWatch(r,id){if(r.querySelector('.md-lit')){mdLight(r,id);return}const v=r.querySelector('video');if(!v)return;v.addEventListener('error',()=>{const d=document.createElement('div');d.className='md-big';d.innerHTML=mdPlate(id,null,{big:1});v.replaceWith(d)});/* in the app it stops when the plate faces you */
   const end=mdStop(id),look=()=>{if(!v.isConnected)return;if(end&&!v.paused&&v.currentTime>=end){v.pause()}if(v.paused&&v.currentTime>=end)return v.dataset.on='';again()},again=()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(look):requestAnimationFrame(look);
   v.addEventListener('play',()=>{if(v.dataset.on)return;v.dataset.on=1;again()});v.addEventListener('timeupdate',()=>{if(end&&!v.paused&&v.currentTime>=end+.05){v.pause()}});
   const p=v.play();if(p&&p.catch)p.catch(()=>{})}
 const mdDay=d=>parseISO(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 const mdSub=m=>/^(bench|squat|dead)$/.test(m.f)?'For 5 reps':m.s;
+/* the line under the name: your lifts for a club, how long it took for workouts */
+const mdMid=(m,g)=>mdLive(m.id)?m.f==='club'?mdThree(m,g):'<p class="md-span"></p>':'';
 const mdBtns=(id,go)=>`<div class="md-go"><button class="md-b tap" data-a="mdShare" data-id="${id}">Share</button>${go?`<button class="md-b lime tap" data-a="mdNext">Continue</button>`:''}</div>`;
 function mdOpen(id){const {got,now}=mdGot(),m=MD_BY[id],g=got[id];if(!m)return;
-  if(g){const s=S.sessions.find(x=>x.id===g.s),r=mdLayer('md-one',m.t,`${mdHero(id,1)}${mdTop('')}<div class="md-foot"><h1>${esc(m.t)}</h1><p>${esc(mdSub(m))}</p><p class="md-d">${g.test?'Unlocked for testing':mdDay(g.d)}${s?` · ${esc(s.dayName)}`:''}</p>${mdBtns(id)}</div>`);mdWatch(r,id);return}
+  if(g){const s=S.sessions.find(x=>x.id===g.s),r=mdLayer('md-one',m.t,`${mdHero(id,1)}${mdTop('')}<div class="md-foot"><h1>${esc(m.t)}</h1>${mdMid(m,g)||`<p>${esc(mdSub(m))}</p>`}<p class="md-d">${g.test?'Unlocked for testing':mdDay(g.d)}${s?` · ${esc(s.dayName)}`:''}</p>${mdBtns(id)}</div>`);mdWatch(r,id);return}
   const my=m.f==='secret',[k,t]=my?[0,'']:mdProg(m,now);
   mdLayer('md-one md-lock',my?'Secret medal':m.t,`<div class="md-big">${mdPlate(id,k,{big:1})}</div>${mdTop('')}<div class="md-foot"><h1>${my?'Secret medal':esc(m.t)}</h1><p>${my?'Keep training. You’ll find out what it is when you earn it.':esc(mdSub(m))}</p>${my?'':`<p class="md-d">${t}</p>`}</div>`)}
 
@@ -121,7 +124,7 @@ function mdOpen(id){const {got,now}=mdGot(),m=MD_BY[id],g=got[id];if(!m)return;
 function mdUnlock(ids,after){const L=ids.map(i=>MD_BY[i]).filter(Boolean),top=f=>L.filter(m=>m.f===f).at(-1),films=['streak','bench','squat','dead'].map(top).filter(Boolean),one=['club','body','show','total','goal','secret','best','pday','pkg','meal'].map(top).filter(Boolean)[0],
     Q=films.length?films:one?[one]:[];if(!Q.length){after&&after();return}
   const rest=L.filter(m=>!Q.includes(m)).reverse();let i=0;
-  const step=()=>{const m=Q[i],last=i===Q.length-1,x=last?rest:[],r=mdLayer('md-one md-new','New medal: '+m.t,`${mdHero(m.id,1)}<div class="md-foot"><p class="md-k">New medal</p><h1>${esc(m.t)}</h1><p>${esc(m.f==='secret'?m.s+'. This one was a secret':m.f==='streak'?'You kept it going':mdSub(m))}</p>
+  const step=()=>{const m=Q[i],last=i===Q.length-1,x=last?rest:[],r=mdLayer('md-one md-new','New medal: '+m.t,`${mdHero(m.id,1)}<div class="md-foot"><p class="md-k">New medal</p><h1>${esc(m.t)}</h1>${mdMid(m,medalScan().got[m.id])||`<p>${esc(m.f==='secret'?m.s+'. This one was a secret':m.f==='streak'?'You kept it going':mdSub(m))}</p>`}
       ${x.length?`<div class="md-also"><span>${x.slice(0,4).map(y=>mdPlate(y.id)).join('')}</span><p>${x.length===1?`<b>${esc(x[0].t)}</b>You earned this one too`:`<b>${x.length} more medals</b>You earned these too`}</p></div>`:''}${mdBtns(m.id,1)}</div>`);
     mdWatch(r,m.id);r.nextUp=()=>{i++;i<Q.length?step():after&&after()};buzz([14,50,26])};step()}
 /* the first time: what your old workouts already earned, on one screen */
