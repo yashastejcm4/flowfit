@@ -1,7 +1,7 @@
 /* ================= Privacy Policy =================
    Every line here was checked against what the app and server/ really do. If either changes what it saves or sends, change this text
-   and the date in the same commit. PRV.mail must be filled in before a release. */
-const PRV={date:'28 December 2026',mail:'',open:new Set()};
+   and the date in the same commit. PRV.mail is empty for now, so the page says the address is coming soon; fill it in and the button appears by itself. */
+const PRV={date:'29 December 2026',mail:'',open:new Set()};
 const PRV_WHERE=[['Name, email and plan','Online','Online'],['Workouts, plan and goals','Phone','Online'],['Weight, height and age','Phone','Online'],['Sleep, energy, soreness and joint pain','Phone','Online'],['Food log','Phone','Online'],['Videos watched and voted on','Phone','Online'],['Messages with the AI coach','None','Online'],['Food photos','None','Phone']];
 const PRV_TEXT=()=>[
  ['What we collect',`<p>We only collect what the app needs to work.</p>
@@ -19,7 +19,7 @@ const PRV_TEXT=()=>[
   <p>AI can be wrong. Flowfit gives general fitness information, not medical advice. If you have pain or a health condition, ask a doctor.</p>`],
  ['Who can see it',`<p><b>You</b>, by signing in.</p><p><b>Flowfit.</b> We can see data saved online. We use it only for the reasons in this policy.</p>
   <p><b>Companies that help run the app</b> get only what their part needs:</p>
-  <ul><li><b>Cloudflare</b> runs our server and stores online data</li><li><b>Anthropic</b> answers AI requests</li><li><b>Google (YouTube)</b> shows exercise videos and helps with exercise search</li><li><b>Invidious and Piped</b>, public video search services, are used if YouTube search doesn’t work</li><li><b>jsDelivr and GitHub</b> deliver exercise pictures and app updates</li></ul>
+  <ul><li><b>Cloudflare</b> runs our server and stores online data</li><li><b>Anthropic</b> answers AI requests</li><li><b>Google (YouTube)</b> shows exercise videos and helps with exercise search</li><li><b>Invidious and Piped</b>, public video search services, are used if YouTube search doesn’t work</li><li><b>jsDelivr and GitHub</b> deliver exercise steps, a few exercise pictures and app updates</li></ul>
   <p>Google, the video search services, jsDelivr and GitHub get your internet address and what the app asks for, such as an exercise name. We don’t send them your name, email or workouts. Their own privacy policies apply too.</p>
   <p>We may also share data if the law requires it.</p><p>These companies may store or handle data outside India.</p>`],
  ['How long we keep it',`<p>We keep your account data until you delete your account. If Plus ends, the copy already saved online stays, but nothing new is added.</p>
@@ -45,8 +45,8 @@ SHEETS.privacy=()=>sheetHead('Flowfit','Privacy Policy',accOn()?'openAccount':un
    <p class="prv-note">Plus data is also on your phone, so the app works offline.</p></section>
   <section class="prv-sec"><h3>Full policy</h3><p class="prv-note first">“We” means Flowfit, an app made and run in India.</p>
    <div class="prv-list">${PRV_TEXT().map(([t,h],i)=>`<details data-prv="${i}" ${PRV.open.has(i)?'open':''}><summary class="tap"><span>${t}</span>${I('chevD',18)}</summary><div class="prv-in">${h}</div></details>`).join('')}</div></section>
-  <section class="prv-sec prv-ask"><h3>Questions or complaints</h3><p>Write to Flowfit. We’ll reply within 30 days.</p>
-   ${PRV.mail?`<a class="btn btn-ghost btn-block tap" href="mailto:${PRV.mail}?subject=Flowfit%20privacy">${PRV.mail}</a>`:'<span class="btn btn-ghost btn-block" aria-disabled="true">Your support email goes here</span>'}</section></div>`;
+  <section class="prv-sec prv-ask"><h3>Questions or complaints</h3><p>${PRV.mail?'Write to Flowfit. We’ll reply within 30 days.':'You’ll be able to write to us here. Until then, you can delete your account and data yourself in Settings › Account.'}</p>
+   ${PRV.mail?`<a class="btn btn-ghost btn-block tap" href="mailto:${PRV.mail}?subject=Flowfit%20privacy">${PRV.mail}</a>`:'<span class="btn btn-ghost btn-block" aria-disabled="true">Support email coming soon</span>'}</section></div>`;
 
 /* a row that was opened stays open when the app refreshes the sheet; a fresh visit starts closed */
 document.addEventListener('toggle',e=>{const i=e.target.dataset&&e.target.dataset.prv;if(i==null||!e.target.isConnected)return;e.target.open?PRV.open.add(+i):PRV.open.delete(+i)},true);
