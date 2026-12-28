@@ -26,7 +26,9 @@ if(min){
 const pub=process.argv.includes('--public'),api=String(process.env.FLOWFIT_API??JSON.parse(read('src/config.json')).api??'').trim().replace(/\/+$/,'');
 if(api&&!/^https:\/\/[\w.-]+$/.test(api)&&!/^http:\/\/127\.0\.0\.1:\d+$/.test(api)){console.error('The address in src/config.json should look like https://flowfit.name.workers.dev');process.exit(1)}
 if(process.argv.includes('--release')&&!api){console.error('src/config.json has no server address yet');process.exit(1)}
-js=`const DEV=${!pub},API_URL=${JSON.stringify(api)};\n`+js;
+/* the medal films that exist in www, so a medal without one shows its picture */
+const films=existsSync(join(root,'www/img/medals/v'))?readdirSync(join(root,'www/img/medals/v')).filter(f=>f.endsWith('.mp4')).map(f=>f.slice(0,-4)).sort():[];
+js=`const MEDAL_FILMS=${JSON.stringify(films)};\nconst DEV=${!pub},API_URL=${JSON.stringify(api)};\n`+js;
 /* the first frame of the opening animation is written into the page, so it shows before any code runs */
 const mark=vm.runInNewContext(read('src/js/01e-logo.js')+';launchMark()',{}).replace(/\s*\n\s*/g,'').replaceAll('lf1','lf0');
 const files={'www/app.css':css,'www/app.js':js,'www/index.html':read('src/index.html').replace('<!-- @mark -->',()=>mark)};

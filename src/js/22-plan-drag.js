@@ -47,6 +47,7 @@ window.addEventListener('popstate',()=>{
   if(ignorePop>0){ignorePop--;if(!ignorePop&&pendingPush>0){for(;pendingPush>0;pendingPush--)try{history.pushState({ov:1},'',location.href)}catch(e){}}return}
   if(navDepth>0){navDepth--;
     if(TOUR) TOUR.back();
+    else if(ui.mdl&&ui.mdl.length) mdClose(true);
     else if(ui.qt) quoteClose(true);
     else if(ui.stk) closeStreak(true);
     else if(ui.reel) closeReel(true);

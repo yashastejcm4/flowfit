@@ -1,0 +1,163 @@
+/* ===== Medals: every one is a weight plate =====
+   What you have earned is worked out from your own logs each time, so old workouts count too and nothing needs the internet.
+   S.medals = {id:{d: the day, s: the workout}}: the ones you have been shown.
+   Only bench press, squat, deadlift and streak medals have a film (www/img/medals/v). MEDAL_FILMS lists the films in this build;
+   a medal whose film isn't there yet shows its picture. */
+const MD_FAM={show:['Showing up','Every workout you save'],streak:['Streak','Workouts in a row. Rest days don’t break it'],bench:['Bench press','Barbell, 5 reps to earn it'],squat:['Squat','Barbell, 5 reps to earn it'],dead:['Deadlift','Barbell, 5 reps to earn it'],
+  club:['Clubs','Your best bench press, squat and deadlift added up'],body:['Bodyweight','Lift your own weight for 5 reps'],best:['New bests','Each time you lift more than ever on an exercise'],total:['Total lifted','Every kilo of every set, added up'],
+  pday:['Protein days','Days you reach your protein goal'],pkg:['Protein eaten','All the protein you logged'],meal:['Meals logged','Every meal you add'],goal:['Goals','Finish the goals you set'],secret:['Secret','You find out when you earn one']};
+/* id, family, name, how to earn it, what it takes, light around it */
+const MEDALS=(()=>{const L=[],A=(f,id,t,s,n,c)=>L.push({id,f,t,s,n,c});
+  [1,5,10,20,35,60,90,125,175,250,375,500].forEach(n=>A('show','w'+n,n===1?'First workout':`${n} workouts`,n===1?'Save your first workout':`Save ${n} workouts`,n,'#dcf25b'));
+  [[7,'#ffb01f'],[14,'#ff7a2a'],[25,'#ee3340'],[50,'#a8182e'],[75,'#7d55ff'],[100,'#2f62ff'],[150,'#2ba4ff'],[200,'#1ec4c0'],[275,'#22bd72'],[350,'#ffe0a0']].forEach(([n,c])=>A('streak','s'+n,`${n} in a row`,`Do ${n} workouts without breaking your streak`,n,c));
+  A('streak','s1y','1 year','Keep your streak alive for a whole year',365,'#ff9a1f');
+  const WC={40:'#c9ced6',60:'#22b35b',80:'#ffc61a',100:'#1f66ff',120:'#f0322e',140:'#8238f5',160:'#ff7a1f',180:'#d9a52c',220:'#e9b93a',260:'#b8162a'};
+  [['bench','Bench press',[40,60,80,100,120,140,160]],['squat','Squat',[40,60,80,100,120,140,180,220]],['dead','Deadlift',[60,100,120,140,180,220,260]]].forEach(([f,l,W])=>W.forEach(w=>A(f,f+w,`${l} ${w} kg`,`${l} ${w} kg for 5 reps`,w,WC[w])));
+  [['c500lb','500 lb club',226.8,'#b86f38'],['c300','300 kg club',300,'#b9c0c9'],['c400','400 kg club',400,'#2fa6e8'],['c1000lb','1000 lb club',453.6,'#f2bd42'],['c500','500 kg club',500,'#e8322c'],['c600','600 kg club',600,'#1fb56c'],['c1500lb','1500 lb club',680.4,'#f2bd42']].forEach(([i,t,n,c])=>A('club',i,t,`Best bench press, squat and deadlift: ${Math.ceil(n)} kg together`,n,c));
+  A('club','plates','Plate club','Overhead press 60 kg, bench press 100, squat 140, deadlift 180',4,'#dcf25b');
+  [['bw1','bench',1,'1× your weight','Bench press your own weight for 5 reps'],['bw2','squat',1.5,'1½× your weight','Squat 1½ times your weight for 5 reps'],['bw3','dead',2,'2× your weight','Deadlift twice your weight for 5 reps']].forEach(([i,l,x,t,s])=>{A('body',i,t,s,x,'#d88a4a');L.at(-1).l=l});
+  [1,10,25,50,100].forEach(n=>A('best','b'+n,n===1?'First new best':`${n} new bests`,n===1?'Lift more than before on any exercise':`Beat your own best ${n} times`,n,'#8fd3ff'));
+  [['t5k',5e3,'5,000'],['t10k',1e4,'10,000'],['t25k',2.5e4,'25,000'],['t50k',5e4,'50,000'],['t1l',1e5,'1 lakh'],['t2l',2e5,'2 lakh'],['t3l',3e5,'3 lakh'],['t5l',5e5,'5 lakh'],['t10l',1e6,'10 lakh'],['t20l',2e6,'20 lakh']].forEach(([i,n,t])=>A('total',i,`${t} kg lifted`,`Lift ${t} kg in all your workouts together`,n,'#d2d7de'));
+  [1,7,14,30,60,100,200,365].forEach(n=>A('pday','p'+n,n===1?'Protein goal':`${n} protein days`,n===1?'Reach your protein goal for a day':`Reach your protein goal on ${n} days`,n,'#9ad65a'));
+  [1,5,10,25,50].forEach(n=>A('pkg','g'+n,`${n} kg of protein`,`Log ${n} kg of protein in total`,n,'#ffe04a'));
+  [1,50,100,250,500,1000].forEach(n=>A('meal','m'+n,n===1?'First meal':`${n.toLocaleString('en-IN')} meals`,n===1?'Log your first meal':`Log ${n.toLocaleString('en-IN')} meals`,n,'#35d0a6'));
+  [1,3,5].forEach(n=>A('goal','goal'+n,n===1?'Goal reached':`${n} goals`,n===1?'Finish a goal you set':`Finish ${n} goals`,n,'#ffffff'));A('goal','all','Every muscle','Train every muscle in one week',VGROUPS.length,'#ff5f24');
+  [['early','Early bird','Trained before 6 am','#ffc24a'],['night','Night owl','Trained after 10 pm','#8fa8ff'],['newyear','New Year','Trained on 1 January','#ffe9a8'],['anniv','Anniversary','Trained a year after your first workout','#ff8a5c'],['reps','300 reps','300 reps in one workout','#7fe6a4'],['tonnes','10,000 kg','10,000 kg in one workout','#6fd6ff'],['three','3 new bests','3 new bests in one workout','#ff6a5c'],['legs','4 leg days','4 leg days in one month','#dcf25b'],['back','Welcome back','Back after 2 weeks away','#7be0c3']].forEach(([i,t,s,c])=>A('secret',i,t,s,1,c));
+  return L})();
+const MD_BY=Object.fromEntries(MEDALS.map(m=>[m.id,m])),MD_FOOD=['pday','pkg','meal'],MD_STICK=['streak','body','pday','goal','secret'];
+const mdFilm=id=>{const m=MD_BY[id],k=m&&{bench:'bench-'+m.n,squat:'squat-'+m.n,dead:'deadlift-'+m.n,streak:'streak-'+id}[m.f];return k&&MEDAL_FILMS.includes(k)?`img/medals/v/${k}.mp4`:''};
+const mdPic=(id,v='')=>`img/medals/${id}${v}.webp`;
+/* the barbell lift an exercise counts for */
+const mdLift=n=>{n=n||'';if(/dumbbell|\bdb\b|smith|machine|kettlebell|goblet|cable|band|landmine|incline|decline|close.?grip|reverse|floor|single|one.?(arm|leg)|split|hack|belt|sissy|jump|pistol|sumo squat|zercher|cossack|spanish|pendulum|front|overhead squat|romanian|\brdl\b|stiff|trap|hex|snatch|body.?weight|air squat|wall/i.test(n))return '';
+  return /bench ?press|^\s*(flat )?bench\s*$/i.test(n)?'bench':/squat/i.test(n)?'squat':/dead ?lift/i.test(n)?'dead':/overhead press|military press|barbell shoulder press|\bohp\b/i.test(n)?'press':''};
+/* everything earned so far, with its day, and how far along the rest are */
+function medalScan(){
+  const got={},now={show:0,streak:0,year:0,bench:0,squat:0,dead:0,b1:0,s1:0,d1:0,p1:0,best:0,total:0,pday:0,pkg:0,meal:0,goal:0,all:0},hit=(id,d,s)=>{if(!got[id])got[id]=s?{d,s}:{d}};
+  const upTo=(f,v,d,s)=>{for(const m of MEDALS)if(m.f===f&&/\d$/.test(m.id+'')&&v>=m.n-.01)hit(m.id,d,s)};
+  const SS=sorted().filter(s=>!s.demo),W=[...S.profile.weights].filter(w=>!w.demo).sort((a,b)=>a.date<b.date?-1:1),bw=d=>{let k=W[0]?W[0].kg:0;for(const w of W){if(w.date>d)break;k=w.kg}return k};
+  const top={},week={},legs={},gap=streaks().gap;let prev=null,run=0,from=null;
+  for(const s of SS){const d=s.date,id=s.id;let reps=0,prs=0,leg=0;
+    now.show++;upTo('show',now.show,d,id);
+    if(d!==prev){if(prev&&diffDays(prev,d)>=14)hit('back',d,id);if(prev&&diffDays(prev,d)<=gap)run++;else{run=1;from=d}upTo('streak',run,d,id);if(diffDays(from,d)>=365)hit('s1y',d,id);prev=d}
+    const wk=week[weekStart(d)]||(week[weekStart(d)]=new Set());
+    for(const e of s.exercises){const k=e.name.toLowerCase(),t=Math.max(0,...e.sets.map(x=>+x.w||0)),l=mdLift(e.name);
+      if(top[k]!==undefined&&t>top[k]){now.best++;prs++}if(top[k]===undefined||t>top[k])top[k]=t;
+      if(!isTime(e.name))e.sets.forEach(x=>reps+=+x.r||0);if(e.muscle==='Legs')leg+=e.sets.length;wk.add(e.muscle);
+      if(l){const a=Math.max(0,...e.sets.filter(x=>x.r>=5).map(x=>+x.w||0)),b=Math.max(0,...e.sets.filter(x=>x.r>=1).map(x=>+x.w||0)),o={bench:'b1',squat:'s1',dead:'d1',press:'p1'}[l];now[o]=Math.max(now[o],b);
+        if(l!=='press'){now[l]=Math.max(now[l],a);upTo(l,now[l],d,id);const m=MEDALS.find(x=>x.l===l),kg=bw(d);if(kg&&a>=kg*m.n-.01)hit(m.id,d,id)}}}
+    upTo('best',now.best,d,id);
+    const v=sessVol(s);now.total+=v;for(const m of MEDALS)if(m.f==='total'&&now.total>=m.n)hit(m.id,d,id);
+    if(now.b1&&now.s1&&now.d1){for(const m of MEDALS)if(m.f==='club'&&m.id!=='plates'&&now.b1+now.s1+now.d1>=m.n-.3)hit(m.id,d,id)}
+    now.plates=(now.p1>=59.9)+(now.b1>=99.9)+(now.s1>=139.9)+(now.d1>=179.9);if(now.plates===4)hit('plates',d,id);
+    if(VGROUPS.every(g=>wk.has(g)))hit('all',d,id);
+    const h=s.start?new Date(s.start).getHours():12;if(h>=3&&h<6)hit('early',d,id);if(h>=22||h<3)hit('night',d,id);if(d.slice(5)==='01-01')hit('newyear',d,id);
+    if(d.slice(5)===SS[0].date.slice(5)&&d>SS[0].date)hit('anniv',d,id);if(reps>=300)hit('reps',d,id);if(v>=1e4)hit('tonnes',d,id);if(prs>=3)hit('three',d,id);
+    if(leg>=6){const L=legs[d.slice(0,7)]||(legs[d.slice(0,7)]=new Set());L.add(d);if(L.size>=4)hit('legs',d,id)}}
+  now.streak=streaks().cur;now.year=now.streak&&from?diffDays(from,todayISO()):0;now.all=(week[weekStart(todayISO())]||new Set()).size;now.club=now.b1&&now.s1&&now.d1?now.b1+now.s1+now.d1:0;now.kg=bw(todayISO());
+  if(S.food&&Array.isArray(S.food.items)){const P={},G=+(S.food.goals||{}).p||0;let p=0;[...S.food.items].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(x=>{now.meal++;p+=(+x.p||0)/1000;upTo('meal',now.meal,x.date);upTo('pkg',p,x.date);const w=P[x.date]||0;P[x.date]=w+(+x.p||0);if(G&&w<G&&P[x.date]>=G){now.pday++;upTo('pday',now.pday,x.date)}});now.pkg=p}
+  (S.goals||[]).filter(g=>g.how==='done').forEach(g=>{now.goal++;upTo('goal',now.goal,g.over)});
+  /* these can't be lost to a changed setting (days a week, protein goal, weight), only by deleting the workout */
+  Object.entries(S.medals||{}).forEach(([id,x])=>{const m=MD_BY[id];if(m&&!got[id]&&MD_STICK.includes(m.f)&&(!x.s||S.sessions.some(s=>s.id===x.s)))got[id]=x});
+  return {got,now}}
+const mdHasFood=()=>aiOn()||!!(S.food&&S.food.items&&S.food.items.length);
+const mdList=()=>mdHasFood()?MEDALS:MEDALS.filter(m=>!MD_FOOD.includes(m.f));
+/* new since last time; remembers them */
+function medalTake(){const {got}=medalScan(),old=S.medals||{},neu=Object.keys(got).filter(id=>!old[id]&&(mdHasFood()||!MD_FOOD.includes(MD_BY[id].f)));S.medals=got;save();return neu}
+/* how far along: [share, words] */
+function mdProg(m,now){const u=U(),kg=x=>`${fmtW(x)} ${u}`,n=x=>Math.floor(x).toLocaleString('en-IN');let v=now[m.f]||0,t;
+  if(m.id==='s1y'){v=now.year;t=`${v} of 365 days`}
+  else if(m.id==='all'){v=now.all;t=`${v} of ${m.n} muscles this week`}
+  else if(m.id==='plates'){v=now.plates||0;t=`${v} of 4 lifts`}
+  else if(m.f==='club')t=v?`${kg(v)} of ${kg(m.n)}`:'Log all three lifts first';
+  else if(m.f==='body'){const k=now.kg||0;v=k?now[m.l]/k:0;t=k?`${kg(now[m.l])} of ${kg(k*m.n)}`:'Add your weight first'}
+  else if(MD_FILMF.includes(m.f)&&m.f!=='streak')t=`${kg(v)} of ${kg(m.n)}`;
+  else if(m.f==='total')t=`${n(v)} of ${n(m.n)} kg`;
+  else if(m.f==='pkg')t=`${v.toFixed(1)} of ${m.n} kg`;
+  else t=`${n(v)} of ${n(m.n)}`;
+  return [clamp(v/m.n,0,.99),t]}
+const MD_FILMF=['bench','squat','dead','streak'];
+
+/* ---- drawing ---- */
+const mdRing=(k,w=5)=>`<svg class="md-ring" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="196" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="${w}"/>${k>.004?`<circle cx="200" cy="200" r="196" fill="none" stroke="#dcf25b" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(1231.5*k).toFixed(1)} 2000" transform="rotate(-90 200 200)"/>`:''}</svg>`;
+function mdPlate(id,k,o={}){const m=MD_BY[id],own=k==null,my=!own&&m.f==='secret';
+  return `<span class="md-pl"${o.style?` style="${o.style}"`:''}><img src="${own?mdPic(id,o.big?'-l':''):mdPic(my?'q':id,'-g')}" alt="${own?esc(m.t)+' medal':my?'Secret medal':esc(m.t)+' medal, not earned yet'}" ${o.big?'':'loading="lazy"'} decoding="async" draggable="false">${own||my?'':mdRing(k)}</span>`}
+const MD_BACK=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg>`;
+const mdTop=(t,r='')=>`<div class="md-top"><button class="md-x tap" data-a="mdClose" aria-label="Back">${MD_BACK}</button><b>${t}</b>${r}</div>`;
+/* full pages on top of the app, always dark like the streak page. The phone's back button closes the top one */
+function mdLayer(cls,label,html){const r=document.createElement('div');r.className='mdl '+cls;r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');r.setAttribute('aria-label',label);r.innerHTML=html;document.body.appendChild(r);
+  (ui.mdl||(ui.mdl=[])).push(r);document.documentElement.classList.add('mdl-on');statusBar();ovOpen();requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('in')));return r}
+function mdClose(fromPop){const r=ui.mdl&&ui.mdl.pop();if(!r)return;clearTimeout(r.t);r.querySelectorAll('video').forEach(v=>v.pause());r.classList.remove('in');if(!ui.mdl.length)document.documentElement.classList.remove('mdl-on');statusBar();setTimeout(()=>r.remove(),260);if(!fromPop)ovClosed();if(r.nextUp)setTimeout(r.nextUp,300)}
+
+/* all medals, one shelf a family */
+function mdAll(){const {got,now}=medalScan(),L=mdList(),have=L.filter(m=>got[m.id]).length;
+  const r=mdLayer('md-all','Medals',`${mdTop('Medals',`<span class="md-n">${have} of ${L.length}</span>`)}<div class="md-scroll">${Object.entries(MD_FAM).map(([f,[t,s]])=>{const g=L.filter(m=>m.f===f);if(!g.length)return '';const n=g.filter(m=>got[m.id]).length;
+    return `<section><div class="md-h"><h2>${t}</h2><span>${n} of ${g.length}</span></div><p class="md-s">${s}</p><div class="md-row" data-n="${n}">${g.map(m=>{const own=!!got[m.id],my=!own&&f==='secret',p=own||my?null:mdProg(m,now);
+      return `<button class="md-c tap" data-a="mdOpen" data-id="${m.id}">${mdPlate(m.id,own?null:my?0:p[0])}<b>${my?'Secret':esc(MD_SHORT(m))}</b></button>`}).join('')}</div></section>`}).join('')}</div>`);
+  r.querySelectorAll('.md-row').forEach(x=>{x.scrollLeft=Math.max(0,+x.dataset.n-2)*110})}
+const MD_SHORT=m=>/^(bench|squat|dead)$/.test(m.f)?`${m.n} kg`:m.f==='total'?m.t.replace(' lifted',''):m.f==='pday'&&m.n>1?`${m.n} days`:m.f==='pkg'?`${m.n} kg`:m.f==='body'?m.t.replace('your weight','you'):m.t;
+
+/* the plate itself: its film if it has one, else its picture */
+function mdHero(id,play){const f=mdFilm(id),m=MD_BY[id],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  return `<div class="md-glow" style="background:radial-gradient(closest-side,${m.c}42 0,${m.c}1c 42%,${m.c}07 72%,transparent 100%)"></div>${f&&!calm?`<video class="md-film" src="${f}" muted playsinline preload="auto" ${play?'autoplay':''} data-a="mdPlay" aria-label="${esc(m.t)}. Tap to play again"></video>`:`<div class="md-big">${mdPlate(id,null,{big:1})}</div>`}`}
+/* a film that can't play is swapped for the picture */
+function mdWatch(r,id){const v=r.querySelector('video');if(!v)return;v.addEventListener('error',()=>{const d=document.createElement('div');d.className='md-big';d.innerHTML=mdPlate(id,null,{big:1});v.replaceWith(d)});const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+const mdDay=d=>parseISO(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+const mdSub=m=>/^(bench|squat|dead)$/.test(m.f)?'For 5 reps':m.s;
+const mdBtns=(id,go)=>`<div class="md-go"><button class="md-b tap" data-a="mdShare" data-id="${id}">Share</button>${go?`<button class="md-b lime tap" data-a="mdNext">Continue</button>`:''}</div>`;
+function mdOpen(id){const {got,now}=medalScan(),m=MD_BY[id],g=got[id];if(!m)return;
+  if(g){const s=S.sessions.find(x=>x.id===g.s),r=mdLayer('md-one',m.t,`${mdHero(id,1)}${mdTop('')}<div class="md-foot"><h1>${esc(m.t)}</h1><p>${esc(mdSub(m))}</p><p class="md-d">${mdDay(g.d)}${s?` · ${esc(s.dayName)}`:''}</p>${mdBtns(id)}</div>`);mdWatch(r,id);return}
+  const my=m.f==='secret',[k,t]=my?[0,'']:mdProg(m,now);
+  mdLayer('md-one md-lock',my?'Secret medal':m.t,`<div class="md-big">${mdPlate(id,k,{big:1})}</div>${mdTop('')}<div class="md-foot"><h1>${my?'Secret medal':esc(m.t)}</h1><p>${my?'Keep training. You’ll find out what it is when you earn it.':esc(mdSub(m))}</p>${my?'':`<p class="md-d">${t}</p>`}</div>`)}
+
+/* new medals after a workout: the lifts and the streak play their film, one after the other. The rest are listed on the last screen */
+function mdUnlock(ids,after){const L=ids.map(i=>MD_BY[i]).filter(Boolean),top=f=>L.filter(m=>m.f===f).at(-1),films=['streak','bench','squat','dead'].map(top).filter(Boolean),one=['club','body','show','total','goal','secret','best','pday','pkg','meal'].map(top).filter(Boolean)[0],
+    Q=films.length?films:one?[one]:[];if(!Q.length){after&&after();return}
+  const rest=L.filter(m=>!Q.includes(m)).reverse();let i=0;
+  const step=()=>{const m=Q[i],last=i===Q.length-1,x=last?rest:[],r=mdLayer('md-one md-new','New medal: '+m.t,`${mdHero(m.id,1)}<div class="md-foot"><p class="md-k">New medal</p><h1>${esc(m.t)}</h1><p>${esc(m.f==='secret'?m.s+'. This one was a secret':m.f==='streak'?'You kept it going':mdSub(m))}</p>
+      ${x.length?`<div class="md-also"><span>${x.slice(0,4).map(y=>mdPlate(y.id)).join('')}</span><p>${x.length===1?`<b>${esc(x[0].t)}</b>You earned this one too`:`<b>${x.length} more medals</b>You earned these too`}</p></div>`:''}${mdBtns(m.id,1)}</div>`);
+    mdWatch(r,m.id);r.nextUp=()=>{i++;i<Q.length?step():after&&after()};buzz([14,50,26])};step()}
+/* the first time: what your old workouts already earned, on one screen */
+function mdHello(ids){const L=ids.map(i=>MD_BY[i]).filter(Boolean),pick=L.slice().sort((a,b)=>(mdFilm(b.id)?1:0)-(mdFilm(a.id)?1:0)).slice(0,9);
+  mdLayer('md-hello','Your medals',`<div class="md-hi"><p class="md-k">New in the app</p><h1>You already have ${L.length} medal${L.length===1?'':'s'}</h1><p>Your old workouts count too.</p><div class="md-grid">${pick.map(m=>mdPlate(m.id)).join('')}</div></div><div class="md-go"><button class="md-b tap" data-a="mdNext">Close</button><button class="md-b lime tap" data-a="mdSee">See all medals</button></div>`)}
+
+/* ---- sharing: the film as it is, or a picture made for a story ---- */
+async function mdOut(blob,name){const C=window.Capacitor,P=C&&C.Plugins||{};
+  if(isNative()&&P.Filesystem&&P.Share){const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+    await P.Filesystem.writeFile({path:name,data:b64,directory:'CACHE',recursive:true});const {uri}=await P.Filesystem.getUri({path:name,directory:'CACHE'});
+    try{await P.Share.share({files:[uri],dialogTitle:'Share your medal'})}catch(e){if(!/cancel/i.test(String(e&&e.message||e)))throw e}return}
+  const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e}return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function mdPicture(id){const m=MD_BY[id],g=medalScan().got[id],W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#0a0a0b';x.fillRect(0,0,W,H);
+  const gl=x.createRadialGradient(W/2,760,0,W/2,760,900);gl.addColorStop(0,m.c+'55');gl.addColorStop(.45,m.c+'20');gl.addColorStop(1,m.c+'00');x.fillStyle=gl;x.fillRect(0,0,W,H);
+  const im=new Image();im.src=mdPic(id,'-l');await im.decode();x.drawImage(im,W/2-410,350,820,820);try{await Promise.all([document.fonts.load('600 96px Sora'),document.fonts.load('500 42px Inter')])}catch(e){}
+  x.textAlign='center';x.fillStyle='#fff';let z=104;do{x.font=`600 ${z}px Sora, sans-serif`;try{x.letterSpacing=`${(-z*.045).toFixed(1)}px`}catch(e){}z-=4}while(x.measureText(m.t).width>W-140&&z>50);x.fillText(m.t,W/2,1370);
+  x.font='500 42px Inter, sans-serif';try{x.letterSpacing='0px'}catch(e){}x.fillStyle='#b8b8b3';if(g)x.fillText(mdDay(g.d),W/2,1450);
+  return new Promise(ok=>c.toBlob(ok,'image/png'))}
+Object.assign(act,{
+  mdAll(){buzz(6);mdAll()},mdClose(){mdClose()},mdNext(){buzz(6);mdClose()},mdSee(){const r=ui.mdl&&ui.mdl.at(-1);if(r)r.nextUp=()=>mdAll();mdClose()},
+  mdOpen(d){buzz(6);mdOpen(d.id)},mdPlay(d,el){try{el.currentTime=0;const p=el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}},
+  /* a medal with a film asks which one to share */
+  async mdShare(d,el){const id=d.id,f=mdFilm(id);buzz(6);if(f&&!d.k){el.parentNode.innerHTML=`<button class="md-b tap" data-a="mdShare" data-id="${id}" data-k="v">Video</button><button class="md-b tap" data-a="mdShare" data-id="${id}" data-k="p">Picture</button>${el.nextElementSibling?'<button class="md-b lime tap" data-a="mdNext">Continue</button>':''}`;return}
+    if(mdOut.on)return;mdOut.on=1;const name=MD_BY[id].t.toLowerCase().replace(/×/g,'x').replace(/½/g,'.5').replace(/[^a-z0-9.]+/g,'-');
+    try{if(d.k==='v'){const b=await (await fetch(f)).blob();await mdOut(new Blob([b],{type:'video/mp4'}),name+'.mp4')}else await mdOut(await mdPicture(id),name+'.png')}catch(e){toast('Couldn’t share it. Try again.')}mdOut.on=0},
+});
+
+/* ---- on the profile ---- */
+function medalCard(){const {got,now}=medalScan(),L=mdList(),have=L.filter(m=>got[m.id]).sort((a,b)=>got[a.id].d<got[b.id].d?1:-1),
+    next=L.filter(m=>!got[m.id]&&m.f!=='secret').map(m=>[m,...mdProg(m,now)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];
+  return `<section class="card md-card"><button class="md-ch tap" data-a="mdAll"><h2>Medals</h2><span>${have.length} of ${L.length}${I('chevR',16)}</span></button>
+   ${have.length?`<div class="md-strip">${have.slice(0,8).map(m=>`<button class="tap" data-a="mdOpen" data-id="${m.id}">${mdPlate(m.id)}</button>`).join('')}</div>`:''}
+   ${next?`<button class="md-nx tap" data-a="mdOpen" data-id="${next[0].id}">${mdPlate(next[0].id,next[1])}<span><b>Next: ${esc(next[0].t)}</b><i>${next[2]}</i></span>${I('chevR',16)}</button>`:have.length?'':'<p class="sm muted">Save your first workout to earn your first medal.</p>'}</section>`}
+
+/* ---- when to look for new ones ---- */
+/* after a workout: first the streak page, then the medals */
+{const sv=act.saveWorkout;act.saveWorkout=function(){if(!S.medals)medalTake();mdSee.off=1;const r=sv.apply(this,arguments);mdSee.off=0;mdSee.k=mdSig();
+  const n=medalTake();if(n.length){if(ui.stkAfter){const f=ui.stkAfter;ui.stkAfter=()=>mdUnlock(n,f)}else setTimeout(()=>mdUnlock(n),700)}return r}}
+/* anything else (a meal, a goal, a corrected workout) says so in one line */
+const mdSig=()=>`${S.sessions.length}|${S.food&&S.food.items?S.food.items.length:0}|${(S.goals||[]).length}`;
+function mdSee(){if(mdSee.off||!S.medals)return;const k=mdSig();if(mdSee.k===k)return;const first=mdSee.k==null;mdSee.k=k;const n=medalTake();if(!n.length)return;
+  setTimeout(()=>toast(n.length===1?`New medal: ${MD_BY[n[0]].t}`:`${n.length} new medals`,()=>n.length===1?mdOpen(n[0]):mdAll(),'See'),first?1500:2400)}
+{const r0=render;render=function(){const x=r0.apply(this,arguments);try{mdSee()}catch(e){}return x}}
+/* the first open after the update */
+{let n=0;const t=setInterval(()=>{if(S.medals||++n>60){clearInterval(t);return}
+  if(S.ob||ui.obEnd||TOUR||ui.stk||ui.sheet||ui.qt||ui.reel||document.hidden||S.active&&S.active.started)return;clearInterval(t);const g=medalTake();if(g.length)mdHello(g)},2500)}

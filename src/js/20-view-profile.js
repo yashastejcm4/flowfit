@@ -30,6 +30,8 @@ function viewProfile(){
     <div class="stat"><div class="k">Heaviest lift</div><div class="v">${(()=>{const w=Math.max(0,...S.sessions.flatMap(s=>s.exercises.flatMap(e=>e.sets.map(x=>x.w||0))));return w?`${fmtW(w)}<small> ${U()}</small>`:'—'})()}</div></div></div>
   </section>
 
+  ${medalCard()}
+
   <div class="sec"><h2>Settings</h2></div>
   <section class="grp">
    ${LINK3('openAccount','','user','Account',esc(accOn()?`${ACC.plan==='plus'?'Plus':'Free'} · ${ACC.newer?'choose which data to keep':!saveOn()?'saved on this phone only':ACC.bkErr?'not saved online yet':ACC.saved?'saved online '+ago(ACC.saved):'saving online'}`:'Not signed in'))}

@@ -1,0 +1,38 @@
+/* ===== Medals: full pages on top of the app, always dark, and the card on the profile ===== */
+html.mdl-on{overflow:hidden}html.mdl-on #toast{z-index:120}
+.mdl{--fw:min(100vw,calc((100dvh - 320px) / 1.222));position:fixed;inset:0;z-index:95;overflow:hidden;background:#0a0a0b;color:#f7f7f5;opacity:0;transition:opacity .26s ease;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 calc(env(safe-area-inset-bottom,0px) + 18px);font-family:Inter,sans-serif}
+.mdl.in{opacity:1}.mdl p,.mdl h1,.mdl h2{margin:0}.mdl button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.md-top{position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;min-height:44px}
+.md-top>b{flex:1;font:600 28px/34px Sora,sans-serif;letter-spacing:-.035em}.mdl .md-x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06)}
+.md-n{font-size:16px;font-weight:500}
+.md-pl{position:relative;display:block;aspect-ratio:1}.md-pl img{display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none}.md-ring{position:absolute;inset:0;width:100%;height:100%}
+/* shelves */
+.md-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:26px 0 12px;display:flex;flex-direction:column;gap:32px;scrollbar-width:none}.md-scroll::-webkit-scrollbar,.md-row::-webkit-scrollbar,.md-strip::-webkit-scrollbar{display:none}
+.md-scroll section{flex:none;content-visibility:auto;contain-intrinsic-size:auto 200px}
+.md-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 16px}.md-h h2{font:600 20px/26px Sora,sans-serif;letter-spacing:-.025em}.md-h span,.md-s{font-size:14px;line-height:20px;color:#a8a8a3}.md-s{padding:2px 16px 0}
+.md-row{display:flex;gap:14px;overflow-x:auto;padding:14px 16px 0;scrollbar-width:none;overscroll-behavior-x:contain}
+.md-c{flex:none;width:96px;text-align:center}.md-c b{display:block;margin-top:10px;font:600 14px/18px Inter,sans-serif;letter-spacing:-.006em}
+/* one medal */
+.md-film{position:absolute;z-index:1;left:50%;top:0;width:var(--fw);aspect-ratio:9/16;transform:translateX(-50%);-webkit-mask:linear-gradient(transparent 0,#000 14%,#000 84%,transparent),linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent 0,#000 14%,#000 84%,transparent),linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent);mask-composite:intersect}
+.md-glow{position:absolute;left:50%;top:calc(var(--fw) * .82);width:170vw;max-width:760px;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}.mdl:has(.md-film) .md-glow{display:none}
+.md-big{position:absolute;z-index:1;left:50%;top:calc(var(--fw) * .82);width:calc(var(--fw) * .74);transform:translate(-50%,-50%)}
+.md-one .md-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 14px)}
+.md-foot{position:relative;z-index:2;margin-top:auto;padding:0 16px;text-align:center}.md-foot h1,.md-hi h1{font:600 34px/40px Sora,sans-serif;letter-spacing:-.045em}.md-foot p,.md-hi p{font-size:16px;line-height:24px;color:#a8a8a3;margin-top:8px;text-wrap:balance}.md-foot .md-d{color:#f7f7f5;font-weight:500;margin-top:6px}
+.md-foot .md-k,.md-hi .md-k{font-size:16px;line-height:20px;font-weight:500;color:#dcf25b;margin:0 0 6px}
+.md-new .md-big .md-pl{animation:mdIn .7s cubic-bezier(.22,1,.36,1) both .1s}@keyframes mdIn{from{opacity:0;transform:translateY(18px) scale(.9)}}
+.md-new:has(.md-film) .md-foot>:is(p,h1,.md-also){animation:mdUp .5s cubic-bezier(.22,1,.36,1) both 1.6s}@keyframes mdUp{from{opacity:0;transform:translateY(10px)}}
+.md-lock .md-foot{margin-bottom:auto;margin-top:calc(var(--fw) * 1.25)}
+.md-also{display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px 16px 12px 12px;border-radius:24px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,.082),rgba(255,255,255,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 0 0 1px rgba(255,255,255,.058)}
+.md-also span{display:flex;flex:none}.md-also>span>.md-pl{width:46px}.md-also>span>.md-pl+.md-pl{margin-left:-20px}.md-foot .md-also p{margin:0;font-size:14px;line-height:20px}.md-also b{display:block;font-size:16px;line-height:22px;color:#f7f7f5;font-weight:600}
+.md-go{display:flex;gap:10px;margin-top:22px}.mdl .md-b{flex:1;height:54px;border-radius:999px;font:600 16px/20px Inter,sans-serif;letter-spacing:-.011em;background:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.06)}.mdl .md-b.lime{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+/* the first time */
+.md-hello{padding-left:16px;padding-right:16px}.md-hi{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.md-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(100%,38dvh);margin-top:32px}
+/* on the profile */
+.md-card{overflow:hidden}.md-card button{font-family:inherit;color:inherit;background:none;border:0;padding:0;text-align:left}
+.md-ch{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:-9px 0}.md-ch h2{margin:0;font:600 20px/26px Sora,sans-serif;letter-spacing:-.025em}.md-ch span{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:500}
+.md-strip{display:flex;gap:10px;overflow-x:auto;margin:16px -20px 0;padding:0 20px;scrollbar-width:none}.md-strip button{flex:none;width:76px}
+.md-nx{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:16px;padding-top:16px!important;border-top:1px solid var(--line)!important}.md-nx .md-pl{flex:none;width:48px;border-radius:50%}.md-nx>span:nth-child(2){flex:1;min-width:0}.md-nx b{display:block;font-weight:500;font-size:16px;line-height:22px;letter-spacing:-.011em}.md-nx i{font-style:normal;font-size:14px;line-height:20px;color:var(--muted)}
+html.lt .md-nx .md-ring circle:first-child{stroke:rgba(0,0,0,.12)}html.lt .md-nx .md-ring circle:nth-child(2){stroke:var(--accent-fg)}
+/* the next streak plate, in the week on the streak page */
+html body #stk .sk-w.w8{grid-template-columns:repeat(8,1fr)}html body #stk .sk-d .sk-md{position:relative;z-index:1;display:block;width:50px;margin:-6px}html body #stk .sk-d.mdl-far{justify-content:flex-end}html body #stk .sk-d.mdl-far>span:first-child{visibility:hidden}html body #stk .w8 .sk-d>i{width:34px;height:34px}html body #stk .w8 .sk-d.lk::after{height:34px}html body #stk .sk-d.mdl-far .sk-md{display:grid;place-items:center;width:38px;height:38px;margin:0}
+@media (prefers-reduced-motion:reduce){.mdl,.mdl *{animation:none!important;transition:none!important}}
