@@ -26,8 +26,6 @@
 .fd-wait{min-height:120px;justify-content:center;align-items:center;color:var(--muted);gap:12px}.fd-wait .aim{color:var(--accent-fg)}
 .fd-act{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s6)}
 .fd-photo{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;font-size:16px;margin-bottom:var(--s3)}
-.fd-quick{display:grid;margin-bottom:var(--s6)}
-.fd-quick .btn{display:flex;align-items:center;justify-content:center}
 .fd-empty{text-align:center;padding:var(--s4) var(--s3);line-height:1.5}
 @media (prefers-reduced-motion:reduce){.fd-card,.fd-wait{animation:none}}
 /* ===== Tab icons (their motion: src/js/29e-icon-motion.js) ===== */

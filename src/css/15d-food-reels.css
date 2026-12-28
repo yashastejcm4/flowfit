@@ -11,8 +11,6 @@
 .fd-res>.fd-thumb{animation:none}
 @media (prefers-reduced-motion:reduce){.fd-res>*,.fd-type>*{animation:none}.fd-vid{transition:none}}
 #fdList .grp{margin-bottom:var(--s6)}
-.fd-quick{grid-template-columns:repeat(3,1fr)!important;gap:var(--s2)!important}
-.fd-quick .btn{padding-left:8px!important;padding-right:8px!important;gap:6px}
 
 /* reels: speed button next to mute */
 .reel-ctl-l{display:flex;align-items:center;gap:8px}

@@ -21,7 +21,7 @@ Object.assign(SHEETS,{foodcal(){const m=ui.fdMonth||fdDay().slice(0,7),[y,mo]=m.
 /* ---- typing ---- */
 const fdRow=(a,o,t,s,r)=>`<button class="fdr tap" data-a="${a}" ${o}><span class="fdr-t"><b>${esc(t)}</b><span>${s}</span></span><i aria-hidden="true">${I(r||'plus',16)}</i></button>`;
 /* foods logged before, newest first, one of each; then the ones you saved yourself */
-function fdRecents(){const seen=new Set(),out=[];const L=foodS().items;for(let i=L.length-1;i>=0&&out.length<6;i--){const x=L[i],k=fdKey(x.name);if(x.src==='shake'||seen.has(k)||!x.kcal&&!x.p)continue;seen.add(k);out.push(x)}
+function fdRecents(){const seen=new Set(),out=[];const L=foodS().items;for(let i=L.length-1;i>=0&&out.length<6;i--){const x=L[i],k=fdKey(x.name);if(x.src==='shake'||x.qk||seen.has(k)||!x.kcal&&!x.p)continue;seen.add(k);out.push(x)}
   return {items:out,mine:mineList().filter(m=>!seen.has(fdKey(m.name))).slice(0,4)}}
 const fdNums=(p,k)=>`${fnum(p)} g protein · ${fnum(k)} kcal`;
 function fdLiveHTML(t){t=(t||'').trim();

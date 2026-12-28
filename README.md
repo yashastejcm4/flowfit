@@ -13,7 +13,7 @@ Flowfit is a workout logging app built for speed. Open it, log your set, put the
 - Live workout notification: the timer, the current set with weight and reps steppers, Done set and the rest countdown, all without opening the app
 - Home-screen widget (4×3) with the same controls, plus ‹ › to move between exercises
 - Workout-day reminders, and a streak screen that celebrates each finished workout
-- Food tab: snap or upload a photo (or type what you ate) and the AI reads calories and macros per 100 g; a saved protein shake logs in one tap
+- Food tab: snap or upload a photo (or type what you ate) and the AI reads calories and macros per 100 g; up to six foods you eat often sit in a grid and log in one tap
 - Dark and light mode in one glass style, lime by default or an accent colour of your choice
 - Home shows today's workout over a picture of the muscles it trains
 - Training phases (build, progress, push, deload) that set how hard each set should be

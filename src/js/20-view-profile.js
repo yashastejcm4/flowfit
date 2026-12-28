@@ -36,7 +36,7 @@ function viewProfile(){
   <section class="grp">
    ${LINK3('openAccount','','user','Account',esc(accOn()?`${ACC.plan==='plus'?'Plus':'Free'} · ${ACC.newer?'choose which data to keep':!saveOn()?'saved on this phone only':ACC.bkErr?'not saved online yet':ACC.saved?'saved online '+ago(ACC.saved):'saving online'}`:'Not signed in'))}
    ${LINK3('openSettings','train','dumbbell','Training',esc([schedTxt(),ph.key==='block'?`Week ${ph.wk} of ${ph.len}`:ph.key==='deload'?'Lighter week':'Steady'].join(' · ')))}
-   ${LINK3('openSettings','food','food','Food',esc(`${fnum(foodS().goals.kcal)} kcal a day ${shakeSet()?` · shake ${fnum(foodS().shake.p)} g protein`:''}`))}
+   ${LINK3('openSettings','food','food','Food',esc(`${fnum(foodS().goals.kcal)} kcal a day${fqList().length?` · ${fqList().length} shortcut${fqList().length===1?'':'s'}`:''}`))}
    ${LINK3('openSettings','coach',c.on&&k?'coach':'smart','Coach',c.on&&k?'AI coach on':'Built-in coach')}
    ${LINK3('openSettings','app','phone','App',esc([S.settings.unit,S.settings.theme==='auto'?'Auto theme':S.settings.theme==='dark'?'Dark':'Light',isNative()&&S.settings.remind&&S.settings.remind.on?'Reminder '+remFmt(S.settings.remind.time):''].filter(Boolean).join(' · ')))}
    ${LINK3('openSettings','data','data','Data','Backup, restore, updates')}
@@ -59,7 +59,7 @@ function profSettings(sec){
   <div class="sec"><h2>Food</h2></div>
   <section class="grp">
    ${LINK('openFoodGoals','Daily goals',esc(`${fnum(foodS().goals.kcal)} kcal · ${fnum(foodS().goals.p)} g protein`))}
-   ${LINK('openShake','Your protein shake',esc(shakeSub()))}
+   ${LINK('openQuick','Food shortcuts',esc(fqSub()))}
    ${LINK('openMine','My foods',esc((foodS().mine||[]).length?`${(foodS().mine||[]).length} saved · ${foodS().mine.slice(0,2).map(x=>x.name).join(', ')}`:'Foods you eat often'))}
   </section>
   <div class="sec" id="coach-settings"><h2>Coach</h2></div>

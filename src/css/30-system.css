@@ -133,7 +133,7 @@ html:root:root:root:root:root:root .mside span:not(.on){color:var(--muted)}
 /* ---- control sizes ---- */
 html:root:root:root:root:root:root :is(header.hello,.page-head){min-height:48px}
 html:root:root:root:root:root:root .btn:not(.btn-sm){height:48px;min-height:48px}html:root:root:root:root:root:root .btn-sm{height:38px;min-height:38px;padding:0 15px}
-html:root:root:root:root:root:root .fd-photo{height:50px;margin-bottom:10px}html:root:root:root:root:root:root .fd-quick .btn{height:44px;min-height:44px;font-size:15px}
+html:root:root:root:root:root:root .fd-photo{height:50px;margin-bottom:10px}
 html:root:root:root:root:root:root :is(#main,#sheetRoot,#dock,#ob) :is(.icon-round,.sq){width:44px;height:44px}
 html:root:root:root:root:root:root :is(#main,body) .me-btn:not(.st-on){width:44px;min-width:44px;max-width:44px;padding:0}html:root:root:root:root:root:root :is(#main,body) .me-btn.st-on{width:auto;max-width:none}
 html:root:root:root:root:root:root .hero-go .icon-round{width:48px;height:48px}

@@ -21,7 +21,7 @@ function icPlay(s){if(!s||!MO.on())return;const n=icName(s);if(n)fiPlay(s,n)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-a]');if(!b||b.closest('.navbar'))return;const L=[...b.querySelectorAll('svg.i.f')].filter(s=>!s.closest('.xc-pic'));if(L.length<5)L.forEach(icPlay);
   if(MO.on())b.querySelectorAll('.aim canvas').forEach(aimOnce)},{capture:true});
 /* a screen opens: its main icons play one after another */
-const IC_IN={food:'.fd-photo svg.i.f,.fd-quick svg.i.f',workout:'.hello svg.i.f',plan:'.page-head svg.i.f,.hello svg.i.f',progress:'.page-head svg.i.f',library:'.srch svg.i.f,.page-head svg.i.f',profile:'.s-ic svg.i.f'};
+const IC_IN={food:'.fd-row svg.i.f,#main .fq-t svg.i.f',workout:'.hello svg.i.f',plan:'.page-head svg.i.f,.hello svg.i.f',progress:'.page-head svg.i.f',library:'.srch svg.i.f,.page-head svg.i.f',profile:'.s-ic svg.i.f'};
 function icEnter(v){if(!MO.on()||!IC_IN[v])return;document.querySelectorAll('#main '+IC_IN[v]).forEach((s,i)=>setTimeout(()=>icPlay(s),160+i*110));document.querySelectorAll('#main .hello .aim canvas,#main .page-head .aim canvas,#main .s-ic .aim canvas').forEach(c=>setTimeout(()=>aimOnce(c),300))}
 
 /* ---------- numbers count to their value, only when it is new or has changed ---------- */
