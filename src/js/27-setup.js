@@ -179,7 +179,8 @@ const OB_ACT=({
       if(!HASACC)return obGo('goal');   /* a test copy with no server */
       if(st==='about'&&accOn()&&(o.mode||'new')==='new')return obGo('goal');
       ui.obBusy=true;ui.obErr='';document.activeElement&&document.activeElement.blur();obRender();
-      const wait=on=>{ui.obBusy=false;if(on)ui.obErr=on;if(S.ob)obRender()},email=o.email.trim().toLowerCase(),dev=myPhone(),md=o.mode||'new';
+      loadOn(st==='about'&&o.mode==='forgot'?'Sending your code':st==='about'&&(o.mode||'new')==='new'?'Creating your account':'Signing you in');
+      const wait=on=>{ui.obBusy=false;loadOff();if(on)ui.obErr=on;if(S.ob)obRender()},email=o.email.trim().toLowerCase(),dev=myPhone(),md=o.mode||'new';
       try{let j;
         if(st==='code')j=o.code==='reset'?await api('/reset',{body:{email,code:ui.obCode,dev,pw:await pwHash(ui.obPw,email)}}):await api('/verify',{body:{email,code:ui.obCode,dev}});
         else if(md==='forgot'){j=await api('/forgot',{body:{email,dev}});o.code='reset';o.by=j.by;ui.obPw='';ui.obCode='';wait();return obGo('code')}

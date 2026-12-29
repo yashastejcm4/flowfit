@@ -1,15 +1,21 @@
 /* ---------- The Flowfit F ----------
-   One shape on a triangular grid: 12 units wide, 12 rows, only 30° and 60° angles, one corner radius (art/brand/make_brand.py
-   draws the icons from the same numbers). It takes the user's accent colour, with soft light coming in from its edges and no border.
+   One shape on a triangular grid: 12 units wide, 12 rows, only 30° and 60° angles, one corner radius. It is never shown from the front:
+   logoView looks at it from the same place as the 3D logo's camera (turned 30°, 10° from below; art/brand/3d), so 2D and 3D match.
+   art/brand/make_brand.py draws the notification icon and the flat marks from the same numbers.
+   It takes the user's accent colour, with soft light coming in from its edges and no border.
    On the light theme it is plain black, because lime fades into white. */
 const LOGO_P=[[0,0],[12,0],[10,4],[5,4],[11,8],[8,8],[6,12]];
+/* a point of the flat shape (x in units, y in rows) to where the camera sees it, in units from the logo's balance point */
+function logoView([x,r]){const X=x-5.966,h=4.347-r*.8660254,Y=X*-.5,f=42.5/(42.5+Y*.9848078+h*.1736482)*LOGO_Z;
+  return [X*.8660254*f-LOGO_C[0],-(h*.9848078-Y*.1736482)*f-LOGO_C[1]]}
+const LOGO_Z=1.0300,LOGO_C=[0.3038,-0.0293]; /* sized to look as big as the front-facing F did */
 function logoPath(P=LOGO_P,U=100,cx=700,cy=700){
-  const p=P.map(([x,r])=>[cx+(x-5.9657)*U,cy+(r*.8660254-4.3471)*U]),n=p.length;let d='';
+  const H=.8660254,p=P.map(([x,r])=>[x,r*H]),n=p.length,at=(x,y)=>{const v=logoView([x,y/H]);return (cx+v[0]*U).toFixed(1)+' '+(cy+v[1]*U).toFixed(1)};let d='';
   for(let i=0;i<n;i++){
     const [px,py]=p[i],[ax,ay]=p[(i+n-1)%n],[bx,by]=p[(i+1)%n];
     let ux=ax-px,uy=ay-py,vx=bx-px,vy=by-py;const la=Math.hypot(ux,uy)||1,lb=Math.hypot(vx,vy)||1;ux/=la;uy/=la;vx/=lb;vy/=lb;
-    const k=Math.tan(Math.acos(Math.max(-1,Math.min(1,ux*vx+uy*vy)))/2),t=Math.min(U/3/k,la/2,lb/2),r=(t*k).toFixed(1);
-    d+=`${d?'L':'M'}${(px+ux*t).toFixed(1)} ${(py+uy*t).toFixed(1)}A${r} ${r} 0 0 ${(-ux)*vy-(-uy)*vx>0?1:0} ${(px+vx*t).toFixed(1)} ${(py+vy*t).toFixed(1)}`}
+    const h=Math.acos(Math.max(-1,Math.min(1,ux*vx+uy*vy)))/2,k=Math.tan(h),t=Math.min(1/3/k,la/2,lb/2),q=t-4/3*Math.tan((Math.PI-2*h)/4)*t*k; /* a round corner as one curve */
+    d+=`${d?'L':'M'}${at(px+ux*t,py+uy*t)}C${at(px+ux*q,py+uy*q)} ${at(px+vx*q,py+vy*q)} ${at(px+vx*t,py+vy*t)}`}
   return d+'Z'}
 const LOGO_D=logoPath(),LOGO_BOX='100 100 1200 1200';
 let logoN=0;

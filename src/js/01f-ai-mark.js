@@ -1,14 +1,15 @@
 /* ---------- Flowfit AI mark ----------
-   The F splits into exactly three pieces, and each piece becomes one blade. The blades are solid: they have thickness, perspective
+   The F (tilted, as everywhere) splits into exactly three pieces, and each piece turns to the front and becomes one blade. The blades are solid: they have thickness, perspective
    and one light from the top left, so they turn as real pieces. Facing the front they are flat accent colour.
    Grid: x in units, y in rows (one row = .866 unit), centred on the triangle's centre. */
 const AIM3=(()=>{
   const H=Math.sqrt(3)/2,CX=6,CY=4*H,pt=([x,r])=>[x-CX,r*H-CY],turn=([x,y],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
+  const tilt=p=>{const v=logoView(p);return [v[0]-.034,v[1]+.883]}; /* the logo's own view, on its balance point */
   const blade=[[0,0],[6.6,0],[4.6,4],[2,4]].map(pt),T=Math.PI*2/3,bl=[0,1,2].map(i=>blade.map(p=>turn(p,T*i))),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
   bl[2].splice(3,0,mid(bl[2][2],bl[2][3]));
   /* the same three pieces while they still make the F; 0 marks corners inside the F, which start sharp */
-  const F=[[[0,0],[7,0],[5,4],[2,4]],[[12,0],[10,4],[5,4],[7,0]],[[6,12],[2,4],[5,4],[11,8],[8,8]]].map(a=>a.map(pt)),R0=[[1,0,0,0],[1,1,0,0],[1,0,0,1,1]];
-  const WHOLE=[[0,0],[12,0],[10,4],[5,4],[11,8],[8,8],[6,12]].map(pt);
+  const F=[[[0,0],[7,0],[5,4],[2,4]],[[12,0],[10,4],[5,4],[7,0]],[[6,12],[2,4],[5,4],[11,8],[8,8]]].map(a=>a.map(tilt)),R0=[[1,0,0,0],[1,1,0,0],[1,0,0,1,1]];
+  const WHOLE=[[0,0],[12,0],[10,4],[5,4],[11,8],[8,8],[6,12]].map(tilt);
   const round=(P,R)=>{const o=[],n=P.length;P.forEach((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n];let ux=a[0]-p[0],uy=a[1]-p[1],vx=b[0]-p[0],vy=b[1]-p[1];const la=Math.hypot(ux,uy),lb=Math.hypot(vx,vy);ux/=la;uy/=la;vx/=lb;vy/=lb;
     const h=Math.acos(Math.max(-1,Math.min(1,ux*vx+uy*vy)))/2,t=Math.min(R[i]/3/Math.tan(h),la*.45,lb*.45);if(t<.01||h>1.55){o.push(p);return}
     const s=[p[0]+ux*t,p[1]+uy*t],e=[p[0]+vx*t,p[1]+vy*t],w=1+Math.sin(h);/* rational curve = a true arc */
