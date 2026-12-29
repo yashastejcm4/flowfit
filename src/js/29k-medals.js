@@ -101,10 +101,12 @@ function mdAll(){const {got,now}=mdGot(),L=mdList(),have=L.filter(m=>got[m.id]).
   r.querySelectorAll('.md-row').forEach(x=>{x.scrollLeft=mdFree()?0:Math.max(0,+x.dataset.n-2)*110})}
 const MD_SHORT=m=>/^(bench|squat|dead)$/.test(m.f)?`${m.n} kg`:m.f==='total'?m.t.replace(' lifted',''):m.f==='pday'&&m.n>1?`${m.n} days`:m.f==='pkg'?`${m.n} kg`:m.f==='body'?m.t.replace('your weight','you'):m.t;
 
+/* Android draws a big grey play button on a video that has not started, unless it has a poster: this one is empty */
+const NO_POSTER='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 /* the plate itself: its film if it has one, else its picture */
 function mdHero(id,play){const f=mdFilm(id),m=MD_BY[id],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(mdLive(id))return mdImg(id);
-  return `<div class="md-glow" style="background:radial-gradient(closest-side,${m.c}42 0,${m.c}1c 42%,${m.c}07 72%,transparent 100%)"></div>${f&&!calm?`<video class="md-film" src="${f}" muted playsinline preload="auto" ${play?'autoplay':''} data-a="mdPlay" aria-label="${esc(m.t)}. Tap to play again"></video>`:`<div class="md-big">${mdPlate(id,null,{big:1})}</div>`}`}
+  return `<div class="md-glow" style="background:radial-gradient(closest-side,${m.c}42 0,${m.c}1c 42%,${m.c}07 72%,transparent 100%)"></div>${f&&!calm?`<video class="md-film" src="${f}" poster="${NO_POSTER}" muted playsinline preload="auto" ${play?'autoplay':''} data-a="mdPlay" aria-label="${esc(m.t)}. Tap to play again"></video>`:`<div class="md-big">${mdPlate(id,null,{big:1})}</div>`}`}
 /* a film that can't play is swapped for the picture */
 function mdWatch(r,id){if(r.querySelector('.md-lit')){mdLight(r,id);return}const v=r.querySelector('video');if(!v)return;v.addEventListener('error',()=>{const d=document.createElement('div');d.className='md-big';d.innerHTML=mdPlate(id,null,{big:1});v.replaceWith(d)});/* in the app it stops when the plate faces you */
   const end=mdStop(id),look=()=>{if(!v.isConnected)return;if(end&&!v.paused&&v.currentTime>=end){v.pause()}if(v.paused&&v.currentTime>=end)return v.dataset.on='';again()},again=()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(look):requestAnimationFrame(look);

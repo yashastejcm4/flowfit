@@ -290,7 +290,7 @@ function mediaSheet(){
 }
 /* our own render of the exercise, looping. Tap to pause. With reduced motion it waits for a tap */
 function exFilm(x){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  return `<div class="mviewer exf tap" data-a="exFilm" role="button" aria-label="${esc(x.name)}. Tap to pause or play"><video class="xv" src="img/ex/v/${x.vid}.mp4" muted loop playsinline disableremoteplayback preload="auto"${calm?'':' autoplay'}></video><i class="exf-p" aria-hidden="true">${I('play',26)}</i></div>`}
+  return `<div class="mviewer exf tap" data-a="exFilm" role="button" aria-label="${esc(x.name)}. Tap to pause or play"><video class="xv" src="img/ex/v/${x.vid}.mp4" poster="${REN}${x.vid}.webp" muted loop playsinline disableremoteplayback preload="auto"${calm?'':' autoplay'}></video><i class="exf-p" aria-hidden="true">${I('play',26)}</i></div>`}
 document.addEventListener('pause',e=>{const t=e.target;if(t.classList&&t.classList.contains('xv')&&t.isConnected)t.parentNode.classList.add('off')},true);
 document.addEventListener('play',e=>{const t=e.target;if(t.classList&&t.classList.contains('xv'))t.parentNode.classList.remove('off')},true);
 document.addEventListener('loadeddata',e=>{const t=e.target;if(t.classList&&t.classList.contains('xv')){t.classList.add('on');if(t.autoplay&&t.paused)t.play().catch(()=>{});else if(!t.autoplay)t.parentNode.classList.add('off')}},true);
