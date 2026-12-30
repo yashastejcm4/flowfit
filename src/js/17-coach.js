@@ -4,13 +4,14 @@ const inFrame=(()=>{try{return window.top!==window.self}catch(e){return true}})(
 function C(){if(!S.coach)S.coach={on:true,body:true,hidePrompt:false,checkin:null,fixes:{},targets:null,review:null,chat:[]};
   delete S.coach.model;delete S.coach.fastDef;return S.coach}
 const coachReady=()=>C().on&&aiOn();
-const online=()=>navigator.onLine!==false;
+const online=()=>!DT.off&&navigator.onLine!==false;
 class CoachErr extends Error{constructor(code,msg,extra){super(msg);this.code=code;Object.assign(this,extra||{})}}
 let qChain=Promise.resolve();
 function queued(fn){const p=qChain.then(fn,fn);qChain=p.catch(()=>{});return p}
 /* kind = what it is for (17-coach, 18-trainer, 29a-food): the server counts it towards that limit */
 async function aiAsk(kind,body,{signal,stream}={}){
   if(!aiOn())throw new CoachErr('nokey',aiOffTxt());
+  if(DT.fail||TRIAL)throw new CoachErr('server','The AI didn’t answer. Try again in a minute.');
   try{return await api('/ai',{body,headers:{'X-AI':kind},signal,res:stream?'stream':true,ms:stream?60000:40000})}
   catch(e){if(e.code==='plan'){ACC.ai=false;accFresh(true)}throw new CoachErr(({day:'rate',month:'rate',cap:'rate',ai:'server',slow:'rate'})[e.code]||e.code,e.message,{limit:e.code})}
 }

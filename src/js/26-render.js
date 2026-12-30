@@ -69,7 +69,7 @@ function navLive(){const l=$('#nvHome');if(!l)return;const a=S.active,on=a&&a.st
   const t=on?rest?`Rest ${mmss(ui.restEnd-Date.now())}`:a.pausedAt?'Paused':mmss(wElapsed(a)):'Home';if(l.textContent!==t)l.textContent=t;l.classList.toggle('nvon',!!on);
   const b=l.closest('button');if(b)b.setAttribute('aria-label',on?rest?'Home. Workout running, resting':'Home. Workout running':'Home')}
 let lastView=null; const VSEC={};
-const LIVE_SHEETS=['settings','planset','coachset','dataset','lift','report','muscle'];
+const LIVE_SHEETS=['planset','lift','report','muscle'];
 
 /* the phone switched light/dark: re-apply (applyTheme skips work when nothing changed) */
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme.k=null;applyTheme()})}catch(e){}

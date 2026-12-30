@@ -77,5 +77,4 @@ function pHistory(){
   if(G.length)h+=`<div class="sec"><h2>Past goals</h2></div><section class="grp">${G.map(([g,i])=>LINK2('goalPast',i,GOALS[g.k][0],`${{done:'Reached',changed:'Changed',stopped:'Ended'}[g.how]} · ${fmtD(g.set)} to ${fmtD(g.over)}`)).join('')}</section>`;
   return h;
 }
-const LINK3=(a,d,ic,title,sub)=>`<button class="li tap" data-a="${a}" data-d="${d}"><span class="s-ic">${I(ic,20)}</span><div class="lt"><b>${title}</b><span>${sub}</span></div><span class="lv">${I('chevR',16)}</span></button>`;
 const LINK2=(a,d,title,sub)=>`<button class="li tap" data-a="${a}" data-d="${d}"><div class="lt"><b>${title}</b><span>${sub}</span></div><span class="lv">${I('chevR',16)}</span></button>`;

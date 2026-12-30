@@ -153,14 +153,14 @@ const planned=d=>schedFixed()&&d>=todayISO()&&S.plan.some(hasEx)&&!isRestWD(pars
 function weekStrip(){
   const t=todayISO(), ws=weekStart(ui.sel);
   return `<div class="week" id="week">${[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k),dt=parseISO(d),has=S.sessions.some(s=>s.date===d),pl=!has&&planned(d);
-    return `<button class="day tap ${pl?'pl':''} ${d===ui.sel?'sel':''} ${d===t?'today':''} ${has?'done':''}" data-a="sel" data-d="${d}" aria-label="${fmtD(d)}${has?', workout done':pl?', training day':''}" aria-pressed="${d===ui.sel}">${WD[dt.getDay()][0]+WD[dt.getDay()].slice(1).toLowerCase()}<b>${dt.getDate()}</b></button>`}).join('')}</div>`;
+    return `<button class="day tap ${pl?'pl':''} ${d===ui.sel?'sel':''} ${d===t?'today':''} ${has?'done':''}" data-a="sel" data-d="${d}" aria-label="${fmtD(d)}${has?', workout done':pl?', training day':''}${cmSay(d)}" aria-pressed="${d===ui.sel}">${WD[dt.getDay()][0]+WD[dt.getDay()].slice(1).toLowerCase()}<b>${cmDay(d,dt.getDate(),k)}</b></button>`}).join('')}</div>`;
 }
 function viewWorkout(){
   const t=todayISO(), sel=ui.sel, sd=parseISO(sel), hr=new Date().getHours();
   const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const first=(S.profile.name||'').trim().split(/\s+/)[0];
   let h=`<header class="hello"><div class="who"><h1>${first?'Hi '+esc(first):greet}</h1></div>${topActs(`${coachReady()?`<button class="icon-round tap ask-c" data-a="openChat" aria-label="Ask the coach">${aiMark(22)}</button>`:''}<button class="icon-round tap" data-a="openCal" aria-label="Open calendar">${I('calendar',21)}</button>`)}</header>
-   <div class="row spread mon-r"><span class="sm muted">${MONTHS[sd.getMonth()]} ${sd.getFullYear()}</span>${sel!==t?`<button class="link tap" data-a="sel" data-d="${t}">Back to today</button>`:''}</div>
+   <div class="row spread mon-r"><span class="sm muted">${calMed(sel)?`${WD_LONG[sd.getDay()]} ${sd.getDate()} ${MONTHS[sd.getMonth()]}`:`${MONTHS[sd.getMonth()]} ${sd.getFullYear()}`}</span>${sel!==t?`<button class="link tap" data-a="sel" data-d="${t}">Back to today</button>`:''}</div>
    ${weekStrip()}`;
   if(!S.profile.name&&!S.nameAsked)h+=`<section class="card name-ask"><label for="homeName">What should we call you?</label><div class="row"><input id="homeName" class="field" maxlength="24" autocomplete="given-name" placeholder="Your name"><button class="btn btn-primary btn-sm tap" data-a="homeName">Save</button></div><button class="name-x tap" data-a="homeNameSkip" aria-label="Not now">${I('x',16)}</button></section>`;
   const done=S.sessions.filter(s=>s.date===sel);

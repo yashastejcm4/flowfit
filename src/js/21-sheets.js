@@ -1,7 +1,6 @@
 /* ---------- sheets ---------- */
 const sheetHead=(eye,title,back)=>`<div class="sheet-head"><div class="sheet-grab"></div>${back?`<button class="sq tap" data-a="${back}" aria-label="Back">${I('chevL')}</button>`:''}<div class="t">${/^(Exercise|Settings|About you|Training|Profile|Food|Plan|Coach|Progress|Workout)$/.test(eye)?'':`<span>${eye}</span>`}<h2>${title}</h2></div><button class="sq tap" data-a="closeSheet" aria-label="Close">${I('x',18)}</button></div>`;
 const SHEETS={
-  settings(){const t={train:'Training',food:'Food',coach:'Coach',app:'App',data:'Data'}[ui.setSec]||'Settings';return sheetHead('Settings',t)+`<div class="sheet-body set-sheet">${profSettings(ui.setSec)}</div>`},
   editsess(){
     const E=ui.editSess, s=E&&S.sessions.find(x=>x.id===E.id); if(!s) return sheetHead('Workout','Not found')+'<div class="sheet-body"></div>';
     return sheetHead(`${WD_LONG[parseISO(s.date).getDay()].slice(0,3)} ${fmtD(s.date)}`,`Edit ${esc(s.dayName)}`)+`<div class="sheet-body">
@@ -71,7 +70,7 @@ const SHEETS={
   report(){return sheetHead('Coach','Your last workout')+`<div class="sheet-body">${reportFull()}</div>`},
   planset(){
     const p=prog(), ph=phaseNow();
-    return sheetHead('Training','Weekly plan')+`<div class="sheet-body">
+    return sheetHead('Training','Weekly progress')+`<div class="sheet-body">
      <div class="plan-now"><b>${ph.key==='block'?`Week ${ph.wk} of ${ph.len}`:ph.key==='deload'?'Lighter week':'Steady'}</b>
       <span>${ph.key==='deload'?'Less weight and fewer sets so your body recovers. Next week you start fresh.':ph.key==='steady'?'Stop each set when you could do 1 or 2 more reps.':`Stop each set when you could do about ${ph.rir} more rep${ph.rir===1?'':'s'}.`}</span></div>
      <div><div class="flabel">How should training get harder?</div><div class="optgrid col">
@@ -82,25 +81,6 @@ const SHEETS={
       ${LI('Go all out with free weights','Do every rep you can on the last set. Leaving this off is safer. Machines always do this.',SWITCH('progFailFree',p.failureFree,'Go all out with free weights'))}
      </section>
      ${p.mode==='block'?`<div class="row wrap" style="gap:8px">${ph.key!=='deload'?`<button class="btn btn-ghost btn-sm tap" data-a="progEasy">Take a lighter week now</button>`:''}<button class="btn btn-ghost btn-sm tap" data-a="progRestart">Restart from week 1</button></div>`:''}</div>`;
-  },
-  coachset(){
-    const c=C();
-    return sheetHead('Coach','AI coach')+`<div class="sheet-body">
-     <section class="grp flat">${LI('AI coach',c.on?'Suggests weight and reps for every set':'Off. The built-in coach handles your sets.',SWITCH('coachToggle',c.on,'AI coach on or off'))}
-      ${c.on?LI('Use my body weight','For food and progress advice',SWITCH('coachBody',c.body,'Use my body weight')):''}
-      </section></div>`;
-  },
-  dataset(){
-    const hasDemo=S.sessions.some(s=>s.demo)||S.profile.weights.some(x=>x.demo);
-    return sheetHead('Data','Backup and restore')+`<div class="sheet-body">
-     <p class="muted" style="margin:0;line-height:1.5">${saveOn()?'Your data is saved on this phone and online.':'Your data is saved on this phone only. If you lose the phone, a backup file brings it back.'} A backup file has your plan, every set, your weigh-ins and coach answers.</p>
-     <section class="grp flat">
-      ${LINK('saveBackupFile','Save backup file','')}
-      ${LINK('copyBackup','Copy as text','')}
-      ${LINK('openRestore','Restore from a backup','')}
-      ${hasDemo?LINK('clearDemo','Remove sample data',''):!DEV?'':LINK('loadDemo','Try sample data','6 weeks of made-up workouts. Remove any time.')}
-     </section>
-     ${ui.resetArm?`<p class="err">This deletes your plan, every workout and all weigh-ins. It can’t be undone. Type DELETE to confirm.</p><input id="resetTxt" class="field" autocomplete="off" autocapitalize="characters" placeholder="DELETE" aria-label="Type DELETE to confirm"><div class="row"><button class="btn btn-sm grow tap" id="resetGo" style="background:var(--danger);color:#fff" data-a="reset" disabled>Delete everything</button><button class="btn btn-ghost btn-sm grow tap" data-a="resetCancel">Cancel</button></div>`:`<div><button class="link danger tap" data-a="resetArm">Reset all data</button></div>`}</div>`;
   },
   import(){
     if(ui.imp==='paste') return sheetHead('Import plan','Paste your plan','impMenu')+`<div class="sheet-body">
@@ -148,12 +128,12 @@ const SHEETS={
     const m=ui.calMonth||todayISO().slice(0,7), [y,mo]=m.split('-').map(Number);
     const first=new Date(y,mo-1,1), start=new Date(first); start.setDate(1-((first.getDay()+6)%7));
     const has=new Set(S.sessions.map(s=>s.date)), t=todayISO(); let cells='';
-    for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=iso(d);
-      cells+=`<button class="tap ${has.has(s)?'has':planned(s)?'pl':''} ${s===t?'today':''} ${d.getMonth()!==mo-1?'out':''}" data-a="calPick" data-d="${s}" aria-label="${fmtD(s)}">${d.getDate()}</button>`}
+    for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=iso(d);if(i>=35&&i%7===0&&d.getMonth()!==mo-1)break;
+      cells+=`<button class="tap ${has.has(s)?'has':planned(s)?'pl':''} ${s===t?'today':''} ${s===ui.sel?'sel':''} ${d.getMonth()!==mo-1?'out':''}" data-a="calPick" data-d="${s}" aria-label="${fmtD(s)}${has.has(s)?', workout done':''}${cmSay(s)}"><b>${d.getMonth()!==mo-1?d.getDate():cmDay(s,d.getDate(),i%7)}</b></button>`}
     const cnt=S.sessions.filter(s=>s.date.startsWith(m)).length;
     return sheetHead(cnt?`${cnt} workout${cnt===1?'':'s'} this month`:'No workouts this month',`${MONTHS[mo-1]} ${y}`)+`<div class="sheet-body">
      <div class="row spread"><button class="sq tap" data-a="calMove" data-d="-1" aria-label="Previous month">${I('chevL')}</button><button class="link tap" data-a="calPick" data-d="${t}">Today</button><button class="sq tap" data-a="calMove" data-d="1" aria-label="Next month">${I('chevR')}</button></div>
-     <div class="month">${['M','T','W','T','F','S','S'].map(x=>`<span class="h">${x}</span>`).join('')}${cells}</div>
+     <div class="month wkm">${['M','T','W','T','F','S','S'].map(x=>`<span class="h">${x}</span>`).join('')}${cells}</div>
      <div class="cal-key sm muted"><span><i class="k1"></i>Done</span>${schedFixed()?'<span><i class="k2"></i>Training day</span>':''}</div></div>`;
   },
   profile(){

@@ -15,7 +15,10 @@ function defaultState(){
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 /* preview only: page.html#setup shows the first-run setup with empty data and saves nothing */
-const TRIAL=(location.hash==='#setup'||location.hash==='#signin')&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+/* true: nothing is saved or sent. The web preview of the setup, and every test in Flowfit Dev (29q-dev.js) */
+/* switches from the Developer page, off again when the app restarts */
+const DT={off:0,rest5:0,slow:0,fail:0,fps:0,fill:0,streak:null,upd:null};
+let TRIAL=(location.hash==='#setup'||location.hash==='#signin')&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 if(!S||S.v!==1||TRIAL){S=defaultState();S.plan=[];S.override=null;S.profile.name='';S.ob={step:'about'};window.__fresh=true}
 /* older versions wrote an age of 26 and "60 min" for everybody without asking. Take both out unless you really chose them */
 if(!S.fixDefaults){S.fixDefaults=1;const p=S.profile,t=p.train;if(p.age===26&&!p.ageSet)p.age=null;if(t&&t.mins===60&&!t.effort)delete t.mins}

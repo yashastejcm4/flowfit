@@ -5,7 +5,8 @@ html.lt{--pf-page:var(--bg);--pf-pic:linear-gradient(#f4f5ef,#d5d8cc)}
 :is(html,#z#z#z#z) .pfp{background:var(--pf-pic)!important}
 
 /* the top */
-.pf-bar{position:sticky;top:0;height:0;z-index:12;margin:-16px -16px 0}
+/* on the phone the app also draws behind the clock bar, so the top sticks below that */
+.pf-bar{position:sticky;top:env(safe-area-inset-top,0px);height:0;z-index:12;margin:-16px -16px 0}
 .pf-bar>*{position:absolute;left:0;top:0}
 .pf-sky{width:100%;height:84px;background:linear-gradient(var(--pf-page) 62px,transparent);pointer-events:none;opacity:0}
 .pf-av{width:98px;height:98px;padding:0;border:0;border-radius:50%;background:none;transform-origin:0 0;will-change:transform;-webkit-tap-highlight-color:transparent}
@@ -16,21 +17,22 @@ html.lt{--pf-page:var(--bg);--pf-pic:linear-gradient(#f4f5ef,#d5d8cc)}
 :is(html,#z#z#z#z) #main .pf-sub{margin:198px 0 0!important;text-align:center!important;font-size:14px!important;line-height:20px!important}
 
 /* the numbers */
-.pf-n{position:relative;height:48px;margin-top:16px;border-radius:24px;overflow:hidden;transition:height .4s cubic-bezier(.2,.8,.2,1),margin .4s cubic-bezier(.2,.8,.2,1)}
-.pf-n.now,.pf-n.now *{transition:none!important}
-.pf-bg{position:absolute;top:0;bottom:0;left:0;right:0;border-radius:24px;background:var(--g-glass);box-shadow:var(--g-glass-e);opacity:0;transition:left .4s cubic-bezier(.2,.8,.2,1),right .4s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
-.pf-n:not(.on).m-w .pf-bg{right:66.7%}.pf-n:not(.on).m-b .pf-bg{left:33.3%;right:33.3%}.pf-n:not(.on).m-h .pf-bg{left:66.7%}.pf-n.on .pf-bg{opacity:1}
-.pf-s{position:absolute;left:33.33%;top:8px;width:1px;height:32px;background:var(--line);transition:opacity .26s ease .12s}.pf-s.z{left:66.66%}.pf-n.on .pf-s{opacity:0;transition:opacity .14s ease}
-.pf-c{position:absolute;top:0;left:16.67%;height:48px;padding:0;border:0;background:none;color:var(--fg);font:inherit;transform:translateX(-50%);-webkit-tap-highlight-color:transparent;transition:left .4s cubic-bezier(.2,.8,.2,1),top .4s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.2,.8,.2,1),opacity .26s ease .12s,visibility .26s ease .12s}
-.pf-c.b{left:50%}.pf-c.h{left:83.33%}.pf-c::before{content:"";position:absolute;inset:-8px -26px}
-.pf-n1,.pf-l{position:relative;display:flex;align-items:center;width:max-content;left:50%;transform:translateX(-50%);transition:left .4s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+/* only one thing is laid out: the box closed or open. Everything that moves between the two glides as a finished picture (pfGlide in the script), so text never shakes */
+.pf-n{position:relative;height:54px;margin-top:10px}
+.pf-bg{position:absolute;top:0;left:0;right:0;height:300px;border-radius:24px;background:var(--g-glass);box-shadow:var(--g-glass-e);opacity:0;pointer-events:none;transition:opacity .16s ease .12s}.m-b .pf-bg{height:236px}.m-h .pf-bg{height:150px}
+.pf-n.on .pf-bg{opacity:1;transition:opacity .08s linear}
+.pf-s{position:absolute;left:33.33%;top:14px;width:1px;height:32px;background:var(--line);transition:opacity .2s ease .1s}.pf-s.z{left:66.66%}.pf-n.on .pf-s{opacity:0;transition:opacity .07s linear}
+.pf-c{position:absolute;top:6px;left:0;width:33.33%;height:48px;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;color:var(--fg);font:inherit;-webkit-tap-highlight-color:transparent;transition:opacity .2s ease .1s,visibility .2s ease .1s}
+.pf-c.b{left:33.33%}.pf-c.h{left:66.67%}.pf-c::before{content:"";position:absolute;inset:-6px 0 -8px}
+.pf-n1,.pf-l{position:relative;display:flex;align-items:center;width:max-content;white-space:nowrap}
 .pf-n1{height:28px;align-items:baseline}.pf-n1 b{font:700 20px/28px Sora,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.pf-n1 small{margin-left:4px;font:400 13px/18px Inter,sans-serif;color:var(--muted)}
 .pf-l{gap:4px;margin-top:2px;font-size:13px;line-height:18px;color:var(--muted)}.pf-l em{font-style:normal}.pf-l .i{width:13px!important;height:13px!important;color:var(--fg);opacity:.8}.pf-v{position:absolute;left:100%;top:4px;margin-left:3px;transition:opacity .2s ease}
-.pf-n.on.m-w,.pf-n.on.m-b,.pf-n.on.m-h{margin-top:10px;margin-bottom:-22px}.pf-n.on.m-w{height:300px}.pf-n.on.m-b{height:236px}.pf-n.on.m-h{height:150px}
-.pf-n.on .pf-c{opacity:0;visibility:hidden;transition:left .4s cubic-bezier(.2,.8,.2,1),top .4s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.2,.8,.2,1),opacity .14s ease,visibility .14s ease}
-.pf-n.on.m-w .pf-c.w,.pf-n.on.m-b .pf-c.b,.pf-n.on.m-h .pf-c.h{opacity:1;visibility:visible;left:20px;top:14px;transform:none}
-.pf-n.on.m-w .w :is(.pf-n1,.pf-l),.pf-n.on.m-b .b :is(.pf-n1,.pf-l),.pf-n.on.m-h .h :is(.pf-n1,.pf-l){left:0;transform:none}.pf-n.on .pf-v{opacity:0}
-.pf-in{position:absolute;left:20px;right:20px;top:0;height:300px;opacity:0;visibility:hidden;transition:opacity .14s ease,visibility .14s ease}.pf-n.on .pf-in{opacity:1;visibility:visible;transition:opacity .26s ease .1s,visibility .26s ease .1s}
+.pf-n.on.m-w,.pf-n.on.m-b,.pf-n.on.m-h{margin-bottom:-22px}.pf-n.on.m-w{height:300px}.pf-n.on.m-b{height:236px}.pf-n.on.m-h{height:150px}
+.pf-n.on .pf-c{opacity:0;visibility:hidden;transition:opacity .07s linear,visibility .07s linear}
+.pf-n.on.m-w .pf-c.w,.pf-n.on.m-b .pf-c.b,.pf-n.on.m-h .pf-c.h{opacity:1;visibility:visible;left:20px;top:14px;width:auto;align-items:flex-start}.pf-n.on .pf-v{opacity:0}
+/* what's inside is cut to the box's own edges while it grows, so nothing shows outside it. It comes in once there is room and leaves first */
+.pf-in{position:absolute;left:20px;right:20px;top:0;height:300px;opacity:0;visibility:hidden;transition:opacity .09s linear,visibility .09s linear}.pf-n.on .pf-in{opacity:1;visibility:visible;transition:opacity .2s ease .16s,visibility .2s ease .16s}
+.pf-go{opacity:0;transition:opacity .09s linear}.pf-n.on .pf-go{opacity:1;transition:opacity .2s ease .2s}
 :is(html,#z#z#z#z) #main .pf-x{position:absolute!important;right:-8px;top:12px;z-index:1}
 .pf-ch{position:absolute;right:50px;top:14px;text-align:right;white-space:nowrap}.pf-ch b{display:block;font-size:15px;line-height:28px;font-weight:600}.pf-ch span{display:block;margin-top:2px;font-size:13px;line-height:18px;color:var(--muted)}
 .pf-g{position:absolute;left:0;right:0;top:80px;height:136px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -43,19 +45,22 @@ html.lt{--pf-page:var(--bg);--pf-pic:linear-gradient(#f4f5ef,#d5d8cc)}
 :is(html,#z#z#z#z) #main .pf-go .btn{height:50px!important;min-height:50px!important;padding:0!important;border-radius:25px!important}
 
 /* medals */
-.pf-two{display:grid;grid-template-columns:124px minmax(0,1fr);gap:10px;margin-top:16px}
+.pf-two{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px;margin-top:16px}
 .pf-t{position:relative;display:block;overflow:hidden;height:136px;padding:0;border:0;border-radius:24px;background:var(--g-glass);box-shadow:var(--g-glass-e);color:var(--fg);font:inherit;text-align:left}
 .pf-t img{-webkit-user-drag:none;user-select:none}
-.pf-all{text-align:center}.pf-st{position:absolute;inset:0}.pf-st img{position:absolute;left:50%;top:24px;width:40px;height:40px;margin-left:-20px}.pf-st .l{transform:translateX(-28px);opacity:.55}.pf-st .r{transform:translateX(28px);opacity:.55}.pf-st .m{top:16px;width:56px;height:56px;margin-left:-28px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
-.pf-all b,.pf-all em{position:absolute;left:0;right:0}.pf-all b{bottom:32px;font:600 16px/22px Sora,sans-serif;letter-spacing:-.02em}.pf-all em{bottom:14px;font-style:normal;font-size:13px;line-height:18px;color:var(--accent-fg)}
+.pf-gl{position:absolute;left:-52px;top:-20px;width:180px;height:190px;background:radial-gradient(closest-side,var(--fg1),transparent);opacity:.26}
+.pf-fl{position:absolute;left:-8px;top:16px;width:79px}.pf-fl svg{display:block;width:100%;height:auto}
+.pf-no2{position:absolute;right:16px;bottom:16px;text-align:right}.pf-no2 b{display:block;font:600 30px/34px Sora,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.pf-no2 b.s{font-size:25px}.pf-no2 span{display:block;font-size:14px;line-height:20px;color:var(--muted)}
+.pf-ml{position:absolute;left:16px;bottom:16px}.pf-ml b{display:block;font:600 18px/24px Sora,sans-serif;letter-spacing:-.02em}.pf-ml span{display:block;margin-top:2px;font-size:14px;line-height:20px;color:var(--muted)}
+/* the wall of medals: each column holds its medals twice and moves by one full set, so it never ends */
+.pf-wall{position:absolute;left:84px;right:0;top:0;height:136px;overflow:hidden;display:flex;gap:4px;-webkit-mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.1) 16px,rgba(0,0,0,.42) 44px,rgba(0,0,0,.85) 72px,#000 88px),linear-gradient(transparent 0,#000 34px,#000 102px,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.1) 16px,rgba(0,0,0,.42) 44px,rgba(0,0,0,.85) 72px,#000 88px),linear-gradient(transparent 0,#000 34px,#000 102px,transparent);mask-composite:intersect}.pf-col{display:block;flex:none;width:40px;will-change:transform;animation:pfUp calc(var(--n)*6s) linear infinite}.pf-col img{display:block;width:40px;height:40px;margin-bottom:4px}
+.pf-col.c0,.pf-col.c2{margin-top:-14px}.pf-col.c1{margin-top:-36px}.pf-col img.g{filter:brightness(1.5)}html.lt .pf-col img.g{filter:grayscale(1);opacity:.55}
+@keyframes pfUp{to{transform:translateY(calc(var(--n)*-44px))}}
 .pf-tx{position:absolute;display:flex;flex-direction:column}.pf-tx>b{font:600 18px/24px Sora,sans-serif;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}.pf-tx>span:not(.pf-dots){font-size:14px;line-height:20px;color:var(--muted)}
-.pf-sk .pf-tx{left:18px;top:16px;bottom:18px;width:128px;z-index:1}.pf-sk .pf-tx>span:not(.pf-dots){margin-top:4px;text-wrap:balance}
-.pf-dots{display:flex;align-items:center;gap:6px;margin-top:auto;height:16px}.pf-dots i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--fg) 20%,transparent)}.pf-dots i.y{background:var(--accent-fg)}
-.pf-sk>img{position:absolute;right:-42px;top:4px;width:132px;height:132px;transform:rotate(-10deg);filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
 .pf-nx{width:100%;height:112px;margin-top:-6px}.pf-nx>img{position:absolute;left:-34px;top:-20px;width:152px;height:152px;transform:rotate(-12deg);filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
-.pf-nx .pf-tx{left:138px;right:18px;top:18px}.pf-nx .pf-tx>b{white-space:nowrap}.pf-nx .pf-tx>span{margin-top:2px;white-space:nowrap}.pf-tr{display:block;height:6px;margin-top:16px;border-radius:3px;background:var(--g-track);overflow:hidden}.pf-tr>i{display:block;height:6px;border-radius:3px;background:var(--accent-fg)}
-@media (max-width:375px){.pf-sk>img{right:-60px}}
-@media (max-width:350px){.pf-two{grid-template-columns:112px minmax(0,1fr)}.pf-sk .pf-tx{left:14px;width:112px}.pf-sk>img{right:-58px;top:22px;width:104px;height:104px}.pf-nx .pf-tx{left:122px;right:14px}.pf-go{grid-template-columns:minmax(0,1fr) 92px;gap:6px}.pf-go .stp input{font-size:16px!important}.pf-c::before{inset:-8px -14px}}
+.pf-nx .pf-tx{left:166px;right:16px;top:0;bottom:0;justify-content:center}.pf-nx .pf-tx>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.pf-nx .pf-tx>span{margin-top:2px;white-space:nowrap}.pf-tr{display:block;height:6px;margin-top:16px;border-radius:3px;background:var(--g-track);overflow:hidden}.pf-tr>i{display:block;height:6px;border-radius:3px;background:var(--accent-fg)}
+@media (max-width:380px){.pf-two{grid-template-columns:126px minmax(0,1fr)}.pf-fl{left:-15px}.pf-wall{left:78px}.pf-nx .pf-tx{left:152px}.pf-sk:has(.s) .pf-fl{left:-25px}}
+@media (max-width:350px){.pf-two{grid-template-columns:112px minmax(0,1fr)}.pf-fl{left:-24px}.pf-no2,.pf-no2 b{right:12px}.pf-no2 b{font-size:26px}.pf-ml{left:14px}.pf-wall{left:72px}.pf-nx .pf-tx{left:136px;right:14px}.pf-sk:has(.s) .pf-fl{left:-34px}.pf-go{grid-template-columns:minmax(0,1fr) 92px;gap:6px}.pf-go .stp input{font-size:16px!important}}
 
 :is(html,#z#z#z#z) #main :is(.pf-bg,.pf-t){box-shadow:var(--g-glass-e)!important}
 
@@ -64,10 +69,10 @@ html.lt{--pf-page:var(--bg);--pf-pic:linear-gradient(#f4f5ef,#d5d8cc)}
 :is(html,#z#z#z#z) #main .hero-list{border-top:0!important}
 
 /* choosing a picture: the sheet stops under your picture, so you see it change */
-:is(html,#z#z#z#z) #sheetRoot:has(.pfp-l) .shade{background:linear-gradient(transparent 140px,rgba(6,6,7,.62) 200px)!important}
-:is(html,#z#z#z#z) #sheetRoot .sheet:has(.pfp-l){max-height:calc(100dvh - 180px)!important}
+:is(html,#z#z#z#z) #sheetRoot:has(.pfp-l) .shade{background:linear-gradient(transparent calc(140px + env(safe-area-inset-top,0px)),rgba(6,6,7,.62) calc(200px + env(safe-area-inset-top,0px)))!important}
+:is(html,#z#z#z#z) #sheetRoot .sheet:has(.pfp-l){max-height:calc(100dvh - 180px - env(safe-area-inset-top,0px))!important}
 .pfp-l{display:grid;grid-template-columns:repeat(4,80px);justify-content:space-between;row-gap:12px}
 .pfp-l button{position:relative;width:80px;height:80px;padding:4px;border:0;border-radius:50%;background:none;-webkit-tap-highlight-color:transparent}.pfp-l img{display:block;width:72px;height:72px;border-radius:50%;background:var(--pf-pic)}
 .pfp-l button::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--accent-fg);opacity:0;transform:scale(.92);transition:opacity .18s ease,transform .28s cubic-bezier(.2,.8,.2,1)}.pfp-l button[aria-pressed="true"]::after{opacity:1;transform:none}
 @media (max-width:350px){.pfp-l{grid-template-columns:repeat(4,66px)}.pfp-l button{width:66px;height:66px;padding:3px}.pfp-l img{width:60px;height:60px}}
-@media (prefers-reduced-motion:reduce){.pf-n,.pf-n *{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.pf-n,.pf-n *,.pf-col{transition:none!important;animation:none!important}}

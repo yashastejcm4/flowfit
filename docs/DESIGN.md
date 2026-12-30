@@ -48,3 +48,10 @@ Subtle and calm: 0.2 to 0.35 s, no bounce, no staggered entrances. The streak sc
 - `60-improved.css` sits on top of the older layers: flat background with no glow, glass cards and buttons, one type scale, no box in a box, bottom bar without names. Use `var(--fg)`, `var(--bg)` and `var(--accent)` there, never a fixed colour, so light mode and other accents keep working.
 - **Streak** has its own colours, not the accent: yellow from 1, red from 7, pink from 21, blue from 50, green from 100 (`FLAMES` in `29b-streak.js`).
 - A drop set is extra work: it never counts as a set or teaches the weight step. Correcting a finished set never changes the sets after it.
+
+## Settings, Developer and medals (31 Dec 2026)
+
+- **Settings** (`29p-settings.js`, `69-settings.css`): a grouped list on Profile. Every row opens a full page (`SETP`, `setGo`, `setBack`), above the tabs and below the sheets. Build rows with the `st…` helpers.
+- **Developer** (`29q-dev.js`): a page only in Flowfit Dev. `DT` holds switches that go off on restart. Tests that need other data go through `dtRun`: `TRIAL` is on, nothing is saved or sent, and End restores the copy. Anything new that saves, sends or schedules must check `TRIAL`, also inside timers.
+- **Medals in the calendars** (`29o-cal-medals.js`): streak, showing-up and secret medals only. Only the inside of the date circle turns.
+- **Text that moves** never moves by layout. Lay the page out once, then glide with transforms (`pfGlide`).

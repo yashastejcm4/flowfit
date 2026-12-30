@@ -3,8 +3,6 @@ const lookRender=()=>{render.look=true;try{render()}finally{render.look=false}};
 const act={
   homeName(){const v=(($('#homeName')||{}).value||'').trim();if(!v){const i=$('#homeName');if(i)i.focus();return}S.profile.name=v;S.nameAsked=true;render();toast(`Nice to meet you, ${v.split(' ')[0]}`)},
   homeNameSkip(){S.nameAsked=true;render()},
-  devTap(){if(!DEV)return;const t=Date.now();ui.devT=(ui.devT||[]).filter(x=>t-x<3000);ui.devT.push(t);if(ui.devT.length<7)return;ui.devT=[];
-    S.settings.dev=!S.settings.dev;save();render();toast(S.settings.dev?'Developer options on':'Developer options off');buzz(20)},
   splashSlowToggle(){S.settings.splashSlow=!S.settings.splashSlow;save();render();buzz(8);playSplash()},
   nav(d){if(d.v==='food'&&ui.view!=='food')ui.foodDay=null;if(d.v!=='food'&&ui.camStream){camStop();ui.food={mode:null}}
     /* a food form left empty doesn't wait there for the next visit */
@@ -34,7 +32,7 @@ const act={
   reopen(d){const r=S.reopen;if(!r||r.sid!==d.id)return;if(S.active&&S.active.started){toast('Finish or discard the current workout first');return}
     S.sessions=S.sessions.filter(x=>x.id!==d.id);S.active={...r.a,sid:d.id};S.reopen=null;ev('reopen',S.active.dayName);Object.assign(ui,{finish:null,dockOpen:false,curSet:{},restEnd:0,sel:todayISO(),view:'workout'});try{history.replaceState(null,'','#workout')}catch(e){}wakeOn();buzz(15);render();toast('Workout reopened')},
   discard(){S.active=null;ui.curSet={};ui.feel=null;if(ui.aiPend){clearTimeout(ui.aiPend.t);ui.aiPend=null}ui.aiQ=[];ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();render();toast('Workout discarded')},
-  saveWorkout(){const st0=streaks().cur;ui.curSet={};ui.feel=null;aiFlush();const snap=JSON.parse(JSON.stringify(S.active)),s=commit(S.active);if(s)setTimeout(()=>runRecoveryAI(s),1500);if(s)S.reopen={sid:s.id,date:s.date,a:snap};S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();buzz([30,60,30,60,60]);render();window.scrollTo({top:0,behavior:'smooth'});const grew=s&&streaks().cur>st0;if(grew)setTimeout(()=>openStreak({from:st0,finish:true}),420);if(s){const say=()=>toast(`Saved · ${sessSets(s)} sets${sessVol(s)>0?` · ${fmtVol(sessVol(s))} ${U()} lifted`:''}`,()=>act.reopen({id:s.id}));if(grew)ui.stkAfter=say;else say();if(coachReady()){if(online()){/* the recap is now built from your logs, no Coach call needed */if(aiMode())setTimeout(planAhead,4000)}else{pend('recap:'+s.id);if(aiMode())pend('ahead')}}}},
+  saveWorkout(){const st0=streaks().cur;ui.curSet={};ui.feel=null;aiFlush();const snap=JSON.parse(JSON.stringify(S.active)),s=commit(S.active);if(s&&!TRIAL)setTimeout(()=>{if(!TRIAL)runRecoveryAI(s)},1500);if(s)S.reopen={sid:s.id,date:s.date,a:snap};S.active=null;S.override=null;ui.finish=null;ui.dockOpen=false;ui.restEnd=0;wakeOff();buzz([30,60,30,60,60]);render();window.scrollTo({top:0,behavior:'smooth'});const grew=s&&streaks().cur>st0;if(grew)setTimeout(()=>openStreak({from:st0,finish:true}),420);if(s){const say=()=>toast(`Saved · ${sessSets(s)} sets${sessVol(s)>0?` · ${fmtVol(sessVol(s))} ${U()} lifted`:''}`,()=>act.reopen({id:s.id}));if(grew)ui.stkAfter=say;else say();if(coachReady()){if(online()){/* the recap is now built from your logs, no Coach call needed */if(aiMode()&&!TRIAL)setTimeout(()=>{if(!TRIAL)planAhead()},4000)}else{pend('recap:'+s.id);if(aiMode())pend('ahead')}}}},
   stepW(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];const v=stepFrom(e.name,r1(toDisp(s.w)),+d.d>0?1:-1);if(fromDisp(v)>W_MAX)return;setW(e,c,fromDisp(v));bump('sw-'+e.id,+d.d)},
   stepR(d){const e=S.active.exercises[d.i],c=curIdx(e),s=e.sets[c];if(s.pr==null&&!s.done)s.pr=s.r;{const t=isTime(e.name);s.r=t?clamp((+d.d>0?Math.floor(s.r/5)+1:Math.ceil(s.r/5)-1)*5,5,900):clamp(s.r+(+d.d),1,100)}if(!s.done)s.edited=true;propR(e,c);render();bump('sr-'+e.id,+d.d)},
   pickSet(d){const e=S.active.exercises[d.i];ui.curSet[e.id]=+d.j;render()},
@@ -46,7 +44,7 @@ const act={
       buzz(every?[30,60,30,60,60]:all?[20,50,40]:20);
       const nx=e.sets.findIndex(x=>!x.done);if(nx>=0)ui.curSet[e.id]=nx;else{delete ui.curSet[e.id];ui.openEx=null;a.lastDone=e.id;if(s.drop||every)setTimeout(()=>nextInView(e.id),300)}
       if(every){ui.restEnd=0;setTimeout(()=>toast('All sets done. Tap Finish to save'),150)}
-      else{ui.restTotal=(e.rest||S.settings.rest)*1000;ui.restEnd=Date.now()+ui.restTotal;a.restOver=ui.restEnd;a.restTot=ui.restTotal;if(S.active.win)S.active.win.plan=ui.restTotal;if(all)setTimeout(()=>toast(`${e.name} done`),150)}}
+      else{ui.restTotal=(DT.rest5?5:e.rest||S.settings.rest)*1000;ui.restEnd=Date.now()+ui.restTotal;a.restOver=ui.restEnd;a.restTot=ui.restTotal;if(S.active.win)S.active.win.plan=ui.restTotal;if(all)setTimeout(()=>toast(`${e.name} done`),150)}}
     else{buzz(8);ui.restEnd=0;delete s.feel;delete s.strain;if(e.sug&&e.sug.from>=+d.j)delete e.sug;if(ui.feel&&ui.feel.eid===e.id)ui.feel=null;a.restOver=0}
     a.feelQ=ui.feel?{...ui.feel}:null;render();exSee()},
   addDrop(d){const e=S.active.exercises[+d.i];if(!e)return;ev('drop-set',e.name);let at=-1;e.sets.forEach((x,k)=>{if(x.done)at=k});const l=e.sets[at];if(!l)return;
@@ -124,7 +122,7 @@ const act={
   
   editProfile(){openSheet('profile')},
   openTour(){buzz(6);if(ui.sheet)closeSheet();tourOpen()},
-  openTier(){buzz(6);ui.tierBack=ui.sheet==='account'?'openAccount':undefined;openSheet('tier')},
+  openTier(){buzz(6);ui.tierBack=undefined;openSheet('tier')},
   pickTier(d){if(ACC.plan==='plus'||tierNow()===d.v)return;S.profile.tier=d.v;buzz(10);if(accOn()){ACC.wish=d.v;accSave();api('/profile',{body:{wish:d.v}}).then(j=>accTake(j.me)).catch(()=>{})}save();render();renderSheet()},
   saveProfile(){const n=$('#pName').value.trim(),h=parseInt($('#pH').value,10),a=parseInt($('#pA').value,10),err=$('#pErr');
     if(!n){err.textContent='Enter a name.';err.hidden=false;return}
@@ -138,7 +136,7 @@ const act={
   saveBackupFile(){saveBackupFile()},
   updCheck(){checkUpdate(true)},
   setCoachMode(d){S.settings.coachMode=d.v;ev('coach-mode',d.v);buzz(10);save();render();toast({ai:'AI coaches every set',hybrid:'Hybrid: the app coaches, AI steps in for unusual sets',builtin:'Built-in coach: no AI during workouts'}[d.v])},
-  updInstall(){const u=updInfo();if(!u||!u.url)return;buzz(15);toast('Downloading. Open the file when it finishes, then tap Install');setTimeout(()=>{if(isNative())location.href=u.url;else window.open(u.url,'_blank')},400)},
+  updInstall(){const u=updInfo();if(!u||!u.url||DT.upd)return;buzz(15);toast('Downloading. Open the file when it finishes, then tap Install');setTimeout(()=>{if(isNative())location.href=u.url;else window.open(u.url,'_blank')},400)},
   openLog(){openSheet('coachlog')},
   editSess(d){const s=S.sessions.find(x=>x.id===d.id);if(!s)return;ui.editSess={id:s.id,ex:JSON.parse(JSON.stringify(s.exercises))};buzz(6);openSheet('editsess')},
   esRm(d){const e=ui.editSess.ex[+d.i];e.sets.splice(+d.j,1);if(!e.sets.length)ui.editSess.ex.splice(+d.i,1);buzz(6);renderSheet()},
@@ -157,8 +155,8 @@ const act={
   exMenu(d){ui.exMenu=+d.i;buzz(6);openSheet('exmenu')},
   exDo(d){const k=d.k;if(k==='editEx'){act.editEx({i:d.i});return}closeSheet();setTimeout(()=>act[k]({i:d.i,d:d.d}),180)},
   openPlanSet(){openSheet('planset')},
-  openCoachSet(){openSheet('coachset')},
-  openDataSet(){ui.resetArm=false;openSheet('dataset')},
+  openCoachSet(){setGo('coach')},
+  openDataSet(){setGo('back')},
   openRestore(){openSheet('restore')},
   pickBackup(){const f=$('#bkIn');if(f){f.value='';f.click()}},
   restore(){const err=$('#rsErr');try{const o=JSON.parse($('#rsText').value);if(!o||o.v!==1||!Array.isArray(o.plan)||!Array.isArray(o.sessions))throw 0;if(o.activeWorkout&&!o.active)o.active=o.activeWorkout;delete o.activeWorkout;delete o.exportedAt;delete o.exportedFrom;S=o;save();Object.assign(ui,{curSet:{},restEnd:0,finish:null,dockOpen:false,planDay:0,sel:todayISO()});closeSheet();lastView=null;render();toast('Backup restored')}catch(e){err.textContent='That doesn’t look like a Flowfit backup. Paste the full text you copied.';err.hidden=false}},

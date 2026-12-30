@@ -173,7 +173,7 @@ function obNudge(k,d){const o=S.ob;if(!o)return;if(k==='kg'){const u=obUnit()===
   else{const u=obHU()==='ft'?2.54:1;o.cm=clamp((Math.round(o.cm/u)+d)*u,120,230)}
   const i=$(k==='kg'?'#obW':'#obH');if(i)i.value=k==='kg'?obKg():obCm();save()}
 const OB_ACT=({
-  openSettings(d){ui.setSec=d.d;buzz(6);openSheet('settings')},
+  openSettings(d){buzz(6);setGo(({train:'work',app:'look',data:'back'})[d.d]||d.d)},
   async obNext(){const o=S.ob,st=o.step;if(ui.obBusy)return;buzz(8);
     if(st==='about'||st==='code'){if(st==='about'?!obWho():!obCodeOk())return;
       if(!HASACC)return obGo('goal');   /* a test copy with no server */

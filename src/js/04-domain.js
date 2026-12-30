@@ -386,6 +386,7 @@ function streaks(){
   /* rest days don't break it: the allowed gap follows how often you train */
   const f=+(S.profile&&S.profile.freq)||3,gap=f>=5?2:f>=3?3:f===2?4:7;
   for(const d of dates){run=(prev&&diffDays(prev,d)<=gap)?run+1:1;best=Math.max(best,run);prev=d}
+  if(DT.streak!=null)return {cur:DT.streak,best:Math.max(best,DT.streak),last:DT.streak?prev||todayISO():prev,gap};
   return {cur:prev&&diffDays(prev,todayISO())<=gap?run:0,best,last:prev,gap};
 }
 function prList(){

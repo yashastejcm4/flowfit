@@ -1,6 +1,4 @@
 /* ---- rows: what each finished workout, set and target looks like as a table row. Sent to the server by 29f-account.js ---- */
-/* developer options: only in Flowfit Dev, hidden until App version is tapped 7 times */
-const devOn=()=>DEV&&!!(S.settings&&S.settings.dev);
 function SY(){if(!S.sync||typeof S.sync!=='object')S.sync={};const y=S.sync;y.s=y.s||{};y.b=y.b||{};y.c=y.c||0;return y}
 const hsh=x=>{const t=JSON.stringify(x);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
 const cell=v=>{if(v==null)return '';if(typeof v==='number')return isFinite(v)?Math.round(v*100)/100:'';if(typeof v==='boolean')return v?'yes':'';let t=typeof v==='string'?v:JSON.stringify(v);if(/^[=+\-@]/.test(t))t="'"+t;return t.slice(0,45000)};

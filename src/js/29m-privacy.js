@@ -33,7 +33,7 @@ const PRV_TEXT=()=>[
  ['Children',`<p>Flowfit is for people aged 18 and over. We don’t knowingly keep data about anyone younger. If you think a child has an account, write to us and we’ll delete it.</p>`],
  ['Changes to this policy',`<p>If we change this policy, we’ll update the date at the top. If a change is important, we’ll tell you in the app before it applies.</p>`],
 ];
-SHEETS.privacy=()=>sheetHead('Flowfit','Privacy Policy',accOn()?'openAccount':undefined)+`<div class="sheet-body prv">
+SHEETS.privacy=()=>sheetHead('Flowfit','Privacy Policy',undefined)+`<div class="sheet-body prv">
   <div class="prv-top"><p class="prv-lead">Your training belongs to you. This page explains what Flowfit saves, why, and how to remove it.</p><p class="prv-date">Last updated ${PRV.date}</p></div>
   <section class="prv-key">
    <div>${I('phone',22)}<p><b>Free stays on your phone</b><span>Only your account details are online.</span></p></div>

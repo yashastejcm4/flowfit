@@ -52,7 +52,7 @@ SHEETS.accent=function(){const c=accNow();
 
 Object.assign(act,{
   openAccent(){buzz(8);openSheet('accent');setTimeout(accSync,30)},
-  accBack(){ui.setSec='app';openSheet('settings')},
+  accBack(){closeSheet()},
   accPick(d){buzz(8);setAccent(d.c,true)},
 });
 /* drag on the wheel: angle = hue, distance from centre = how strong the colour is */

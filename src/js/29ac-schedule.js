@@ -15,7 +15,7 @@ function schedApply(){const p=S.profile;if(schedFixed()){p.days=[...schedDays()]
   if(S.active&&!S.active.started&&!S.active.sid)S.active=null;if(S.override&&S.override.date===todayISO()&&!S.active)S.override=null;save();render();if(ui.sheet==='schedule')renderSheet();if(typeof remSync==='function')try{remSync()}catch(e){}}
 Object.assign(act,{
   openSched(){buzz(6);openSheet('schedule')},
-  schedBack(){ui.setSec='train';openSheet('settings')},
+  schedBack(){closeSheet()},
   schedMode(d){if(d.v===(schedFixed()?'days':'order'))return;buzz(8);if(d.v==='days'&&!(S.profile.days||[]).length)S.profile.days=[...schedDays()];S.profile.sched=d.v;if(!S.profile.since)S.profile.since=todayISO();schedApply()},
   schedDay(d){const v=+d.v,D=[...schedDays()],i=D.indexOf(v);if(i>=0){if(D.length===1){toast('Keep at least one day');return}D.splice(i,1)}else D.push(v);buzz(6);S.profile.days=D;freqTo(D.length);S.profile.sched='days';if(!S.profile.since)S.profile.since=todayISO();schedApply()},
   /* a rest day, but you want to train */

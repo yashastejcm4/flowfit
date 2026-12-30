@@ -1,0 +1,21 @@
+/* ===== Medals in the calendars (29o-cal-medals.js) ===== */
+.cm{position:absolute;inset:0;display:block;transform-style:preserve-3d;transform:perspective(180px) rotateY(180deg);transition:transform .5s cubic-bezier(.35,.05,.15,1);animation:cmIn .52s cubic-bezier(.35,.05,.15,1) calc(.55s + var(--i,0)*.06s) backwards}
+:is(.day.sel,.fdm.on,.wkm .sel) .cm{transform:perspective(180px) rotateY(360deg)}
+@keyframes cmIn{from{transform:perspective(180px) rotateY(0)}}
+.cm-a,.cm-n{position:absolute;inset:0;display:grid;place-items:center}.cm-a,.cm-m{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.cm img{position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:calc(100% - 2px);max-width:none;border-radius:50%;pointer-events:none}.cm-m{transform:rotateY(180deg)}.cm-g{filter:grayscale(1) contrast(1.25) brightness(1.12)}
+/* once the date has turned away, its side holds the black and white medal */
+.cm-n{opacity:0;animation:cmN calc(.8s + var(--i,0)*.06s) step-end}.cm-g{animation:cmG calc(.8s + var(--i,0)*.06s) step-end}@keyframes cmN{from{opacity:1}to{opacity:0}}@keyframes cmG{from{opacity:0}to{opacity:1}}
+/* a week being swiped in shows its dates; they turn when it has landed */
+.dsw .cm{transform:none;animation:none}.dsw .cm-n{opacity:1;animation:none}.dsw .cm-g{opacity:0;animation:none}
+:is(html,#z#z#z#z) :is(#main .week .day b,.month b){position:relative}
+/* the workout month: a line around every day you trained, like the week on Home */
+:is(html,#z#z#z#z) #sheetRoot .wkm{gap:6px 4px!important}
+:is(html,#z#z#z#z) #sheetRoot .wkm button{aspect-ratio:auto!important;height:44px;padding:0!important;border-radius:22px!important;background:none!important;box-shadow:none!important;color:var(--fg)!important;font-weight:400;display:grid;place-items:center;overflow:visible}
+:is(html,#z#z#z#z) #sheetRoot .wkm b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:16px;font-weight:600;line-height:1;transition:background-color .16s ease}
+:is(html,#z#z#z#z) #sheetRoot .wkm .today b{color:var(--accent-fg)}
+:is(html,#z#z#z#z) #sheetRoot .wkm .has b{box-shadow:inset 0 0 0 2px var(--accent)!important}
+:is(html,#z#z#z#z) #sheetRoot .wkm .sel b{background:var(--accent);color:var(--accent-ink)}
+:is(html,#z#z#z#z) #sheetRoot .cal-key .k1{background:none!important;box-shadow:inset 0 0 0 2px var(--accent)!important;border-radius:50%}
+html.lt:is(html,#z#z#z#z) #sheetRoot .wkm .has b{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 78%,#5d6b00)!important}
+@media (prefers-reduced-motion:reduce){.cm,.cm *{transition:none!important;animation:none!important}}

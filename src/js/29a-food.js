@@ -287,7 +287,7 @@ function foodAdd(x,undoable){const it={id:uid(),date:x.date||fdDay(),at:x.at||fd
   foodS().items.push(it);save();return it}
 
 SHEETS.foodGoals=function(){const G=foodS().goals,f=(id,l,v,s)=>`<label class="fd-f"><span>${l}</span><span class="fd-in"><input id="${id}" inputmode="decimal" value="${v}"><em>${s}</em></span></label>`;
-  return sheetHead('Food','Daily goals',ui.setBack?'shakeBack':undefined)+`<div class="sheet-body"><div class="fd-grid">${f('fg_kcal','Calories',G.kcal,'kcal')}${f('fg_p','Protein',G.p,'g')}${f('fg_c','Carbs',G.c,'g')}${f('fg_f','Fat',G.f,'g')}</div>
+  return sheetHead('Food','Daily goals',undefined)+`<div class="sheet-body"><div class="fd-grid">${f('fg_kcal','Calories',G.kcal,'kcal')}${f('fg_p','Protein',G.p,'g')}${f('fg_c','Carbs',G.c,'g')}${f('fg_f','Fat',G.f,'g')}</div>
     <button class="btn btn-primary btn-block tap" data-a="foodGoalsSave">Save</button></div>`};
 
 Object.assign(act,{
@@ -334,7 +334,7 @@ Object.assign(act,{
     const b=$('.fd-mine');if(b){b.classList.add('on');b.innerHTML=I('check',16)+'<span>Saved to My foods</span>'}toast(`Saved. Next time just type “${name}”`)},
   foodGoals(){ui.setBack=0;openSheet('foodGoals')},
   foodGoalsSave(){const n=id=>Math.max(0,Math.round(parseFloat((($('#'+id)||{}).value||''))||0)),F=foodS();
-    F.goals={kcal:n('fg_kcal')||FOOD_GOALS.kcal,p:n('fg_p'),c:n('fg_c'),f:n('fg_f')};save();if(ui.setBack){ui.setBack=0;ui.setSec='food';openSheet('settings')}else closeSheet();render();toast('Goals saved')},
+    F.goals={kcal:n('fg_kcal')||FOOD_GOALS.kcal,p:n('fg_p'),c:n('fg_c'),f:n('fg_f')};save();closeSheet();render();toast('Goals saved')},
 });
 /* gallery picks and weight edits */
 document.addEventListener('change',e=>{
@@ -398,7 +398,7 @@ Reply with JSON only, starting with { and ending with }:
 name = brand and product, short. note = one short sentence, e.g. "Per 33 g scoop from the table."`;
 Object.assign(act,{
   openFoodGoals(){ui.setBack=1;openSheet('foodGoals')},
-  shakeBack(){ui.setSec='food';openSheet('settings')},
+  shakeBack(){closeSheet()},
 });
 
 /* ---- My foods: your own packet labels, per 100 g. The AI uses these instead of food tables ---- */

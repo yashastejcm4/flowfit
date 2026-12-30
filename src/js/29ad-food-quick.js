@@ -105,7 +105,6 @@ Object.assign(SHEETS,{
      ${L.length?`<section class="grp">${L.map(x=>LINK2('quickOpen',x.id,esc(x.name),`${fqAmt(x)} · ${fdNums(fqN(x,'p'),fqN(x,'kcal'))}`)).join('')}</section>`:''}
      ${L.length<FQ_MAX?`<button class="btn btn-line btn-block tap" data-a="quickAddFrom">${I('plus',18)} Add a shortcut</button>`:''}</div>`}
 });
-const fqSub=()=>{const L=fqList();return L.length?`${L.length} of ${FQ_MAX} · ${L.slice(0,2).map(x=>x.name).join(', ')}`:'Foods you log with one tap'};
 function fqPut(x){const L=fqLay(),F=fqFree(),c=F.includes(ui.fqCell)?ui.fqCell:F[0];if(L.length>=FQ_MAX){toast(`You have ${FQ_MAX} already. Remove one first.`);return}if(c==null){toast('No empty slot. Make a food smaller first.');return}
   L.push({x:c%3,y:c>2?1:0,w:1,h:1,id:'q'+uid(),name:x.name.slice(0,40),ic:fqIcon(x.name),u:x.u||'serving',b:x.b||1,q:x.q||1,st:x.st||.5,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0,g:+x.g||0});save();buzz(12);ui.fqNew=null;
   ui.fqCell=null;if(ui.fqBack)openSheet('quickList');else closeSheet();render();const t=fqTile(L[L.length-1].id);if(t&&MO.on())t.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:260,easing:MO.ease});ev('shortcut-add',x.name)}

@@ -77,11 +77,21 @@ function pfDraw(){const n=$('#pfN'),g=ui.pg,o=ui.pfOn;if(!n||!g||!o||o==='h')ret
   c.querySelector('b').textContent=G.at?G.at.v:o==='b'?(pfBmi(kg)||0).toFixed(1):kg?fmtW(kg):'—';c.querySelector('em').textContent=G.at?G.at.l:o==='b'?'BMI':'Weight'}
 const pfFrame=()=>{if(!pfFrame.r)pfFrame.r=requestAnimationFrame(()=>{pfFrame.r=0;pfDraw()})};
 function pfLook(v0,span){const W=pfW();if(!W.length)return;const [a,z]=pfLims(W),g=ui.pg;span=clamp(span,28,z-a);g.v0=clamp(v0,a,z-span);g.v1=g.v0+span;g.hv=null;pfFrame()}
+/* from closed to open and back. The page is laid out once, at the end place; then each moving piece starts from where it was and glides there.
+   A number and its unit are one piece. The box and what is in it are uncovered from the tapped third outwards */
+function pfGlide(n,change){if(!MO.on()){change();return}
+  const bg=n.querySelector('.pf-bg'),inn=n.querySelector('.pf-in'),T=[...n.querySelectorAll('.pf-n1,.pf-l')],B=[];for(let e=n.nextElementSibling;e;e=e.nextElementSibling)B.push(e);
+  const M=[...T,...B],was=M.map(e=>e.getBoundingClientRect()),run=(pfGlide.a||[]).some(a=>a.playState==='running'),mode=ui.pfWas,c0=run&&getComputedStyle(bg).clipPath,i0=run&&getComputedStyle(inn).clipPath;
+  (pfGlide.a||[]).forEach(a=>a.cancel());change();
+  const k=ui.pg.m,open=!!ui.pfOn,w=n.clientWidth,h=bg.offsetHeight,x=['w','b','h'].indexOf(k),L=x*w/3,R=(2-x)*w/3,same=run&&mode===k&&c0!=='none',o={duration:420,easing:MO.ios},ins=(t,r,b,l,q)=>`inset(${t}px ${r.toFixed(1)}px ${b}px ${l.toFixed(1)}px${q?' round 24px':''})`;
+  const bC=ins(0,R,h-54,L,1),bO=ins(0,0,0,0,1),iC=ins(0,R-20,246,L-20,1),iO=ins(0,-20,300-h,-20,1);ui.pfWas=k;
+  pfGlide.a=[bg.animate([{clipPath:same?c0:open?bC:bO},{clipPath:open?bO:bC}],o),inn.animate([{clipPath:same&&i0!=='none'?i0:open?iC:iO},{clipPath:open?iO:iC}],o)];
+  M.forEach((e,i)=>{const r=e.getBoundingClientRect(),dx=i<T.length?was[i].left-r.left:0,dy=was[i].top-r.top;if(Math.abs(dx)+Math.abs(dy)<.5)return;pfGlide.a.push(e.animate([{transform:`translate3d(${dx}px,${dy}px,0)`},{transform:'translate3d(0,0,0)'}],o))})}
 function pfSet(k){const n=$('#pfN'),g=ui.pg||(ui.pg={});cancelAnimationFrame(pfSet.r);g.T=null;g.hv=null;ui.pfW=ui.pfH=null;ui.pfOk='';
-  if(!k){ui.pfOn='';if(document.activeElement&&n&&n.contains(document.activeElement))document.activeElement.blur();if(n)n.classList.remove('on');n&&n.querySelectorAll('.pf-c').forEach(c=>c.setAttribute('aria-expanded','false'));return}
+  if(!k){ui.pfOn='';if(document.activeElement&&n&&n.contains(document.activeElement))document.activeElement.blur();if(n)pfGlide(n,()=>n.classList.remove('on'));n&&n.querySelectorAll('.pf-c').forEach(c=>c.setAttribute('aria-expanded','false'));return}
   /* the box is put on the tapped number first, then it grows from there */
-  g.m=k;g.v0=g.v1=null;ui.pfOn=k;if(!n)return;n.classList.add('now');n.classList.remove('m-w','m-b','m-h','on');n.classList.add('m-'+k);
-  const kg=curWeight(),w=$('#wLog'),h=$('#hLog');if(w)w.value=kg?toDisp(kg).toFixed(1):'';if(h)h.value=S.profile.height||'';pfDraw();n.offsetWidth;n.classList.remove('now');n.classList.add('on');
+  g.m=k;g.v0=g.v1=null;ui.pfOn=k;if(!n)return;pfGlide(n,()=>{n.classList.remove('m-w','m-b','m-h','on');n.classList.add('m-'+k);
+  const kg=curWeight(),w=$('#wLog'),h=$('#hLog');if(w)w.value=kg?toDisp(kg).toFixed(1):'';if(h)h.value=S.profile.height||'';pfDraw();n.classList.add('on')});
   n.querySelectorAll('.pf-c').forEach(c=>c.setAttribute('aria-expanded',String(c.dataset.k===k)));const G=$('#pfG');if(G&&k!=='h'){G.classList.remove('go');G.offsetWidth;G.classList.add('go');clearTimeout(pfSet.t);pfSet.t=setTimeout(()=>G.classList.remove('go'),760)}
   /* low on the screen, the page moves up just enough to show all of it */
   setTimeout(()=>{if(ui.pfOn!==k)return;const r=n.getBoundingClientRect(),over=r.bottom+100-innerHeight;if(over>8)window.scrollBy({top:over,behavior:'smooth'})},380)}
@@ -99,15 +109,23 @@ function pfSet(k){const n=$('#pfN'),g=ui.pg||(ui.pg={});cancelAnimationFrame(pfS
   /* a pinch is ours alone: the page neither zooms nor scrolls */
   document.addEventListener('touchmove',e=>{if(e.touches.length>1&&G(e)&&e.cancelable)e.preventDefault()},{passive:false})}
 
-/* ---- medals, as pictures: all of them, the streak, and the next one ---- */
-function pfMedals(){const {got,now}=mdGot(),L=mdList(),have=L.filter(m=>got[m.id]).sort((a,b)=>(got[a.id].d||'')<(got[b.id].d||'')?1:-1),st=streaks().cur,R=MEDALS.filter(m=>m.f==='streak').sort((a,b)=>a.n-b.n),
-    three=(have.length?have:L).slice(0,3),pic=(m,c)=>m?`<img class="${c}" src="${mdPic(m.id,have.length?'':'-g')}" alt="" loading="lazy" decoding="async">`:'',
-    won=R.filter(m=>st>=m.n).length,nx=R[won],show=won?R[won-1]:R[0],left=nx?nx.n-st:0,from=clamp(won-2,0,R.length-7),
+/* ---- the streak and the medals ---- */
+/* the streak page's flame, still, in the colour of the level you're in. Grey when the streak is out */
+function pfFlame(n){const F=n?FLAMES[flameLv(n)]:[0,'out','#6a6a6c','#3f3f42','#2a2a2c'],yr=F[1]==='one year',rim=yr?'#ffcf6b':'#fff',st=(o,c,q)=>`<stop offset="${o}" stop-color="${c}"${q==null?'':` stop-opacity="${q}"`}/>`;
+  return {glow:n?F[3]:'transparent',svg:`<svg viewBox="-20 -24 526 690" aria-hidden="true"><defs><linearGradient id="pfFa" x1="0" y1="0" x2="0" y2="1">${st(0,F[2])}${st(.48,F[3])}${st(1,F[4])}</linearGradient><linearGradient id="pfFb" x1="0" y1="0" x2="0" y2="1">${st(.12,yr?'#ffd98a':'#fff')}${st(1,yr?'#c88a2c':'#fff',yr?.9:.4)}</linearGradient><linearGradient id="pfFr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600">${st(0,rim,n?.9:.35)}${st(.78,rim,yr?.7:.25)}${st(1,rim,yr?.5:0)}</linearGradient><clipPath id="pfFc"><path d="${FLAME_D[0]}"/></clipPath></defs><path d="${FLAME_D[0]}" fill="url(#pfFa)"/><g clip-path="url(#pfFc)"><path d="${FLAME_D[0]}" fill="none" stroke="url(#pfFr)" stroke-width="26"/></g><path d="${FLAME_IN[0]}" fill="url(#pfFb)"${n?'':' opacity=".25"'}/></svg>`}}
+/* 24 medals in three columns that drift slowly: what you've really earned in colour, newest first, then the ones you're closest to, in grey.
+   In Flowfit Dev every medal can be opened, but only earned ones count and show colour here */
+function pfWall(L,got,now){const has=m=>got[m.id]&&!got[m.id].test,E=L.filter(has).sort((a,b)=>(got[a.id].d||'')<(got[b.id].d||'')?1:-1),
+    N=L.filter(m=>!has(m)).map(m=>[m,m.f==='secret'?-1:mdProg(m,now)[0]]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),K=24,e=E.slice(0,Math.max(15,K-N.length)),A=[...e,...N.slice(0,K-e.length)],C=[[],[],[]];
+  /* newest in the middle column first, where they're seen best */
+  A.forEach((m,i)=>C[[1,0,2][i%3]].push(m));
+  const one=m=>`<img class="${has(m)?'':'g'}" src="${has(m)?mdPic(m.id):mdPic(m.f==='secret'?'q':m.id,'-g')}" alt="" width="40" height="40" decoding="async">`;
+  return {n:E.length,html:C.map((c,i)=>`<span class="pf-col c${i}" style="--n:${c.length}">${[...c,...c].map(one).join('')}</span>`).join('')}}
+function pfMedals(){const {got,now}=mdGot(),L=mdList(),st=streaks().cur,F=pfFlame(st),w=pfWall(L,got,now),
     next=L.filter(m=>(!got[m.id]||got[m.id].test)&&m.f!=='secret'&&m.f!=='streak').map(m=>[m,...mdProg(m,now)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];
-  const dots=R.slice(from,from+7).map((m,i)=>i+from===won-1?`<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--accent)"/><path d="M4.800 8.200l2.200 2.200 4.200-4.600" fill="none" stroke="var(--accent-ink)" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>`:`<i${i+from<won?' class="y"':''}></i>`).join('');
   const togo=next&&(next[0].f==='total'?`${Math.ceil(next[0].n-(now.total||0)).toLocaleString('en-IN')} kg to go`:next[2]);
-  return `<div class="pf-two"><button class="pf-t tap pf-all" data-a="mdAll" aria-label="Medals, ${have.length} of ${L.length}. See all"><span class="pf-st" aria-hidden="true">${pic(three[1],'l')}${pic(three[2],'r')}${pic(three[0],'m')}</span><b>Medals</b><em>${have.length} of ${L.length}</em></button>
-   <button class="pf-t tap pf-sk" data-a="streakOpen" aria-label="${st?`${st} workout${st>1?'s':''} in a row. `:''}${nx?`${left} more for the next medal. `:''}Open streak"><span class="pf-tx"><b>${st?'Keep it up!':'Start a streak'}</b><span>${nx?`${left} ${st?'more':'workouts'} for ${won?'the next':'your first'} medal`:'Every streak medal is yours'}</span><span class="pf-dots" aria-hidden="true">${dots}</span></span><img class="${won?'':'g'}" src="${mdPic(show.id,won?'':'-g')}" alt="" decoding="async"></button></div>
+  return `<div class="pf-two"><button class="pf-t tap pf-sk" data-a="streakOpen" style="--fg1:${F.glow}" aria-label="${st?`${st} workout${st>1?'s':''} in a row`:'No streak right now'}. Open streak"><i class="pf-gl" aria-hidden="true"></i><span class="pf-fl">${F.svg}</span><span class="pf-no2"><b class="${st>99?'s':''}">${st}</b><span>${st?'in a row':'start<br>again'}</span></span></button>
+   <button class="pf-t tap pf-all" data-a="mdAll" aria-label="Medals, ${w.n} of ${L.length} unlocked. See all"><span class="pf-wall" aria-hidden="true">${w.html}</span><span class="pf-ml"><b>Medals</b><span>${w.n} of ${L.length}<br>unlocked</span></span></button></div>
    ${next?`<button class="pf-t tap pf-nx" data-a="mdOpen" data-id="${next[0].id}" aria-label="Next medal: ${esc(next[0].t)}, ${esc(next[2])}"><img src="${mdPic(next[0].id)}" alt="" loading="lazy" decoding="async"><span class="pf-tx"><b>${esc(next[0].t)}</b><span>${togo}</span><i class="pf-tr" aria-hidden="true"><i style="width:${Math.max(3,Math.round(next[1]*100))}%"></i></i></span></button>`:''}`}
 
 /* ---- choosing a picture ---- */

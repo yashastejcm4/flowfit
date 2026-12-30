@@ -63,7 +63,7 @@ function medalScan(){
 const mdHasFood=()=>aiOn()||!!(S.food&&S.food.items&&S.food.items.length);
 /* Flowfit Dev only: every medal can be opened, played and shared. What you have really earned (S.medals) stays as it is,
    so a real medal still gets its moment after a workout */
-const mdFree=()=>DEV&&S.settings.allMedals!==false;
+const mdFree=()=>DEV&&S.settings.allMedals===true;
 function mdGot(){const r=medalScan();if(mdFree())MEDALS.forEach(m=>{if(!r.got[m.id])r.got[m.id]={test:1}});return r}
 const mdList=()=>mdHasFood()||mdFree()?MEDALS:MEDALS.filter(m=>!MD_FOOD.includes(m.f));
 /* new since last time; remembers them */
@@ -93,12 +93,23 @@ function mdLayer(cls,label,html){const r=document.createElement('div');r.classNa
   (ui.mdl||(ui.mdl=[])).push(r);document.documentElement.classList.add('mdl-on');statusBar();ovOpen();requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('in')));return r}
 function mdClose(fromPop){const r=ui.mdl&&ui.mdl.pop();if(!r)return;clearTimeout(r.t);r.querySelectorAll('video').forEach(v=>v.pause());r.classList.remove('in');if(r.bye)r.bye();if(!ui.mdl.length)document.documentElement.classList.remove('mdl-on');statusBar();setTimeout(()=>r.remove(),260);if(!fromPop)ovClosed();if(r.nextUp)setTimeout(r.nextUp,300)}
 
-/* all medals, one shelf a family */
-function mdAll(){const {got,now}=mdGot(),L=mdList(),have=L.filter(m=>got[m.id]).length;
-  const r=mdLayer('md-all','Medals',`${mdTop('Medals',`<span class="md-n">${have} of ${L.length}</span>`)}<div class="md-scroll">${Object.entries(MD_FAM).map(([f,[t,s]])=>{const g=L.filter(m=>m.f===f);if(!g.length)return '';const n=g.filter(m=>got[m.id]).length;
-    return `<section><div class="md-h"><h2>${t}</h2><span>${n} of ${g.length}</span></div><p class="md-s">${s}</p><div class="md-row" data-n="${n}">${g.map(m=>{const own=!!got[m.id],my=!own&&f==='secret',p=own||my?null:mdProg(m,now);
-      return `<button class="md-c tap" data-a="mdOpen" data-id="${m.id}">${mdPlate(m.id,own?null:my?0:p[0])}<b>${my?'Secret':esc(MD_SHORT(m))}</b></button>`}).join('')}</div></section>`}).join('')}</div>`);
-  r.querySelectorAll('.md-row').forEach(x=>{x.scrollLeft=mdFree()?0:Math.max(0,+x.dataset.n-2)*110})}
+/* all medals: the ones you have to swipe through, the three you're closest to, then every kind as a small card. A card opens its own page */
+const MD_GR=[['Training',['show','streak','total','secret']],['Strength',['best','bench','squat','dead','club','body']],['Food and goals',['pday','pkg','meal','goal']]];
+const mdGo=(m,now)=>{const n=x=>Math.ceil(x).toLocaleString('en-IN'),v=now[m.f]||0;return m.f==='total'?`${n(m.n-v)} kg to go`:/^(show|streak|best|pday|meal|goal)$/.test(m.f)&&!['s1y','all'].includes(m.id)&&m.n>v?`${n(m.n-v)} to go`:mdProg(m,now)[1]};
+const mdDayS=d=>parseISO(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function mdAll(){const {got,now}=mdGot(),L=mdList(),E=L.filter(m=>got[m.id]&&!got[m.id].test).sort((a,b)=>(got[a.id].d||'')<(got[b.id].d||'')?1:-1),
+    N=L.filter(m=>(!got[m.id]||got[m.id].test)&&m.f!=='secret').map(m=>[m,mdProg(m,now)[0]]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const r=mdLayer('md-all','Medals',`${mdTop('Medals',`<span class="md-n">${E.length} of ${L.length}</span>`)}<div class="md-scroll">
+   ${E.length?`<div class="md-sw">${E.map((m,i)=>`<button class="md-sl tap" data-a="mdOpen" data-id="${m.id}" aria-label="${esc(m.t)}, earned ${mdDay(got[m.id].d)}" style="--c:${m.c}"><i aria-hidden="true"></i><img src="${mdPic(m.id,'-l')}" alt="" width="180" height="180" ${i>2?'loading="lazy"':''} decoding="async" draggable="false"><span><b>${esc(m.t)}</b><em>${mdDay(got[m.id].d)}</em></span></button>`).join('')}</div>`:''}
+   <h2 class="md-h2">Up next</h2><div class="md-box">${N.map(([m,k])=>`<button class="md-up tap" data-a="mdOpen" data-id="${m.id}"><img src="${mdPic(m.id,'-g')}" alt="" width="56" height="56" decoding="async"><span><span class="md-ul"><b>${esc(m.t)}</b><em>${mdGo(m,now)}</em></span><i class="md-bar" aria-hidden="true"><i style="width:${Math.max(k?2:0,Math.round(k*100))}%"></i></i></span></button>`).join('')}</div>
+   ${MD_GR.map(([t,F])=>{F=F.filter(f=>L.some(m=>m.f===f));return F.length?`<h2 class="md-h2">${t}</h2><div class="md-gr">${F.map(f=>{const g=L.filter(m=>m.f===f),e=g.filter(m=>got[m.id]),q=[...e.slice(-1),...g.filter(m=>!got[m.id])].slice(0,3);
+      return `<button class="md-t tap" data-a="mdFam" data-f="${f}" aria-label="${MD_FAM[f][0]}, ${e.length} of ${g.length}"><span class="md-fan" aria-hidden="true">${q.map(m=>`<img src="${got[m.id]?mdPic(m.id):mdPic(f==='secret'?'q':m.id,'-g')}" alt="" loading="lazy" decoding="async">`).reverse().join('')}</span><b>${MD_FAM[f][0]}</b><em>${e.length} of ${g.length}</em></button>`}).join('')}</div>`:''}).join('')}</div>`);
+  /* the medal in the middle is full size and lit; its neighbours sit back */
+  const w=r.querySelector('.md-sw');if(w){const B=[...w.children];let q=0;const draw=()=>{q=0;const x=w.scrollLeft/196;B.forEach((e,i)=>{const d=Math.min(1,Math.abs(x-i));if(e._d===d)return;e._d=d;e.style.setProperty('--d',d.toFixed(3))})};w.addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(draw)},{passive:true});draw()}}
+/* one kind of medal, all of them: earned in colour with the day, the next one with its ring, the rest in grey */
+function mdFamPage(f){const {got,now}=mdGot(),g=mdList().filter(m=>m.f===f),n=g.filter(m=>got[m.id]).length,nx=f==='secret'?null:g.find(m=>!got[m.id]);
+  mdLayer('md-fam',MD_FAM[f][0],`${mdTop(MD_FAM[f][0],`<span class="md-n">${n} of ${g.length}</span>`)}<div class="md-scroll"><p class="md-fs">${MD_FAM[f][1]}</p><div class="md-g3">${g.map(m=>{const e=got[m.id],my=!e&&f==='secret',k=m===nx?mdProg(m,now)[0]:0;
+    return `<button class="md-c tap${e||m===nx?'':' off'}" data-a="mdOpen" data-id="${m.id}">${e||my?mdPlate(m.id,e?null:0):`<span class="md-pl"><img src="${mdPic(m.id,'-g')}" alt="" loading="lazy" decoding="async" draggable="false">${k?mdRing(k,9):''}</span>`}<b>${my?'Secret':esc(MD_SHORT(m))}</b><em>${e?e.d?mdDayS(e.d):'':m===nx?mdGo(m,now):''}</em></button>`}).join('')}</div></div>`)}
 const MD_SHORT=m=>/^(bench|squat|dead)$/.test(m.f)?`${m.n} kg`:m.f==='total'?m.t.replace(' lifted',''):m.f==='pday'&&m.n>1?`${m.n} days`:m.f==='pkg'?`${m.n} kg`:m.f==='body'?m.t.replace('your weight','you'):m.t;
 
 /* Android draws a big grey play button on a video that has not started, unless it has a poster: this one is empty */
@@ -120,7 +131,7 @@ const mdBtns=(id,go)=>`<div class="md-go"><button class="md-b tap" data-a="mdSha
 function mdOpen(id){const {got,now}=mdGot(),m=MD_BY[id],g=got[id];if(!m)return;
   if(g){const s=S.sessions.find(x=>x.id===g.s),r=mdLayer('md-one',m.t,`${mdHero(id,1)}${mdTop('')}<div class="md-foot"><h1>${esc(m.t)}</h1>${mdMid(m,g)||`<p>${esc(mdSub(m))}</p>`}<p class="md-d">${g.test?'Unlocked for testing':mdDay(g.d)}${s?` · ${esc(s.dayName)}`:''}</p>${mdBtns(id)}</div>`);mdWatch(r,id);return}
   const my=m.f==='secret',[k,t]=my?[0,'']:mdProg(m,now);
-  mdLayer('md-one md-lock',my?'Secret medal':m.t,`<div class="md-big">${mdPlate(id,k,{big:1})}</div>${mdTop('')}<div class="md-foot"><h1>${my?'Secret medal':esc(m.t)}</h1><p>${my?'Keep training. You’ll find out what it is when you earn it.':esc(mdSub(m))}</p>${my?'':`<p class="md-d">${t}</p>`}</div>`)}
+  mdLayer('md-one md-lock',my?'Secret medal':m.t,`<div class="md-big">${mdPlate(id,0,{big:1})}</div>${mdTop('')}<div class="md-foot"><h1>${my?'Secret medal':esc(m.t)}</h1><p>${my?'Keep training. You’ll find out what it is when you earn it.':esc(mdSub(m))}</p></div>${my?'':`<div class="md-left"><div><b>${t}</b>${(q=>q===t?'':`<span>${q}</span>`)(mdGo(m,now))}</div><i class="md-bar"><i style="width:${Math.max(k?2:0,Math.round(k*100))}%"></i></i></div>`}`)}
 
 /* new medals after a workout: the lifts and the streak play their film, one after the other. The rest are listed on the last screen */
 function mdUnlock(ids,after){const L=ids.map(i=>MD_BY[i]).filter(Boolean),top=f=>L.filter(m=>m.f===f).at(-1),films=['streak','bench','squat','dead'].map(top).filter(Boolean),one=['club','body','show','total','goal','secret','best','pday','pkg','meal'].map(top).filter(Boolean)[0],
@@ -173,6 +184,7 @@ async function mdPicture(id){const m=MD_BY[id],[bg,fg]=MD_COL[id],[big,unit,labe
   fit(label,600,92,-.045,936);x.fillText(label,72,1636);
   return new Promise(ok=>c.toBlob(ok,'image/png'))}
 Object.assign(act,{
+  mdFam(d){buzz(6);mdFamPage(d.f)},
   allMedals(){S.settings.allMedals=!mdFree();buzz(6);save();render();if(ui.sheet)renderSheet()},
   mdAll(){buzz(6);mdAll()},mdClose(){mdClose()},mdNext(){buzz(6);mdClose()},mdSee(){const r=ui.mdl&&ui.mdl.at(-1);if(r)r.nextUp=()=>mdAll();mdClose()},
   mdOpen(d){buzz(6);mdOpen(d.id)},mdPlay(d,el){try{el.currentTime=0;const p=el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}},

@@ -20,7 +20,7 @@ function natState(){
   const c=ui.coachSay;o.note=c&&!c.hid&&Date.now()-c.t<90000?c.text:'';
   return o}
 let natLast='',natT=0;
-function natSync(){const n=NAT();if(!n)return;clearTimeout(natT);natT=setTimeout(()=>{
+function natSync(){const n=NAT();if(!n||TRIAL)return;clearTimeout(natT);natT=setTimeout(()=>{
   const st=natState(),j=JSON.stringify(st);if(j===natLast)return;natLast=j;
   if(st.active&&!S.notifAsked){S.notifAsked=1;save();const l=LN();if(l)l.requestPermissions().catch(()=>{})}
   n.update({state:j}).catch(()=>{})},350)}
@@ -52,14 +52,14 @@ setTimeout(natApply,600);
   let dn=a?a.exercises.filter(e=>!e.skipped).reduce((k,e)=>k+e.sets.filter(s=>s.done).length,0):0,mins=a&&a.started?Math.max(1,Math.round((Date.now()-a.started)/60000)):0,name=a&&a.dayName;
   const r=sv.apply(this,arguments);
   {const l=latestSession();if(l&&l.date===todayISO())mins=sessMins(l)}
-  if(n&&dn){n.summary({title:`${name||'Workout'} saved`,text:`${dn} set${dn===1?'':'s'} · ${mins} min`}).catch(()=>{});natLast=''}
+  if(n&&dn&&!TRIAL){n.summary({title:`${name||'Workout'} saved`,text:`${dn} set${dn===1?'':'s'} · ${mins} min`}).catch(()=>{});natLast=''}
   return r}}
 
 /* ---- workout-day reminder (Settings › App) ---- */
 const REM_WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function remDefault(){const D=S.profile.days;if(Array.isArray(D)&&D.length&&D.length===+S.profile.freq)return [...D].sort();const f=+S.profile.freq||3;return f>=6?[1,2,3,4,5,6]:f===5?[1,2,3,4,5]:f===4?[1,2,4,5]:f===2?[1,4]:[1,3,5]}
 function remS(){const r=S.settings.remind||(S.settings.remind={on:false,time:'18:00',days:remDefault()});return r}
-async function remSchedule(){const l=LN();if(!l)return;const r=remS(),ids=[0,1,2,3,4,5,6].map(d=>8100+d);
+async function remSchedule(){const l=LN();if(!l||TRIAL)return;const r=remS(),ids=[0,1,2,3,4,5,6].map(d=>8100+d);
   try{await l.cancel({notifications:ids.map(id=>({id}))})}catch(e){}
   if(!r.on)return;const [h,m]=r.time.split(':').map(Number);
   try{const p=await l.requestPermissions();if(p&&p.display&&p.display!=='granted'){toast('Turn on notifications for Flowfit in Android settings');return}}catch(e){}
@@ -67,13 +67,11 @@ async function remSchedule(){const l=LN();if(!l)return;const r=remS(),ids=[0,1,2
   try{await l.schedule({notifications:r.days.map(d=>({id:8100+d,title:'Training today',body:next?`Up next: ${next}`:'Open Flowfit when you get to the gym',schedule:{on:{weekday:d+1,hour:h,minute:m},allowWhileIdle:true},smallIcon:'ic_stat_flowfit',iconColor:accNow().toUpperCase()}))})}catch(e){}}
 function remSync(){const r=S.settings.remind;if(!r)return;r.days=schedFixed()?[...schedDays()].sort():remDefault();save();if(r.on)remSchedule()}
 const remFmt=t=>{const [h,m]=t.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'am':'pm'}`};
-const remRow=()=>{const r=remS();return `${LI('Workout reminder',r.on?`${remFmt(r.time)} · ${r.days.length===7?'every day':r.days.map(d=>REM_WD[d]).join(', ')}`:'A nudge on your training days',SWITCH('remToggle',r.on,'Workout reminder'))}
-  ${r.on?`<div class="li rem-edit"><input type="time" class="field rem-time" id="remTime" value="${r.time}" aria-label="Reminder time"><div class="rem-days" role="group" aria-label="Days">${[1,2,3,4,5,6,0].map(d=>`<button class="tap" aria-pressed="${r.days.includes(d)}" data-a="remDay" data-d="${d}">${REM_WD[d][0]}</button>`).join('')}</div></div>`:''}`};
 Object.assign(act,{
   remToggle(){const r=remS();r.on=!r.on;save();remSchedule();render();if(ui.sheet)renderSheet()},
   remDay(d){const r=remS(),k=+d.d;r.days=r.days.includes(k)?r.days.filter(x=>x!==k):[...r.days,k].sort();if(!r.days.length)r.days=[k];save();remSchedule();if(ui.sheet)renderSheet();render()},
 });
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='remTime'&&e.target.value){remS().time=e.target.value;save();remSchedule();if(ui.sheet)renderSheet()}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='remTime'&&e.target.value){remS().time=e.target.value;save();remSchedule();render()}});
 setTimeout(()=>{if(remS().on)remSchedule()},2500);
 
 /* pause / resume: freezes the workout timer and any rest */

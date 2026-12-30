@@ -53,6 +53,7 @@ window.addEventListener('popstate',()=>{
     else if(ui.reel) closeReel(true);
     else if(ui.sheet) closeSheet({fromPop:true});
     else if(S.ob&&S.ob.step!=='about') obPrevStep();
+    else if(ui.setp&&ui.setp.length) setBack(true);
     else if(dockTracked){dockTracked=false;ui.dockOpen=false;ui.finish=null;renderDock()}}
 });
 /* full export: the whole app state, every Coach Q&A included; the sign-in is kept elsewhere and is never in here */
@@ -67,8 +68,8 @@ function grabSetup(){const u=ui.setup;if(!u)return;const v=(id,k)=>{const el=$('
 const REPO='yashastejcm4/flowfit', UPDK='flowfit.update';
 const myBuild=()=>+(window.FLOWFIT_BUILD||0);
 const isNative=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-const updInfo=()=>{try{return JSON.parse(localStorage.getItem(UPDK))||null}catch(e){return null}};
-const updReady=()=>{const u=updInfo();return !!(u&&u.url&&myBuild()&&u.latest>myBuild())};
+const updInfo=()=>{if(DT.upd)return DT.upd;try{return JSON.parse(localStorage.getItem(UPDK))||null}catch(e){return null}};
+const updReady=()=>{const u=updInfo();return !!DT.upd||!!(u&&u.url&&myBuild()&&u.latest>myBuild())};
 async function checkUpdate(manual){
   if(ui.updBusy)return; ui.updBusy=true; if(manual)render();
   try{const r=await fetchT(`https://api.github.com/repos/${REPO}/releases/${DEV?'latest':'tags/flowfit-app'}`,10000); if(!r.ok)throw 0;
@@ -78,11 +79,6 @@ async function checkUpdate(manual){
     else if(n>myBuild()&&myBuild())toast(`Flowfit ${n} is out. Update in Settings › Data`);
   }catch(e){if(manual)toast('Couldn’t check for updates. Check your connection.')}
   finally{ui.updBusy=false;render()}
-}
-function updLine(){
-  const b=myBuild(), u=updInfo(), ready=updReady();
-  const sub=ui.updBusy?'Checking…':ready?`Version ${u.latest} is ready. It downloads, then tap Install. Your data stays.`:b?`Version ${b}${u&&u.checked?' · up to date':''}`:'Test copy';
-  return LI('App version',esc(sub),ready?`<button class="btn btn-primary btn-sm tap" style="flex:none" data-a="updInstall">Update</button>`:`<button class="btn btn-ghost btn-sm tap" style="flex:none" data-a="updCheck" ${ui.updBusy?'disabled':''}>Check</button>`);
 }
 /* index to move an exercise to when its machine is busy: right after the next one you haven't finished */
 function nextOpenAfter(i){const a=S.active;if(!a)return 0;for(let k=i+1;k<a.exercises.length;k++){const x=a.exercises[k];if(!x.skipped&&x.sets.some(s=>!s.done))return k}return 0}
