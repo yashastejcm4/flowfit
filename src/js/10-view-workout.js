@@ -2,9 +2,8 @@ let lastTick=-1;
 /* workout time without paused stretches */
 const wElapsed=a=>a&&a.started?Math.max(0,(a.pausedAt||Date.now())-a.started):0;
 /* the same top-right buttons on every tab: page actions as round icons, then the profile button with an accent ring */
-const PFP='<img class="pfp" src="img/pfp.webp" alt="" width="46" height="46" decoding="sync">';
 const meBtn=()=>{const on=ui.streakShow&&Date.now()<ui.streakShow.until;
-  return `<button class="icon-round tap me-btn${on?' st-on':''}" data-a="meTap" aria-label="Profile and settings"><span class="me-st" aria-hidden="true">${FLAME_SVG}<b>${on?ui.streakShow.n:''}</b></span>${PFP}</button>`};
+  return `<button class="icon-round tap me-btn${on?' st-on':''}" data-a="meTap" aria-label="Profile and settings"><span class="me-st" aria-hidden="true">${FLAME_SVG}<b>${on?ui.streakShow.n:''}</b></span>${pfpTag()}</button>`};
 const topActs=(x='')=>`<div class="hello-acts">${x}${meBtn()}</div>`;
 /* ---------- views: workout ---------- */
 function curIdx(e){const c=ui.curSet[e.id];if(c!=null&&c<e.sets.length)return c;const u=e.sets.findIndex(s=>!s.done);return u<0?e.sets.length-1:u}

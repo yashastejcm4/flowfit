@@ -91,7 +91,7 @@ const mdTop=(t,r='')=>`<div class="md-top"><button class="md-x tap" data-a="mdCl
 /* full pages on top of the app, always dark like the streak page. The phone's back button closes the top one */
 function mdLayer(cls,label,html){const r=document.createElement('div');r.className='mdl '+cls;r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');r.setAttribute('aria-label',label);r.innerHTML=html;document.body.appendChild(r);
   (ui.mdl||(ui.mdl=[])).push(r);document.documentElement.classList.add('mdl-on');statusBar();ovOpen();requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('in')));return r}
-function mdClose(fromPop){const r=ui.mdl&&ui.mdl.pop();if(!r)return;clearTimeout(r.t);r.querySelectorAll('video').forEach(v=>v.pause());r.classList.remove('in');if(!ui.mdl.length)document.documentElement.classList.remove('mdl-on');statusBar();setTimeout(()=>r.remove(),260);if(!fromPop)ovClosed();if(r.nextUp)setTimeout(r.nextUp,300)}
+function mdClose(fromPop){const r=ui.mdl&&ui.mdl.pop();if(!r)return;clearTimeout(r.t);r.querySelectorAll('video').forEach(v=>v.pause());r.classList.remove('in');if(r.bye)r.bye();if(!ui.mdl.length)document.documentElement.classList.remove('mdl-on');statusBar();setTimeout(()=>r.remove(),260);if(!fromPop)ovClosed();if(r.nextUp)setTimeout(r.nextUp,300)}
 
 /* all medals, one shelf a family */
 function mdAll(){const {got,now}=mdGot(),L=mdList(),have=L.filter(m=>got[m.id]).length;
@@ -181,13 +181,6 @@ Object.assign(act,{
     if(mdOut.on)return;mdOut.on=1;const name=MD_BY[id].t.toLowerCase().replace(/×/g,'x').replace(/½/g,'.5').replace(/[^a-z0-9.]+/g,'-');
     try{if(d.k==='v'){const b=await (await fetch(f)).blob();await mdOut(new Blob([b],{type:'video/mp4'}),name+'.mp4')}else await mdOut(await mdPicture(id),name+'.png')}catch(e){toast('Couldn’t share it. Try again.')}mdOut.on=0},
 });
-
-/* ---- on the profile ---- */
-function medalCard(){const {got,now}=mdGot(),L=mdList(),have=L.filter(m=>got[m.id]).sort((a,b)=>(got[a.id].d||'')<(got[b.id].d||'')?1:-1),
-    next=L.filter(m=>(!got[m.id]||got[m.id].test)&&m.f!=='secret').map(m=>[m,...mdProg(m,now)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];
-  return `<section class="card md-card"><button class="md-ch tap" data-a="mdAll"><h2>Medals</h2><span>${have.length} of ${L.length}${I('chevR',16)}</span></button>
-   ${have.length?`<div class="md-strip">${have.slice(0,8).map(m=>`<button class="tap" data-a="mdOpen" data-id="${m.id}">${mdPlate(m.id)}</button>`).join('')}</div>`:''}
-   ${next?`<button class="md-nx tap" data-a="mdOpen" data-id="${next[0].id}">${mdPlate(next[0].id,next[1])}<span><b>Next: ${esc(next[0].t)}</b><i>${next[2]}</i></span>${I('chevR',16)}</button>`:have.length?'':'<p class="sm muted">Save your first workout to earn your first medal.</p>'}</section>`}
 
 /* ---- when to look for new ones ---- */
 /* after a workout: first the streak page, then the medals */

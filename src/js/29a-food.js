@@ -68,22 +68,22 @@ function viewFood(){if(!viewFood.ok){viewFood.ok=1;try{foodFix()}catch(e){}}
     <div id="fdList">${cards||wait?`<div class="flabel">${td?'Logged today':'Logged this day'}</div><div class="fdc-list">${wait}${cards}</div>`:u.mode?'':`<p class="muted fd-empty">${td?`Nothing logged yet. ${noAI()?'Type what you ate, or add a food you eat often':'Take a photo of your plate, or type what you ate'}.`:'Nothing logged on this day. You can still add to it.'}</p>`}</div>`;
 }
 
-/* ---- today's totals: protein left in the big ring (the number that matters), calories, carbs and fat left underneath ---- */
-const FDG={R:88,SW:14,A0:135,SPAN:270};
-const fdgLen=()=>2*Math.PI*FDG.R*FDG.SPAN/360;
-const fdgDash=(v,g)=>{const C=2*Math.PI*FDG.R,L=fdgLen(),k=Math.min(1,g?v/g:0);return `${(k*L).toFixed(1)} ${C.toFixed(1)}`};
-function fdgMid(p,g){const left=Math.round(g-p);return left>0?`<b class="fdg-n">${fnum(left)}<small>g</small></b><span>protein left</span>`:`<b class="fdg-n">Done</b><span>protein goal hit · ${fnum(p)} g</span>`}
+/* ---- the day's totals in one card: protein left and a ring with how much is done, then calories, carbs and fat in one quiet row ---- */
+const FDG={R:32,SW:8};
+const fdgDash=(v,g)=>{const C=2*Math.PI*FDG.R,k=Math.min(1,g?Math.max(0,v)/g:0);return `${(k*C).toFixed(1)} ${C.toFixed(1)}`};
+const fdgPct=(p,g)=>Math.min(99,Math.floor(g?Math.max(0,p)/g*100:0))+'%';
+const fdgNum=left=>`${fnum(Math.round(left))}<small>g protein</small>`;
 function fdTotals(T,G){
-  const C=2*Math.PI*FDG.R,L=fdgLen(),rot=`rotate(${FDG.A0} 105 105)`;
-  const col=(ic,lb,v,g,u)=>{const l=Math.round(g-v),over=l<0;
-    return `<div class="fdg-c"><div class="fdg-v">${over?`<b class="over">${fnum(-l)}${u}</b><em>over</em>`:`<b>${fnum(l)}${u}</b><em>left</em>`}</div>
-      <div class="fdg-t${over?' over':''}"><i style="width:${Math.min(100,g?v/g*100:0).toFixed(1)}%"></i></div><div class="fdg-l">${I(ic,15)}${lb}</div></div>`};
-  return `<button class="fd-card fdg tap" data-a="foodGoals" aria-label="Today: ${fnum(Math.max(0,G.p-T.p))} g protein left of ${fnum(G.p)}. ${fnum(G.kcal-T.kcal)} calories, ${fnum(G.c-T.c)} g carbs, ${fnum(G.f-T.f)} g fat left. Edit goals">
-    <div class="fdg-w"><svg width="210" height="186" viewBox="0 0 210 186" aria-hidden="true">
-      <circle cx="105" cy="105" r="${FDG.R}" class="fdg-bg" stroke-dasharray="${L.toFixed(1)} ${C.toFixed(1)}" transform="${rot}"/>
-      <circle cx="105" cy="105" r="${FDG.R}" class="fdg-arc" stroke-dasharray="${fdgDash(T.p,G.p)}" transform="${rot}"/></svg>
-      <div class="fdg-mid">${I('protein',22)}${fdgMid(T.p,G.p)}</div></div>
-    <div class="fdg-cols">${col('kcal','Calories',T.kcal,G.kcal,'')}${col('carbs','Carbs',T.c,G.c,' g')}${col('fat','Fat',T.f,G.f,' g')}</div></button>`}
+  const left=Math.round(G.p-T.p),done=left<=0,td=fdDay()===todayISO();
+  const M=[['kcal',T.kcal,G.kcal,''],['carbs',T.c,G.c,' g'],['fat',T.f,G.f,' g']].map(([n,v,g,u])=>({n,u,l:Math.round(g-v)}));
+  const long=done||M.some(m=>m.l<0);
+  const row=M.map(m=>`<span><b>${fnum(Math.abs(m.l))}${m.u}</b> ${m.n}${m.l<0?' over':done?' left':''}</span>`).join('');
+  const say=M.map(m=>`${fnum(Math.abs(m.l))}${m.u} ${m.n==='kcal'?'calories':m.n} ${m.l<0?'over':'left'}`).join(', ');
+  return `<button class="fd-card fdg tap" data-a="fdOpen" aria-label="${done?`Protein done, ${fnum(T.p)} of ${fnum(G.p)} g`:`${fnum(left)} g protein left of ${fnum(G.p)}`}. ${say}. Open the day in detail">
+    <span class="fdg-top"><span class="fdg-tx"><span class="fdg-lb">${done?`${fnum(T.p)} of ${fnum(G.p)} g`:td?'Left today':'Left that day'}</span>${done?'<b class="fdg-ok">Protein done</b>':`<b class="fdg-num">${fdgNum(left)}</b>`}</span>
+      <span class="fdg-r"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="${FDG.R}" class="fdg-bg"/><circle cx="36" cy="36" r="${FDG.R}" class="fdg-arc${T.p>0?'':' none'}" stroke-dasharray="${fdgDash(T.p,G.p)}" transform="rotate(-90 36 36)"/></svg>
+      <span class="fdg-in">${done?'<svg class="fdg-tick" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12.500l4.300 4.300 8.700-9.300"/></svg>':fdgPct(T.p,G.p)}</span></span></span>
+    <span class="fdg-row${long?' long':''}">${row}</span></button>`}
 
 /* ---- one logged food: photo on the left, protein first, then calories, carbs and fat in one row ---- */
 const fdTime=x=>x.at?new Date(x.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase():'';
@@ -381,14 +381,14 @@ function fdMorph(change,o={}){
   const l1=$('#fdList');if(l1){const d=l0-l1.getBoundingClientRect().top;if(Math.abs(d)>1)l1.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:D,easing:FD_EASE})}
   setTimeout(()=>g.remove(),D+40);
 }
-/* the calorie ring and number count up to the new total */
+/* the protein ring and number count up to the new total */
 function fdCount(from,delay){
   const arc=$('.fdg-arc');if(!arc||fdReduce())return;
   const G=foodS().goals.p||1,to=foodTotals(foodToday()).p;if(to===from)return;
   if(arc.animate)arc.animate([{strokeDasharray:fdgDash(from,G)},{strokeDasharray:fdgDash(to,G)}],{duration:700,delay,easing:FD_EASE,fill:'backwards'});
   if(to>=G)return;const t0=performance.now()+delay;
-  const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/700)),e=1-Math.pow(1-k,3),m=$('.fdg-n');if(!m)return;
-    m.innerHTML=`${fnum(G-(from+(to-from)*e))}<small>g</small>`;if(k<1)requestAnimationFrame(step)};
+  const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/700)),e=1-Math.pow(1-k,3),m=$('.fdg-num'),q=$('.fdg-in');if(!m)return;const v=from+(to-from)*e;
+    m.innerHTML=fdgNum(G-v);if(q)q.textContent=fdgPct(v,G);if(k<1)requestAnimationFrame(step)};
   requestAnimationFrame(step)}
 
 

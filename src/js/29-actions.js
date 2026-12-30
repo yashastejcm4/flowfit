@@ -131,9 +131,6 @@ const act={
     if(!(h>=100&&h<=250)){err.textContent='Height should be in centimetres, between 100 and 250.';err.hidden=false;return}
     if($('#pA').value.trim()&&!(a>=10&&a<=100)){err.textContent='Age should be between 10 and 100.';err.hidden=false;return}
     Object.assign(S.profile,{name:n,height:h,age:a>0?a:null,ageSet:1});if(accOn())api('/profile',{body:{name:n}}).then(j=>accTake(j.me)).catch(()=>{});closeSheet();render();toast('Profile saved')},
-  logWeight(){const v=parseFloat(($('#wLog').value||'').replace(',','.'));
-    if(!(v>0&&v<1000)){toast(`Enter your weight in ${U()}`);buzz([10,40,10]);return}
-    const kg=fromDisp(v),t=todayISO();S.profile.weights=S.profile.weights.filter(x=>x.date!==t);S.profile.weights.push({date:t,kg});render();buzz(15);toast(`Logged ${fmtW(kg)} ${U()}`)},
   setting(d){if(d.k==='unit'&&S.settings.unit!==d.v){if(S.coach)clearCoachAnswers();S.settings[d.k]=d.v;refreshDraft()}else S.settings[d.k]=d.v;render()},
   freq(d){freqTo(S.profile.freq+(+d.d));refreshDraft();render();if(ui.sheet==='schedule')renderSheet()},
   restDef(d){S.settings.rest=clamp(S.settings.rest+(+d.d),15,300);render()},

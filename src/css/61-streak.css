@@ -6,7 +6,7 @@ html body #stk .sk-fire,html body #stk.fin .sk-fire{width:148px;height:194px;z-i
 html body #stk .sk-halo{top:62%;width:330%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sk-2) 34%,transparent) 0,color-mix(in srgb,var(--sk-3) 24%,transparent) 34%,color-mix(in srgb,var(--sk-3) 8%,transparent) 66%,transparent 100%)}
 html body #stk .sk-sp{width:4%;height:8%}
 html body #stk .sk-n,html body #stk.fin .sk-n{font-size:128px;margin-top:34px;letter-spacing:-.065em}
-html body #stk .sk-n b,html body #stk.view .sk-n b{background:none;color:#fff;font-weight:600;padding:0;width:auto}
+html body #stk .sk-n b,html body #stk.view .sk-n b{background:none;color:#fff;font-weight:600;padding:0;width:auto;text-align:center;text-indent:-.065em}
 html body #stk.view .sk-n::before,html body #stk.view .sk-n::after{display:none}
 html body #stk .sk-t,html body #stk.view .sk-t,html body #stk.fin .sk-t{font:600 20px/26px Sora,sans-serif;letter-spacing:-.03em;background:none;color:#d6d6d1;margin-top:10px}
 html body #stk.view .sk-fire{width:120px;height:157px}html body #stk.view .sk-n{font-size:104px;margin-top:26px}

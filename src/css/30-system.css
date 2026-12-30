@@ -100,8 +100,7 @@ html:root:root:root:root:root:root #main .set.cur:not(.done){box-shadow:inset 0 
 html:root:root:root:root:root:root #main .exc .set.done{background:var(--accent-soft)!important}
 html:root:root:root:root:root:root #main .set:not(.done) .check{background:var(--g-well)!important;border-color:transparent!important;box-shadow:var(--g-well-e)!important}
 html:root:root:root:root:root:root #main .set.cur:not(.done) .check{box-shadow:var(--g-well-e),inset 0 0 0 1.5px var(--accent-line)!important}
-html:root:root:root:root:root:root :is(.mr-bar,.fdg-t,.prog){background:var(--g-track)!important}html:root:root:root:root:root:root .fdg-bg{stroke:var(--g-track)!important}
-html:root:root:root:root:root:root .fdg-t i{background:var(--g-fill)!important}
+html:root:root:root:root:root:root :is(.mr-bar,.prog){background:var(--g-track)!important}html:root:root:root:root:root:root .fdg-bg{stroke:var(--g-track)!important}
 html:root:root:root:root:root:root .cw i:not(.on){background:var(--g-tint)!important}
 html:root:root:root:root:root:root #main .week .day b{background:var(--g-tint)}
 html:root:root:root:root:root:root #main .week .day.sel{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)!important}
@@ -124,7 +123,7 @@ html:root:root:root:root:root:root :is(.stat .v,.kv .v,.body4 .v){font-size:20px
 html:root:root:root:root:root:root :is(.stat .v,.kv .v,.body4 .v) small{font-size:13px}
 html:root:root:root:root:root:root .hero-n b{font-size:76px;font-weight:600;letter-spacing:-.07em;line-height:1.02}html:root:root:root:root:root:root .hero-n span{font-size:15px;margin-top:2px}
 html:root:root:root:root:root:root .hero-b h2{font-size:26px;line-height:28px}html:root:root:root:root:root:root .hero-b p{font-size:14px;margin:3px 0 10px}html:root:root:root:root:root:root .hero-list>*{font-size:14px}
-html:root:root:root:root:root:root .fdg-n{font-size:35px;font-weight:600;letter-spacing:-.055em}html:root:root:root:root:root:root .fdg-n small{font-size:16px}
+
 html:root:root:root:root:root:root .set :is(.wv){font-size:16px}html:root:root:root:root:root:root .set .n{font-size:14px}html:root:root:root:root:root:root #main .set .rir{font-size:13px;background:none!important;box-shadow:none!important;color:var(--faint);padding-left:4px}
 html:root:root:root:root:root:root #dock .dock .t{font-size:16px}html:root:root:root:root:root:root #dock .rest .tt{font-size:18px}
 html:root:root:root:root:root:root .btn{font-size:16px}html:root:root:root:root:root:root .btn-sm{font-size:14px}html:root:root:root:root:root:root .field{font-size:16px}
@@ -144,7 +143,7 @@ html:root:root:root:root:root:root .seg2 button{min-height:32px;height:32px;padd
 html:root:root:root:root:root:root .chip:not(.round){height:36px;min-height:36px;padding:0 14px;font-size:14px}html:root:root:root:root:root:root .chip.round{width:36px;height:36px;min-height:36px}
 html:root:root:root:root:root:root #main .week .day{height:74px;padding:11px 4px 4px!important;font-size:13px}html:root:root:root:root:root:root #main .week .day b{font-size:15px;max-width:36px}
 html:root:root:root:root:root:root #main .stat{padding:11px 12px}
-html:root:root:root:root:root:root .fdg{padding:18px 16px 16px!important}
+html:root:root:root:root:root:root .fdg{padding:16px 16px 0 20px!important}
 html:root:root:root:root:root:root .fdc-th{width:72px;height:72px}
 html:root:root:root:root:root:root .mrow2{padding:7px 10px}
 html:root:root:root:root:root:root .stp{grid-template-columns:44px minmax(0,1fr) 44px;padding:3px}html:root:root:root:root:root:root .stp button{width:44px;height:44px}

@@ -44,24 +44,22 @@
 .fdc-r1 time{flex:none;font-size:13px;color:var(--muted)}
 
 /* today's totals: protein ring + three columns */
-.fdg{display:block;width:100%;padding:20px 18px 18px;text-align:center}
-.fdg-w{position:relative;width:210px;height:186px;margin:0 auto}
-.fdg-bg,.fdg-arc{fill:none;stroke-width:14;stroke-linecap:round}
+.fdg-top{display:flex;align-items:center;justify-content:space-between;height:72px}
+.fdg-tx,.fdg-lb,.fdg-num,.fdg-ok{display:block}
+.fdg-lb{font-size:14px;line-height:20px;color:var(--muted)}
+.fdg-num{margin-top:1px;font:700 38px/44px var(--display);letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fdg-num small{font:500 16px/20px var(--font);letter-spacing:0;color:var(--muted);margin-left:5px}
+.fdg-ok{margin-top:3px;font:600 26px/36px var(--display);letter-spacing:-.02em;white-space:nowrap}
+.fdg-r{position:relative;flex:none;width:72px;height:72px}.fdg-r>svg{display:block}
+.fdg-bg,.fdg-arc{fill:none;stroke-width:8;stroke-linecap:round}
 .fdg-bg{stroke:var(--surface-3)}
-.fdg-arc{stroke:var(--accent);transition:stroke-dasharray .6s var(--ease)}
-.fdg-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:8px;color:var(--accent-fg)}
-.fdg-n{margin-top:8px;font-size:32px;font-weight:600;letter-spacing:-.005em;line-height:1;color:var(--fg);font-variant-numeric:tabular-nums}
-.fdg-n small{font-size:18px;font-weight:600;margin-left:2px}
-.fdg-mid span{font-size:14px;color:var(--muted);margin-top:6px}
-.fdg-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:4px;text-align:left}
-.fdg-v{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fdg-v b{font-weight:600}.fdg-v b.over{color:var(--accent-fg)}
-.fdg-v em{font-style:normal;font-size:14px;color:var(--muted);margin-left:4px}
-.fdg-t{height:5px;border-radius:3px;background:var(--surface-3);margin:8px 0 9px;overflow:hidden}
-.fdg-t i{display:block;height:100%;border-radius:3px;background:var(--muted)}
-.fdg-t.over i{background:var(--accent)}
-.fdg-l{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--muted)}
-.fdg-l svg{color:var(--faint)}
+.fdg-arc{stroke:var(--accent);transition:stroke-dasharray .6s var(--ease)}.fdg-arc.none{opacity:0}
+.fdg-in{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;line-height:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.fdg-tick{fill:none;stroke:var(--accent-fg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fdg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;height:43px;margin:12px 4px 0 0;border-top:1px solid var(--line);font-size:14px;line-height:20px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fdg-row.long{font-size:13px;gap:5px;margin-right:0}
+@media (max-width:350px){.fdg-row.long{height:auto;padding:8px 0 12px}.fdg-row.long b{display:block}}
+.fdg-row b{font-weight:600;color:var(--fg)}
 /* camera: controls sit in a strip above the guide, the hint in a strip below it, so nothing touches the dashed lines */
 .fd-cam{aspect-ratio:4/5}
 .fd-x{border:0;background:rgba(0,0,0,.55);color:#fff}

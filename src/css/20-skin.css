@@ -31,7 +31,6 @@ html:root:not(.lt) :is(.ex-ic.thumb,.xc-pic) img.xm{filter:brightness(.94)}
 html:root :is(#main,body) .me-btn:not(.st-on){box-shadow:inset 0 0 0 1px var(--surface-3)!important}
 #toast .toast{background:var(--fg)!important;color:var(--bg)!important}
 #toast .toast button{color:var(--bg)!important}
-.fdg-mid>svg{color:var(--accent-fg)}
 /* matte charts */
 .mr-bar i.l1{background:var(--bm-m1a)}.mr-bar i.l2{background:var(--bm-m2a)}.mr-bar i.l3{background:var(--accent)}
 /* progress stays "good" green when someone picks another accent, so a red accent never reads as going down */

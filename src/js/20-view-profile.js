@@ -8,29 +8,10 @@ const TRAIN_L={exp:{new:'New to training',mid:'6+ months',adv:'2+ years'},goal:{
 function phaseShort(ph){return ph.key==='block'?`Week ${ph.wk} of ${ph.len} · ${ph.len-ph.wk>0?`lighter week in ${ph.len-ph.wk+1} weeks`:'lighter week next'}`:ph.key==='deload'?'Lighter week now':'Steady, same effort every week'}
 function stepper(a,k,val,unit,step,label){return `<div class="mini-step"><button class="tap" data-a="${a}" data-d="${-step}" aria-label="Less ${label}">${I('minus',16)}</button><label class="ms-in"><input class="tn" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" data-num="int" data-c="msSet" data-k="${k}" value="${val}" aria-label="${label}"><span>${unit}</span></label><button class="tap" data-a="${a}" data-d="${step}" aria-label="More ${label}">${I('plus',16)}</button></div>`}
 function viewProfile(){
-  const p=S.profile, w=curWeight(), t=todayISO(), st=streaks(), tr=p.train, pg=prog(), ph=phaseNow(), c=C(), k=aiOn();
-  const bmi=w&&p.height?w/((p.height/100)**2):null;
-  const bestVol=S.sessions.reduce((m,s)=>Math.max(m,sessVol(s)),0);
-  const n30=S.sessions.filter(s=>diffDays(s.date,t)<30&&s.date<=t).length;
-  const c30=Math.min(100,Math.round(n30/(p.freq*30/7)*100));
+  const p=S.profile, tr=p.train, pg=prog(), ph=phaseNow(), c=C(), k=aiOn();
   const about=tr?[TRAIN_L.goal[tr.goal],TRAIN_L.exp[tr.exp],TRAIN_L.where[tr.where],tr.mins&&`${tr.mins} min`].filter(Boolean).join(' · '):'Goal, experience and where you train';
   const coachSub=!c.on?'Off':k?'On':aiOffTxt();
-  return `<div class="prof"><div class="avatar-l" aria-hidden="true">${PFP}</div><div class="grow"><h1>${esc(p.name||'Add your name')}</h1><div class="sm muted">Training ${p.freq} day${p.freq===1?'':'s'} a week</div></div><button class="icon-round tap" data-a="editProfile" aria-label="Edit profile">${I('pencil',18)}</button></div>
-
-  <section class="card">
-   <div class="body4${p.age?'':' three'}">
-    <div><div class="k">Weight</div><div class="v">${w!=null?fmtW(w):'—'}<small>${U()}</small></div></div>
-    <div><div class="k">BMI</div><div class="v">${bmi?bmi.toFixed(1):'—'}</div></div>
-    <div><div class="k">Height</div><div class="v">${p.height}<small>cm</small></div></div>
-    ${p.age?`<div><div class="k">Age</div><div class="v">${p.age}</div></div>`:''}</div>
-   <label class="flabel wl" for="wLog">Today’s weight (${U()})</label><div class="row"><input id="wLog" class="field grow" inputmode="decimal" data-num="dec" enterkeyhint="done" value="${w!=null?fmtW(w):''}"><button class="btn btn-primary tap" style="flex:none" data-a="logWeight">Log weight</button></div>
-   <div class="stats3">
-    <div class="stat tap" role="button" tabindex="0" data-a="streakOpen" aria-label="Open streak"><div class="k">Streak</div><div class="v">${st.cur}<small> best ${st.best}</small></div></div>
-    <div class="stat"><div class="k">Last 30 days</div><div class="v">${n30}<small> workouts</small></div></div>
-    <div class="stat"><div class="k">Heaviest lift</div><div class="v">${(()=>{const w=Math.max(0,...S.sessions.flatMap(s=>s.exercises.flatMap(e=>e.sets.map(x=>x.w||0))));return w?`${fmtW(w)}<small> ${U()}</small>`:'—'})()}</div></div></div>
-  </section>
-
-  ${medalCard()}
+  return `${pfTop()}${pfStats()}${pfMedals()}
 
   <div class="sec"><h2>Settings</h2></div>
   <section class="grp">

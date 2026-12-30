@@ -22,9 +22,11 @@ const DSW=(()=>{
   /* lay the pages out: the real one stays where it is, its neighbours go in a layer beside it */
   function build(kind,els,dates){tidy();const K=KIND[kind],r=els[0].getBoundingClientRect(),day=kind==='day',box=$('#main .vsec').getBoundingClientRect(),cs=getComputedStyle($('#main .vsec')),
       step=day?innerWidth:r.width+14,fly=document.createElement('div');fly.className='dsw';fly.setAttribute('aria-hidden','true');fly.style.cssText=`top:${r.top}px;${day?'bottom:0':`height:${r.height+4}px`}`;
-    for(const dn of [-1,1]){const d=dates[dn];if(!d)continue;let p;if(day){p=dayPage(d);p.className='vsec';p.style.gap=cs.rowGap;p.querySelectorAll('.hero').forEach(h=>h.style.setProperty('--hh',Math.max(400,innerHeight-Math.round(r.top+scrollY))+'px'))}else{p=node(K.html(d))}
-      p.style.cssText+=`;position:absolute;top:0;left:${box.left+dn*step}px;width:${box.width}px`;fly.appendChild(p)}
-    $('#main').appendChild(fly);return {fly,step,all:[...els,fly]}}
+    /* a page starts right under the week strip and brings its own top margin, exactly where the real one will be drawn */
+    const wk=day&&$('#week'),top=wk?wk.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(wk).marginBottom)||0)+(parseFloat(cs.rowGap)||0)-r.top:0;
+    for(const dn of [-1,1]){const d=dates[dn];if(!d)continue;let p;if(day){p=dayPage(d);p.className='vsec';p.style.gap=cs.rowGap}else{p=node(K.html(d))}
+      p.style.cssText+=`;position:absolute;top:${top}px;left:${box.left+dn*step}px;width:${box.width}px`;fly.appendChild(p)}
+    $('#main').appendChild(fly);if(day)fly.querySelectorAll('.hero').forEach(h=>h.style.setProperty('--hh',Math.max(400,innerHeight-Math.round(h.getBoundingClientRect().top+scrollY))+'px'));return {fly,step,all:[...els,fly]}}
   const put=(L,x)=>L.forEach(e=>{e.style.transform=x?`translate3d(${x}px,0,0)`:''});
   function slide(L,a,b,ms,done){if(!MO.on())ms=1;const k=[{transform:`translate3d(${a}px,0,0)`},{transform:`translate3d(${b}px,0,0)`}];let one=false;const end=()=>{if(!one){one=true;done()}};
     put(L,b);L.forEach((e,i)=>{const n=e.animate(k,{duration:ms,easing:EASE});if(!i)n.onfinish=n.oncancel=end});setTimeout(end,ms+120)}

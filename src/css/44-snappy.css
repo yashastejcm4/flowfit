@@ -10,8 +10,8 @@ html:root:root:root:root #nav .navbar.nav6 button .nvi{transition:transform .2s 
 #nav .navbar{contain:layout style}
 .slid{transition:transform .22s var(--mo)!important}
 /* day strip */
-html:root:root:root:root:root:root:root:root:root:root #main .week .day{transition:transform .2s var(--mo)!important;contain:paint}
-html:root:root:root:root:root:root:root:root:root:root #main .week .day b{transition:none}
+html:root:root:root:root:root:root:root:root:root:root #main .week .day{transition:transform .2s var(--mo),color .14s ease!important;contain:paint}
+html:root:root:root:root:root:root:root:root:root:root #main .week .day b{transition:color .14s ease,background-color .14s ease,box-shadow .14s ease}
 html:root:root:root:root:root:root:root:root:root:root #main .week .day::before{transition:transform .18s cubic-bezier(.4,0,.6,1),opacity .06s linear .12s}
 html:root:root:root:root:root:root:root:root:root:root #main .week .day.sel::before{transition:transform .28s cubic-bezier(.3,.1,.2,1),opacity .01s linear}
 /* panels */
@@ -19,6 +19,6 @@ html:root:root:root:root:root:root:root:root:root:root #main .week .day.sel::bef
 #sheetRoot .sheet{animation-duration:.26s!important;will-change:transform}
 #sheetRoot .shade{animation-duration:.2s!important}
 #sheetRoot.closing .sheet{animation-duration:.18s!important}#sheetRoot.closing .shade{animation-duration:.18s!important}
-.enter :is(.mr-bar,.fdg-t) i{animation-duration:.5s}.enter .fdg-arc{animation-duration:.55s}
+.enter .mr-bar i{animation-duration:.5s}.enter .fdg-arc{animation-duration:.55s}
 /* long lists: cards that are off the screen cost nothing */
 #main .xcard{content-visibility:auto;contain-intrinsic-size:auto 236px}

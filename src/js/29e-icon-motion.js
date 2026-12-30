@@ -25,7 +25,7 @@ const IC_IN={food:'.fd-row svg.i.f,#main .fq-t svg.i.f',workout:'.hello svg.i.f'
 function icEnter(v){if(!MO.on()||!IC_IN[v])return;document.querySelectorAll('#main '+IC_IN[v]).forEach((s,i)=>setTimeout(()=>icPlay(s),160+i*110));document.querySelectorAll('#main .hello .aim canvas,#main .page-head .aim canvas,#main .s-ic .aim canvas').forEach(c=>setTimeout(()=>aimOnce(c),300))}
 
 /* ---------- numbers count to their value, only when it is new or has changed ---------- */
-const CNT_SEL='.fdg-n,.stat .v,.kv .v,.body4 .v,.big .v,.hero-n b,.fdg-t b',CNT=new Map();
+const CNT_SEL='.fdg-num,.stat .v,.kv .v,.body4 .v,.big .v,.hero-n b',CNT=new Map();
 function countUp(){if(!MO.on())return;const root=document.querySelector('#main .vsec');if(!root)return;
   root.querySelectorAll(CNT_SEL).forEach((el,i)=>{const n=[...el.childNodes].find(x=>x.nodeType===3&&/\d/.test(x.nodeValue));if(!n)return;
     const txt=n.nodeValue,m=txt.match(/^(\s*)([\d,]+(?:\.\d+)?)(.*)$/s);if(!m)return;const to=parseFloat(m[2].replace(/,/g,'')),key=(root.dataset.v||'')+(root.dataset.v==='progress'?ui.ptab:'')+i,was=CNT.has(key)?CNT.get(key):0;CNT.set(key,to);

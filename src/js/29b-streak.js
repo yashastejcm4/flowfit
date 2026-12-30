@@ -32,11 +32,13 @@ const EMBERS=[[4,44,3,0,7,0],[9,62,8,3,9,2],[24,47,3,0,6,1],[23,72,6,1,8,3],[33,
 /* the next streak medal: which one, how many workouts away, and the day it falls on if you keep to your days */
 function streakNext(n){const m=MEDALS.find(x=>x.f==='streak'&&x.id!=='s1y'&&x.n>n);if(!m||!n)return null;const t=todayISO(),D=schedDays();let left=m.n-n,d=S.sessions.some(s=>s.date===t)?addDays(t,1):t;
   for(let i=0;i<400;i++,d=addDays(d,1))if(D.includes(parseISO(d).getDay())&&--left<=0)return {id:m.id,n:m.n,left:m.n-n,day:d};return null}
-function streakWeek(nx){
+function streakWeek(nx,n){
   const t=todayISO(),dow=(new Date(t+'T12:00').getDay()+6)%7,mon=addDays(t,-dow),done=new Set(S.sessions.map(s=>s.date));let h='';
+  /* the day a streak medal was earned shows that medal, not a tick */
+  const won={},got=medalScan().got;MEDALS.forEach(m=>{if(m.f!=='streak')return;if(got[m.id]&&got[m.id].d)won[got[m.id].d]=m.id;if(m.id!=='s1y'&&m.n===n&&done.has(t))won[t]=m.id});
   const sun=addDays(mon,6),far=nx&&nx.day>sun;
   for(let i=0;i<7;i++){const d=addDays(mon,i),on=done.has(d),link=on&&i<6&&done.has(addDays(d,1));
-    h+=`<div class="sk-d${on?' on':''}${d===t?' now':''}${d>t?' next':''}${link?' lk':''}" style="--i:${i}"><span>${'MTWTFSS'[i]}</span>${nx&&nx.day===d&&!on?`<span class="sk-md">${mdPlate(nx.id)}</span></div>`:`<i>${on?'<svg viewBox="0 0 24 24" width="16" height="16" aria-label="Trained"><path d="M5.500 12.500l4.300 4.300L18.500 8" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>':new Date(d+'T12:00').getDate()}</i></div>`}`}
+    h+=`<div class="sk-d${on?' on':''}${d===t?' now':''}${d>t?' next':''}${link?' lk':''}" style="--i:${i}"><span>${'MTWTFSS'[i]}</span>${nx&&nx.day===d&&!on?`<span class="sk-md">${mdPlate(nx.id)}</span></div>`:on&&won[d]?`<span class="sk-md won">${mdPlate(won[d])}</span></div>`:`<i>${on?'<svg viewBox="0 0 24 24" width="16" height="16" aria-label="Trained"><path d="M5.500 12.500l4.300 4.300L18.500 8" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>':new Date(d+'T12:00').getDate()}</i></div>`}`}
   /* further away than Sunday: it waits after the week, grey, and gets bigger as it comes closer */
   if(far)h+=`<div class="sk-d mdl-far"><span>·</span><span class="sk-md">${mdPlate(nx.id,0,{style:`width:${Math.round(clamp(40-diffDays(sun,nx.day)*.6,22,38))}px`})}</span></div>`;
   return h;
@@ -58,7 +60,7 @@ function openStreak(o={}){
   <div class="sk-hero"><div class="sk-fire"><div class="sk-halo"></div>${[0,1,2,3].map(i=>`<i class="sk-sp s${i}"></i>`).join('')}${flameArt(!calm&&!out)}</div>
    <div class="sk-n"><b class="a">${grew?from||0:n}</b>${grew?`<b class="b">${n}</b>`:''}</div>
    <p class="sk-t">${n===1?'Workout':'Workouts'} in a row</p></div>
-  <div class="sk-card"><div class="sk-w${nx&&nx.day>addDays(weekStart(todayISO()),6)?' w8':''}">${streakWeek(nx)}</div>${fin?'':`<div class="sk-note"><p>${note}</p></div>`}</div>
+  <div class="sk-card"><div class="sk-w${nx&&nx.day>addDays(weekStart(todayISO()),6)?' w8':''}">${streakWeek(nx,n)}</div>${fin?'':`<div class="sk-note"><p>${note}</p></div>`}</div>
   ${fin?`<button class="sk-go tap" data-a="streakClose">Continue</button>`:''}`;
   r.style.setProperty('--sk-1',F[2]);r.style.setProperty('--sk-2',F[3]);r.style.setProperty('--sk-3',F[4]);if(F[1]==='one year')Object.entries({i1:'#fff0b8',i2:'#ff9a1f',io:1,rim:'#ffcf5e',r1:.8,r2:.65}).forEach(([k,v])=>r.style.setProperty('--sk-'+k,v));
   document.body.appendChild(r);ui.stk=r;document.documentElement.classList.add('stk-on');statusBar();ovOpen();

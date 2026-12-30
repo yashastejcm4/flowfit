@@ -35,8 +35,8 @@ html:root:root:root .vsec.enter{animation:none!important}
 #libList.swap{animation:moSwap .3s var(--mo)}@keyframes moSwap{from{opacity:.2;transform:translateY(10px)}}
 .mpane.in{animation:none}
 /* bars and the ring fill up when their screen opens, and glide when a number changes */
-.mr-bar i,.fdg-t i,.prog i{transition:width .6s var(--mo)}
-.enter :is(.mr-bar,.fdg-t) i{transform-origin:0 50%;animation:moGrow .8s var(--mo) .06s backwards}@keyframes moGrow{from{transform:scaleX(0)}}
+.mr-bar i,.prog i{transition:width .6s var(--mo)}
+.enter .mr-bar i{transform-origin:0 50%;animation:moGrow .8s var(--mo) .06s backwards}@keyframes moGrow{from{transform:scaleX(0)}}
 .enter .fdg-arc{animation:moArc .95s var(--mo) .06s backwards}@keyframes moArc{from{stroke-dasharray:0 999}}
 /* ---- pop-ups ---- */
 #sheetRoot .sheet{animation:moRise .32s var(--mo-ios)!important}@keyframes moRise{from{transform:translateY(100%)}}
@@ -55,5 +55,5 @@ html:root:root:root .vsec.enter{animation:none!important}
 .mo-ring{position:absolute;inset:0;width:auto;height:auto;border-radius:50%;background:none;border:2px solid var(--accent);opacity:0;transform:none;animation:moRing .56s var(--mo)}@keyframes moRing{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.65)}}
 .check{overflow:visible!important}
 .bump,.set,.feelrow{animation:none!important}
-@media (prefers-reduced-motion:reduce){.slid,.tap,.btn,.sw,.sw::after,.mr-bar i,.fdg-t i{transition:none!important}#sheetRoot .sheet,#sheetRoot .shade,#sheetRoot.closing .sheet,.toast,.exmenu,.enter :is(.mr-bar,.fdg-t) i,.enter .fdg-arc,#libList.swap{animation-duration:.01s!important}}
+@media (prefers-reduced-motion:reduce){.slid,.tap,.btn,.sw,.sw::after,.mr-bar i{transition:none!important}#sheetRoot .sheet,#sheetRoot .shade,#sheetRoot.closing .sheet,.toast,.exmenu,.enter .mr-bar i,.enter .fdg-arc,#libList.swap{animation-duration:.01s!important}}
 .fin-fly{position:fixed;z-index:95;border-radius:999px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;overflow:hidden;pointer-events:none}.fin-fly>span{grid-area:1/1;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
